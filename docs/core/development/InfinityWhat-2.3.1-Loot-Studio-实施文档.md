@@ -505,3 +505,16 @@ dev 客户端和服务端共用 run/ 导致日志混乱；
 → GUI add/update/delete
 → 截图
 ```
+
+
+## 14. 发布状态（断电前）
+
+text
+[√] 1.20.1-Forge 分支 2.3.1 已推送
+[√] v2.3.1-1.20.1-Forge 标签
+[√] Release + jar
+[√] 1.20.1-NeoForge 分支 2.3.1 已推送
+[√] v2.3.1-1.20.1-NeoForge 标签
+[√] Release + jar
+[ ] 1.16.5-Forge 2.3.1 未完成，不发布
+
