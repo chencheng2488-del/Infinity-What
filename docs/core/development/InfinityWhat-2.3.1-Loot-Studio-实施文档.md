@@ -302,3 +302,55 @@ Phase 1 结论：
 命令/JSON 的 Loot Studio 已经可导出、可生成、可写包、可热重载；
 完整 GUI 的 Loot Studio 还没有完成，不能把它说成完整 2.3.1。
 ```
+
+## 11. Phase 2 GUI 实现状态
+
+已加入：
+
+```text
+item: infwhat:loot_studio
+screen: LootStudioScreen
+client-only entry: LootStudioClient
+packet: LootStudioActionPacket
+```
+
+GUI 结构：
+
+```text
+Entity / Item / 导出导入名
+Weight / Min / Max
+Set / Export / Import / Clear / Reset / Reload
+```
+
+已验证：
+
+```text
+[√] build 通过
+[√] 专用服务端加载新物品/网络包，无 client class 加载错误
+[√] jar 内包含 loot_studio 模型、LootStudioScreen、LootStudioItem
+```
+
+未验证：
+
+```text
+[ ] 真实客户端打开 GUI
+[ ] GUI 按钮到服务端动作的完整链路
+[ ] GUI 截图
+```
+
+原因：
+
+```text
+本地 Forge 1.20.1 客户端启动器的 classpath 过长/参数问题，
+客户端没有成功进游戏；不能把 GUI 标记为已验收。
+```
+
+下一步：
+
+```text
+修复客户端启动参数
+→ 进服 /give infwhat:loot_studio
+→ 打开 GUI
+→ 点 Set/Export/Import
+→ 截图
+```
