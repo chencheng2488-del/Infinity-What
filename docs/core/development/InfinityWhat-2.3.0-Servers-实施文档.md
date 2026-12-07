@@ -731,4 +731,10 @@ NeoForge 1.20.1: 2.3.0
 Forge 1.16.5: 2.3.0
 ```
 
+Release：
+
+- [Infinity What v2.3.0-1.20.1-Forge](https://github.com/chencheng2488-del/Infinity-What/releases/tag/v2.3.0-1.20.1-Forge)
+- [Infinity What v2.3.0-1.20.1-NeoForge](https://github.com/chencheng2488-del/Infinity-What/releases/tag/v2.3.0-1.20.1-NeoForge)
+- [Infinity What v2.3.0-1.16.5-Forge](https://github.com/chencheng2488-del/Infinity-What/releases/tag/v2.3.0-1.16.5-Forge)
+
 ```
