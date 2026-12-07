@@ -404,6 +404,27 @@ data merge block 0 100 0 {Item:{id:"minecraft:stone",Count:1b},InfiniteMode:1b}
 需要重启服务端，或后续实现真正的 /infwhat reload。
 ```
 
+配方禁用实测：
+
+```toml
+[governance]
+disableRecipes = true
+```
+
+服务端启动日志：
+
+```text
+Infinity What: recipe ids before lock: [...]
+Infinity What: governance removed 3 recipes
+```
+
+结论：
+
+```text
+disableRecipes 生效，服务端 RecipeManager 中
+infwhat 命名空间的配方被移除。
+```
+
 ### 1.20.1 NeoForge（Modern LTS）
 
 已完成适配：
@@ -510,10 +531,11 @@ data merge block 0 100 0 {Item:{id:"minecraft:stone",Count:1b},InfiniteMode:1b}
 
 ```text
 [ ] 非 OP 玩家 GUI 拒绝的真实玩家测试
-[ ] 配方禁用
+[x] 配方禁用（1.20.1 Forge）
 [x] 维度黑名单命中测试
 [x] 1.16.5 已加载区块的 inspect 测试
 [ ] 真正生效的 /infwhat reload
+[ ] 配方禁用回移 NeoForge / 1.16.5
 ```
 
 当前结论：
@@ -528,9 +550,10 @@ data merge block 0 100 0 {Item:{id:"minecraft:stone",Count:1b},InfiniteMode:1b}
   stats / inspect / forceoff
   审计
   1.16.5 方块级 inspect
+  1.20.1 Forge 配方禁用
 
 未完成：
   非 OP 玩家真实客户端测试
-  配方禁用
+  配方禁用回移 NeoForge / 1.16.5
   运行时配置热重载
 ```
