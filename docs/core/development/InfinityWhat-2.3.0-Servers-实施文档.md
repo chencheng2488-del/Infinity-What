@@ -580,9 +580,15 @@ data merge block 0 100 0 {Item:{id:"minecraft:stone",Count:1b},InfiniteMode:1b}
 
 - 1.16.5 命令注册、方块级 `inspect`、配置和审计均已验证。
 - `infinite=false` 是专用服默认关闭的预期结果。
-- 1.16.5 **不支持配方禁用**：运行时没有
-  `RecipeManager.replaceRecipes(Iterable)`，调用会 `NoSuchMethodError`。
-  已移除该监听，避免服务端崩溃；配置项 `disableRecipes` 在 1.16.5 上不生效。
+- 1.16.5 运行时没有可调用的 `replaceRecipes`，且 `recipes` 是 Guava 不可变 Map；
+  已改为反射复制并替换 `RecipeManager` 的 Map 字段，配方禁用生效：
+
+```text
+disableRecipes = true
+Infinity What: governance removed 3 recipes from RecipeManager
+```
+
+- 没有使用 `NoSuchMethodError` 路径，也没有崩溃。
 
 `/infwhat reload`（1.16.5）：
 
@@ -640,7 +646,7 @@ data merge block 0 100 0 {Item:{id:"minecraft:stone",Count:1b},InfiniteMode:1b}
 [x] 非 OP 玩家 GUI 拒绝的真实玩家测试
 [x] 配方禁用（1.20.1 Forge）
 [x] 配方禁用（1.20.1 NeoForge）
-[!] 1.16.5 配方禁用：运行时无 replaceRecipes，暂不支持，未崩溃
+[x] 配方禁用（1.16.5，反射替换 RecipeManager Map）
 [x] 维度黑名单命中测试
 [x] 1.16.5 已加载区块的 inspect 测试
 [x] /infwhat reload（1.20.1 Forge）
@@ -662,14 +668,60 @@ data merge block 0 100 0 {Item:{id:"minecraft:stone",Count:1b},InfiniteMode:1b}
   1.16.5 方块级 inspect
   1.20.1 Forge 配方禁用
   1.20.1 NeoForge 配方禁用
+  1.16.5 配方禁用（反射替换 Map）
   /infwhat reload（1.20.1 Forge / NeoForge / 1.16.5）
   非 OP 玩家真实客户端被拒绝
 
 已知限制：
-  1.16.5 没有运行时 replaceRecipes，配方禁用不支持
   reload 只能再次移除配方，恢复配方需要重启
 
 未完成：
   无（2.3.0 Servers 验收项已完成）
+
+## 10. 自动化冒烟测试
+
+新增：
+
+```text
+tools/verify-governance-server.py
+```
+
+1.20.1 Forge 实测：
+
+```text
+PASS stats
+PASS inspect
+PASS forceoff-on
+PASS forceoff-stats
+PASS forceoff-off
+RESULT: PASS
+```
+
+测试覆盖：
+
+```text
+专用服默认关闭
+stats / inspect
+forceoff 开与关
+RCON 启停
+```
+
+## 11. 远程分支同步
+
+按远程仓库现有命名习惯：
+
+| 版本 | 分支 | 标签 | 版本 |
+|---|---|---|---|
+| 1.20.1 Forge | `1.20.1-Forge` | `v2.3.0-1.20.1-Forge` | 2.3.0 |
+| 1.20.1 NeoForge | `1.20.1-NeoForge` | `v2.3.0-1.20.1-NeoForge` | 2.3.0 |
+| 1.16.5 Forge | `1.16.5-Forge` | `v2.3.0-1.16.5-Forge` | 2.3.0 |
+
+提交信息沿用：
+
+```text
+Forge 1.20.1: 2.3.0
+NeoForge 1.20.1: 2.3.0
+Forge 1.16.5: 2.3.0
+```
 
 ```
