@@ -383,6 +383,15 @@ Done
 
 用自动化脚本点击 Add 未稳定命中按钮，因此 CRUD 仍不能标完成。
 
+补充：
+
+```text
+双击间隔阈值 300ms → 500ms（自动化点击常刚好超时）
+NeoForge 的 LootStudioService 已同步空 pools 容错
+NeoForge 客户端可打开列表/详情
+NeoForge 重连仍出现 FML 握手后 Disconnected，未稳定复现
+```
+
 ## 13. Phase 2 GUI 实现状态
 
 已加入：
