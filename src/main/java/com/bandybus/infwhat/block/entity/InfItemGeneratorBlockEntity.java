@@ -3,6 +3,7 @@ package com.bandybus.infwhat.block.entity;
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.menu.InfItemGeneratorMenu;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -480,7 +481,7 @@ public class InfItemGeneratorBlockEntity extends TileEntity
     private boolean effectivelyInfinite() {
         return this.infiniteModeEnabled
                 && !this.itemHandler.getInternalStack().isEmpty()
-                && InfinityWhatConfig.infiniteEnabled();
+                && ServerGovernance.isInfiniteAllowed(this.level);
     }
 
     public IItemHandler getItemHandler() {

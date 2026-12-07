@@ -52,6 +52,12 @@ public class InfinityWhatConfig {
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> itemFilterList;
         public final ForgeConfigSpec.EnumValue<FilterMode> fluidFilterMode;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> fluidFilterList;
+        public final ForgeConfigSpec.BooleanValue requireOp;
+        public final ForgeConfigSpec.BooleanValue dedicatedServerInfinite;
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> dimensionBlacklist;
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> dimensionWhitelist;
+        public final ForgeConfigSpec.BooleanValue auditEnabled;
+        public final ForgeConfigSpec.BooleanValue disableRecipes;
 
         public Common(ForgeConfigSpec.Builder builder) {
             builder.comment("Balance options for the Infinity generators.").push("balance");
@@ -108,11 +114,60 @@ public class InfinityWhatConfig {
                     .defineList("list", Collections.<String>emptyList(),
                             obj -> obj instanceof String && ((String) obj).contains(":"));
             builder.pop();
+
+            builder.comment("Server governance. These values are enforced on the server side.",
+                            "Changing them requires a world/server restart unless the mod says otherwise.")
+                    .push("governance");
+            this.requireOp = builder
+                    .comment("If true, only permission level 2 (OP) players may open the generator GUI.")
+                    .define("requireOp", false);
+            this.dedicatedServerInfinite = builder
+                    .comment("Dedicated servers must explicitly enable this before generators produce infinite resources.")
+                    .define("dedicatedServerInfinite", false);
+            this.dimensionBlacklist = builder
+                    .comment("Dimensions where infinite output is forbidden. Example: minecraft:overworld")
+                    .defineList("dimensionBlacklist", Collections.<String>emptyList(),
+                            obj -> obj instanceof String && ((String) obj).contains(":"));
+            this.dimensionWhitelist = builder
+                    .comment("If non-empty, only these dimensions allow infinite output.")
+                    .defineList("dimensionWhitelist", Collections.<String>emptyList(),
+                            obj -> obj instanceof String && ((String) obj).contains(":"));
+            this.auditEnabled = builder
+                    .comment("Write governance actions to logs/infwhat-audit.log.")
+                    .define("auditEnabled", true);
+            this.disableRecipes = builder
+                    .comment("Remove Infinity What recipes from the server recipe manager.")
+                    .define("disableRecipes", false);
+            builder.pop();
         }
     }
 
     public static boolean infiniteEnabled() {
         return COMMON.enableInfiniteSource.get();
+    }
+
+    public static boolean requireOp() {
+        return COMMON.requireOp.get();
+    }
+
+    public static boolean dedicatedServerInfinite() {
+        return COMMON.dedicatedServerInfinite.get();
+    }
+
+    public static List<? extends String> dimensionBlacklist() {
+        return COMMON.dimensionBlacklist.get();
+    }
+
+    public static List<? extends String> dimensionWhitelist() {
+        return COMMON.dimensionWhitelist.get();
+    }
+
+    public static boolean auditEnabled() {
+        return COMMON.auditEnabled.get();
+    }
+
+    public static boolean disableRecipes() {
+        return COMMON.disableRecipes.get();
     }
 
     public static int finiteCapacity() {
