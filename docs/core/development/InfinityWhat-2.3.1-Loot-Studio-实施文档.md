@@ -339,7 +339,46 @@ clear 生成空 pools
 reset 删除覆盖文件
 ```
 
-## 12. Phase 2 GUI 实现状态
+## 12. NeoForge 1.20.1 回移状态
+
+已回移：
+
+```text
+loot 包
+LootStudioItem
+LootStudioScreen / LootStudioDetailScreen / LootStudioClient
+LootStudioActionPacket / LootStudioDataPacket
+/infwhat loot 命令树
+物品模型和语言键
+```
+
+构建：
+
+```text
+BUILD SUCCESSFUL
+```
+
+专用服务端：
+
+```text
+Done
+```
+
+真实 NeoForge 客户端：
+
+```text
+[√] 进服
+[√] 右键打开实体列表
+[√] 列表只显示生物
+[√] 双击进入 Bat 详情
+[√] 详情页截图
+[ ] GUI Add/Save/Delete 成功写入
+```
+
+客户端截图确认列表/详情布局；用自动化脚本点击 Add 未稳定命中按钮，
+因此 CRUD 仍不能标完成。
+
+## 13. Phase 2 GUI 实现状态
 
 已加入：
 
