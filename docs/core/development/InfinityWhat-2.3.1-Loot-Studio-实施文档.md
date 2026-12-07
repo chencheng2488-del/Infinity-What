@@ -375,8 +375,13 @@ Done
 [ ] GUI Add/Save/Delete 成功写入
 ```
 
-客户端截图确认列表/详情布局；用自动化脚本点击 Add 未稳定命中按钮，
-因此 CRUD 仍不能标完成。
+客户端截图确认列表/详情布局：
+
+![Loot Studio 实体列表](D:/JavaYY/InfWh%20Transplant/docs/core/verification/2.3.1-loot-list.png)
+
+![Loot Studio 掉落详情](D:/JavaYY/InfWh%20Transplant/docs/core/verification/2.3.1-loot-detail.png)
+
+用自动化脚本点击 Add 未稳定命中按钮，因此 CRUD 仍不能标完成。
 
 ## 13. Phase 2 GUI 实现状态
 
