@@ -401,8 +401,38 @@ data merge block 0 100 0 {Item:{id:"minecraft:stone",Count:1b},InfiniteMode:1b}
 
 ```text
 当前 TOML 配置不会在运行中自动重载；
-需要重启服务端，或后续实现真正的 /infwhat reload。
+需要重启服务端，或执行 /infwhat reload。
 ```
+
+`/infwhat reload` 实测（1.20.1 Forge）：
+
+```text
+运行中修改：
+  dimensionBlacklist = [] -> ["minecraft:overworld"]
+
+/infwhat reload
+=> [infwhat] reload ok
+
+/infwhat stats
+=> dimensions={blacklist=[minecraft:overworld], whitelist=[]}
+
+/infwhat inspect 0 100 0
+=> item infinite=false dimensionAllowed=false
+```
+
+实现：
+
+```text
+ServerGovernance.reload(MinecraftServer)
+  读取 config/infwhat.toml 的 [governance] 段
+  更新内存 override
+  调 RecipeGovernance.apply 重新应用配方禁用
+```
+
+注意：
+
+- 1.16.5 的 `/infwhat reload` 和配方禁用尚未回移
+- 重新启用已移除的配方需要重启，`reload` 只能再次移除
 
 配方禁用实测：
 
@@ -548,7 +578,8 @@ data merge block 0 100 0 {Item:{id:"minecraft:stone",Count:1b},InfiniteMode:1b}
 [!] 1.16.5 配方禁用：运行时无 replaceRecipes，暂不支持，未崩溃
 [x] 维度黑名单命中测试
 [x] 1.16.5 已加载区块的 inspect 测试
-[ ] 真正生效的 /infwhat reload
+[x] /infwhat reload（1.20.1 Forge）
+[ ] /infwhat reload 回移 NeoForge / 1.16.5
 ```
 
 当前结论：
@@ -565,12 +596,13 @@ data merge block 0 100 0 {Item:{id:"minecraft:stone",Count:1b},InfiniteMode:1b}
   1.16.5 方块级 inspect
   1.20.1 Forge 配方禁用
   1.20.1 NeoForge 配方禁用
+  1.20.1 Forge /infwhat reload
 
 已知限制：
   1.16.5 没有运行时 replaceRecipes，配方禁用不支持
-  运行中修改 TOML 不自动生效，需要重启
+  1.16.5 / NeoForge 尚未回移 /infwhat reload
 
 未完成：
   非 OP 玩家真实客户端测试
-  真正生效的 /infwhat reload
+  /infwhat reload 回移 NeoForge / 1.16.5
 ```
