@@ -531,3 +531,18 @@ text
 [ ] 1.16.5 真实客户端验证（外部启动 JVM native 崩溃）
 [ ] 1.16.5 Release
 
+
+
+## 16. 1.16.5 最终状态（本轮）
+
+text
+[√] 数据/命令层回移并实测 set/list/clear/reset
+[√] GUI/网络代码编译通过
+[√] infwhat-1.16.5-forge-2.3.1.jar 构建成功
+[ ] 1.16.5 客户端真实 GUI 验收
+[ ] 1.16.5 分支/标签/Release
+
+外部客户端启动仍因 LWJGL/JEmalloc native 崩溃退出：
+Java frames: JEmalloc.<clinit> -> JNI.invokePP
+这不是 Java 模组异常；在未完成真实客户端验收前不发布 1.16.5。
+
