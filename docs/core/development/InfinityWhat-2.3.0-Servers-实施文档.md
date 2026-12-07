@@ -597,10 +597,47 @@ data merge block 0 100 0 {Item:{id:"minecraft:stone",Count:1b},InfiniteMode:1b}
 => dimensions={blacklist=[], whitelist=[]}
 ```
 
+### 非 OP 玩家客户端实测
+
+环境：
+
+```text
+客户端：Minecraft NeoForge 1.20.1
+服务端：1.20.1 NeoForge
+玩家：Dev，离线模式，非 OP
+服务端配置：requireOp = true
+```
+
+服务端状态：
+
+```text
+/infwhat stats
+=> governance=op-only forceOff=false dedicatedInfinite=true
+```
+
+客户端右键生成器：
+
+```text
+聊天栏：
+[infwhat] generator access denied by server governance
+```
+
+截图：
+
+![非 OP 被 GUI 治理拒绝](D:/JavaYY/InfWh%20Transplant/docs/core/verification/2.3.0-nonop-denied.png)
+
+结论：
+
+```text
+非 OP 玩家真实客户端右键生成器被拒绝；
+没有打开生成器 GUI；
+聊天栏显示治理拒绝消息。
+```
+
 ### 尚未完成
 
 ```text
-[ ] 非 OP 玩家 GUI 拒绝的真实玩家测试
+[x] 非 OP 玩家 GUI 拒绝的真实玩家测试
 [x] 配方禁用（1.20.1 Forge）
 [x] 配方禁用（1.20.1 NeoForge）
 [!] 1.16.5 配方禁用：运行时无 replaceRecipes，暂不支持，未崩溃
@@ -626,11 +663,13 @@ data merge block 0 100 0 {Item:{id:"minecraft:stone",Count:1b},InfiniteMode:1b}
   1.20.1 Forge 配方禁用
   1.20.1 NeoForge 配方禁用
   /infwhat reload（1.20.1 Forge / NeoForge / 1.16.5）
+  非 OP 玩家真实客户端被拒绝
 
 已知限制：
   1.16.5 没有运行时 replaceRecipes，配方禁用不支持
   reload 只能再次移除配方，恢复配方需要重启
 
 未完成：
-  非 OP 玩家真实客户端测试
+  无（2.3.0 Servers 验收项已完成）
+
 ```
