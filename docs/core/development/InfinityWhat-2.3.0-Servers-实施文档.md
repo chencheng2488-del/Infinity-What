@@ -371,6 +371,39 @@ logs/infwhat-audit.log
 {"time":"...","actor":"Rcon","action":"forceoff","detail":"state=false"}
 ```
 
+维度黑名单实测：
+
+```toml
+dedicatedServerInfinite = true
+dimensionBlacklist = ["minecraft:overworld"]
+```
+
+```text
+forceload add 0 0
+setblock 0 100 0 infwhat:inf_item_generator
+data merge block 0 100 0 {Item:{id:"minecraft:stone",Count:1b},InfiniteMode:1b}
+
+/infwhat inspect 0 100 0
+=> item infinite=false rate=48 dimensionAllowed=false
+```
+
+即使专用服已允许无限，主世界仍被维度黑名单拦住。
+
+配置热重载实测：
+
+```text
+服务器运行中把 dimensionBlacklist 改回 []
+→ /infwhat stats 仍显示 [minecraft:overworld]
+→ /infwhat inspect 仍为 dimensionAllowed=false
+```
+
+结论：
+
+```text
+当前 TOML 配置不会在运行中自动重载；
+需要重启服务端，或后续实现真正的 /infwhat reload。
+```
+
 ### 1.20.1 NeoForge（Modern LTS）
 
 已完成适配：
@@ -456,26 +489,48 @@ RCON running on 0.0.0.0:25595
 {"time":"...","actor":"Rcon","action":"forceoff","detail":"state=true"}
 ```
 
+已加载区块补测：
+
+```text
+forceload add 0 0
+setblock 0 100 0 infwhat:inf_item_generator
+data merge block 0 100 0 {Item:{id:"minecraft:stone",Count:1b},InfiniteMode:1b}
+
+/infwhat inspect 0 100 0
+=> [infwhat] minecraft:overworld BlockPos{x=0, y=100, z=0}
+   item infinite=false rate=48 dimensionAllowed=true
+```
+
 说明：
 
-- `setblock 0 100 0` 在测试世界未加载，`inspect` 没拿到方块实体；
-- 命令注册、配置和审计已验证，方块级 `inspect` 需要下一次在已加载区块补测。
+- 1.16.5 命令注册、方块级 `inspect`、配置和审计均已验证。
+- `infinite=false` 是专用服默认关闭的预期结果。
 
 ### 尚未完成
 
 ```text
 [ ] 非 OP 玩家 GUI 拒绝的真实玩家测试
-[ ] 维度黑名单命中测试
-[ ] 1.16.5 已加载区块的 inspect 测试
 [ ] 配方禁用
-[ ] 强保证的配置热重载
+[x] 维度黑名单命中测试
+[x] 1.16.5 已加载区块的 inspect 测试
+[ ] 真正生效的 /infwhat reload
 ```
 
 当前结论：
 
 ```text
 1.20.1 Forge、1.20.1 NeoForge、1.16.5 Forge
-三个 LTS 目标的 MVP 代码路径均已构建并在专用服务端验证；
-剩余玩家级权限、维度黑名单、1.16.5 已加载区块 inspect、
-配方禁用和强保证热重载。
+三个 LTS 目标的 MVP 代码路径均已构建并在专用服务端验证。
+
+已确认：
+  专用服默认关闭
+  维度黑名单
+  stats / inspect / forceoff
+  审计
+  1.16.5 方块级 inspect
+
+未完成：
+  非 OP 玩家真实客户端测试
+  配方禁用
+  运行时配置热重载
 ```
