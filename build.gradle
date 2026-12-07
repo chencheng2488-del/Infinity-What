@@ -42,6 +42,8 @@ legacyForge {
     runs {
         client {
             client()
+            gameDirectory = project.file('run-client')
+            programArguments.addAll '--quickPlayMultiplayer', '127.0.0.1:25611'
             systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
         }
 
