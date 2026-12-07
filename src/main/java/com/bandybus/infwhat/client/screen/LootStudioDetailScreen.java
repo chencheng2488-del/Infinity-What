@@ -1,0 +1,315 @@
+package com.bandybus.infwhat.client.screen;
+
+import com.bandybus.infwhat.loot.LootStudioService;
+import com.bandybus.infwhat.network.ModNetworking;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import org.lwjgl.glfw.GLFW;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Drop editor for one entity: left model, right drop list, bottom CRUD fields. */
+public class LootStudioDetailScreen extends Screen {
+
+    private static final int PANEL_W = 260;
+    private static final int PANEL_H = 190;
+    private static final int ROW_H = 18;
+    private static final int VISIBLE = 5;
+
+    private static final int PANEL_BG = 0xE012171A;
+    private static final int PANEL_BORDER = 0xFF070B0E;
+    private static final int ROW_SELECTED = 0xFF256B43;
+    private static final int ROW_HOVER = 0xFF303B42;
+    private static final int TEXT = 0xFFF0F5F7;
+    private static final int TEXT_MUTED = 0xFF7A8A92;
+    private static final int TEXT_ACCENT = 0xFF7FD08A;
+
+    private final EntityType<?> entityType;
+    private final ResourceLocation tableId;
+    private final List<DropRow> drops = new ArrayList<>();
+    private LivingEntity preview;
+    private int left;
+    private int top;
+    private int scroll;
+    private int selected = -1;
+    private String status = "Loading drops...";
+    private EditBox itemField;
+    private EditBox weightField;
+    private EditBox minField;
+    private EditBox maxField;
+
+    public LootStudioDetailScreen(EntityType<?> entityType) {
+        super(Component.literal("Loot Studio · Drops"));
+        this.entityType = entityType;
+        this.tableId = LootStudioService.defaultLootTable(entityType);
+    }
+
+    @Override
+    protected void init() {
+        this.left = (this.width - PANEL_W) / 2;
+        this.top = (this.height - PANEL_H) / 2;
+        this.preview = createPreview();
+        this.itemField = addField(left + 6, top + 150, 76, "minecraft:diamond");
+        this.weightField = addField(left + 86, top + 150, 26, "1");
+        this.minField = addField(left + 114, top + 150, 26, "1");
+        this.maxField = addField(left + 142, top + 150, 26, "1");
+        addRenderableWidget(Button.builder(Component.literal("Add"), b -> addDrop())
+                .bounds(left + 178, top + 149, 76, 18).build());
+        addRenderableWidget(Button.builder(Component.literal("Save"), b -> saveDrop())
+                .bounds(left + 6, top + 170, 60, 18).build());
+        addRenderableWidget(Button.builder(Component.literal("Delete"), b -> deleteDrop())
+                .bounds(left + 70, top + 170, 62, 18).build());
+        addRenderableWidget(Button.builder(Component.literal("Back"), b ->
+                        Minecraft.getInstance().setScreen(new LootStudioScreen()))
+                .bounds(left + 192, top + 170, 62, 18).build());
+        ModNetworking.sendLootStudioAction("read", EntityType.getKey(entityType).toString(),
+                "", "", 0, 0, 0);
+    }
+
+    private EditBox addField(int x, int y, int width, String value) {
+        EditBox field = new EditBox(this.font, x, y, width, 18, Component.empty());
+        field.setValue(value);
+        field.setMaxLength(128);
+        addRenderableWidget(field);
+        return field;
+    }
+
+    private int previewScale(LivingEntity entity, int base) {
+        float height = Math.max(0.5F, entity.getBbHeight());
+        float factor = Math.min(1.0F, 1.8F / height);
+        return Math.max(2, Math.round(base * factor));
+    }
+
+    private LivingEntity createPreview() {
+        try {
+            Entity entity = entityType.create(Minecraft.getInstance().level);
+            return entity instanceof LivingEntity living ? living : null;
+        } catch (RuntimeException ignored) {
+            return null;
+        }
+    }
+
+    public void acceptData(String table, String json) {
+        if (!table.equals(tableId.toString())) {
+            return;
+        }
+        drops.clear();
+        selected = -1;
+        try {
+            JsonElement parsed = JsonParser.parseString(json);
+            if (!parsed.isJsonObject()) {
+                status = "Invalid loot table JSON";
+                return;
+            }
+            JsonObject root = parsed.getAsJsonObject();
+            JsonArray pools = root.has("pools") && root.get("pools").isJsonArray()
+                    ? root.getAsJsonArray("pools") : new JsonArray();
+            for (int p = 0; p < pools.size(); p++) {
+                JsonObject pool = pools.get(p).getAsJsonObject();
+                JsonArray entries = pool.has("entries") && pool.get("entries").isJsonArray()
+                        ? pool.getAsJsonArray("entries") : new JsonArray();
+                for (int i = 0; i < entries.size(); i++) {
+                    drops.add(parseEntry(p, i, entries.get(i)));
+                }
+            }
+            status = drops.isEmpty() ? "No drops. Add one below." : drops.size() + " drop(s)";
+        } catch (RuntimeException error) {
+            status = "Invalid loot table: " + error.getMessage();
+        }
+    }
+
+    private DropRow parseEntry(int poolIndex, int index, JsonElement element) {
+        if (!element.isJsonObject()) {
+            return new DropRow(poolIndex, index, "minecraft:air", 1, 1, 1, true);
+        }
+        JsonObject entry = element.getAsJsonObject();
+        String type = entry.has("type") ? entry.get("type").getAsString() : "";
+        String item = entry.has("name") ? entry.get("name").getAsString() : "";
+        int weight = entry.has("weight") ? entry.get("weight").getAsInt() : 1;
+        int min = 1;
+        int max = 1;
+        if (entry.has("functions") && entry.get("functions").isJsonArray()) {
+            for (JsonElement function : entry.getAsJsonArray("functions")) {
+                if (!function.isJsonObject()) continue;
+                JsonObject fn = function.getAsJsonObject();
+                if (fn.has("function") && "minecraft:set_count".equals(fn.get("function").getAsString())
+                        && fn.has("count") && fn.get("count").isJsonObject()) {
+                    JsonObject count = fn.getAsJsonObject("count");
+                    if (count.has("min")) min = count.get("min").getAsInt();
+                    if (count.has("max")) max = count.get("max").getAsInt();
+                }
+            }
+        }
+        boolean complex = !"minecraft:item".equals(type) || item.isEmpty() || poolIndex != 0;
+        return new DropRow(poolIndex, index, item, weight, min, max, complex);
+    }
+
+    private void addDrop() {
+        try {
+            int weight = Integer.parseInt(weightField.getValue().trim());
+            int min = Integer.parseInt(minField.getValue().trim());
+            int max = Integer.parseInt(maxField.getValue().trim());
+            ModNetworking.sendLootStudioAction("add", EntityType.getKey(entityType).toString(),
+                    itemField.getValue().trim(), "", -1, weight, min, max);
+            status = "Adding...";
+        } catch (NumberFormatException error) {
+            status = "Weight/min/max must be integers.";
+        }
+    }
+
+    private void saveDrop() {
+        if (selected < 0 || selected >= drops.size()) {
+            status = "Select a drop first.";
+            return;
+        }
+        DropRow row = drops.get(selected);
+        if (row.complex) {
+            status = "Complex entries are read-only in the GUI; use JSON import.";
+            return;
+        }
+        try {
+            int weight = Integer.parseInt(weightField.getValue().trim());
+            int min = Integer.parseInt(minField.getValue().trim());
+            int max = Integer.parseInt(maxField.getValue().trim());
+            ModNetworking.sendLootStudioAction("update", EntityType.getKey(entityType).toString(),
+                    itemField.getValue().trim(), "", row.index, weight, min, max);
+            status = "Saving...";
+        } catch (NumberFormatException error) {
+            status = "Weight/min/max must be integers.";
+        }
+    }
+
+    private void deleteDrop() {
+        if (selected < 0 || selected >= drops.size()) {
+            status = "Select a drop first.";
+            return;
+        }
+        DropRow row = drops.get(selected);
+        if (row.poolIndex != 0) {
+            status = "Non-first pools are read-only in this build.";
+            return;
+        }
+        ModNetworking.sendLootStudioAction("delete", EntityType.getKey(entityType).toString(),
+                "", "", row.index, 1, 1, 1);
+        status = "Deleting...";
+    }
+
+    private int rowAt(double mouseX, double mouseY) {
+        int first = Math.min(scroll, Math.max(0, drops.size() - VISIBLE));
+        int last = Math.min(drops.size(), first + VISIBLE);
+        for (int i = first; i < last; i++) {
+            int y = top + 46 + (i - first) * ROW_H;
+            if (mouseX >= left + 94 && mouseX < left + PANEL_W - 6
+                    && mouseY >= y && mouseY < y + ROW_H - 1) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(graphics);
+        graphics.fill(left - 1, top - 1, left + PANEL_W + 1, top + PANEL_H + 1, PANEL_BORDER);
+        graphics.fill(left, top, left + PANEL_W, top + PANEL_H, PANEL_BG);
+        graphics.drawString(this.font, Component.literal("Loot Studio · Drops"),
+                left + 8, top + 7, TEXT_ACCENT);
+        if (preview != null) {
+            int modelScale = previewScale(preview, 24);
+            graphics.enableScissor(left + 4, top + 42, left + 92, top + 140);
+            InventoryScreen.renderEntityInInventoryFollowsMouse(
+                    graphics, left + 45, top + 105, modelScale,
+                    (float) (left + 45) - (float) mouseX,
+                    (float) (top + 105) - (float) mouseY, preview);
+            graphics.disableScissor();
+        }
+        graphics.drawString(this.font, entityType.getDescription().getString(),
+                left + 6, top + 22, TEXT);
+        graphics.drawString(this.font, tableId.toString(), left + 6, top + 34, TEXT_MUTED);
+        graphics.drawString(this.font, status, left + 6, top + 135, TEXT_MUTED);
+
+        int first = Math.min(scroll, Math.max(0, drops.size() - VISIBLE));
+        int last = Math.min(drops.size(), first + VISIBLE);
+        for (int i = first; i < last; i++) {
+            DropRow row = drops.get(i);
+            int y = top + 46 + (i - first) * ROW_H;
+            boolean hovered = rowAt(mouseX, mouseY) == i;
+            if (i == selected) {
+                graphics.fill(left + 94, y, left + PANEL_W - 6, y + ROW_H - 1, ROW_SELECTED);
+            } else if (hovered) {
+                graphics.fill(left + 94, y, left + PANEL_W - 6, y + ROW_H - 1, ROW_HOVER);
+            }
+            ItemStack stack = row.stack();
+            graphics.renderItem(stack, left + 96, y + 1);
+            graphics.drawString(this.font, row.label(), left + 116, y + 5, TEXT);
+            String meta = "p" + row.poolIndex + (row.complex ? " complex" : ("  w" + row.weight + "  " + row.min + ".." + row.max));
+            graphics.drawString(this.font, meta, left + 198, y + 5, TEXT_MUTED);
+        }
+        if (drops.size() > VISIBLE) {
+            graphics.drawString(this.font, (first + 1) + "/" + drops.size(),
+                    left + PANEL_W - 40, top + 7, TEXT_MUTED);
+        }
+        super.render(graphics, mouseX, mouseY, partialTick);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0) {
+            int index = rowAt(mouseX, mouseY);
+            if (index >= 0) {
+                selected = index;
+                DropRow row = drops.get(index);
+                if (!row.complex) {
+                    itemField.setValue(row.item);
+                    weightField.setValue(Integer.toString(row.weight));
+                    minField.setValue(Integer.toString(row.min));
+                    maxField.setValue(Integer.toString(row.max));
+                }
+                return true;
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        if (drops.size() > VISIBLE) {
+            scroll = Math.max(0, Math.min(drops.size() - VISIBLE, scroll + (delta < 0 ? 1 : -1)));
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, delta);
+    }
+
+    private record DropRow(int poolIndex, int index, String item, int weight, int min, int max, boolean complex) {
+        private ItemStack stack() {
+            ResourceLocation id = ResourceLocation.tryParse(item);
+            return id == null ? ItemStack.EMPTY
+                    : BuiltInRegistries.ITEM.getOptional(id).map(ItemStack::new).orElse(ItemStack.EMPTY);
+        }
+
+        private String label() {
+            if (complex) return item.isEmpty() ? "complex entry" : item;
+            ResourceLocation id = ResourceLocation.tryParse(item);
+            if (id == null) return item;
+            return BuiltInRegistries.ITEM.getOptional(id)
+                    .map(item -> item.getDescription().getString())
+                    .orElse(item);
+        }
+    }
+}

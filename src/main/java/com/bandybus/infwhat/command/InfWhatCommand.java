@@ -5,6 +5,7 @@ import com.bandybus.infwhat.block.entity.InfFluidGeneratorBlockEntity;
 import com.bandybus.infwhat.block.entity.InfItemGeneratorBlockEntity;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.governance.RecipeGovernance;
+import com.bandybus.infwhat.loot.LootStudioCommand;
 import com.bandybus.infwhat.governance.ServerGovernance;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
@@ -33,7 +34,8 @@ public final class InfWhatCommand {
                         .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                 .executes(InfWhatCommand::inspect)))
                 .then(Commands.literal("forceoff").executes(InfWhatCommand::forceOff))
-                .then(Commands.literal("reload").executes(InfWhatCommand::reload)));
+                .then(Commands.literal("reload").executes(InfWhatCommand::reload))
+                .then(LootStudioCommand.build()));
     }
 
     private static int stats(CommandContext<CommandSourceStack> context) {
