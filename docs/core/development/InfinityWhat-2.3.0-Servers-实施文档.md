@@ -501,6 +501,21 @@ Done (5.407s)!
 Infinity What: governance removed 3 recipes
 ```
 
+`/infwhat reload`（NeoForge）：
+
+```text
+运行中把 dimensionBlacklist 从 [] 改成 ["minecraft:overworld"]
+
+/infwhat reload
+=> [infwhat] reload ok
+
+/infwhat stats
+=> dimensions={blacklist=[minecraft:overworld], whitelist=[]}
+
+/infwhat inspect 0 100 0
+=> dimensionAllowed=false
+```
+
 ### 1.16.5 Forge（Modern LTS）
 
 已完成 Java 8 / 旧 API 适配：
@@ -569,6 +584,19 @@ data merge block 0 100 0 {Item:{id:"minecraft:stone",Count:1b},InfiniteMode:1b}
   `RecipeManager.replaceRecipes(Iterable)`，调用会 `NoSuchMethodError`。
   已移除该监听，避免服务端崩溃；配置项 `disableRecipes` 在 1.16.5 上不生效。
 
+`/infwhat reload`（1.16.5）：
+
+```text
+启动时 blacklist=[minecraft:overworld]
+运行中改成 []
+
+/infwhat reload
+=> [infwhat] reload ok
+
+/infwhat stats
+=> dimensions={blacklist=[], whitelist=[]}
+```
+
 ### 尚未完成
 
 ```text
@@ -579,7 +607,8 @@ data merge block 0 100 0 {Item:{id:"minecraft:stone",Count:1b},InfiniteMode:1b}
 [x] 维度黑名单命中测试
 [x] 1.16.5 已加载区块的 inspect 测试
 [x] /infwhat reload（1.20.1 Forge）
-[ ] /infwhat reload 回移 NeoForge / 1.16.5
+[x] /infwhat reload（1.20.1 NeoForge）
+[x] /infwhat reload（1.16.5 Forge）
 ```
 
 当前结论：
@@ -596,13 +625,12 @@ data merge block 0 100 0 {Item:{id:"minecraft:stone",Count:1b},InfiniteMode:1b}
   1.16.5 方块级 inspect
   1.20.1 Forge 配方禁用
   1.20.1 NeoForge 配方禁用
-  1.20.1 Forge /infwhat reload
+  /infwhat reload（1.20.1 Forge / NeoForge / 1.16.5）
 
 已知限制：
   1.16.5 没有运行时 replaceRecipes，配方禁用不支持
-  1.16.5 / NeoForge 尚未回移 /infwhat reload
+  reload 只能再次移除配方，恢复配方需要重启
 
 未完成：
   非 OP 玩家真实客户端测试
-  /infwhat reload 回移 NeoForge / 1.16.5
 ```
