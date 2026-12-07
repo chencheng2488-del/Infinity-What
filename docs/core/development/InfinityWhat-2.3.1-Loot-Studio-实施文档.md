@@ -303,7 +303,43 @@ Phase 1 结论：
 完整 GUI 的 Loot Studio 还没有完成，不能把它说成完整 2.3.1。
 ```
 
-## 11. Phase 2 GUI 实现状态
+## 11. 自动化冒烟测试
+
+新增：
+
+```text
+tools/verify-loot-studio-server.py
+```
+
+1.20.1 Forge 实测：
+
+```text
+PASS set
+PASS set-file
+PASS datapack
+PASS export
+PASS export-file
+PASS import
+PASS clear
+PASS clear-file
+PASS reset
+PASS reset-file
+RESULT: PASS
+```
+
+覆盖：
+
+```text
+set 写世界 datapack
+文件内容包含 minecraft:diamond
+/datapack list 包含 infwhat_loot_studio
+export 生成 JSON 文件
+import 重新导入
+clear 生成空 pools
+reset 删除覆盖文件
+```
+
+## 12. Phase 2 GUI 实现状态
 
 已加入：
 
