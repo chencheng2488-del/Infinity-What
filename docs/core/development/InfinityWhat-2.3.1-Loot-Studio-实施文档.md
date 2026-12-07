@@ -309,17 +309,27 @@ Phase 1 结论：
 
 ```text
 item: infwhat:loot_studio
-screen: LootStudioScreen
-client-only entry: LootStudioClient
-packet: LootStudioActionPacket
+LootStudioScreen        实体列表（左模型、中名称/ID，双击进入）
+LootStudioDetailScreen  掉落详情（左大模型、右掉落条目）
+LootStudioClient        客户端入口/数据接收
+LootStudioActionPacket  read/add/update/delete/...
+LootStudioDataPacket    服务端把当前掉落 JSON 发回客户端
 ```
 
-GUI 结构：
+界面行为：
 
 ```text
-Entity / Item / 导出导入名
-Weight / Min / Max
-Set / Export / Import / Clear / Reset / Reload
+实体列表
+  左：实体模型
+  中：生物名
+  中下：实体 ID
+  双击：进入掉落详情
+
+掉落详情
+  左：实体大模型 + 名称/ID
+  右：第一条掉落池的条目列表
+  下：Item / Weight / Min / Max + Add / Save / Delete
+  复杂条目显示 complex，GUI 只读；复杂结构仍走 JSON 导入导出
 ```
 
 已验证：
@@ -327,30 +337,34 @@ Set / Export / Import / Clear / Reset / Reload
 ```text
 [√] build 通过
 [√] 专用服务端加载新物品/网络包，无 client class 加载错误
-[√] jar 内包含 loot_studio 模型、LootStudioScreen、LootStudioItem
+[√] jar 内包含 loot_studio 模型、列表/详情 GUI 类
 ```
 
 未验证：
 
 ```text
-[ ] 真实客户端打开 GUI
-[ ] GUI 按钮到服务端动作的完整链路
+[ ] 真实客户端打开实体列表
+[ ] 双击进入详情
+[ ] read/add/update/delete 的客户端完整链路
 [ ] GUI 截图
 ```
 
 原因：
 
 ```text
-本地 Forge 1.20.1 客户端启动器的 classpath 过长/参数问题，
-客户端没有成功进游戏；不能把 GUI 标记为已验收。
+dev 客户端 quickPlay 能发出连接，但服务端最后记录
+"lost connection: Disconnected"，客户端回到标题界面；
+没有拿到可用的 GUI 画面，因此不能标记 GUI 已验收。
 ```
 
 下一步：
 
 ```text
-修复客户端启动参数
-→ 进服 /give infwhat:loot_studio
-→ 打开 GUI
-→ 点 Set/Export/Import
+修复客户端连接/启动参数
+→ 进服
+→ /give Dev infwhat:loot_studio
+→ 右键打开列表
+→ 双击实体
+→ 增删改一条掉落
 → 截图
 ```
