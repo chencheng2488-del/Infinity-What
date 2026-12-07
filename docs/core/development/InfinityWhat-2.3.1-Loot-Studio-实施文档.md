@@ -518,3 +518,16 @@ text
 [√] Release + jar
 [ ] 1.16.5-Forge 2.3.1 未完成，不发布
 
+
+
+## 15. 1.16.5 状态
+
+数据/命令层已回移并实测：
+
+text
+[√] /infwhat loot set/list/clear/reset
+[√] 1.16.5 build 成功
+[√] GUI 代码编译通过（列表/详情/网络）
+[ ] 1.16.5 真实客户端验证（外部启动 JVM native 崩溃）
+[ ] 1.16.5 Release
+
