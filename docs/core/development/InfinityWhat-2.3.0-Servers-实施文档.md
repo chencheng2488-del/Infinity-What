@@ -371,12 +371,48 @@ logs/infwhat-audit.log
 {"time":"...","actor":"Rcon","action":"forceoff","detail":"state=false"}
 ```
 
+### 1.20.1 NeoForge（Modern LTS）
+
+已完成适配：
+
+```text
+[√] governance/command/audit 移植
+[√] 方块与 BlockEntity 接入
+[√] NeoForge legacyforge 1.20.1 构建
+[√] 专用服务端启动
+[√] /infwhat stats
+[√] /infwhat inspect
+```
+
+构建：
+
+```text
+./gradlew build
+BUILD SUCCESSFUL
+build/libs/infwhat-1.20.1-neoforge-2.2.0.jar
+```
+
+专用服务端实测：
+
+```text
+Done (19.240s)!
+/infwhat stats
+=> governance=everyone forceOff=false dedicatedInfinite=false
+
+/infwhat inspect 0 100 0
+=> item infinite=false rate=48 dimensionAllowed=true
+```
+
+说明：
+
+- NeoForge 1.20.1 走 `legacyforge`，API 与 Forge 1.20.1 基本一致
+- 专用服默认关闭同样生效
+
 ### 尚未完成
 
 ```text
 [ ] 非 OP 玩家 GUI 拒绝的真实玩家测试
 [ ] 维度黑名单命中测试
-[ ] 1.20.1 NeoForge 适配
 [ ] 1.16.5 Forge 适配
 [ ] 配方禁用
 [ ] 强保证的配置热重载
@@ -385,6 +421,7 @@ logs/infwhat-audit.log
 当前结论：
 
 ```text
-1.20.1 Forge 的 MVP 代码路径已构建并在专用服务端验证；
-需要继续做权限/维度的玩家级测试和 NeoForge/1.16.5 回移。
+1.20.1 Forge 与 1.20.1 NeoForge 的 MVP 代码路径
+均已构建并在专用服务端验证；
+剩余 1.16.5 回移和玩家级权限/维度测试。
 ```
