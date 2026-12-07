@@ -340,31 +340,53 @@ LootStudioDataPacket    服务端把当前掉落 JSON 发回客户端
 [√] jar 内包含 loot_studio 模型、列表/详情 GUI 类
 ```
 
+### 已修复的 UI 问题
+
+- 列表过滤从 `MobCategory != MISC` 改为“能创建为 `LivingEntity`”，
+  并排除盔甲架；mod 生物只要可创建为 living 就会显示。
+- 实体预览按 `getBbHeight()` 归一化缩放，并对每行/详情模型区域加 scissor 裁剪，
+  Ghast / Giant / Ender Dragon 不再撑出面板。
+- 列表面板从 380×236 缩到 220×150，详情从 430×250 缩到 260×190；
+  去掉紫金配色，改为本体现有的深灰/绿色。
+- 缺少 `pools` 字段的合法空掉落表不再报错；`add/update` 会按空池处理。
+- 详情改为遍历**全部掉落池和全部条目**，不再只显示第一个池；
+  行上标 `p0` / `p1`。当前只有 `p0` 的简单 item 条目可编辑，
+  非首池和复杂条目只读，避免改错池。
+- 之前测试给 `zombie` 写过单条 diamond 覆盖；查看它的原表要先
+  `/infwhat loot reset minecraft:zombie`。
+
+已验证：
+
+```text
+[√] build 通过
+[√] 真实客户端打开实体列表并截图
+[√] 列表只显示生物（Allay/Axolotl/Bat/Bee...）
+[√] 详情页打开并显示当前掉落条目
+```
+
 未验证：
 
 ```text
-[ ] 真实客户端打开实体列表
-[ ] 双击进入详情
-[ ] read/add/update/delete 的客户端完整链路
-[ ] GUI 截图
+[ ] 列表中的 mod 生物（当前 dev 客户端只有本体）
+[ ] 巨大模型（Ghast/Giant/Dragon）最终截图
+[ ] 全池显示后的详情截图
+[ ] GUI add/update/delete 完整链路
 ```
 
 原因：
 
 ```text
-dev 客户端 quickPlay 能发出连接，但服务端最后记录
-"lost connection: Disconnected"，客户端回到标题界面；
-没有拿到可用的 GUI 画面，因此不能标记 GUI 已验收。
+dev 客户端和服务端共用 run/ 导致日志混乱；
+切到 run-client/ 后，服务端 enforce-secure-profile=true 导致 Dev 被踢；
+设为 false 后已能进服并打开列表/详情。
 ```
 
 下一步：
 
 ```text
-修复客户端连接/启动参数
-→ 进服
-→ /give Dev infwhat:loot_studio
-→ 右键打开列表
-→ 双击实体
-→ 增删改一条掉落
+重启客户端加载最新修复
+→ 检查 mod 生物和巨大模型
+→ 双击有多个池的实体
+→ GUI add/update/delete
 → 截图
 ```
