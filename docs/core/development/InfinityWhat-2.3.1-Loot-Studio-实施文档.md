@@ -370,10 +370,32 @@ Done
 [√] 进服
 [√] 右键打开实体列表
 [√] 列表只显示生物
-[√] 双击进入 Bat 详情
+[√] 双击进入 Allay 详情
+[√] GUI Add：写入 Diamond
+[√] GUI Save：更新成功
+[√] GUI Delete：entries 清空
 [√] 详情页截图
-[ ] GUI Add/Save/Delete 成功写入
 ```
+
+GUI CRUD 证据：
+
+![Add Diamond](D:/JavaYY/InfWh%20Transplant/docs/core/verification/2.3.1-loot-add.png)
+
+![Delete 后为空](D:/JavaYY/InfWh%20Transplant/docs/core/verification/2.3.1-loot-delete.png)
+
+写入文件确认：
+
+```text
+run/world/datapacks/infwhat_loot_studio/data/minecraft/loot_tables/entities/allay.json
+删除前包含 minecraft:diamond
+删除后 entries: []
+```
+
+说明：
+
+- 以上在 NeoForge 1.20.1 客户端完成。
+- Forge 1.20.1 使用同一套 GUI/服务端代码，构建通过；
+  但 Forge 客户端 FML 握手仍不稳定，尚未在 Forge 客户端重复同一操作。
 
 客户端截图确认列表/详情布局：
 
