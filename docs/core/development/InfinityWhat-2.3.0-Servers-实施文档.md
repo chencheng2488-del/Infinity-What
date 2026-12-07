@@ -686,7 +686,15 @@ Infinity What: governance removed 3 recipes from RecipeManager
 tools/verify-governance-server.py
 ```
 
-1.20.1 Forge 实测：
+三个版本实测：
+
+```text
+1.20.1 Forge      RESULT: PASS
+1.20.1 NeoForge   RESULT: PASS
+1.16.5 Forge      RESULT: PASS
+```
+
+每版覆盖：
 
 ```text
 PASS stats
@@ -694,7 +702,6 @@ PASS inspect
 PASS forceoff-on
 PASS forceoff-stats
 PASS forceoff-off
-RESULT: PASS
 ```
 
 测试覆盖：
