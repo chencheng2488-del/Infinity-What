@@ -1,4 +1,4 @@
-# Infinity What 版本支持策略（LTS 草案）
+# Infinity What 版本支持策略（LTS）
 
 > 状态：已确认，2026-12-07 生效。
 >
