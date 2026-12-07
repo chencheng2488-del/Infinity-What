@@ -408,12 +408,65 @@ Done (19.240s)!
 - NeoForge 1.20.1 走 `legacyforge`，API 与 Forge 1.20.1 基本一致
 - 专用服默认关闭同样生效
 
+### 1.16.5 Forge（Modern LTS）
+
+已完成 Java 8 / 旧 API 适配：
+
+```text
+[√] ServerGovernance / AuditLog
+[√] 命令使用 1.16.5 官方方法名
+[√] 方块与 BlockEntity 接入
+[√] 构建
+[√] 专用服务端启动
+[√] /infwhat stats
+[√] /infwhat forceoff
+[√] 审计日志
+```
+
+构建：
+
+```text
+BUILD SUCCESSFUL
+build/libs/infwhat-1.16.5-forge-2.2.0.jar
+```
+
+专用服务端：
+
+```text
+Done (6.938s)!
+RCON running on 0.0.0.0:25595
+```
+
+命令实测：
+
+```text
+/infwhat stats
+=> governance=everyone forceOff=false dedicatedInfinite=false
+
+/infwhat forceoff
+=> [infwhat] forceOff=true
+
+/infwhat stats
+=> forceOff=true
+```
+
+审计：
+
+```text
+{"time":"...","actor":"Rcon","action":"forceoff","detail":"state=true"}
+```
+
+说明：
+
+- `setblock 0 100 0` 在测试世界未加载，`inspect` 没拿到方块实体；
+- 命令注册、配置和审计已验证，方块级 `inspect` 需要下一次在已加载区块补测。
+
 ### 尚未完成
 
 ```text
 [ ] 非 OP 玩家 GUI 拒绝的真实玩家测试
 [ ] 维度黑名单命中测试
-[ ] 1.16.5 Forge 适配
+[ ] 1.16.5 已加载区块的 inspect 测试
 [ ] 配方禁用
 [ ] 强保证的配置热重载
 ```
@@ -421,7 +474,8 @@ Done (19.240s)!
 当前结论：
 
 ```text
-1.20.1 Forge 与 1.20.1 NeoForge 的 MVP 代码路径
-均已构建并在专用服务端验证；
-剩余 1.16.5 回移和玩家级权限/维度测试。
+1.20.1 Forge、1.20.1 NeoForge、1.16.5 Forge
+三个 LTS 目标的 MVP 代码路径均已构建并在专用服务端验证；
+剩余玩家级权限、维度黑名单、1.16.5 已加载区块 inspect、
+配方禁用和强保证热重载。
 ```
