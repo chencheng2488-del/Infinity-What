@@ -1,0 +1,390 @@
+# Infinity What 2.3.0 Servers 实施文档
+
+> 对应研究：`docs/core/research/InfinityWhat-2.3.0-Servers-研究报告.md`
+>
+> 目标版本顺序：1.20.1 Forge → 1.20.1 NeoForge → 1.16.5 Forge
+>
+> 状态：实施中
+
+---
+
+## 1. 本阶段交付
+
+只做 MVP：
+
+```text
+[ ] governance.dedicatedServerInfinite
+[ ] governance.requireOp
+[ ] governance.dimensionBlacklist
+[ ] governance.dimensionWhitelist
+[ ] governance.auditEnabled
+[ ] /infwhat stats
+[ ] /infwhat inspect
+[ ] /infwhat forceoff
+[ ] 审计日志
+[ ] 服务端输出与 GUI 同时应用治理
+```
+
+不在本阶段：
+
+```text
+配方禁用
+配置强热重载
+每机器独立上限
+权限节点/第三方权限插件
+Loot Studio / Transport / Storage Controller
+```
+
+---
+
+## 2. 配置设计
+
+在 `config/InfinityWhatConfig.java` 增加 `governance` 段：
+
+```toml
+[governance]
+    requireOp = false
+    dedicatedServerInfinite = false
+    dimensionBlacklist = []
+    dimensionWhitelist = []
+    auditEnabled = true
+    forceOff = false
+```
+
+字段语义：
+
+| 字段 | 默认 | 语义 |
+|---|---|---|
+| `requireOp` | false | 为 true 时，非 OP 不能打开 GUI、切换、放置无限源 |
+| `dedicatedServerInfinite` | false | 专用服务器必须显式开启才允许无限产出 |
+| `dimensionBlacklist` | 空 | 命中的维度禁止输出 |
+| `dimensionWhitelist` | 空 | 非空时只允许列表内维度 |
+| `auditEnabled` | true | 写 `logs/infwhat-audit.log` |
+| `forceOff` | false | 内存态应急开关；命令修改，不写配置 |
+
+注意：
+
+- `forceOff` 不进 TOML 持久化，作为内存字段；配置项只用于启动默认值。
+- 维度使用 `ResourceLocation` 字符串，例如 `minecraft:overworld`。
+
+---
+
+## 3. 代码结构
+
+新增：
+
+```text
+com/bandybus/infwhat/governance/ServerGovernance.java
+com/bandybus/infwhat/governance/GovernanceDecision.java
+com/bandybus/infwhat/command/InfWhatCommand.java
+com/bandybus/infwhat/audit/AuditLog.java
+```
+
+修改：
+
+```text
+InfinityWhat.java
+config/InfinityWhatConfig.java
+block/InfItemGeneratorBlock.java
+block/InfFluidGeneratorBlock.java
+block/entity/InfItemGeneratorBlockEntity.java
+block/entity/InfFluidGeneratorBlockEntity.java
+```
+
+### ServerGovernance
+
+职责：
+
+```text
+canUse(Player)              权限门槛
+isDimensionAllowed(Level)   维度黑名单/白名单
+isInfiniteAllowed(Level)    总开关 + 专用服 + 维度 + forceOff
+forceOff()                  应急关闭
+resetForceOff()             恢复
+```
+
+### AuditLog
+
+职责：
+
+```text
+写入 logs/infwhat-audit.log
+JSON Lines
+异步/缓冲，失败不影响主流程
+```
+
+### InfWhatCommand
+
+```text
+/infwhat stats
+/infwhat inspect <pos>
+/infwhat forceoff
+```
+
+注册：
+
+```java
+MinecraftForge.EVENT_BUS.addListener(InfWhatCommand::register);
+```
+
+权限：
+
+```java
+source.hasPermission(2)
+```
+
+---
+
+## 4. 应用点
+
+### 4.1 GUI / 交互
+
+两个生成器方块 `use`：
+
+```text
+if (!ServerGovernance.canUse(player)) {
+    deny with message
+    return
+}
+if (!ServerGovernance.isDimensionAllowed(level)) {
+    deny
+    return
+}
+```
+
+### 4.2 输出 tick
+
+两个 BlockEntity 的 tick/输出前：
+
+```text
+if (!ServerGovernance.isInfiniteAllowed(level)) {
+    return / 不产出
+}
+```
+
+注意：
+
+- 不能只拦 GUI，否则管道仍能抽取。
+- forceOff 必须影响已加载机器，不需要重启。
+
+### 4.3 命令
+
+`stats`：
+
+```text
+读取 ServerLevel 中已加载的 BlockEntity
+统计 item/fluid 机器数量
+输出总速率、治理状态
+```
+
+`inspect <pos>`：
+
+```text
+读取目标 BlockEntity
+输出类型、维度、每面速率、是否被治理拦截
+```
+
+`forceoff`：
+
+```text
+切换 forceOff
+写审计
+广播/反馈
+```
+
+---
+
+## 5. 版本落地
+
+### 1.20.1 Forge（第一步）
+
+- 类名/事件以 Forge 1.20.1 为准
+- 构建：`core/Forge Ver/1.20.1`
+- 验收：构建 + 生产服务端启动 + 命令执行
+
+### 1.20.1 NeoForge（第二步）
+
+- 复用逻辑
+- 替换事件/配置 import
+- 构建：`core/NeoForge Ver/1.20.1`
+
+### 1.16.5 Forge（第三步）
+
+- 命令/配置 API 兼容性验证
+- 构建：`core/Forge Ver/1.16.5`
+- 只回移 MVP，不强行搬新 UI
+
+### 不做
+
+```text
+1.21.1 NeoForge 本阶段不做，等 1.20.1 稳定
+26.x 不做
+1.7.10 / 1.12.2 不复制现代实现
+Fabric 不纳入 2.3.0
+```
+
+---
+
+## 6. 测试计划
+
+### 构建
+
+```text
+./gradlew build
+```
+
+### 服务端
+
+```text
+专用服务器启动
+enableInfiniteSource=true, dedicatedServerInfinite=false
+→ 机器不产出
+
+dedicatedServerInfinite=true
+→ 机器产出
+
+dimensionBlacklist=[minecraft:overworld]
+→ 主世界不产出，其他维度正常
+
+requireOp=true
+→ 非 OP 不能打开 GUI
+→ OP 可以
+
+/infwhat stats
+/infwhat inspect <pos>
+/infwhat forceoff
+→ 输出立即停止
+```
+
+### 单机回归
+
+```text
+单机默认配置下行为不变
+已有存档机器速率/过滤不变
+```
+
+### 审计
+
+```text
+logs/infwhat-audit.log 存在
+记录操作者、维度、坐标、动作、结果
+```
+
+---
+
+## 7. 验收清单
+
+```text
+[ ] 1.20.1 Forge 构建通过
+[ ] 专用服务器默认关闭生效
+[ ] 显式开启后产出正常
+[ ] requireOp 生效
+[ ] 维度黑白名单生效（GUI + 管道）
+[ ] /infwhat stats 可用
+[ ] /infwhat inspect 可用
+[ ] /infwhat forceoff 可用
+[ ] 审计日志写入
+[ ] 单机行为不变
+[ ] 1.20.1 NeoForge 构建通过
+[ ] 1.16.5 Forge 构建通过
+```
+
+---
+
+## 8. 实施顺序
+
+```text
+Phase 1 配置 + ServerGovernance
+Phase 2 方块/BlockEntity 接入
+Phase 3 命令
+Phase 4 审计
+Phase 5 1.20.1 Forge 构建与服务端验收
+Phase 6 1.20.1 NeoForge 适配
+Phase 7 1.16.5 Forge 适配
+```
+
+每个 Phase 完成后立即构建，不把错误堆到最后。
+
+---
+
+## 9. 实施进展（2026-12-07）
+
+### 1.20.1 Forge
+
+已完成：
+
+```text
+[√] governance 配置段
+[√] ServerGovernance
+[√] 专用服默认关闭
+[√] OP 权限检查（方块交互）
+[√] 维度黑白名单检查
+[√] /infwhat stats
+[√] /infwhat inspect <pos>
+[√] /infwhat forceoff
+[√] 审计日志
+[√] build 通过
+```
+
+构建：
+
+```text
+./gradlew build
+BUILD SUCCESSFUL
+```
+
+专用服务端实测：
+
+```text
+/infwhat stats
+=> governance=everyone forceOff=false dedicatedInfinite=false
+   itemMachines=1 fluidMachines=0
+
+setblock 0 100 0 infwhat:inf_item_generator
+data merge block 0 100 0 {Item:{id:"minecraft:stone",Count:1b},InfiniteMode:1b}
+
+/infwhat inspect 0 100 0
+=> item infinite=false
+
+修改 dedicatedServerInfinite=true 并重启后：
+=> item infinite=true
+```
+
+命令实测：
+
+```text
+/infwhat forceoff
+=> [infwhat] forceOff=true
+
+/infwhat stats
+=> forceOff=true
+
+/infwhat forceoff
+=> [infwhat] forceOff=false
+```
+
+审计：
+
+```text
+logs/infwhat-audit.log
+{"time":"...","actor":"Rcon","action":"forceoff","detail":"state=true"}
+{"time":"...","actor":"Rcon","action":"forceoff","detail":"state=false"}
+```
+
+### 尚未完成
+
+```text
+[ ] 非 OP 玩家 GUI 拒绝的真实玩家测试
+[ ] 维度黑名单命中测试
+[ ] 1.20.1 NeoForge 适配
+[ ] 1.16.5 Forge 适配
+[ ] 配方禁用
+[ ] 强保证的配置热重载
+```
+
+当前结论：
+
+```text
+1.20.1 Forge 的 MVP 代码路径已构建并在专用服务端验证；
+需要继续做权限/维度的玩家级测试和 NeoForge/1.16.5 回移。
+```
