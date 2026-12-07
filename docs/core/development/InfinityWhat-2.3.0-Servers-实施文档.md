@@ -462,6 +462,15 @@ Done (19.240s)!
 - NeoForge 1.20.1 走 `legacyforge`，API 与 Forge 1.20.1 基本一致
 - 专用服默认关闭同样生效
 
+配方禁用（NeoForge）：
+
+```text
+disableRecipes = true
+
+Done (5.407s)!
+Infinity What: governance removed 3 recipes
+```
+
 ### 1.16.5 Forge（Modern LTS）
 
 已完成 Java 8 / 旧 API 适配：
@@ -526,16 +535,20 @@ data merge block 0 100 0 {Item:{id:"minecraft:stone",Count:1b},InfiniteMode:1b}
 
 - 1.16.5 命令注册、方块级 `inspect`、配置和审计均已验证。
 - `infinite=false` 是专用服默认关闭的预期结果。
+- 1.16.5 **不支持配方禁用**：运行时没有
+  `RecipeManager.replaceRecipes(Iterable)`，调用会 `NoSuchMethodError`。
+  已移除该监听，避免服务端崩溃；配置项 `disableRecipes` 在 1.16.5 上不生效。
 
 ### 尚未完成
 
 ```text
 [ ] 非 OP 玩家 GUI 拒绝的真实玩家测试
 [x] 配方禁用（1.20.1 Forge）
+[x] 配方禁用（1.20.1 NeoForge）
+[!] 1.16.5 配方禁用：运行时无 replaceRecipes，暂不支持，未崩溃
 [x] 维度黑名单命中测试
 [x] 1.16.5 已加载区块的 inspect 测试
 [ ] 真正生效的 /infwhat reload
-[ ] 配方禁用回移 NeoForge / 1.16.5
 ```
 
 当前结论：
@@ -551,9 +564,13 @@ data merge block 0 100 0 {Item:{id:"minecraft:stone",Count:1b},InfiniteMode:1b}
   审计
   1.16.5 方块级 inspect
   1.20.1 Forge 配方禁用
+  1.20.1 NeoForge 配方禁用
+
+已知限制：
+  1.16.5 没有运行时 replaceRecipes，配方禁用不支持
+  运行中修改 TOML 不自动生效，需要重启
 
 未完成：
   非 OP 玩家真实客户端测试
-  配方禁用回移 NeoForge / 1.16.5
-  运行时配置热重载
+  真正生效的 /infwhat reload
 ```
