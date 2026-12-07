@@ -355,6 +355,9 @@ LootStudioDataPacket    服务端把当前掉落 JSON 发回客户端
   非首池和复杂条目只读，避免改错池。
 - 之前测试给 `zombie` 写过单条 diamond 覆盖；查看它的原表要先
   `/infwhat loot reset minecraft:zombie`。
+- 已验证列表截图只显示生物（Allay/Axolotl/Bat/Bee）；
+  旧 dev 客户端连接问题记录为服务端 `enforce-secure-profile=true`，
+  改 false 后可进服；后续一次重连仍被踢，未稳定复现。
 
 已验证：
 
