@@ -289,3 +289,17 @@ text
 - docs/core/verification/2.3.1-json-editor-form-save-forge.png
 - docs/core/verification/2.3.1-json-editor-form-pig-forge.json
 - docs/core/verification/2.3.1-json-editor-form-save-forge.log
+
+
+## 15. 1.16.5 回移进度
+
+text
+[√] JsonTextBuffer / JsonTokenizer / JsonStructureNode 复制
+[√] 1.16 JsonTokenizer 改为 Java 8（去掉 record/switch expression）
+[√] LootStudioJsonEditorScreen（MatrixStack 版）编译
+[√] 详情页 JSON 按钮 + rawJson
+[√] SaveJsonPacket id 6（PacketBuffer）
+[√] LootStudioService.writeJsonOverride
+[ ] 1.16 真实客户端渲染测试
+[ ] 1.16 保存测试
+[ ] 1.16 FORM/结构树完整功能
