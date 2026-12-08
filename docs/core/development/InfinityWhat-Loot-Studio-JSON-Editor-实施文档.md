@@ -262,3 +262,17 @@ text
 [ ] 表单按钮改 weight -> 保存的端到端复测（当前只有代码与编译）
 [ ] 1.20.1 Forge 参考端同样的保存复测
 [ ] 1.16.5 回移
+
+
+## 13. 表单保存端到端证据（通过）
+
+text
+[√] 选中简单 item 条目
+[√] FORM 卡片显示 WEIGHT / MIN / MAX
+[√] testAdjust(weight, +6) 从 5 改到 11
+[√] SaveJsonPacket -> 服务端 -> pig.json weight=11
+
+证据：
+- docs/core/verification/2.3.1-json-editor-form-save.png
+- docs/core/verification/2.3.1-json-editor-form-pig.json
+- docs/core/verification/2.3.1-json-editor-form-save.log
