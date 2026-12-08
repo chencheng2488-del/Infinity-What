@@ -138,3 +138,14 @@ text
 [√] Forge/Neo/1.16 编译
 [ ] 卡片内直接编辑
 [ ] 真实客户端截图
+
+
+## FUNCTION / CONDITION 可编辑卡片
+
+text
+[√] set_count MIN/MAX -/+ 写回 JSON
+[√] random_chance CHANCE% 1% 步进写回 JSON
+[√] 三端编译
+[ ] 真实客户端截图
+[ ] chance 非 1% 步进/自定义
+[ ] levels 编辑
