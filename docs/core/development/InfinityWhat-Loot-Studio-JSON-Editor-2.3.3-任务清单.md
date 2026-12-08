@@ -114,3 +114,15 @@ text
 [ ] 真实客户端截图
 [ ] 自定义 child 数量/内容
 [ ] 拖拽/插槽
+
+
+## ADD COMPLEX 参数化
+
+text
+[√] 子节点数量 1..4
+[√] 子节点类型 item/table
+[√] 目标 pool 0..3（不足自动创建空 pool）
+[√] ALT/GROUP/SEQ/TABLE/EMPTY
+[√] Forge/Neo/1.16 编译
+[ ] 真实客户端截图
+[ ] 自定义每个 child 的字段
