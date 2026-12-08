@@ -56,6 +56,13 @@ public final class ModNetworking {
         CHANNEL.registerMessage(5, LootStudioDataPacket.class,
                 LootStudioDataPacket::encode, LootStudioDataPacket::decode,
                 LootStudioDataPacket::handle);
+        CHANNEL.registerMessage(6, LootStudioSaveJsonPacket.class,
+                LootStudioSaveJsonPacket::encode, LootStudioSaveJsonPacket::decode,
+                LootStudioSaveJsonPacket::handle);
+    }
+
+    public static void sendLootStudioSaveJson(String entity, String json) {
+        CHANNEL.sendToServer(new LootStudioSaveJsonPacket(entity, json));
     }
 
     public static void sendOutputRate(int containerId, boolean fluidGenerator, long amount) {
@@ -471,6 +478,41 @@ public final class ModNetworking {
                 player.displayClientMessage(Component.literal(
                         "[infwhat] loot read error: " + error.getMessage()), false);
             }
+        }
+    }
+
+    private record LootStudioSaveJsonPacket(String entity, String json) {
+        private static void encode(LootStudioSaveJsonPacket packet, FriendlyByteBuf buffer) {
+            buffer.writeUtf(packet.entity, 128);
+            buffer.writeUtf(packet.json, 1_048_576);
+        }
+
+        private static LootStudioSaveJsonPacket decode(FriendlyByteBuf buffer) {
+            return new LootStudioSaveJsonPacket(buffer.readUtf(128), buffer.readUtf(1_048_576));
+        }
+
+        private static void handle(LootStudioSaveJsonPacket packet, Supplier<NetworkEvent.Context> supplier) {
+            NetworkEvent.Context context = supplier.get();
+            context.enqueueWork(() -> {
+                ServerPlayer player = context.getSender();
+                if (player == null) return;
+                try {
+                    EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(
+                            ResourceLocation.parse(packet.entity));
+                    ResourceLocation table = LootStudioService.defaultLootTable(type);
+                    if (table == null) {
+                        player.displayClientMessage(Component.literal(
+                                "[infwhat] entity has no loot table"), false);
+                        return;
+                    }
+                    LootStudioService.writeJsonOverride(player.getServer(), table, packet.json);
+                    player.displayClientMessage(Component.literal("[infwhat] loot JSON saved"), true);
+                } catch (Exception error) {
+                    player.displayClientMessage(Component.literal(
+                            "[infwhat] JSON save failed: " + error.getMessage()), false);
+                }
+            });
+            context.setPacketHandled(true);
         }
     }
 
