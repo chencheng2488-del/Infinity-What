@@ -344,3 +344,22 @@ text
 - docs/core/verification/2.3.1-json-editor-116-save.png
 - docs/core/verification/2.3.1-json-editor-116-save-pig.json
 - docs/core/verification/2.3.1-json-editor-116-save.log
+
+
+## 19. 2.3.2 发布
+
+text
+[√] v2.3.2-1.20.1-Forge
+[√] v2.3.2-1.20.1-NeoForge
+[√] v2.3.2-1.16.5-Forge
+[√] clean build，jar 内无 AutoTest
+
+发布范围：JSON 编辑器、结构树、简单 item FORM、服务端保存。
+
+仍未完成：
+[ ] 复杂 entry/condition/function 的模块化卡片
+[ ] Scratch 式插槽/拖拽
+[ ] 精确 JSON 错误 offset
+[ ] 1.16 结构树跳转细节
+
+Release: https://github.com/chencheng2488-del/Infinity-What/releases
