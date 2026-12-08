@@ -172,3 +172,16 @@ text
 [√] JsonBufferSelfTest：JSON_BUFFER_TESTS_PASS
 [ ] 实机键盘验证
 [ ] 1.16 选区高亮
+
+
+## 快捷键与点击插槽（三端编译）
+
+text
+[√] Ctrl+C/X/V/A/Z/Y、Ctrl+Shift+Z
+[√] Shift 方向键/Home/End 选区
+[√] Enter 自动缩进、{/[ 额外缩进
+[√] 撤销栈 100 步
+[√] Buffer 自测 JSON_BUFFER_TESTS_PASS
+[√] NODE CARD 内 + ITEM/+ TABLE 子节点插入并自动选中
+[√] Forge/Neo/1.16 编译
+[ ] 实机键盘/插槽截图
