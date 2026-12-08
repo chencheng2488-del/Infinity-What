@@ -363,3 +363,15 @@ text
 [ ] 1.16 结构树跳转细节
 
 Release: https://github.com/chencheng2488-del/Infinity-What/releases
+
+
+## 20. 错误定位（已实现，未发布）
+
+text
+[√] Gson 异常 message 提取 line/column
+[√] 错误行红色背景
+[√] 状态栏显示 Lx:Cy
+[√] Forge / Neo / 1.16 编译通过
+[ ] 真实客户端错误 JSON 截图
+
+这些改动未进入 2.3.2 release，需 2.3.3。
