@@ -126,3 +126,15 @@ text
 [√] Forge/Neo/1.16 编译
 [ ] 真实客户端截图
 [ ] 自定义每个 child 的字段
+
+
+## FUNCTION / CONDITION 卡片（只读）
+
+text
+[√] 结构树选中 function/condition 显示独立卡片
+[√] function 名称 + set_count min/max + levels
+[√] condition 名称 + chance
+[√] 不再误显示父 item 卡片
+[√] Forge/Neo/1.16 编译
+[ ] 卡片内直接编辑
+[ ] 真实客户端截图
