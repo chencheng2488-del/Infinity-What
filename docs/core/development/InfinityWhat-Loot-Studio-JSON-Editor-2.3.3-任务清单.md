@@ -149,3 +149,12 @@ text
 [ ] 真实客户端截图
 [ ] chance 非 1% 步进/自定义
 [ ] levels 编辑
+
+
+## 测试实例/Demo 根因
+
+text
+版本 JSON 含 feature rule：is_demo_user=true -> --demo。
+自定义 launcher 未解析 feature rules，把所有 value 都传入，故一直进 Demo。
+修复：launcher 去除 --demo，使用实际实例 versions/1.20.1-Forge_47.4.29 + 新的世界。
+入口：详情页 JSON / Complex 按钮（Complex 直接打开 FORM 的 ADD COMPLEX）。
