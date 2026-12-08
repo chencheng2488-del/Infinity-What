@@ -158,3 +158,17 @@ text
 自定义 launcher 未解析 feature rules，把所有 value 都传入，故一直进 Demo。
 修复：launcher 去除 --demo，使用实际实例 versions/1.20.1-Forge_47.4.29 + 新的世界。
 入口：详情页 JSON / Complex 按钮（Complex 直接打开 FORM 的 ADD COMPLEX）。
+
+
+## 编辑器快捷键/选区/撤销
+
+text
+[√] Ctrl+C / Ctrl+X / Ctrl+V / Ctrl+A
+[√] Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y
+[√] Shift+方向键/Home/End 选区
+[√] Enter 自动继承缩进，{ 或 [ 后额外缩进
+[√] 撤销栈 100 步
+[√] 三端编译
+[√] JsonBufferSelfTest：JSON_BUFFER_TESTS_PASS
+[ ] 实机键盘验证
+[ ] 1.16 选区高亮
