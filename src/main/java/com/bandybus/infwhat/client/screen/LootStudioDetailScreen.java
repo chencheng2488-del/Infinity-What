@@ -1,0 +1,176 @@
+package com.bandybus.infwhat.client.screen;
+
+import com.bandybus.infwhat.loot.LootStudioService;
+import com.mojang.blaze3d.matrix.MatrixStack;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.AbstractGui;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.inventory.InventoryScreen;
+import net.minecraft.client.gui.widget.button.Button;
+import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.text.StringTextComponent;
+
+public class LootStudioDetailScreen extends Screen {
+    private final EntityType<?> type;
+    private final ResourceLocation table;
+    private final LivingEntity preview;
+    private final java.util.List<String> drops = new java.util.ArrayList<>();
+    private TextFieldWidget itemField;
+    private TextFieldWidget weightField;
+    private TextFieldWidget minField;
+    private TextFieldWidget maxField;
+    private String status = "Loading...";
+    private int selected;
+    private int panelW;
+    private int panelH;
+    private int panelLeft;
+    private int panelTop;
+
+    public LootStudioDetailScreen(EntityType<?> type, ResourceLocation table) {
+        super(new StringTextComponent("Loot Studio · Drops"));
+        this.type = type;
+        this.table = table;
+        Entity entity = type.create(Minecraft.getInstance().level);
+        this.preview = entity instanceof LivingEntity ? (LivingEntity) entity : null;
+    }
+
+    @Override
+    protected void init() {
+        panelW = Math.min(260, width - 8);
+        panelH = Math.min(190, height - 8);
+        panelLeft = (width - panelW) / 2;
+        panelTop = (height - panelH) / 2;
+        int left = panelLeft;
+        int top = panelTop;
+        int fieldY = top + panelH - 48;
+        int buttonY = top + panelH - 26;
+        itemField = new TextFieldWidget(font, left + 4, fieldY, 76, 18,
+                new StringTextComponent("item"));
+        itemField.setValue("minecraft:diamond");
+        addButton(itemField);
+        weightField = new TextFieldWidget(font, left + 84, fieldY, 26, 18, new StringTextComponent("weight"));
+        weightField.setValue("1");
+        addButton(weightField);
+        minField = new TextFieldWidget(font, left + 112, fieldY, 26, 18, new StringTextComponent("min"));
+        minField.setValue("1");
+        addButton(minField);
+        maxField = new TextFieldWidget(font, left + 140, fieldY, 26, 18, new StringTextComponent("max"));
+        maxField.setValue("1");
+        addButton(maxField);
+        addButton(new Button(left + panelW - 82, fieldY, 78, 20, new StringTextComponent("Add"),
+                button -> addDrop()));
+        addButton(new Button(left + 4, buttonY, 56, 20, new StringTextComponent("Save"),
+                button -> saveDrop()));
+        addButton(new Button(left + 62, buttonY, 60, 20, new StringTextComponent("Delete"),
+                button -> deleteDrop()));
+        addButton(new Button(left + panelW - 86, buttonY, 60, 20, new StringTextComponent("Back"),
+                button -> Minecraft.getInstance().setScreen(new LootStudioScreen())));
+    }
+
+    public void acceptData(String table, String json) {
+        if (!this.table.toString().equals(table)) return;
+        drops.clear();
+        try {
+            com.google.gson.JsonObject root = new com.google.gson.JsonParser().parse(json).getAsJsonObject();
+            com.google.gson.JsonArray pools = root.has("pools") && root.get("pools").isJsonArray()
+                    ? root.getAsJsonArray("pools") : new com.google.gson.JsonArray();
+            for (int p = 0; p < pools.size(); p++) {
+                com.google.gson.JsonObject pool = pools.get(p).getAsJsonObject();
+                com.google.gson.JsonArray entries = pool.has("entries") && pool.get("entries").isJsonArray()
+                        ? pool.getAsJsonArray("entries") : new com.google.gson.JsonArray();
+                for (int i = 0; i < entries.size(); i++) {
+                    com.google.gson.JsonElement element = entries.get(i);
+                    String label = "complex";
+                    if (element.isJsonObject()) {
+                        com.google.gson.JsonObject entry = element.getAsJsonObject();
+                        if (entry.has("type") && "minecraft:item".equals(entry.get("type").getAsString())
+                                && entry.has("name")) {
+                            label = entry.get("name").getAsString();
+                        }
+                    }
+                    drops.add("p" + p + " " + label);
+                }
+            }
+            status = drops.isEmpty() ? "No drops." : drops.size() + " drop(s)";
+        } catch (RuntimeException error) {
+            status = "Invalid loot table";
+        }
+    }
+
+    public void testAdd() {
+        addDrop();
+    }
+
+    public void testSave() {
+        saveDrop();
+    }
+
+    public void testDelete() {
+        deleteDrop();
+    }
+
+    private String entityId() {
+        return type.getRegistryName() == null ? "minecraft:pig" : type.getRegistryName().toString();
+    }
+
+    private void addDrop() {
+        com.bandybus.infwhat.network.ModNetworking.sendLootStudioAction("add", entityId(),
+                itemField.getValue(), "", 0, 1, 1, 1);
+        status = "Adding...";
+    }
+
+    private void saveDrop() {
+        com.bandybus.infwhat.network.ModNetworking.sendLootStudioAction("update", entityId(),
+                itemField.getValue(), "", Math.max(0, selected), 1, 1, 1);
+        status = "Saving...";
+    }
+
+    private void deleteDrop() {
+        com.bandybus.infwhat.network.ModNetworking.sendLootStudioAction("delete", entityId(),
+                "", "", Math.max(0, selected), 1, 1, 1);
+        status = "Deleting...";
+    }
+
+    private String clip(String text, int maxWidth) {
+        if (font.width(text) <= maxWidth) {
+            return text;
+        }
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < text.length(); i++) {
+            if (font.width(out.toString() + text.charAt(i)) > maxWidth - font.width("...")) {
+                break;
+            }
+            out.append(text.charAt(i));
+        }
+        return out.append("...").toString();
+    }
+
+    @Override
+    public void render(MatrixStack matrixStack, int mouseX, int mouseY, float partialTick) {
+        renderBackground(matrixStack, (int) partialTick);
+        int left = panelLeft;
+        int top = panelTop;
+        AbstractGui.fill(matrixStack, left, top, left + panelW, top + panelH, 0xE012171A);
+        font.draw(matrixStack, "Loot Studio · Drops", left + 8, top + 8, 0xFF7FD08A);
+        font.draw(matrixStack, type.getDescription().getString(), left + 8, top + 24, 0xFFF0F5F7);
+        font.draw(matrixStack, table.toString(), left + 8, top + 35, 0xFF7A8A92);
+        if (preview != null) {
+            InventoryScreen.renderEntityInInventory(left + 45, top + 105, 24,
+                    (float) (left + 45) - mouseX, (float) (top + 105) - mouseY, preview);
+        }
+        font.draw(matrixStack, status, left + 8, top + panelH - 66, 0xFF7A8A92);
+        for (int i = 0; i < Math.min(drops.size(), 3); i++) {
+            font.draw(matrixStack, clip(drops.get(i), 158), left + 88, top + 54 + i * 12, 0xFFF0F5F7);
+        }
+        super.render(matrixStack, mouseX, mouseY, partialTick);
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+}

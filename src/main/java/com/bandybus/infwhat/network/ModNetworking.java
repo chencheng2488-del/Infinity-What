@@ -1,6 +1,7 @@
 package com.bandybus.infwhat.network;
 
 import com.bandybus.infwhat.InfinityWhat;
+import com.bandybus.infwhat.loot.LootStudioService;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.block.entity.InfFluidGeneratorBlockEntity;
 import com.bandybus.infwhat.block.entity.InfItemGeneratorBlockEntity;
@@ -8,7 +9,11 @@ import com.bandybus.infwhat.client.network.ClientRateResultHandler;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.menu.InfFluidGeneratorMenu;
 import com.bandybus.infwhat.menu.InfItemGeneratorMenu;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraft.util.text.StringTextComponent;
+import net.minecraft.util.Util;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraft.inventory.container.Container;
 import net.minecraft.network.PacketBuffer;
 import net.minecraft.util.Direction;
@@ -44,6 +49,134 @@ public final class ModNetworking {
         CHANNEL.registerMessage(3, SetBatchPacket.class,
                 SetBatchPacket::encode, SetBatchPacket::decode,
                 SetBatchPacket::handle);
+        CHANNEL.registerMessage(4, LootStudioActionPacket.class,
+                LootStudioActionPacket::encode, LootStudioActionPacket::decode,
+                LootStudioActionPacket::handle);
+        CHANNEL.registerMessage(5, LootStudioDataPacket.class,
+                LootStudioDataPacket::encode, LootStudioDataPacket::decode,
+                LootStudioDataPacket::handle);
+    }
+
+    public static void sendLootStudioAction(String action, String entity, String item, String name,
+                                            int index, int weight, int min, int max) {
+        CHANNEL.sendToServer(new LootStudioActionPacket(action, entity, item, name, index, weight, min, max));
+    }
+
+    private static void sendLootStudioData(ServerPlayerEntity player, String table, String json) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new LootStudioDataPacket(table, json));
+    }
+
+    private static final class LootStudioActionPacket {
+        private final String action;
+        private final String entity;
+        private final String item;
+        private final String name;
+        private final int index;
+        private final int weight;
+        private final int min;
+        private final int max;
+
+        private LootStudioActionPacket(String action, String entity, String item, String name,
+                                       int index, int weight, int min, int max) {
+            this.action = action; this.entity = entity; this.item = item; this.name = name;
+            this.index = index; this.weight = weight; this.min = min; this.max = max;
+        }
+
+        private static void encode(LootStudioActionPacket packet, PacketBuffer buffer) {
+            buffer.writeUtf(packet.action); buffer.writeUtf(packet.entity);
+            buffer.writeUtf(packet.item); buffer.writeUtf(packet.name);
+            buffer.writeInt(packet.index); buffer.writeInt(packet.weight);
+            buffer.writeInt(packet.min); buffer.writeInt(packet.max);
+        }
+
+        private static LootStudioActionPacket decode(PacketBuffer buffer) {
+            return new LootStudioActionPacket(buffer.readUtf(64), buffer.readUtf(128),
+                    buffer.readUtf(128), buffer.readUtf(128), buffer.readInt(),
+                    buffer.readInt(), buffer.readInt(), buffer.readInt());
+        }
+
+        private static void handle(LootStudioActionPacket packet, Supplier<NetworkEvent.Context> supplier) {
+            NetworkEvent.Context context = supplier.get();
+            context.enqueueWork(() -> {
+                ServerPlayerEntity player = context.getSender();
+                if (player == null) return;
+                EntityType<?> type = ForgeRegistries.ENTITIES.getValue(new ResourceLocation(packet.entity));
+                if (type == null) {
+                    player.sendMessage(new StringTextComponent("[infwhat] loot error: unknown entity"), Util.NIL_UUID);
+                    return;
+                }
+                ResourceLocation tableId = LootStudioService.defaultLootTable(type);
+                if (tableId == null) return;
+                try {
+                    handleLootAction(player, tableId.toString(), packet);
+                } catch (Exception error) {
+                    String msg = error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage();
+                    player.sendMessage(new StringTextComponent("[infwhat] loot error: " + msg), Util.NIL_UUID);
+                }
+            });
+            context.setPacketHandled(true);
+        }
+    }
+
+    private static void handleLootAction(ServerPlayerEntity player, String table,
+                                         LootStudioActionPacket packet) throws Exception {
+        ResourceLocation tableId = new ResourceLocation(table);
+        switch (packet.action) {
+            case "read":
+                sendLootStudioData(player, table, LootStudioService.readTableJson(player.getServer(), tableId));
+                break;
+            case "add":
+                LootStudioService.addSimpleEntry(player.getServer(), tableId,
+                        new ResourceLocation(packet.item), packet.weight, packet.min, packet.max);
+                sendLootStudioData(player, table, LootStudioService.readTableJson(player.getServer(), tableId));
+                break;
+            case "update":
+                LootStudioService.updateSimpleEntry(player.getServer(), tableId, packet.index,
+                        new ResourceLocation(packet.item), packet.weight, packet.min, packet.max);
+                sendLootStudioData(player, table, LootStudioService.readTableJson(player.getServer(), tableId));
+                break;
+            case "delete":
+                LootStudioService.removeEntry(player.getServer(), tableId, packet.index);
+                sendLootStudioData(player, table, LootStudioService.readTableJson(player.getServer(), tableId));
+                break;
+            case "clear":
+                LootStudioService.clear(player.getServer(), tableId);
+                sendLootStudioData(player, table, LootStudioService.readTableJson(player.getServer(), tableId));
+                break;
+            case "reset":
+                LootStudioService.reset(player.getServer(), tableId);
+                sendLootStudioData(player, table, LootStudioService.readTableJson(player.getServer(), tableId));
+                break;
+            case "reload":
+                LootStudioService.reload(player.getServer());
+                break;
+            default:
+                throw new IllegalArgumentException("unknown action: " + packet.action);
+        }
+    }
+
+    private static final class LootStudioDataPacket {
+        private final String table;
+        private final String json;
+
+        private LootStudioDataPacket(String table, String json) {
+            this.table = table; this.json = json;
+        }
+
+        private static void encode(LootStudioDataPacket packet, PacketBuffer buffer) {
+            buffer.writeUtf(packet.table, 128); buffer.writeUtf(packet.json, 1048576);
+        }
+
+        private static LootStudioDataPacket decode(PacketBuffer buffer) {
+            return new LootStudioDataPacket(buffer.readUtf(128), buffer.readUtf(1048576));
+        }
+
+        private static void handle(LootStudioDataPacket packet, Supplier<NetworkEvent.Context> supplier) {
+            NetworkEvent.Context context = supplier.get();
+            context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                    () -> () -> com.bandybus.infwhat.client.LootStudioClient.handleData(packet.table, packet.json)));
+            context.setPacketHandled(true);
+        }
     }
 
     public static void sendOutputRate(int containerId, boolean fluidGenerator, long amount) {

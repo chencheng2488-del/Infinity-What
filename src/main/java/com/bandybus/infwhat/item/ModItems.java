@@ -19,6 +19,10 @@ public class ModItems {
                     // 1.16.5 attaches items to a creative tab through the item properties.
                     .tab(ModCreativeTabs.INFINITY_WHAT)));
 
+    public static final RegistryObject<Item> LOOT_STUDIO = ITEMS.register(
+            "loot_studio",
+            () -> new LootStudioItem(new Item.Properties().stacksTo(1).tab(ModCreativeTabs.INFINITY_WHAT)));
+
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);
     }

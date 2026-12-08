@@ -30,7 +30,8 @@ public final class InfWhatCommand {
                         .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                 .executes(InfWhatCommand::inspect)))
                 .then(Commands.literal("forceoff").executes(InfWhatCommand::forceOff))
-                .then(Commands.literal("reload").executes(InfWhatCommand::reload)));
+                .then(Commands.literal("reload").executes(InfWhatCommand::reload))
+                .then(com.bandybus.infwhat.loot.LootStudioCommand.build()));
     }
 
     private static int stats(CommandContext<CommandSource> context) {
