@@ -276,3 +276,16 @@ text
 - docs/core/verification/2.3.1-json-editor-form-save.png
 - docs/core/verification/2.3.1-json-editor-form-pig.json
 - docs/core/verification/2.3.1-json-editor-form-save.log
+
+
+## 14. Forge 参考端表单保存证据（通过）
+
+text
+[√] 真实 Forge 1.20.1 客户端连接 Forge dedicated server
+[√] 编辑器 FORM 卡片 weight 5 -> 11
+[√] SaveJsonPacket -> pig.json weight=11
+
+证据：
+- docs/core/verification/2.3.1-json-editor-form-save-forge.png
+- docs/core/verification/2.3.1-json-editor-form-pig-forge.json
+- docs/core/verification/2.3.1-json-editor-form-save-forge.log
