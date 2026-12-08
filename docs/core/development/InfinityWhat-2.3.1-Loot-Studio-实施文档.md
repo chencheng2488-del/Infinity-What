@@ -558,3 +558,18 @@ text
 [ ] 自动输入进入多人/服务器（mouse_event/SendKeys 未生效）
 [ ] GUI 验收
 
+
+
+## 18. 1.16 GUI 自动测试与文本溢出修复
+
+text
+[√] 无鼠标键盘自动连接（客户端测试属性）
+[√] 自动打开 Pig 详情
+[√] 掉落行只显示短名：p0 minecraft:diamond
+[√] 复杂条目显示 p0 complex
+[√] 宽度裁剪，不再冲出面板
+[√] Auto Add 写入 pig datapack
+[ ] Auto Save/Delete 未稳定观察到
+[ ] 1.16 Release 未发
+
+截图：docs/core/verification/2.3.1-loot-1.16-compact.png
