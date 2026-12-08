@@ -243,3 +243,22 @@ text
 [ ] 保存包端到端测试
 
 截图：docs/core/verification/2.3.1-json-editor-stage1.png
+
+
+## 12. NeoForge 保存端到端证据（通过）
+
+text
+[√] Neo 客户端连接 dedicated server
+[√] 编辑器 testSetJson -> SaveJsonPacket id 6
+[√] 服务端二次解析 + writeOverride
+[√] run/world/datapacks/infwhat_loot_studio/.../pig.json
+[√] 文件 weight=7 与编辑器输入一致
+
+证据：
+- docs/core/verification/2.3.1-json-editor-save.log
+- docs/core/verification/2.3.1-json-editor-save-pig.json
+
+未完成：
+[ ] 表单按钮改 weight -> 保存的端到端复测（当前只有代码与编译）
+[ ] 1.20.1 Forge 参考端同样的保存复测
+[ ] 1.16.5 回移
