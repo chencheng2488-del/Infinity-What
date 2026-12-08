@@ -546,3 +546,15 @@ text
 Java frames: JEmalloc.<clinit> -> JNI.invokePP
 这不是 Java 模组异常；在未完成真实客户端验收前不发布 1.16.5。
 
+
+
+## 17. 1.16.5 客户端启动修复记录
+
+text
+[√] 去掉 --demo，多人按钮出现
+[√] 去掉 log4j 2.8.1，改用 2.15.0
+[√] 去掉 LWJGL 3.2.1，只保留 3.2.2
+[√] 客户端可启动到标题
+[ ] 自动输入进入多人/服务器（mouse_event/SendKeys 未生效）
+[ ] GUI 验收
+
