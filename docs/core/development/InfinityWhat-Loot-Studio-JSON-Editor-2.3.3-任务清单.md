@@ -76,3 +76,15 @@ text
 [ ] Neo/1.16 UI 接入 FIX
 
 测试源：local/JsonRepairSelfTest.java
+
+
+## 阶段 B 进度（三端编译）
+
+text
+[√] JsonRepair 单测通过
+[√] Forge FIX 按钮
+[√] Neo FIX 按钮（编辑器同步）
+[√] 1.16 FIX 按钮
+[√] 三端编译
+[ ] FIX 真实客户端截图
+[ ] 2.3.3 发布
