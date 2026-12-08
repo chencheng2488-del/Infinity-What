@@ -63,3 +63,16 @@
 - 自动修复静默写坏 JSON
 - 未回移就发布三端
 ```
+
+
+## 进度记录
+
+text
+[√] JsonRepair 纯逻辑（括号/引号/尾逗号/缺失闭合）
+[√] 可执行测试 JSON_REPAIR_TESTS_PASS
+[√] Forge 编辑器 FIX 按钮（显式应用，不自动改）
+[√] Forge/Neo/1.16 编译
+[ ] 真实客户端 FIX 截图
+[ ] Neo/1.16 UI 接入 FIX
+
+测试源：local/JsonRepairSelfTest.java
