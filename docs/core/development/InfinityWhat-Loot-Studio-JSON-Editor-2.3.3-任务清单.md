@@ -100,3 +100,17 @@ text
 [ ] 真实客户端截图
 [ ] 子节点增删改
 [ ] conditions/functions 卡片
+
+
+## 阶段 C 新增：ADD COMPLEX 模板
+
+text
+[√] FORM 内 ALT / GROUP / SEQ / TABLE / EMPTY 模板
+[√] 插入到 pools[0].entries
+[√] alternatives/group/sequence 自动带 item child
+[√] loot_table 带默认引用
+[√] 不自动保存，玩家编辑后 Save
+[√] Forge/Neo/1.16 编译
+[ ] 真实客户端截图
+[ ] 自定义 child 数量/内容
+[ ] 拖拽/插槽
