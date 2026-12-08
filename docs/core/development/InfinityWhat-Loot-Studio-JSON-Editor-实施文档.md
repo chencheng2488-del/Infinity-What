@@ -328,3 +328,19 @@ text
 [ ] 1.16 保存端到端（测试服未成功进服/落盘）
 
 截图：docs/core/verification/2.3.1-json-editor-116-form.png
+
+
+## 18. 1.16.5 保存端到端（通过）
+
+text
+[√] 1.16 客户端显式 ConnectingScreen 进服
+[√] FORM weight 5 -> 11
+[√] SaveJsonPacket -> 服务端
+[√] pig.json weight=11
+
+根因修复：客户端 screen 为空时测试不再提前 return；详情页 level==null 不创建预览实体。
+
+证据：
+- docs/core/verification/2.3.1-json-editor-116-save.png
+- docs/core/verification/2.3.1-json-editor-116-save-pig.json
+- docs/core/verification/2.3.1-json-editor-116-save.log
