@@ -1,0 +1,65 @@
+# Loot Studio JSON 编辑器 2.3.3+ 任务清单
+
+```text
+目标轮数：1000
+基线：2.3.2 已发布（编辑器 + 结构树 + 简单 item FORM + 三端保存）
+原则：不面向结果编程；先实现、再测试、再回移、最后发布
+```
+
+## 阶段 A：精确错误定位（2.3.3）
+
+```text
+[ ] Gson 异常 -> 精确 line/column
+[ ] 错误行红色背景 + 状态栏 Lx:Cy
+[ ] 真实客户端错误 JSON 截图
+[ ] 1.20.1 Forge 验收
+```
+
+## 阶段 B：语法纠错
+
+```text
+[ ] 检测：括号不配对 / 引号未闭合 / 尾逗号 / 缺逗号 / 根不是对象
+[ ] 修复建议：文本差异预览，不自动应用
+[ ] 显式“应用修复”后才改 buffer
+[ ] 修复后重新解析；仍失败则保留原文本
+[ ] 单元测试覆盖常见坏 JSON
+```
+
+## 阶段 C：复杂节点卡片
+
+```text
+[ ] alternatives / group / sequence 卡片（children）
+[ ] loot_table 引用卡片
+[ ] random_chance / entity_properties condition 卡片
+[ ] set_count / enchant_randomly / set_nbt function 卡片
+[ ] 卡片与 JSON 双向同步
+```
+
+## 阶段 D：Scratch 式编辑
+
+```text
+[ ] 左侧块调色板
+[ ] 插槽：children / functions / conditions
+[ ] 点击插入 + 卡片嵌套
+[ ] 拖拽吸附（后置，不阻塞前一阶段）
+```
+
+## 阶段 E：回移与发布
+
+```text
+[ ] 1.20.1 NeoForge
+[ ] 1.16.5 Forge
+[ ] 三端真实客户端验收
+[ ] 清理 AutoTest / 调试日志
+[ ] 分支、版本、标签、GitHub Release
+```
+
+## 验收红线
+
+```text
+禁止：
+- 只编译就标通过
+- 用旧截图冒充新功能
+- 自动修复静默写坏 JSON
+- 未回移就发布三端
+```
