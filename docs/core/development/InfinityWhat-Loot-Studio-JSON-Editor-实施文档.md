@@ -317,3 +317,14 @@ text
 [ ] 1.16 保存端到端
 
 截图：docs/core/verification/2.3.1-json-editor-116-render.png
+
+
+## 17. 1.16.5 FORM 渲染（通过）
+
+text
+[√] 1.16 FORM 卡片显示 WEIGHT/MIN/MAX
+[√] 1.16 testAdjust(weight,+6) -> 11
+[√] 非 JSON 视图只画主区，消除双树重叠
+[ ] 1.16 保存端到端（测试服未成功进服/落盘）
+
+截图：docs/core/verification/2.3.1-json-editor-116-form.png
