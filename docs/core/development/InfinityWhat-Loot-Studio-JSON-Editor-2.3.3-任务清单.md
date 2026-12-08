@@ -185,3 +185,15 @@ text
 [√] NODE CARD 内 + ITEM/+ TABLE 子节点插入并自动选中
 [√] Forge/Neo/1.16 编译
 [ ] 实机键盘/插槽截图
+
+
+## 语义检测（非语法错误）
+
+text
+[√] root 不是对象
+[√] 缺 pools
+[√] item 条目缺 name
+[√] 疑似缺逗号（} {）
+[√] 仅提示，不猜值自动修复
+[√] 测试 JSON_REPAIR_TESTS_PASS
+[√] 三端编译
