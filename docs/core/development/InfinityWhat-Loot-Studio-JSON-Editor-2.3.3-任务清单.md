@@ -88,3 +88,15 @@ text
 [√] 三端编译
 [ ] FIX 真实客户端截图
 [ ] 2.3.3 发布
+
+
+## 阶段 C 只读复杂卡片（编译）
+
+text
+[√] alternatives/group/sequence NODE CARD
+[√] children 数量 + 前 4 个子条目摘要
+[√] loot_table name 显示
+[√] Forge/Neo/1.16 编译
+[ ] 真实客户端截图
+[ ] 子节点增删改
+[ ] conditions/functions 卡片
