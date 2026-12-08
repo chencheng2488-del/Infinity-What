@@ -573,3 +573,14 @@ text
 [ ] 1.16 Release 未发
 
 截图：docs/core/verification/2.3.1-loot-1.16-compact.png
+
+
+## 19. 1.16.5 完成与发布
+
+text
+[√] GUI Bat 自动测试：Add -> Update -> Delete，最终 entries []
+[√] 1.16.5 分支 b4a07c6
+[√] v2.3.1-1.16.5-Forge
+[√] GitHub Release + jar
+
+注意：1.16.5 的 CRUD 用游戏内自动测试驱动调用 GUI 方法完成；Forge 1.20.1 参考端没有重复同一套自动驱动，但使用同一份 GUI/服务代码。
