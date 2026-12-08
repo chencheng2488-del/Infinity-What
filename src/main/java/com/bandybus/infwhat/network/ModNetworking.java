@@ -55,6 +55,13 @@ public final class ModNetworking {
         CHANNEL.registerMessage(5, LootStudioDataPacket.class,
                 LootStudioDataPacket::encode, LootStudioDataPacket::decode,
                 LootStudioDataPacket::handle);
+        CHANNEL.registerMessage(6, LootStudioSaveJsonPacket.class,
+                LootStudioSaveJsonPacket::encode, LootStudioSaveJsonPacket::decode,
+                LootStudioSaveJsonPacket::handle);
+    }
+
+    public static void sendLootStudioSaveJson(String entity, String json) {
+        CHANNEL.sendToServer(new LootStudioSaveJsonPacket(entity, json));
     }
 
     public static void sendLootStudioAction(String action, String entity, String item, String name,
@@ -152,6 +159,52 @@ public final class ModNetworking {
                 break;
             default:
                 throw new IllegalArgumentException("unknown action: " + packet.action);
+        }
+    }
+
+    private static final class LootStudioSaveJsonPacket {
+        private final String entity;
+        private final String json;
+
+        private LootStudioSaveJsonPacket(String entity, String json) {
+            this.entity = entity;
+            this.json = json;
+        }
+
+        private static void encode(LootStudioSaveJsonPacket packet, PacketBuffer buffer) {
+            buffer.writeUtf(packet.entity, 128);
+            buffer.writeUtf(packet.json, 1048576);
+        }
+
+        private static LootStudioSaveJsonPacket decode(PacketBuffer buffer) {
+            return new LootStudioSaveJsonPacket(buffer.readUtf(128), buffer.readUtf(1048576));
+        }
+
+        private static void handle(LootStudioSaveJsonPacket packet, Supplier<NetworkEvent.Context> supplier) {
+            NetworkEvent.Context context = supplier.get();
+            context.enqueueWork(() -> {
+                ServerPlayerEntity player = context.getSender();
+                if (player == null) {
+                    return;
+                }
+                try {
+                    EntityType<?> type = ForgeRegistries.ENTITIES.getValue(
+                            new ResourceLocation(packet.entity));
+                    if (type == null) {
+                        player.displayClientMessage(new StringTextComponent(
+                                "[infwhat] unknown entity"), false);
+                        return;
+                    }
+                    ResourceLocation table = LootStudioService.defaultLootTable(type);
+                    LootStudioService.writeJsonOverride(player.getServer(), table, packet.json);
+                    player.displayClientMessage(new StringTextComponent(
+                            "[infwhat] loot JSON saved"), true);
+                } catch (Exception error) {
+                    player.displayClientMessage(new StringTextComponent(
+                            "[infwhat] JSON save failed: " + error.getMessage()), false);
+                }
+            });
+            context.setPacketHandled(true);
         }
     }
 

@@ -137,6 +137,21 @@ public final class LootStudioService {
         writeOverride(server, tableId, emptyTableJson());
     }
 
+    public static void writeJsonOverride(MinecraftServer server, ResourceLocation tableId, String json)
+            throws IOException {
+        if (json == null || json.length() > 1048576) {
+            throw new IOException("JSON too large");
+        }
+        com.google.gson.JsonElement parsed = new com.google.gson.JsonParser().parse(json);
+        if (!parsed.isJsonObject()) {
+            throw new IOException("loot table must be a JSON object");
+        }
+        if (!parsed.getAsJsonObject().has("pools")) {
+            parsed.getAsJsonObject().add("pools", new com.google.gson.JsonArray());
+        }
+        writeOverride(server, tableId, GSON.toJson(parsed));
+    }
+
     public static String readTableJson(MinecraftServer server, ResourceLocation tableId) throws IOException {
         Path override = overrideFile(server, tableId);
         if (Files.isRegularFile(override)) {

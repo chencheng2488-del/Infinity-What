@@ -15,6 +15,8 @@ public class ModClientEvents {
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
+        if (Boolean.getBoolean("infwhat.lootstudio.editortest")) {
+            }
         // ScreenManager.register is not thread safe, so it must run on the main thread.
         event.enqueueWork(() -> {
             ScreenManager.register(
