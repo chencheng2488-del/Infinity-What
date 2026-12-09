@@ -197,3 +197,13 @@ text
 [√] 仅提示，不猜值自动修复
 [√] 测试 JSON_REPAIR_TESTS_PASS
 [√] 三端编译
+
+
+## 结构树补 rolls/weight/conditions
+
+text
+[√] pool rolls
+[√] entry weight
+[√] pool conditions
+[√] 三端 offline build
+[ ] 实机截图（网络中断）
