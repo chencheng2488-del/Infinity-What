@@ -46,9 +46,13 @@ public class LootStudioDetailScreen extends Screen {
     private LivingEntity preview;
     private int left;
     private int top;
+    private int panelW;
+    private int panelH;
+    private int visibleRows;
     private int scroll;
     private int selected = -1;
     private String status = "Loading drops...";
+    private String rawJson = "{}";
     private EditBox itemField;
     private EditBox weightField;
     private EditBox minField;
@@ -62,24 +66,35 @@ public class LootStudioDetailScreen extends Screen {
 
     @Override
     protected void init() {
-        this.left = (this.width - PANEL_W) / 2;
-        this.top = (this.height - PANEL_H) / 2;
+        this.panelW = Math.min(PANEL_W, this.width - 8);
+        this.panelH = Math.max(120, this.height - 8);
+        this.left = (this.width - panelW) / 2;
+        this.top = (this.height - panelH) / 2;
+        this.visibleRows = Math.max(1, Math.min(VISIBLE, (panelH - 92) / ROW_H));
         this.preview = createPreview();
-        this.itemField = addField(left + 6, top + 150, 76, "minecraft:diamond");
-        this.weightField = addField(left + 86, top + 150, 26, "1");
-        this.minField = addField(left + 114, top + 150, 26, "1");
-        this.maxField = addField(left + 142, top + 150, 26, "1");
+        int fieldY = top + panelH - 40;
+        int buttonY = top + panelH - 20;
+        this.itemField = addField(left + 6, fieldY, 76, "minecraft:diamond");
+        this.weightField = addField(left + 86, fieldY, 26, "1");
+        this.minField = addField(left + 114, fieldY, 26, "1");
+        this.maxField = addField(left + 142, fieldY, 26, "1");
         addRenderableWidget(Button.builder(Component.literal("Add"), b -> addDrop())
-                .bounds(left + 178, top + 149, 76, 18).build());
+                .bounds(left + 178, fieldY - 1, 76, 18).build());
         addRenderableWidget(Button.builder(Component.literal("Save"), b -> saveDrop())
-                .bounds(left + 6, top + 170, 60, 18).build());
-        addRenderableWidget(Button.builder(Component.literal("Delete"), b -> deleteDrop())
-                .bounds(left + 70, top + 170, 62, 18).build());
+                .bounds(left + 4, buttonY, 42, 18).build());
+        addRenderableWidget(Button.builder(Component.literal("Del"), b -> deleteDrop())
+                .bounds(left + 48, buttonY, 40, 18).build());
+        addRenderableWidget(Button.builder(Component.literal("JSON"), b -> openJsonEditor(false))
+                .bounds(left + 90, buttonY, 44, 18).build());
+        addRenderableWidget(Button.builder(Component.literal("Complex"), b -> openJsonEditor(true))
+                .bounds(left + 136, buttonY, 58, 18).build());
         addRenderableWidget(Button.builder(Component.literal("Back"), b ->
                         Minecraft.getInstance().setScreen(new LootStudioScreen()))
-                .bounds(left + 192, top + 170, 62, 18).build());
-        ModNetworking.sendLootStudioAction("read", EntityType.getKey(entityType).toString(),
-                "", "", 0, 0, 0);
+                .bounds(left + 196, buttonY, 58, 18).build());
+        if (Minecraft.getInstance().getConnection() != null) {
+            ModNetworking.sendLootStudioAction("read", EntityType.getKey(entityType).toString(),
+                    "", "", 0, 0, 0);
+        }
     }
 
     private EditBox addField(int x, int y, int width, String value) {
@@ -109,6 +124,7 @@ public class LootStudioDetailScreen extends Screen {
         if (!table.equals(tableId.toString())) {
             return;
         }
+        rawJson = json;
         drops.clear();
         selected = -1;
         try {
@@ -136,7 +152,7 @@ public class LootStudioDetailScreen extends Screen {
 
     private DropRow parseEntry(int poolIndex, int index, JsonElement element) {
         if (!element.isJsonObject()) {
-            return new DropRow(poolIndex, index, "minecraft:air", 1, 1, 1, true);
+            return new DropRow(poolIndex, index, "minecraft:air", 1, 1, 1, true, "");
         }
         JsonObject entry = element.getAsJsonObject();
         String type = entry.has("type") ? entry.get("type").getAsString() : "";
@@ -156,8 +172,13 @@ public class LootStudioDetailScreen extends Screen {
                 }
             }
         }
-        boolean complex = !"minecraft:item".equals(type) || item.isEmpty() || poolIndex != 0;
-        return new DropRow(poolIndex, index, item, weight, min, max, complex);
+        boolean complex = !"minecraft:item".equals(type) || item.isEmpty();
+        return new DropRow(poolIndex, index, item, weight, min, max, complex, type);
+    }
+
+    private void openJsonEditor(boolean complexForm) {
+        Minecraft.getInstance().setScreen(new LootStudioJsonEditorScreen(
+                entityType, tableId, rawJson, complexForm));
     }
 
     private void addDrop() {
@@ -211,11 +232,11 @@ public class LootStudioDetailScreen extends Screen {
     }
 
     private int rowAt(double mouseX, double mouseY) {
-        int first = Math.min(scroll, Math.max(0, drops.size() - VISIBLE));
-        int last = Math.min(drops.size(), first + VISIBLE);
+        int first = Math.min(scroll, Math.max(0, drops.size() - visibleRows));
+        int last = Math.min(drops.size(), first + visibleRows);
         for (int i = first; i < last; i++) {
             int y = top + 46 + (i - first) * ROW_H;
-            if (mouseX >= left + 94 && mouseX < left + PANEL_W - 6
+            if (mouseX >= left + 94 && mouseX < left + panelW - 6
                     && mouseY >= y && mouseY < y + ROW_H - 1) {
                 return i;
             }
@@ -226,8 +247,8 @@ public class LootStudioDetailScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(graphics);
-        graphics.fill(left - 1, top - 1, left + PANEL_W + 1, top + PANEL_H + 1, PANEL_BORDER);
-        graphics.fill(left, top, left + PANEL_W, top + PANEL_H, PANEL_BG);
+        graphics.fill(left - 1, top - 1, left + panelW + 1, top + panelH + 1, PANEL_BORDER);
+        graphics.fill(left, top, left + panelW, top + panelH, PANEL_BG);
         graphics.drawString(this.font, Component.literal("Loot Studio · Drops"),
                 left + 8, top + 7, TEXT_ACCENT);
         if (preview != null) {
@@ -242,28 +263,30 @@ public class LootStudioDetailScreen extends Screen {
         graphics.drawString(this.font, entityType.getDescription().getString(),
                 left + 6, top + 22, TEXT);
         graphics.drawString(this.font, tableId.toString(), left + 6, top + 34, TEXT_MUTED);
-        graphics.drawString(this.font, status, left + 6, top + 135, TEXT_MUTED);
+        graphics.drawString(this.font, status, left + 6, top + panelH - 58, TEXT_MUTED);
 
-        int first = Math.min(scroll, Math.max(0, drops.size() - VISIBLE));
-        int last = Math.min(drops.size(), first + VISIBLE);
+        int first = Math.min(scroll, Math.max(0, drops.size() - visibleRows));
+        int last = Math.min(drops.size(), first + visibleRows);
         for (int i = first; i < last; i++) {
             DropRow row = drops.get(i);
             int y = top + 46 + (i - first) * ROW_H;
             boolean hovered = rowAt(mouseX, mouseY) == i;
             if (i == selected) {
-                graphics.fill(left + 94, y, left + PANEL_W - 6, y + ROW_H - 1, ROW_SELECTED);
+                graphics.fill(left + 94, y, left + panelW - 6, y + ROW_H - 1, ROW_SELECTED);
             } else if (hovered) {
-                graphics.fill(left + 94, y, left + PANEL_W - 6, y + ROW_H - 1, ROW_HOVER);
+                graphics.fill(left + 94, y, left + panelW - 6, y + ROW_H - 1, ROW_HOVER);
             }
             ItemStack stack = row.stack();
             graphics.renderItem(stack, left + 96, y + 1);
-            graphics.drawString(this.font, row.label(), left + 116, y + 5, TEXT);
-            String meta = "p" + row.poolIndex + (row.complex ? " complex" : ("  w" + row.weight + "  " + row.min + ".." + row.max));
-            graphics.drawString(this.font, meta, left + 198, y + 5, TEXT_MUTED);
+            graphics.drawString(this.font, clip(row.label(), 78), left + 116, y + 5, TEXT);
+            String meta = "p" + row.poolIndex
+                    + (row.complex ? " · " + shortKind(row.kind)
+                    : (" · w" + row.weight + " " + row.min + ".." + row.max));
+            graphics.drawString(this.font, clip(meta, 54), left + 198, y + 5, TEXT_MUTED);
         }
-        if (drops.size() > VISIBLE) {
+        if (drops.size() > visibleRows) {
             graphics.drawString(this.font, (first + 1) + "/" + drops.size(),
-                    left + PANEL_W - 40, top + 7, TEXT_MUTED);
+                    left + panelW - 40, top + 7, TEXT_MUTED);
         }
         super.render(graphics, mouseX, mouseY, partialTick);
     }
@@ -275,12 +298,14 @@ public class LootStudioDetailScreen extends Screen {
             if (index >= 0) {
                 selected = index;
                 DropRow row = drops.get(index);
-                if (!row.complex) {
-                    itemField.setValue(row.item);
-                    weightField.setValue(Integer.toString(row.weight));
-                    minField.setValue(Integer.toString(row.min));
-                    maxField.setValue(Integer.toString(row.max));
+                if (row.complex) {
+                    openJsonEditor(false);
+                    return true;
                 }
+                itemField.setValue(row.item);
+                weightField.setValue(Integer.toString(row.weight));
+                minField.setValue(Integer.toString(row.min));
+                maxField.setValue(Integer.toString(row.max));
                 return true;
             }
         }
@@ -289,14 +314,37 @@ public class LootStudioDetailScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        if (drops.size() > VISIBLE) {
-            scroll = Math.max(0, Math.min(drops.size() - VISIBLE, scroll + (delta < 0 ? 1 : -1)));
+        if (drops.size() > visibleRows) {
+            scroll = Math.max(0, Math.min(drops.size() - visibleRows, scroll + (delta < 0 ? 1 : -1)));
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, delta);
     }
 
-    private record DropRow(int poolIndex, int index, String item, int weight, int min, int max, boolean complex) {
+    private String clip(String text, int maxWidth) {
+        if (font.width(text) <= maxWidth) {
+            return text;
+        }
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < text.length(); i++) {
+            if (font.width(out.toString() + text.charAt(i)) > maxWidth - font.width("...")) {
+                break;
+            }
+            out.append(text.charAt(i));
+        }
+        return out.append("...").toString();
+    }
+
+    private static String shortKind(String kind) {
+        if (kind == null || kind.isEmpty()) {
+            return "complex";
+        }
+        String value = kind.startsWith("minecraft:") ? kind.substring(10) : kind;
+        return value.length() > 12 ? value.substring(0, 12) + "..." : value;
+    }
+
+    private record DropRow(int poolIndex, int index, String item, int weight, int min, int max,
+                           boolean complex, String kind) {
         private ItemStack stack() {
             ResourceLocation id = ResourceLocation.tryParse(item);
             return id == null ? ItemStack.EMPTY
@@ -304,7 +352,7 @@ public class LootStudioDetailScreen extends Screen {
         }
 
         private String label() {
-            if (complex) return item.isEmpty() ? "complex entry" : item;
+            if (complex) return "复杂条目";
             ResourceLocation id = ResourceLocation.tryParse(item);
             if (id == null) return item;
             return BuiltInRegistries.ITEM.getOptional(id)
