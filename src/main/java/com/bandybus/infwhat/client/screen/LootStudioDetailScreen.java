@@ -24,6 +24,7 @@ public class LootStudioDetailScreen extends Screen {
     private TextFieldWidget minField;
     private TextFieldWidget maxField;
     private String status = "Loading...";
+    private String rawJson = "{}";
     private int selected;
     private int panelW;
     private int panelH;
@@ -41,7 +42,7 @@ public class LootStudioDetailScreen extends Screen {
     @Override
     protected void init() {
         panelW = Math.min(260, width - 8);
-        panelH = Math.min(190, height - 8);
+        panelH = Math.max(120, height - 8);
         panelLeft = (width - panelW) / 2;
         panelTop = (height - panelH) / 2;
         int left = panelLeft;
@@ -63,16 +64,21 @@ public class LootStudioDetailScreen extends Screen {
         addButton(maxField);
         addButton(new Button(left + panelW - 82, fieldY, 78, 20, new StringTextComponent("Add"),
                 button -> addDrop()));
-        addButton(new Button(left + 4, buttonY, 56, 20, new StringTextComponent("Save"),
+        addButton(new Button(left + 4, buttonY, 38, 20, new StringTextComponent("Save"),
                 button -> saveDrop()));
-        addButton(new Button(left + 62, buttonY, 60, 20, new StringTextComponent("Delete"),
+        addButton(new Button(left + 44, buttonY, 38, 20, new StringTextComponent("Del"),
                 button -> deleteDrop()));
-        addButton(new Button(left + panelW - 86, buttonY, 60, 20, new StringTextComponent("Back"),
+        addButton(new Button(left + 84, buttonY, 42, 20, new StringTextComponent("JSON"),
+                button -> openJsonEditor(false)));
+        addButton(new Button(left + 128, buttonY, 54, 20, new StringTextComponent("Complex"),
+                button -> openJsonEditor(true)));
+        addButton(new Button(left + 184, buttonY, 50, 20, new StringTextComponent("Back"),
                 button -> Minecraft.getInstance().setScreen(new LootStudioScreen())));
     }
 
     public void acceptData(String table, String json) {
         if (!this.table.toString().equals(table)) return;
+        rawJson = json;
         drops.clear();
         try {
             com.google.gson.JsonObject root = new com.google.gson.JsonParser().parse(json).getAsJsonObject();
@@ -115,6 +121,11 @@ public class LootStudioDetailScreen extends Screen {
 
     private String entityId() {
         return type.getRegistryName() == null ? "minecraft:pig" : type.getRegistryName().toString();
+    }
+
+    private void openJsonEditor(boolean complexForm) {
+        Minecraft.getInstance().setScreen(new LootStudioJsonEditorScreen(
+                type, table, rawJson, complexForm));
     }
 
     private void addDrop() {
