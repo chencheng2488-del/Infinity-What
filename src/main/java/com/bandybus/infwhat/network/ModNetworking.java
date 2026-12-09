@@ -61,6 +61,12 @@ public final class ModNetworking {
                 LootStudioSaveJsonPacket::handle);
     }
 
+    public static void sendLootStudioOpenTest(ServerPlayer player) {
+        String json = "{\n  \"type\": \"minecraft:entity\",\n  \"pools\": [\n    {\n      \"entries\": [\n        {\"type\": \"minecraft:item\", \"name\": \"minecraft:diamond\"\n      ]\n    }\n  ]\n}";
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new LootStudioDataPacket("!editor", json));
+    }
+
     public static void sendLootStudioSaveJson(String entity, String json) {
         CHANNEL.sendToServer(new LootStudioSaveJsonPacket(entity, json));
     }

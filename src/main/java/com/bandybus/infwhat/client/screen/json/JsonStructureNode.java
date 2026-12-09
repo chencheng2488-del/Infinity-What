@@ -77,6 +77,22 @@ public final class JsonStructureNode {
                 JsonElement pool = pools.get(p);
                 if (pool.isJsonObject()) {
                     JsonObject poolObject = pool.getAsJsonObject();
+                    if (poolObject.has("rolls") && poolObject.get("rolls").isJsonPrimitive()) {
+                        poolNode.add(new JsonStructureNode(
+                                "rolls: " + poolObject.get("rolls").getAsString(),
+                                poolNode.path() + ".rolls", 0));
+                    }
+                    if (poolObject.has("conditions") && poolObject.get("conditions").isJsonArray()) {
+                        JsonArray conditions = poolObject.getAsJsonArray("conditions");
+                        for (int c = 0; c < conditions.size(); c++) {
+                            JsonElement condition = conditions.get(c);
+                            String conditionName = condition.isJsonObject()
+                                    && condition.getAsJsonObject().has("condition")
+                                    ? condition.getAsJsonObject().get("condition").getAsString() : "?";
+                            poolNode.add(new JsonStructureNode("condition: " + conditionName,
+                                    poolNode.path() + ".conditions[" + c + "]", 0));
+                        }
+                    }
                     if (poolObject.has("entries") && poolObject.get("entries").isJsonArray()) {
                         JsonArray entries = poolObject.getAsJsonArray("entries");
                         for (int e = 0; e < entries.size(); e++) {
@@ -100,6 +116,10 @@ public final class JsonStructureNode {
         node.add(new JsonStructureNode("type: " + type, path + ".type", 0));
         if (entry.has("name")) {
             node.add(new JsonStructureNode("name: " + entry.get("name").getAsString(), path + ".name", 0));
+        }
+        if (entry.has("weight") && entry.get("weight").isJsonPrimitive()) {
+            node.add(new JsonStructureNode("weight: " + entry.get("weight").getAsString(),
+                    path + ".weight", 0));
         }
         if (entry.has("children") && entry.get("children").isJsonArray()) {
             JsonArray children = entry.getAsJsonArray("children");
