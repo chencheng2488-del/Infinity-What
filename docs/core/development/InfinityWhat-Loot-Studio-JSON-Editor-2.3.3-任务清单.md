@@ -207,3 +207,12 @@ text
 [√] pool conditions
 [√] 三端 offline build
 [ ] 实机截图（网络中断）
+
+
+## 离线可执行测试
+
+text
+[√] JSON_BUFFER_TESTS_PASS
+[√] JSON_REPAIR_TESTS_PASS
+[√] JSON_STRUCTURE_TESTS_PASS（rolls/weight/condition）
+[ ] 实机复验（网络/启动器不可用）
