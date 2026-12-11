@@ -182,5 +182,8 @@
   "itemGroup.infwhat.infinity_what": "Infinity What",
   "message.infwhat.replicator.pasted": "Generator configuration pasted",
   "item.infwhat.mob_loot_editor": "Mob Loot Editor",
-  "screen.infwhat.mob_loot_editor": "Mob Loot Editor"
+  "screen.infwhat.mob_loot_editor": "Mob Loot Editor",
+  "block.infwhat.transport_node": "Transport Node",
+  "item.infwhat.transport_node": "Transport Node",
+  "item.infwhat.node_connector": "Node Connector"
 }

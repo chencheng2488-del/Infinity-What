@@ -26,6 +26,13 @@ public class ModBlockEntities {
                             ModBlocks.INF_ITEM_GENERATOR.get()
                     ).build(null));
 
+    public static final RegistryObject<TileEntityType<com.bandybus.infwhat.transport.TransportNodeBlockEntity>> TRANSPORT_NODE =
+            BLOCK_ENTITIES.register("transport_node", () ->
+                    TileEntityType.Builder.of(
+                            com.bandybus.infwhat.transport.TransportNodeBlockEntity::new,
+                            ModBlocks.TRANSPORT_NODE.get()
+                    ).build(null));
+
     public static void register(IEventBus eventBus) {
         BLOCK_ENTITIES.register(eventBus);
     }

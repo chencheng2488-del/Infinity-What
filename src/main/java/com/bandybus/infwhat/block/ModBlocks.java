@@ -43,6 +43,11 @@ public class ModBlocks {
                     .harvestLevel(0)
                     .requiresCorrectToolForDrops()));
 
+    public static final RegistryObject<Block> TRANSPORT_NODE = registerBlock("transport_node",
+            () -> new TransportNodeBlock(AbstractBlock.Properties.of(Material.METAL, MaterialColor.METAL)
+                    .strength(3.0F, 6.0F)
+                    .sound(SoundType.METAL)));
+
     private static <T extends Block> RegistryObject<T> registerBlock(String name, Supplier<T> block) {
         RegistryObject<T> toReturn = BLOCKS.register(name, block);
         registerBlockItem(name, toReturn);

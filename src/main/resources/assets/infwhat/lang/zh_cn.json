@@ -182,5 +182,8 @@
   "itemGroup.infwhat.infinity_what": "什么无限",
   "message.infwhat.replicator.pasted": "已粘贴发生器配置",
   "item.infwhat.mob_loot_editor": "生物掉落表编辑器",
-  "screen.infwhat.mob_loot_editor": "生物掉落表编辑器"
+  "screen.infwhat.mob_loot_editor": "生物掉落表编辑器",
+  "block.infwhat.transport_node": "运输节点",
+  "item.infwhat.transport_node": "运输节点",
+  "item.infwhat.node_connector": "节点连接器"
 }
