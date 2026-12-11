@@ -1,0 +1,107 @@
+package com.bandybus.infwhat.block;
+
+import com.bandybus.infwhat.block.entity.ModBlockEntities;
+import com.bandybus.infwhat.item.ModItems;
+import com.bandybus.infwhat.menu.TransportNodeMenu;
+import com.bandybus.infwhat.transport.TransportNodeBlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraftforge.network.NetworkHooks;
+
+import javax.annotation.Nullable;
+import java.util.UUID;
+
+/** Transport Node block. Phase 0: pair link and status only. */
+public class TransportNodeBlock extends BaseEntityBlock {
+
+    public TransportNodeBlock(Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
+    }
+
+    @Nullable
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new TransportNodeBlockEntity(pos, state);
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
+                                                                  BlockEntityType<T> type) {
+        if (level.isClientSide) {
+            return null;
+        }
+        return createTickerHelper(type, ModBlockEntities.TRANSPORT_NODE.get(),
+                TransportNodeBlockEntity::serverTick);
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state,
+                            @Nullable LivingEntity placer, ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (!level.isClientSide && placer instanceof Player player
+                && level.getBlockEntity(pos) instanceof TransportNodeBlockEntity node) {
+            node.setOwner(player.getUUID());
+            if (level instanceof ServerLevel serverLevel) {
+                node.scanContainers(serverLevel);
+            }
+        }
+    }
+
+    @Override
+    public void neighborChanged(BlockState state, Level level, BlockPos pos, net.minecraft.world.level.block.Block block,
+                                BlockPos fromPos, boolean isMoving) {
+        super.neighborChanged(state, level, pos, block, fromPos, isMoving);
+        if (!level.isClientSide && level instanceof ServerLevel serverLevel
+                && level.getBlockEntity(pos) instanceof TransportNodeBlockEntity node) {
+            node.scanContainers(serverLevel);
+        }
+    }
+
+    @Override
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
+                                 InteractionHand hand, BlockHitResult hit) {
+        ItemStack held = player.getItemInHand(hand);
+        if (held.is(ModItems.NODE_CONNECTOR.get())) {
+            return InteractionResult.PASS;
+        }
+        if (!level.isClientSide && player instanceof ServerPlayer serverPlayer
+                && level.getBlockEntity(pos) instanceof TransportNodeBlockEntity) {
+            NetworkHooks.openScreen(serverPlayer,
+                    new SimpleMenuProvider((id, inventory, p) -> new TransportNodeMenu(id, inventory, pos),
+                            Component.translatable("screen.infwhat.transport_node")),
+                    pos);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+        if (!level.isClientSide && !state.is(newState.getBlock())
+                && level.getBlockEntity(pos) instanceof TransportNodeBlockEntity node) {
+            node.unlink();
+        }
+        super.onRemove(state, level, pos, newState, isMoving);
+    }
+}

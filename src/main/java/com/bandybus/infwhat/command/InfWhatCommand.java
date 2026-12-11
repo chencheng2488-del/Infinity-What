@@ -7,15 +7,20 @@ import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.governance.RecipeGovernance;
 import com.bandybus.infwhat.loot.LootStudioCommand;
 import com.bandybus.infwhat.governance.ServerGovernance;
+import com.bandybus.infwhat.transport.TransportNodeBlockEntity;
+import com.bandybus.infwhat.transport.NodeState;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
-import net.minecraft.core.BlockPos;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.coordinates.BlockPosArgument;import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraftforge.network.NetworkHooks;
 
 import java.util.List;
 
@@ -33,6 +38,38 @@ public final class InfWhatCommand {
                 .then(Commands.literal("inspect")
                         .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                 .executes(InfWhatCommand::inspect)))
+                .then(Commands.literal("transport")
+                        .then(Commands.literal("scan")
+                                .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                                        .executes(InfWhatCommand::transportScan)))
+                        .then(Commands.literal("info")
+                                .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                                        .executes(InfWhatCommand::transportInfo)))
+                        .then(Commands.literal("link")
+                                .then(Commands.argument("first", BlockPosArgument.blockPos())
+                                        .then(Commands.argument("second", BlockPosArgument.blockPos())
+                                                .executes(InfWhatCommand::transportLink))))
+                        .then(Commands.literal("unlink")
+                                .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                                        .executes(InfWhatCommand::transportUnlink)))
+                        .then(Commands.literal("reverse")
+                                .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                                        .executes(InfWhatCommand::transportReverse)))
+                        .then(Commands.literal("state")
+                                .then(Commands.argument("node", BlockPosArgument.blockPos())
+                                        .then(Commands.argument("block", BlockPosArgument.blockPos())
+                                                .then(Commands.literal("neutral")
+                                                        .executes(ctx -> transportState(ctx, NodeState.NEUTRAL)))
+                                                .then(Commands.literal("input")
+                                                        .executes(ctx -> transportState(ctx, NodeState.INPUT)))
+                                                .then(Commands.literal("output")
+                                                        .executes(ctx -> transportState(ctx, NodeState.OUTPUT)))
+                                                .then(Commands.literal("mixed")
+                                                        .executes(ctx -> transportState(ctx, NodeState.MIXED)))))))
+                        .then(Commands.literal("open")
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                                                .executes(InfWhatCommand::transportOpen))))
                 .then(Commands.literal("forceoff").executes(InfWhatCommand::forceOff))
                 .then(Commands.literal("reload").executes(InfWhatCommand::reload))
                 .then(LootStudioCommand.build()));
@@ -74,6 +111,138 @@ public final class InfWhatCommand {
         String result = "[infwhat] " + level.dimension().location() + " " + pos + " " + detail
                 + " dimensionAllowed=" + ServerGovernance.isDimensionAllowed(level);
         source.sendSuccess(() -> Component.literal(result), false);
+        return 1;
+    }
+
+    private static int transportScan(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        BlockPos pos = BlockPosArgument.getBlockPos(context, "pos");
+        ServerLevel level = source.getLevel();
+        if (!(level.getBlockEntity(pos) instanceof TransportNodeBlockEntity node)) {
+            source.sendFailure(Component.literal("[infwhat] not a transport node at " + pos));
+            return 0;
+        }
+        int before = node.states().size();
+        node.scanContainers(level);
+        source.sendSuccess(() -> Component.literal("[infwhat] transport scan " + pos
+                + " before=" + before + " after=" + node.states().size()
+                + " radius=" + node.radius()), false);
+        return 1;
+    }
+
+    private static int transportInfo(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        BlockPos pos = BlockPosArgument.getBlockPos(context, "pos");
+        ServerLevel level = source.getLevel();
+        if (!(level.getBlockEntity(pos) instanceof TransportNodeBlockEntity node)) {
+            source.sendFailure(Component.literal("[infwhat] not a transport node at " + pos));
+            return 0;
+        }
+        String states = node.states().entrySet().stream()
+                .limit(8)
+                .map(entry -> entry.getKey().toShortString() + "=" + entry.getValue())
+                .reduce((a, b) -> a + ", " + b)
+                .orElse("-");
+        String result = "[infwhat] transport " + pos
+                + " linked=" + node.isLinked()
+                + " link=" + (node.linkPos() == null ? "-" : node.linkPos().toShortString())
+                + " states=" + node.states().size()
+                + " [" + states + "]";
+        source.sendSuccess(() -> Component.literal(result), false);
+        return 1;
+    }
+
+    private static int transportLink(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        BlockPos firstPos = BlockPosArgument.getBlockPos(context, "first");
+        BlockPos secondPos = BlockPosArgument.getBlockPos(context, "second");
+        ServerLevel level = source.getLevel();
+        if (!(level.getBlockEntity(firstPos) instanceof TransportNodeBlockEntity first)
+                || !(level.getBlockEntity(secondPos) instanceof TransportNodeBlockEntity second)) {
+            source.sendFailure(Component.literal("[infwhat] both positions must be transport nodes"));
+            return 0;
+        }
+        first.scanContainers(level);
+        second.scanContainers(level);
+        if (!first.linkTo(level, secondPos)) {
+            source.sendFailure(Component.literal("[infwhat] link failed (already linked or invalid)"));
+            return 0;
+        }
+        first.autoAssignIfBlocked(second);
+        source.sendSuccess(() -> Component.literal("[infwhat] linked " + firstPos.toShortString()
+                + " <-> " + secondPos.toShortString()
+                + " firstStates=" + first.states().size()
+                + " secondStates=" + second.states().size()), false);
+        return 1;
+    }
+
+    private static int transportUnlink(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        BlockPos pos = BlockPosArgument.getBlockPos(context, "pos");
+        ServerLevel level = source.getLevel();
+        if (!(level.getBlockEntity(pos) instanceof TransportNodeBlockEntity node)) {
+            source.sendFailure(Component.literal("[infwhat] not a transport node at " + pos));
+            return 0;
+        }
+        node.unlink();
+        source.sendSuccess(() -> Component.literal("[infwhat] unlinked " + pos.toShortString()), false);
+        return 1;
+    }
+
+    private static int transportReverse(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        BlockPos pos = BlockPosArgument.getBlockPos(context, "pos");
+        ServerLevel level = source.getLevel();
+        if (!(level.getBlockEntity(pos) instanceof TransportNodeBlockEntity node)) {
+            source.sendFailure(Component.literal("[infwhat] not a transport node at " + pos));
+            return 0;
+        }
+        node.reverseAll();
+        source.sendSuccess(() -> Component.literal("[infwhat] reversed states at " + pos.toShortString()), false);
+        return 1;
+    }
+
+    private static int transportState(CommandContext<CommandSourceStack> context, NodeState state) {
+        CommandSourceStack source = context.getSource();
+        BlockPos nodePos = BlockPosArgument.getBlockPos(context, "node");
+        BlockPos blockPos = BlockPosArgument.getBlockPos(context, "block");
+        ServerLevel level = source.getLevel();
+        if (!(level.getBlockEntity(nodePos) instanceof TransportNodeBlockEntity node)) {
+            source.sendFailure(Component.literal("[infwhat] not a transport node at " + nodePos));
+            return 0;
+        }
+        if (!node.states().containsKey(blockPos)) {
+            source.sendFailure(Component.literal("[infwhat] block is not connected to this node: " + blockPos));
+            return 0;
+        }
+        node.setState(blockPos, state);
+        source.sendSuccess(() -> Component.literal("[infwhat] " + blockPos.toShortString()
+                + " -> " + state.name()), false);
+        return 1;
+    }
+
+    private static int transportOpen(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        BlockPos pos = BlockPosArgument.getBlockPos(context, "pos");
+        ServerLevel level = source.getLevel();
+        if (!(level.getBlockEntity(pos) instanceof TransportNodeBlockEntity)) {
+            source.sendFailure(Component.literal("[infwhat] not a transport node at " + pos));
+            return 0;
+        }
+        ServerPlayer target;
+        try {
+            target = EntityArgument.getPlayer(context, "player");
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException exception) {
+            source.sendFailure(Component.literal("[infwhat] player not found"));
+            return 0;
+        }
+        NetworkHooks.openScreen(target,
+                new SimpleMenuProvider((id, inventory, p) ->
+                        new com.bandybus.infwhat.menu.TransportNodeMenu(id, inventory, pos),
+                        Component.translatable("screen.infwhat.transport_node")),
+                pos);
+        source.sendSuccess(() -> Component.literal("[infwhat] opened transport node GUI for "
+                + target.getGameProfile().getName() + " at " + pos.toShortString()), false);
         return 1;
     }
 

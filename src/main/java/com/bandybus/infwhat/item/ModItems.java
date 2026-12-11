@@ -19,6 +19,10 @@ public class ModItems {
             "mob_loot_editor",
             () -> new LootStudioItem(new Item.Properties().stacksTo(1)));
 
+    public static final RegistryObject<Item> NODE_CONNECTOR = ITEMS.register(
+            "node_connector",
+            () -> new NodeConnectorItem(new Item.Properties().stacksTo(1)));
+
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);
     }

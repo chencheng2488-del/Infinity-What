@@ -1,0 +1,51 @@
+package com.bandybus.infwhat.transport;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.entity.BlockEntity;
+
+import java.util.UUID;
+
+/** Owner-facing red action-bar warnings for a blocked Transport Node pair. */
+public final class TransportNodeWarnings {
+
+    private TransportNodeWarnings() {
+    }
+
+    public static void afterMutation(ServerPlayer actor, TransportNodeBlockEntity node) {
+        if (actor == null || !(actor.level() instanceof ServerLevel level) || !node.isLinked()) {
+            return;
+        }
+        UUID owner = node.owner();
+        if (owner == null) {
+            return;
+        }
+        BlockEntity targetEntity = level.getBlockEntity(node.linkPos());
+        if (!(targetEntity instanceof TransportNodeBlockEntity target)) {
+            return;
+        }
+        boolean valid = (node.canSend() && target.canReceive())
+                || (target.canSend() && node.canReceive());
+        if (valid) {
+            return;
+        }
+
+        MinecraftServer server = level.getServer();
+        ServerPlayer ownerPlayer = server.getPlayerList().getPlayer(owner);
+        if (ownerPlayer == null) {
+            return;
+        }
+
+        if (owner.equals(actor.getUUID())) {
+            ownerPlayer.displayClientMessage(Component.literal(
+                    "注意！你的修改导致节点输入/输出受阻！").withStyle(ChatFormatting.RED), true);
+        } else {
+            ownerPlayer.displayClientMessage(Component.literal(
+                    "你的网络已被人修改导致阻塞！修改玩家：" + actor.getGameProfile().getName())
+                    .withStyle(ChatFormatting.RED), true);
+        }
+    }
+}

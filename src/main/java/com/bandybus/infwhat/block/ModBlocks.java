@@ -36,6 +36,13 @@ public class ModBlocks {
                     .isRedstoneConductor((state, level, pos) -> false)
                     .requiresCorrectToolForDrops()));
 
+    public static final RegistryObject<Block> TRANSPORT_NODE = registerBlock("transport_node",
+            () -> new TransportNodeBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.0F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .requiresCorrectToolForDrops()));
+
     private static <T extends Block> RegistryObject<T> registerBlock(String name, Supplier<T> block) {
         RegistryObject<T> toReturn = BLOCKS.register(name, block);
         registerBlockItem(name, toReturn);

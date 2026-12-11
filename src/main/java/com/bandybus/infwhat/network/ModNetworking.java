@@ -59,6 +59,54 @@ public final class ModNetworking {
         CHANNEL.registerMessage(6, LootStudioSaveJsonPacket.class,
                 LootStudioSaveJsonPacket::encode, LootStudioSaveJsonPacket::decode,
                 LootStudioSaveJsonPacket::handle);
+        CHANNEL.registerMessage(7, TransportNodeRequestPacket.class,
+                TransportNodeRequestPacket::encode, TransportNodeRequestPacket::decode,
+                TransportNodeRequestPacket::handle);
+        CHANNEL.registerMessage(8, TransportNodeActionPacket.class,
+                TransportNodeActionPacket::encode, TransportNodeActionPacket::decode,
+                TransportNodeActionPacket::handle);
+        CHANNEL.registerMessage(9, TransportNodeSnapshotPacket.class,
+                TransportNodeSnapshotPacket::encode, TransportNodeSnapshotPacket::decode,
+                TransportNodeSnapshotPacket::handle);
+        CHANNEL.registerMessage(10, TransportNodeFilterPacket.class,
+                TransportNodeFilterPacket::encode, TransportNodeFilterPacket::decode,
+                TransportNodeFilterPacket::handle);
+    }
+
+    public static void sendTransportFilter(net.minecraft.core.BlockPos nodePos,
+                                           java.util.List<String> filter) {
+        CHANNEL.sendToServer(new TransportNodeFilterPacket(nodePos, filter));
+    }
+
+    public static void requestTransportSnapshot(net.minecraft.core.BlockPos pos) {
+        CHANNEL.sendToServer(new TransportNodeRequestPacket(pos));
+    }
+
+    public static void sendTransportAction(net.minecraft.core.BlockPos nodePos, int action,
+                                           net.minecraft.core.BlockPos targetPos, int value) {
+        CHANNEL.sendToServer(new TransportNodeActionPacket(nodePos, action, targetPos, value));
+    }
+
+    public static void sendTransportSnapshot(ServerPlayer player,
+                                             com.bandybus.infwhat.transport.TransportNodeBlockEntity node) {
+        java.util.List<TransportNodeSnapshotPacket.Entry> entries = new java.util.ArrayList<>();
+        node.states().forEach((pos, state) ->
+                entries.add(new TransportNodeSnapshotPacket.Entry(pos, (byte) state.ordinal(),
+                        !node.isVisualHidden(pos))));
+        boolean editable = node.owner() == null || node.owner().equals(player.getUUID())
+                || player.hasPermissions(2);
+        boolean visualAllowed = node.owner() == null || node.owner().equals(player.getUUID())
+                || player.hasPermissions(2)
+                || (node.owner() != null && player.getServer() != null
+                && player.getServer().getPlayerList().getPlayer(node.owner()) != null
+                && player.getTeam() != null
+                && player.getTeam() == player.getServer().getPlayerList()
+                .getPlayer(node.owner()).getTeam());
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new TransportNodeSnapshotPacket(node.getBlockPos(), node.isLinked(), editable,
+                        node.radius(), entries, node.itemFilter(), node.fluidEnabled(),
+                        node.energyEnabled(), node.fluidStates().size(), node.energyStates().size(),
+                        node.visualEnabled(), visualAllowed));
     }
 
     public static void sendLootStudioSaveJson(String entity, String json) {

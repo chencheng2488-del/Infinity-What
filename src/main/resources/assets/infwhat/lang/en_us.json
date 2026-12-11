@@ -181,5 +181,9 @@
   "message.infwhat.replicator.type_mismatch": "Target device type mismatch!cannot paste configuration!",
   "itemGroup.infwhat.infinity_what": "Infinity What",
   "item.infwhat.mob_loot_editor": "Mob Loot Editor",
-  "screen.infwhat.mob_loot_editor": "Mob Loot Editor"
+  "screen.infwhat.mob_loot_editor": "Mob Loot Editor",
+  "block.infwhat.transport_node": "Transport Node",
+  "item.infwhat.transport_node": "Transport Node",
+  "item.infwhat.node_connector": "Node Connector",
+  "screen.infwhat.transport_node": "Transport Node"
 }
