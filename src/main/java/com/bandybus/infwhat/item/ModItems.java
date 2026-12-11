@@ -16,7 +16,7 @@ public class ModItems {
             () -> new InfiniteSourceConfigureReplicatorItem(new Item.Properties().stacksTo(1)));
 
     public static final RegistryObject<Item> LOOT_STUDIO = ITEMS.register(
-            "loot_studio",
+            "mob_loot_editor",
             () -> new LootStudioItem(new Item.Properties().stacksTo(1)));
 
     public static void register(IEventBus eventBus) {
