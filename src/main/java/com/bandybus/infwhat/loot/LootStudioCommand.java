@@ -9,9 +9,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -50,9 +48,6 @@ public final class LootStudioCommand {
                 .then(Commands.literal("reset")
                         .then(Commands.argument("entity", ResourceLocationArgument.id())
                                 .executes(LootStudioCommand::reset)))
-                .then(Commands.literal("testopen")
-                        .then(Commands.argument("player", EntityArgument.player())
-                                .executes(LootStudioCommand::testOpen)))
                 .then(Commands.literal("reload").executes(LootStudioCommand::reload));
     }
 
@@ -154,18 +149,6 @@ public final class LootStudioCommand {
             return Command.SINGLE_SUCCESS;
         } catch (Exception error) {
             return fail(source, error);
-        }
-    }
-
-    private static int testOpen(CommandContext<CommandSourceStack> context) {
-        try {
-            ServerPlayer player = EntityArgument.getPlayer(context, "player");
-            com.bandybus.infwhat.network.ModNetworking.sendLootStudioOpenTest(player);
-            context.getSource().sendSuccess(() -> Component.literal(
-                    "[infwhat] test editor packet sent"), false);
-            return Command.SINGLE_SUCCESS;
-        } catch (Exception error) {
-            return fail(context.getSource(), error);
         }
     }
 

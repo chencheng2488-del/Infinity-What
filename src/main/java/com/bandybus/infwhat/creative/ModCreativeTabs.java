@@ -25,6 +25,8 @@ public final class ModCreativeTabs {
                         output.accept(ModBlocks.INF_ITEM_GENERATOR.get());
                         output.accept(ModItems.INFINITE_SOURCE_CONFIG_REPLICATOR.get());
                         output.accept(ModItems.LOOT_STUDIO.get());
+                        output.accept(ModBlocks.TRANSPORT_NODE.get());
+                        output.accept(ModItems.NODE_CONNECTOR.get());
                     })
                     .build());
 

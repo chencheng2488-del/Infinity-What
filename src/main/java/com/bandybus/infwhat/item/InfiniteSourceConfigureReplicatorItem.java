@@ -3,6 +3,8 @@ package com.bandybus.infwhat.item;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.block.entity.InfFluidGeneratorBlockEntity;
 import com.bandybus.infwhat.block.entity.InfItemGeneratorBlockEntity;
+import com.bandybus.infwhat.transport.TransportNodeBlockEntity;
+import com.bandybus.infwhat.transport.TransportNodeWarnings;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -49,6 +51,53 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
         BlockEntity target = level.getBlockEntity(context.getClickedPos());
         boolean itemTarget = target instanceof InfItemGeneratorBlockEntity;
         boolean fluidTarget = target instanceof InfFluidGeneratorBlockEntity;
+        boolean nodeTarget = target instanceof TransportNodeBlockEntity;
+        if (nodeTarget) {
+            if (level.isClientSide) return InteractionResult.SUCCESS;
+            if (context.getPlayer() == null) return InteractionResult.PASS;
+            ItemStack card = context.getItemInHand();
+            if (context.getPlayer().isShiftKeyDown()) {
+                TransportNodeBlockEntity node = (TransportNodeBlockEntity) target;
+                CompoundTag config = new CompoundTag();
+                config.putString(KEY_TYPE, "node");
+                config.putInt("Radius", node.radius());
+                config.putBoolean("VisualEnabled", node.visualEnabled());
+                net.minecraft.nbt.ListTag filters = new net.minecraft.nbt.ListTag();
+                for (String id : node.itemFilter()) {
+                    filters.add(net.minecraft.nbt.StringTag.valueOf(id));
+                }
+                config.put("ItemFilter", filters);
+                card.getOrCreateTag().put(TAG_CONFIGURATION, config);
+                show(context, "message.infwhat.replicator.copied", ChatFormatting.GREEN);
+                return InteractionResult.CONSUME;
+            }
+            CompoundTag root = card.getTag();
+            if (root == null || !root.contains(TAG_CONFIGURATION, CompoundTag.TAG_COMPOUND)) {
+                show(context, "message.infwhat.replicator.empty", ChatFormatting.RED);
+                return InteractionResult.CONSUME;
+            }
+            CompoundTag config = root.getCompound(TAG_CONFIGURATION);
+            if (!"node".equals(config.getString(KEY_TYPE))) {
+                show(context, "message.infwhat.replicator.type_mismatch", ChatFormatting.RED);
+                return InteractionResult.CONSUME;
+            }
+            TransportNodeBlockEntity node = (TransportNodeBlockEntity) target;
+            node.setRadius(config.getInt("Radius"));
+            node.setVisualEnabled(config.getBoolean("VisualEnabled"));
+            net.minecraft.nbt.ListTag filters = config.getList("ItemFilter", net.minecraft.nbt.Tag.TAG_STRING);
+            java.util.List<String> filterIds = new java.util.ArrayList<>();
+            for (int i = 0; i < filters.size() && filterIds.size() < 9; i++) {
+                filterIds.add(filters.getString(i));
+            }
+            node.setItemFilter(filterIds);
+            if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                node.scanContainers(serverLevel);
+                TransportNodeWarnings.afterMutation((net.minecraft.server.level.ServerPlayer) context.getPlayer(), node);
+            }
+            show(context, "message.infwhat.replicator.pasted_mode", ChatFormatting.GREEN,
+                    Component.literal("Radius"));
+            return InteractionResult.CONSUME;
+        }
         if (!itemTarget && !fluidTarget) {
             // Sneak-use on a non-generator block must not fall through to use(Level, Player, ...),
             // which is reserved for clearing the card in air.

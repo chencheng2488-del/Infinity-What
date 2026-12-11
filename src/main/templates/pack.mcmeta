@@ -1,6 +1,8 @@
 {
   "pack": {
-    "pack_format": 15,
-    "description": "Infinity What resources"
+    "description": {
+      "text": "${mod_name} resources"
+    },
+    "pack_format": 15
   }
 }

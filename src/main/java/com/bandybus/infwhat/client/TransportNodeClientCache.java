@@ -1,0 +1,46 @@
+package com.bandybus.infwhat.client;
+
+import com.bandybus.infwhat.network.TransportNodeSnapshotPacket;
+import net.minecraft.core.BlockPos;
+
+/** Last Transport Node snapshot, used by the world-space range renderer. */
+public final class TransportNodeClientCache {
+
+    private static BlockPos nodePos;
+    private static int radius;
+    private static boolean visualEnabled;
+    private static boolean visualAllowed;
+    private static TransportNodeSnapshotPacket snapshot;
+
+    private TransportNodeClientCache() {
+    }
+
+    public static void accept(TransportNodeSnapshotPacket packet) {
+        snapshot = packet;
+        nodePos = packet.nodePos();
+        radius = packet.radius();
+        visualEnabled = packet.visualEnabled();
+        visualAllowed = packet.visualAllowed();
+    }
+
+    public static void clear() {
+        snapshot = null;
+        nodePos = null;
+    }
+
+    public static BlockPos nodePos() {
+        return nodePos;
+    }
+
+    public static int radius() {
+        return radius;
+    }
+
+    public static boolean visible() {
+        return snapshot != null && visualEnabled && visualAllowed;
+    }
+
+    public static TransportNodeSnapshotPacket snapshot() {
+        return snapshot;
+    }
+}

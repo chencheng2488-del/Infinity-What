@@ -29,6 +29,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import java.util.function.Supplier;
 
 /** Server-authoritative packets for GUI rates, including their save acknowledgements. */
+@SuppressWarnings("removal")
 public final class ModNetworking {
     private static final String PROTOCOL = "5";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
@@ -59,12 +60,54 @@ public final class ModNetworking {
         CHANNEL.registerMessage(6, LootStudioSaveJsonPacket.class,
                 LootStudioSaveJsonPacket::encode, LootStudioSaveJsonPacket::decode,
                 LootStudioSaveJsonPacket::handle);
+        CHANNEL.registerMessage(7, TransportNodeRequestPacket.class,
+                TransportNodeRequestPacket::encode, TransportNodeRequestPacket::decode,
+                TransportNodeRequestPacket::handle);
+        CHANNEL.registerMessage(8, TransportNodeActionPacket.class,
+                TransportNodeActionPacket::encode, TransportNodeActionPacket::decode,
+                TransportNodeActionPacket::handle);
+        CHANNEL.registerMessage(9, TransportNodeSnapshotPacket.class,
+                TransportNodeSnapshotPacket::encode, TransportNodeSnapshotPacket::decode,
+                TransportNodeSnapshotPacket::handle);
+        CHANNEL.registerMessage(10, TransportNodeFilterPacket.class,
+                TransportNodeFilterPacket::encode, TransportNodeFilterPacket::decode,
+                TransportNodeFilterPacket::handle);
     }
 
-    public static void sendLootStudioOpenTest(ServerPlayer player) {
-        String json = "{\n  \"type\": \"minecraft:entity\",\n  \"pools\": [\n    {\n      \"entries\": [\n        {\"type\": \"minecraft:item\", \"name\": \"minecraft:diamond\"\n      ]\n    }\n  ]\n}";
+    public static void sendTransportFilter(net.minecraft.core.BlockPos nodePos,
+                                           java.util.List<String> filter) {
+        CHANNEL.sendToServer(new TransportNodeFilterPacket(nodePos, filter));
+    }
+
+    public static void requestTransportSnapshot(net.minecraft.core.BlockPos pos) {
+        CHANNEL.sendToServer(new TransportNodeRequestPacket(pos));
+    }
+
+    public static void sendTransportAction(net.minecraft.core.BlockPos nodePos, int action,
+                                           net.minecraft.core.BlockPos targetPos, int value) {
+        CHANNEL.sendToServer(new TransportNodeActionPacket(nodePos, action, targetPos, value));
+    }
+
+    public static void sendTransportSnapshot(ServerPlayer player,
+                                             com.bandybus.infwhat.transport.TransportNodeBlockEntity node) {
+        java.util.List<TransportNodeSnapshotPacket.Entry> entries = new java.util.ArrayList<>();
+        node.states().forEach((pos, state) ->
+                entries.add(new TransportNodeSnapshotPacket.Entry(pos, (byte) state.ordinal(),
+                        !node.isVisualHidden(pos))));
+        boolean editable = node.owner() == null || node.owner().equals(player.getUUID())
+                || player.hasPermissions(2);
+        boolean visualAllowed = node.owner() == null || node.owner().equals(player.getUUID())
+                || player.hasPermissions(2)
+                || (node.owner() != null && player.getServer() != null
+                && player.getServer().getPlayerList().getPlayer(node.owner()) != null
+                && player.getTeam() != null
+                && player.getTeam() == player.getServer().getPlayerList()
+                .getPlayer(node.owner()).getTeam());
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
-                new LootStudioDataPacket("!editor", json));
+                new TransportNodeSnapshotPacket(node.getBlockPos(), node.isLinked(), editable,
+                        node.radius(), entries, node.itemFilter(), node.fluidEnabled(),
+                        node.energyEnabled(), node.fluidStates().size(), node.energyStates().size(),
+                        node.visualEnabled(), visualAllowed));
     }
 
     public static void sendLootStudioSaveJson(String entity, String json) {
@@ -504,7 +547,7 @@ public final class ModNetworking {
                 if (player == null) return;
                 try {
                     EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(
-                            new ResourceLocation(packet.entity));
+                            ResourceLocation.tryParse(packet.entity));
                     ResourceLocation table = LootStudioService.defaultLootTable(type);
                     if (table == null) {
                         player.displayClientMessage(Component.literal(
