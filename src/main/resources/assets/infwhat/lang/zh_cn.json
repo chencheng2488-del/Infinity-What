@@ -181,6 +181,6 @@
   "message.infwhat.replicator.type_mismatch": "目标设备类型不匹配，无法粘贴配置",
   "itemGroup.infwhat.infinity_what": "什么无限",
   "message.infwhat.replicator.pasted": "已粘贴发生器配置",
-  "item.infwhat.loot_studio": "战利品工作室",
-  "screen.infwhat.loot_studio": "战利品工作室"
+  "item.infwhat.mob_loot_editor": "生物掉落表编辑器",
+  "screen.infwhat.mob_loot_editor": "生物掉落表编辑器"
 }

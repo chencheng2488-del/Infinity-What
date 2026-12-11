@@ -503,7 +503,7 @@ public class LootStudioJsonEditorScreen extends Screen {
     }
 
     private void drawActivityBar(MatrixStack matrixStack) {
-        String[] labels = {"{}", "[]", "F", "<"};
+        String[] labels = {"{}", "[]", "F", "?", "<"};
         for (int i = 0; i < labels.length; i++) {
             int y = 6 + i * 20;
             boolean active = (i == 0 && view == View.JSON)
@@ -971,7 +971,7 @@ public class LootStudioJsonEditorScreen extends Screen {
                 view = View.STRUCTURE;
             } else if (mouseY >= 48 && mouseY < 70) {
                 view = View.FORM;
-            } else if (mouseY >= 70 && mouseY < 90) {
+            } else if (mouseY >= 64 && mouseY < 86) {
                 closeEditor();
             }
             return true;
@@ -1075,7 +1075,7 @@ public class LootStudioJsonEditorScreen extends Screen {
         }
         int sidebarW = sidebarWidth();
         if (mouseX >= 0 && mouseX < ACTIVITY_W) {
-            if (mouseY >= 70 && mouseY < 90) {
+            if (mouseY >= 64 && mouseY < 86) {
                 closeEditor();
             }
             return true;

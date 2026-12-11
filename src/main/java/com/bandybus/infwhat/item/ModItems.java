@@ -20,7 +20,7 @@ public class ModItems {
                     .tab(ModCreativeTabs.INFINITY_WHAT)));
 
     public static final RegistryObject<Item> LOOT_STUDIO = ITEMS.register(
-            "loot_studio",
+            "mob_loot_editor",
             () -> new LootStudioItem(new Item.Properties().stacksTo(1).tab(ModCreativeTabs.INFINITY_WHAT)));
 
     public static void register(IEventBus eventBus) {

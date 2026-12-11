@@ -181,6 +181,6 @@
   "message.infwhat.replicator.type_mismatch": "Target device type mismatch!cannot paste configuration!",
   "itemGroup.infwhat.infinity_what": "Infinity What",
   "message.infwhat.replicator.pasted": "Generator configuration pasted",
-  "item.infwhat.loot_studio": "Loot Studio",
-  "screen.infwhat.loot_studio": "Loot Studio"
+  "item.infwhat.mob_loot_editor": "Mob Loot Editor",
+  "screen.infwhat.mob_loot_editor": "Mob Loot Editor"
 }
