@@ -181,6 +181,6 @@
   "message.infwhat.replicator.mode": "Paste mode: %s",
   "message.infwhat.replicator.pasted_mode": "Pasted in %s mode",
   "message.infwhat.replicator.rejected": "Rate exceeds the server limit; nothing was pasted",
-  "item.infwhat.loot_studio": "Loot Studio",
-  "screen.infwhat.loot_studio": "Loot Studio"
+  "item.infwhat.mob_loot_editor": "Mob Loot Editor",
+  "screen.infwhat.mob_loot_editor": "Mob Loot Editor"
 }

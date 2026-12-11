@@ -5,6 +5,7 @@ import com.bandybus.infwhat.network.ModNetworking;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParser;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -51,6 +52,8 @@ public class LootStudioDetailScreen extends Screen {
     private int visibleRows;
     private int scroll;
     private int selected = -1;
+    private int lastClicked = -1;
+    private long lastClickTime;
     private String status = "Loading drops...";
     private String rawJson = "{}";
     private EditBox itemField;
@@ -59,7 +62,7 @@ public class LootStudioDetailScreen extends Screen {
     private EditBox maxField;
 
     public LootStudioDetailScreen(EntityType<?> entityType) {
-        super(Component.literal("Loot Studio · Drops"));
+        super(Component.literal("生物掉落表编辑器 · 掉落"));
         this.entityType = entityType;
         this.tableId = LootStudioService.defaultLootTable(entityType);
     }
@@ -222,13 +225,32 @@ public class LootStudioDetailScreen extends Screen {
             return;
         }
         DropRow row = drops.get(selected);
-        if (row.poolIndex != 0) {
-            status = "Non-first pools are read-only in this build.";
-            return;
+        try {
+            JsonObject root = JsonParser.parseString(rawJson).getAsJsonObject();
+            JsonArray pools = root.has("pools") && root.get("pools").isJsonArray()
+                    ? root.getAsJsonArray("pools") : new JsonArray();
+            if (row.poolIndex >= pools.size() || !pools.get(row.poolIndex).isJsonObject()) {
+                status = "Pool not found.";
+                return;
+            }
+            JsonArray entries = pools.get(row.poolIndex).getAsJsonObject()
+                    .has("entries") && pools.get(row.poolIndex).getAsJsonObject()
+                    .get("entries").isJsonArray()
+                    ? pools.get(row.poolIndex).getAsJsonObject().getAsJsonArray("entries")
+                    : new JsonArray();
+            if (row.index >= entries.size()) {
+                status = "Entry not found.";
+                return;
+            }
+            entries.remove(row.index);
+            rawJson = new GsonBuilder().setPrettyPrinting().create().toJson(root);
+            ModNetworking.sendLootStudioSaveJson(EntityType.getKey(entityType).toString(), rawJson);
+            selected = -1;
+            acceptData(tableId.toString(), rawJson);
+            status = "Deleted entry " + row.index;
+        } catch (RuntimeException error) {
+            status = "Delete failed: " + error.getMessage();
         }
-        ModNetworking.sendLootStudioAction("delete", EntityType.getKey(entityType).toString(),
-                "", "", row.index, 1, 1, 1);
-        status = "Deleting...";
     }
 
     private int rowAt(double mouseX, double mouseY) {
@@ -249,20 +271,37 @@ public class LootStudioDetailScreen extends Screen {
         this.renderBackground(graphics);
         graphics.fill(left - 1, top - 1, left + panelW + 1, top + panelH + 1, PANEL_BORDER);
         graphics.fill(left, top, left + panelW, top + panelH, PANEL_BG);
-        graphics.drawString(this.font, Component.literal("Loot Studio · Drops"),
+        graphics.drawString(this.font, Component.literal("生物掉落表编辑器 · 掉落"),
                 left + 8, top + 7, TEXT_ACCENT);
         if (preview != null) {
             int modelScale = previewScale(preview, 24);
+            preview.tickCount = 0;
+            preview.setDeltaMovement(0, 0, 0);
+            preview.setYRot(0);
+            preview.setXRot(0);
+            preview.yHeadRot = 0;
+            preview.yBodyRot = 0;
+            preview.walkAnimation.setSpeed(0);
             graphics.enableScissor(left + 4, top + 42, left + 92, top + 140);
-            InventoryScreen.renderEntityInInventoryFollowsMouse(
-                    graphics, left + 45, top + 105, modelScale,
-                    (float) (left + 45) - (float) mouseX,
-                    (float) (top + 105) - (float) mouseY, preview);
-            graphics.disableScissor();
+            try {
+                InventoryScreen.renderEntityInInventoryFollowsMouse(
+                        graphics, left + 45, top + 105, modelScale,
+                        (float) (left + 45) - (float) mouseX,
+                        (float) (top + 105) - (float) mouseY, preview);
+            } catch (RuntimeException ignored) {
+                // Animated/block renderers may require a live level; skip preview only.
+            } finally {
+                graphics.disableScissor();
+            }
         }
         graphics.drawString(this.font, entityType.getDescription().getString(),
                 left + 6, top + 22, TEXT);
         graphics.drawString(this.font, tableId.toString(), left + 6, top + 34, TEXT_MUTED);
+        int fieldY = top + panelH - 40;
+        graphics.drawString(this.font, "物品ID", left + 6, fieldY - 9, TEXT_MUTED);
+        graphics.drawString(this.font, "权重", left + 86, fieldY - 9, TEXT_MUTED);
+        graphics.drawString(this.font, "最少", left + 114, fieldY - 9, TEXT_MUTED);
+        graphics.drawString(this.font, "最多", left + 142, fieldY - 9, TEXT_MUTED);
         graphics.drawString(this.font, status, left + 6, top + panelH - 58, TEXT_MUTED);
 
         int first = Math.min(scroll, Math.max(0, drops.size() - visibleRows));
@@ -279,9 +318,9 @@ public class LootStudioDetailScreen extends Screen {
             ItemStack stack = row.stack();
             graphics.renderItem(stack, left + 96, y + 1);
             graphics.drawString(this.font, clip(row.label(), 78), left + 116, y + 5, TEXT);
-            String meta = "p" + row.poolIndex
+            String meta = "池" + row.poolIndex
                     + (row.complex ? " · " + shortKind(row.kind)
-                    : (" · w" + row.weight + " " + row.min + ".." + row.max));
+                    : (" · 权" + row.weight + " " + row.min + ".." + row.max));
             graphics.drawString(this.font, clip(meta, 54), left + 198, y + 5, TEXT_MUTED);
         }
         if (drops.size() > visibleRows) {
@@ -296,10 +335,18 @@ public class LootStudioDetailScreen extends Screen {
         if (button == 0) {
             int index = rowAt(mouseX, mouseY);
             if (index >= 0) {
+                long now = System.currentTimeMillis();
+                boolean doubleClick = index == lastClicked && now - lastClickTime < 320L;
+                lastClicked = index;
+                lastClickTime = now;
                 selected = index;
                 DropRow row = drops.get(index);
-                if (row.complex) {
+                if (doubleClick) {
                     openJsonEditor(false);
+                    return true;
+                }
+                if (row.complex) {
+                    status = "复杂条目已选中；双击进入 JSON，Delete 删除";
                     return true;
                 }
                 itemField.setValue(row.item);

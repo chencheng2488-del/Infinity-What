@@ -29,6 +29,15 @@ public class LootStudioItem extends Item {
                     Component.literal("[infwhat] loot studio requires OP permission"), true);
             return InteractionResultHolder.fail(stack);
         }
+        if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
+            boolean alreadyBroken = stack.hasTag() && stack.getTag().contains("CustomModelData");
+            if (!alreadyBroken && level.random.nextFloat() < 0.02F) {
+                stack.getOrCreateTag().putInt("CustomModelData", 1);
+                serverPlayer.displayClientMessage(Component.literal(
+                        "Oops,看来你‘暴力测试’把屏幕用爆屏了呢，小心被某手机粉丝跑来骂哦"), true);
+                serverPlayer.inventoryMenu.broadcastChanges();
+            }
+        }
         if (level.isClientSide) {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> LootStudioClient::open);
         }
