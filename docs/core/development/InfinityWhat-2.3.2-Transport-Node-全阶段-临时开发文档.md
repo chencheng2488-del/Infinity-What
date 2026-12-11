@@ -140,6 +140,57 @@ Mekanism 等非标准:
   adapter 层处理
 ```
 
+### 2.6 Topolib spike 结论（2026-12-11）
+
+已验证 Topolib `1.0.2-fix`：
+
+```text
+编译：JitPack 依赖 + TopolibApi 引用通过
+运行：Forge 1.20.1 dev server 与 Infinity What 同时加载
+版本：Forge 显示 1.0.2，不再是 0.0NONE
+无线：单 TX + 单 RX 能完成搬运
+```
+
+关键结论：
+
+```text
+Topolib 的无线是“网络缓冲 + TX/RX 成员”，不是天然点对点。
+同一网络放两个 RX：
+  第一个 RX 会拿走整份资源，第二个 RX 拿不到。
+  这不是公平分流，是网络级共享。
+```
+
+因此 Transport Node 的配对约束必须自己加：
+
+```text
+一个网络只允许：
+  1 个 TX
+  1 个 RX
+  1 条 TX -> RX 链接
+
+第三个节点尝试接入同一网络时拒绝
+或者直接拒绝同一网络出现第二个 TX/RX
+```
+
+实现上改为：
+
+```text
+不自己写图/连通性/链接器/GUI/存档
+使用 Topolib NodeRegistration + WIRELESS_TX/RX
+自己加：
+  配对守卫
+  ITEM/FLUID/ENERGY 资源类型
+  距离校验
+  服务端治理
+  方块/模型/贴图
+```
+
+依赖坐标：
+
+```groovy
+implementation 'com.github.chencheng2488-del.Bandybus-Topolib:topolib-forge-1.20.1:v1.0.2-fix'
+```
+
 ---
 
 ## 3. Phase 0：骨架与能力探测
