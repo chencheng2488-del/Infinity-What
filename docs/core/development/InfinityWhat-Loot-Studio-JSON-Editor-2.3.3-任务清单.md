@@ -216,3 +216,17 @@ text
 [√] JSON_REPAIR_TESTS_PASS
 [√] JSON_STRUCTURE_TESTS_PASS（rolls/weight/condition）
 [ ] 实机复验（网络/启动器不可用）
+
+
+## 2.3.3 发布（2026-12-11）
+
+text
+[√] 物品 ID 改为 infwhat:mob_loot_editor
+[√] 显示名：生物掉落表编辑器 / Mob Loot Editor
+[√] 三端构建 2.3.3
+[√] 分支推送
+[√] tag：v2.3.3-1.20.1-Forge / v2.3.3-1.20.1-NeoForge / v2.3.3-1.16.5-Forge
+[√] GitHub Release 三个
+[√] 实际实例安装 2.3.3
+[!] 1.16.5 仍是功能子集：NODES/Complex 弹窗/内联删除未回移
+[!] 旧 ID loot_studio 不再注册，旧物品会失效

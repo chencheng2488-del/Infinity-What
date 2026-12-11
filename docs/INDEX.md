@@ -10,14 +10,15 @@ docs/
 ├── .obsidian/                          # Obsidian vault 配置
 ├── core/
 │   ├── public/                         # 本体中英文介绍
+│   ├── items/                          # 本体逐件资料（Thaumcraft 联动四件套）
 │   ├── release/                        # 更新日志和发布说明
 │   ├── development/                    # 方向、功能、实施、Bug、交接
 │   ├── verification/                   # 冒烟、测试点、SHA256
 │   └── research/                       # 本体版本/API 可行性
 ├── addons/
 │   ├── shared/                         # 联动方向研究
-│   ├── ars_nouveau/{design,research}/
-│   ├── botania/{overview,design,research}/
+│   ├── ars_nouveau/{overview,design,research}/
+│   ├── botania/{overview,items,design,research}/
 │   ├── gregtech/{design,research}/
 │   ├── mekanism/                       # 附属介绍与兼容表
 │   ├── modern_industrialization/{design,research}/
@@ -37,6 +38,7 @@ docs/
 ## 本体文档
 
 - [中文介绍](core/public/intro.zh_CN.md) · [English overview](core/public/intro.en_US.md)
+- [Thaumcraft 联动四件套（逐件资料）](core/items/thaumcraft/README.md)
 - [产品方向与产品边界](core/development/Infinity-What-发展方向.md)（路线图、五问过滤器、非目标清单）
 - [更新日志](core/release/CHANGELOG.md)
 - [2.1.1 发布说明草稿](core/release/InfinityWhat-2.1.1-发布说明.md)
@@ -64,19 +66,21 @@ docs/
 
 | 联动 | 本地介绍/兼容 | 设计方案 | 研究报告 |
 |---|---|---|---|
-| Ars Nouveau | — | [方案](addons/ars_nouveau/design/InfinityWhat-ArsNouveau附属方案.md) | [研究](addons/ars_nouveau/research/InfinityWhat-ArsNouveau研究报告.md) |
-| Botania | [本地附属介绍](addons/botania/overview/InfinityWhat-Botania附属介绍.md) | [方案](addons/botania/design/InfinityWhat-Botania附属方案.md) | [研究](addons/botania/research/InfinityWhat-Botania研究报告.md) |
+| Ars Nouveau | [本地附属介绍](addons/ars_nouveau/overview/InfinityWhat-ArsNouveau附属介绍.md) | [方案](addons/ars_nouveau/design/InfinityWhat-ArsNouveau附属方案.md) | [研究](addons/ars_nouveau/research/InfinityWhat-ArsNouveau研究报告.md) |
+| Botania | [本地附属介绍](addons/botania/overview/InfinityWhat-Botania附属介绍.md) · [逐件介绍](addons/botania/items/README.md) | [方案](addons/botania/design/InfinityWhat-Botania附属方案.md) | [研究](addons/botania/research/InfinityWhat-Botania研究报告.md) |
 | GregTech | — | [方案](addons/gregtech/design/InfinityWhat-GregTech附属方案.md) | [研究](addons/gregtech/research/InfinityWhat-GregTech研究报告.md) |
 | Mekanism | [介绍](addons/mekanism/InfinityWhat-Mekanism-Addition-介绍.md) · [兼容表](addons/mekanism/InfinityWhat-Mekanism-版本兼容表.md) | — | — |
 | Modern Industrialization | — | [方案](addons/modern_industrialization/design/InfinityWhat-ModernIndustrialization附属方案.md) | [研究](addons/modern_industrialization/research/InfinityWhat-ModernIndustrialization研究报告.md) |
 
-Botania 的本地附属介绍不等同于 Botania 公开仓库 README；它们有各自用途，分别维护。
+各附属的本地介绍不等同于公开仓库 README，也不等同于 CurseForge / MC百科 的页面文案；它们有各自用途，分别维护。
 
 ## 指南与配图
 
 - [MC 模组像素徽章 Logo 绘制指南](guides/MC模组像素徽章Logo绘制指南.md)
 - Botania 横幅：assets/botania/InfinityWhat-Botania-banner-720x450.png
-- Ars Nouveau 标志候选：assets/ars_nouveau/logo_candidates/
+- Ars Nouveau 标志：沿用 mod 内 `addons/Ars Nouveau/src/main/resources/logo.png`（2026-11-24 版，候选稿未采用）
+- Ars Nouveau 16:10 图：assets/ars_nouveau/InfinityWhat-ArsNouveau-banner-1664x1040.png（透明扩边，无重绘）
+- Ars Nouveau 标志候选稿（未采用）：assets/ars_nouveau/logo_candidates/
 - 本体标志预览：assets/core/branding/
 - Mekanism 辐射图标与产量模型：assets/mekanism/
 - Wiki 图标：assets/wiki_icons/
@@ -88,10 +92,13 @@ Botania 的本地附属介绍不等同于 Botania 公开仓库 README；它们�
 | 阶段 | 状态 | 依据 |
 |---|---|---|
 | 2.2 Control | 已发布；127 个构建全量重建并通过冒烟 | `core/verification/`、`Build Outputs/Core/INFWHATBUILD`、根 README |
-| 2.3 Profiles | 已立项，**未开工**（当前精力在联动附属） | 全工作区尚无 `2.3.0` 字样，本目录也还没有 2.3 文档 |
-| 2.4 Servers / 2.5 Compatibility / 2.6 Taps / 3.0 Core | 仅路线图 | [产品方向](core/development/Infinity-What-发展方向.md) 第十二节 |
+| 2.3.0 Servers | **已实现**（代码在 2.3.x 分支，含治理/限速/白名单/审计/热重载） | `governance/ServerGovernance`、`config/InfinityWhatConfig`、`command/InfWhatCommand` |
+| 2.3.1 Loot Studio | **已发布 2.3.3**（三端） | GitHub Releases `v2.3.3-*`；1.16.5 为功能子集 |
+| 2.3.2 Transport Node | 未开工 | [产品方向](core/development/Infinity-What-发展方向.md) 第十二节 |
+| 2.3.3 Storage Controller | 未开工 | 同上 |
+| 2.4 Profiles / 2.5 Trade Studio / 2.6 Taps / 3.0 Core | 仅路线图 | 同上 |
 
-附属可以在本体停在 2.2 时单独推进，所以**附属有进展不等于 2.3 已开工**。
+附属可以独立于本体推进；2.3.1 Loot Studio 已随 2.3.3 发布，2.3.2 Transport Node 尚未开工。
 
 ## 文档代际、可信度与过时度
 
@@ -139,7 +146,7 @@ Botania 的本地附属介绍不等同于 Botania 公开仓库 README；它们�
 | `addons/shared/InfinityWhat-附属联动方向研究.md` | 二 · 2.2.0 发布后（11-18） | 部分过时 | 优先级排序仍有效；实际进度已改写：Botania / Mekanism 已发、Ars 开发中、GT/MI 未建 |
 | `addons/mekanism/` 两份 | 二 · 1.0.x 已发布 | 当前适用 | 附属介绍与版本兼容表 |
 | `addons/botania/` 三份 | 二 · 已发布 6 个工程 | 部分过时 | 方案里的「先做 MVP」已推进到 6 个工程 |
-| `addons/ars_nouveau/` 两份 | 三 · Dev 进行中（design 11-26） | 当前适用（进行中） | 对应 Ars 附属 **Dev 阶段**，是当前主力 |
+| `addons/ars_nouveau/` 三份 | 三 · Dev 进行中（design 11-26；overview 12-08） | 当前适用（进行中） | 对应 Ars 附属 **Dev 阶段**，是当前主力；overview 是面向玩家的发布用介绍稿 |
 | `addons/gregtech/`、`addons/modern_industrialization/` 各两份 | 仅研究（代际未确认） | 长期有效（未开工） | 只有研究与方案，无工程 |
 | `addons/thaumcraft/` 三份 | 二 · 已内置 2.1.1 | 转记录 | 联动已内置到本体 1.7.10 / 1.12.2 |
 | `libraries/Topolib/DESIGN.md`（独立仓库） | 三 · 11-27 定稿 | **当前适用** | 设计文档 v2.1；四层架构，核心三层零 MC 依赖 |
