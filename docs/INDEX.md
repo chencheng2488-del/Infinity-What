@@ -94,11 +94,11 @@ docs/
 | 2.2 Control | 已发布；127 个构建全量重建并通过冒烟 | `core/verification/`、`Build Outputs/Core/INFWHATBUILD`、根 README |
 | 2.3.0 Servers | **已实现**（代码在 2.3.x 分支，含治理/限速/白名单/审计/热重载） | `governance/ServerGovernance`、`config/InfinityWhatConfig`、`command/InfWhatCommand` |
 | 2.3.1 Loot Studio | **已发布 2.3.3**（三端） | GitHub Releases `v2.3.3-*`；1.16.5 为功能子集 |
-| 2.3.2 Transport Node | 未开工 | [产品方向](core/development/Infinity-What-发展方向.md) 第十二节 |
+| 2.3.4 Transport Node | **已实现 2.3.4**（三端构建） | [产品方向](core/development/Infinity-What-发展方向.md) 第十二节 |
 | 2.3.3 Storage Controller | 未开工 | 同上 |
 | 2.4 Profiles / 2.5 Trade Studio / 2.6 Taps / 3.0 Core | 仅路线图 | 同上 |
 
-附属可以独立于本体推进；2.3.1 Loot Studio 已随 2.3.3 发布，2.3.2 Transport Node 尚未开工。
+附属可以独立于本体推进；2.3.1 Loot Studio 已随 2.3.3 发布，2.3.4 Transport Node 已实现并在三端构建。
 
 ## 文档代际、可信度与过时度
 
