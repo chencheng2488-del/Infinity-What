@@ -13,6 +13,8 @@
 >
 > 本文不进入正式文档索引，不作为长期设计文档保留。
 >
+> **玩家行为以同目录的《Transport Node 行为规格（临时）》为准；两者冲突时优先行为规格。**
+>
 > 删除条件见文末「文档生命周期」。
 
 ---
@@ -175,15 +177,25 @@ Topolib 的无线是“网络缓冲 + TX/RX 成员”，不是天然点对点。
 实现上改为：
 
 ```text
-不自己写图/连通性/链接器/GUI/存档
-使用 Topolib NodeRegistration + WIRELESS_TX/RX
-自己加：
-  配对守卫
-  ITEM/FLUID/ENERGY 资源类型
-  距离校验
-  服务端治理
-  方块/模型/贴图
+Topolib 负责：
+  配对/网络身份
+  链接器基础
+  持久化
+  事件/诊断
+
+Infinity What 自己负责：
+  逐方块状态（行为规格）
+  逐方块 endpoint 收集/分发
+  配对守卫（1 TX + 1 RX）
+  范围扫描
+  彩虹框
+  多级 GUI
 ```
+
+**注意**：行为规格要求“一个节点同时对 A 输入、对 B 输出”，
+这无法直接映射成 Topolib 的单一 TX/RX 角色。
+因此 Topolib 的 settlement 只能作为参考/底层，最终传输层需要
+Infinity What 的逐方块 endpoint 实现。
 
 依赖坐标：
 
