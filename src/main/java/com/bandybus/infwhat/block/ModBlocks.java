@@ -17,6 +17,10 @@ public final class ModBlocks {
             new InfFluidGeneratorBlock("inf_fluid_generator");
     public static final InfItemGeneratorBlock INF_ITEM_GENERATOR =
             new InfItemGeneratorBlock("inf_item_generator");
+    public static final StorageControllerBlock STORAGE_CONTROLLER =
+            new StorageControllerBlock("storage_controller");
+    public static final TransportNodeBlock TRANSPORT_NODE =
+            new TransportNodeBlock("transport_node");
 
     private ModBlocks() {
     }
@@ -24,6 +28,8 @@ public final class ModBlocks {
     public static void register() {
         registerBlock(INF_FLUID_GENERATOR);
         registerBlock(INF_ITEM_GENERATOR);
+        registerBlock(STORAGE_CONTROLLER);
+        registerBlock(TRANSPORT_NODE);
     }
 
     private static void registerBlock(Block block) {
