@@ -22,6 +22,9 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.network.NetworkHooks;
 
 import javax.annotation.Nullable;
@@ -30,8 +33,17 @@ import java.util.UUID;
 /** Transport Node block. Phase 0: pair link and status only. */
 public class TransportNodeBlock extends BaseEntityBlock {
 
+    private static final VoxelShape SHAPE = Shapes.box(4.0D / 16.0D, 4.0D / 16.0D, 4.0D / 16.0D,
+            12.0D / 16.0D, 12.0D / 16.0D, 12.0D / 16.0D);
+
     public TransportNodeBlock(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    public VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level,
+                               BlockPos pos, CollisionContext context) {
+        return SHAPE;
     }
 
     @Override

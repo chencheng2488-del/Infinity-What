@@ -34,6 +34,13 @@ public class ModBlockEntities {
                             ModBlocks.TRANSPORT_NODE.get()
                     ).build(null));
 
+    public static final RegistryObject<BlockEntityType<StorageControllerBlockEntity>> STORAGE_CONTROLLER =
+            BLOCK_ENTITIES.register("storage_controller", () ->
+                    BlockEntityType.Builder.of(
+                            StorageControllerBlockEntity::new,
+                            ModBlocks.STORAGE_CONTROLLER.get()
+                    ).build(null));
+
     public static void register(IEventBus eventBus) {
         BLOCK_ENTITIES.register(eventBus);
     }

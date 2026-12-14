@@ -46,6 +46,9 @@ public class InfinityWhatConfig {
         public final ForgeConfigSpec.LongValue maxItemTotalRate;
         public final ForgeConfigSpec.LongValue maxFluidRatePerSideMb;
         public final ForgeConfigSpec.LongValue maxFluidTotalRateMb;
+        public final ForgeConfigSpec.IntValue maxTransportItemRate;
+        public final ForgeConfigSpec.IntValue maxTransportFluidRate;
+        public final ForgeConfigSpec.IntValue maxTransportEnergyRate;
         public final ForgeConfigSpec.EnumValue<FilterMode> itemFilterMode;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> itemFilterList;
         public final ForgeConfigSpec.EnumValue<FilterMode> fluidFilterMode;
@@ -89,6 +92,19 @@ public class InfinityWhatConfig {
                     .comment("Maximum total fluid rate, in mB per tick.")
                     .defineInRange("maxFluidTotalRateMb",
                             (long) Integer.MAX_VALUE * 1_000L * 6L, 1L, Long.MAX_VALUE);
+            builder.pop();
+
+            builder.comment("Transport Node per-channel caps. The GUI cannot set a value above these.",
+                            "Set any cap up to Integer.MAX_VALUE.").push("transport_rates");
+            this.maxTransportItemRate = builder
+                    .comment("Maximum ITEM rate per source slot per transfer.")
+                    .defineInRange("maxItemRate", 64, 1, Integer.MAX_VALUE);
+            this.maxTransportFluidRate = builder
+                    .comment("Maximum FLUID rate per source tank per transfer, in mB.")
+                    .defineInRange("maxFluidRate", 100000, 1, Integer.MAX_VALUE);
+            this.maxTransportEnergyRate = builder
+                    .comment("Maximum ENERGY rate per source per transfer, in FE.")
+                    .defineInRange("maxEnergyRate", 100000, 1, Integer.MAX_VALUE);
             builder.pop();
 
             builder.comment("Item filter for the item generator.").push("item_filter");
@@ -155,6 +171,18 @@ public class InfinityWhatConfig {
 
     public static boolean dedicatedServerInfinite() {
         return COMMON.dedicatedServerInfinite.get();
+    }
+
+    public static int maxTransportItemRate() {
+        return COMMON.maxTransportItemRate.get();
+    }
+
+    public static int maxTransportFluidRate() {
+        return COMMON.maxTransportFluidRate.get();
+    }
+
+    public static int maxTransportEnergyRate() {
+        return COMMON.maxTransportEnergyRate.get();
     }
 
     public static List<? extends String> dimensionBlacklist() {

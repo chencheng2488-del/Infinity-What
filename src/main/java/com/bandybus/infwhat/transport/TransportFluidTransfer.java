@@ -15,7 +15,7 @@ import java.util.Map;
 /** Direct per-block fluid transfer for a linked pair. */
 public final class TransportFluidTransfer {
 
-    private static final int MAX_MB = 1000;
+    private static final int DEFAULT_FLUID_RATE = 1000;
 
     private TransportFluidTransfer() {
     }
@@ -26,6 +26,12 @@ public final class TransportFluidTransfer {
             return;
         }
         if (!(level.getBlockEntity(secondPos) instanceof TransportNodeBlockEntity second)) {
+            return;
+        }
+        if (!first.isMutuallyLinked(second)) {
+            return;
+        }
+        if (!first.fluidEnabled() || !second.fluidEnabled()) {
             return;
         }
         transfer(level, first, second);
@@ -42,22 +48,29 @@ public final class TransportFluidTransfer {
                 if (available.isEmpty()) {
                     continue;
                 }
-                available.setAmount(Math.min(MAX_MB, available.getAmount()));
+                available.setAmount(Math.min(Math.max(1, source.fluidRate()), available.getAmount()));
                 FluidStack simulated = from.handler.drain(available, IFluidHandler.FluidAction.SIMULATE);
                 if (simulated.isEmpty()) {
                     continue;
                 }
-                for (Container to : sinks) {
+                int remaining = simulated.getAmount();
+                int start = source.transferCursor() % Math.max(1, sinks.size());
+                for (int k = 0; k < sinks.size() && remaining > 0; k++) {
+                    Container to = sinks.get((start + k) % sinks.size());
                     if (to.pos.equals(from.pos)) {
                         continue;
                     }
-                    int accepted = to.handler.fill(simulated, IFluidHandler.FluidAction.SIMULATE);
+                    int slotsLeft = sinks.size() - k;
+                    int share = Math.max(1, remaining / Math.max(1, slotsLeft));
+                    FluidStack request = simulated.copy();
+                    request.setAmount(Math.min(share, remaining));
+                    int accepted = to.handler.fill(request, IFluidHandler.FluidAction.SIMULATE);
                     if (accepted <= 0) {
                         continue;
                     }
-                    FluidStack request = simulated.copy();
-                    request.setAmount(accepted);
-                    FluidStack drained = from.handler.drain(request, IFluidHandler.FluidAction.EXECUTE);
+                    FluidStack drainRequest = simulated.copy();
+                    drainRequest.setAmount(accepted);
+                    FluidStack drained = from.handler.drain(drainRequest, IFluidHandler.FluidAction.EXECUTE);
                     if (drained.isEmpty()) {
                         continue;
                     }
@@ -67,7 +80,8 @@ public final class TransportFluidTransfer {
                         left.setAmount(drained.getAmount() - filled);
                         from.handler.fill(left, IFluidHandler.FluidAction.EXECUTE);
                     }
-                    break;
+                    remaining -= filled;
+                    source.advanceTransferCursor();
                 }
             }
         }

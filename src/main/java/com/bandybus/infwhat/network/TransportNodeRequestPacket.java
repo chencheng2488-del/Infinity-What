@@ -7,10 +7,15 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import java.util.function.Supplier;
 
 /** Client asks for the current Transport Node snapshot (screen open / refresh). */
 public final class TransportNodeRequestPacket {
+
+    private static final Map<UUID, Long> LAST_REQUEST = new HashMap<>();
 
     private final BlockPos nodePos;
 
@@ -42,6 +47,17 @@ public final class TransportNodeRequestPacket {
                     packet.nodePos.getZ() + 0.5) > 64.0) {
                 return;
             }
+            if (node.owner() != null && !node.owner().equals(player.getUUID())
+                    && !player.hasPermissions(2)) {
+                return;
+            }
+            long now = level.getGameTime();
+            Long last = LAST_REQUEST.get(player.getUUID());
+            if (last != null && now - last < 20L) {
+                return;
+            }
+            LAST_REQUEST.put(player.getUUID(), now);
+            node.pruneMissing(level);
             ModNetworking.sendTransportSnapshot(player, node);
         });
         context.setPacketHandled(true);

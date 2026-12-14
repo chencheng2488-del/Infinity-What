@@ -29,7 +29,6 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import java.util.function.Supplier;
 
 /** Server-authoritative packets for GUI rates, including their save acknowledgements. */
-@SuppressWarnings("removal")
 public final class ModNetworking {
     private static final String PROTOCOL = "5";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
@@ -91,9 +90,14 @@ public final class ModNetworking {
     public static void sendTransportSnapshot(ServerPlayer player,
                                              com.bandybus.infwhat.transport.TransportNodeBlockEntity node) {
         java.util.List<TransportNodeSnapshotPacket.Entry> entries = new java.util.ArrayList<>();
-        node.states().forEach((pos, state) ->
-                entries.add(new TransportNodeSnapshotPacket.Entry(pos, (byte) state.ordinal(),
-                        !node.isVisualHidden(pos))));
+        node.states().forEach((pos, state) -> {
+            if (entries.size() >= 512 || !node.getLevel().isLoaded(pos)) {
+                return;
+            }
+            entries.add(new TransportNodeSnapshotPacket.Entry(pos, (byte) state.ordinal(),
+                    !node.isVisualHidden(pos),
+                    node.getLevel().getBlockState(pos).getBlock().getName().getString()));
+        });
         boolean editable = node.owner() == null || node.owner().equals(player.getUUID())
                 || player.hasPermissions(2);
         boolean visualAllowed = node.owner() == null || node.owner().equals(player.getUUID())
@@ -107,7 +111,14 @@ public final class ModNetworking {
                 new TransportNodeSnapshotPacket(node.getBlockPos(), node.isLinked(), editable,
                         node.radius(), entries, node.itemFilter(), node.fluidEnabled(),
                         node.energyEnabled(), node.fluidStates().size(), node.energyStates().size(),
-                        node.visualEnabled(), visualAllowed));
+                        node.itemRate(), node.fluidRate(), node.energyRate(),
+                        node.visualEnabled(), visualAllowed, node.linkPos()));
+    }
+
+    public static void sendLootStudioOpenTest(ServerPlayer player) {
+        String json = "{\n  \"type\": \"minecraft:entity\",\n  \"pools\": [\n    {\n      \"entries\": [\n        {\"type\": \"minecraft:item\", \"name\": \"minecraft:diamond\"\n      ]\n    }\n  ]\n}";
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new LootStudioDataPacket("!editor", json));
     }
 
     public static void sendLootStudioSaveJson(String entity, String json) {
@@ -547,7 +558,7 @@ public final class ModNetworking {
                 if (player == null) return;
                 try {
                     EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(
-                            ResourceLocation.tryParse(packet.entity));
+                            new ResourceLocation(packet.entity));
                     ResourceLocation table = LootStudioService.defaultLootTable(type);
                     if (table == null) {
                         player.displayClientMessage(Component.literal(
