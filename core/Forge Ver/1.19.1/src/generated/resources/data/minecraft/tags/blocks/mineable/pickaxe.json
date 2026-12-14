@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "infwhat:inf_fluid_generator",
+    "infwhat:inf_item_generator",
+    "infwhat:transport_node",
+    "infwhat:storage_controller"
+  ]
+}

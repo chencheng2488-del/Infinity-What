@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "com.bandybus.infwhat.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "client.LevelRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "infwhat:block/transport_node" }
+  }
+}

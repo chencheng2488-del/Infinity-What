@@ -1,0 +1,141 @@
+package com.bandybus.infwhat.client.screen;
+
+import com.bandybus.infwhat.client.screen.json.JsonStructureNode;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Node picker for FORM, so narrow layouts do not need to switch to STRUCTURE. */
+public final class LootNodePickerScreen extends Screen {
+    private static final int ROW_H = 12;
+    private final LootStudioJsonEditorScreen parent;
+    private final List<JsonStructureNode> nodes;
+    private final List<Integer> depths = new ArrayList<>();
+    private final List<Boolean> lastFlags = new ArrayList<>();
+    private int scroll;
+
+    public LootNodePickerScreen(LootStudioJsonEditorScreen parent) {
+        super(Component.literal("选择节点"));
+        this.parent = parent;
+        this.nodes = parent.allNodes();
+        for (JsonStructureNode node : nodes) {
+            depths.add(depthOf(node.path()));
+        }
+        for (int i = 0; i < nodes.size(); i++) {
+            boolean last = true;
+            for (int j = i + 1; j < nodes.size(); j++) {
+                if (depths.get(j) < depths.get(i)) {
+                    break;
+                }
+                if (depths.get(j).equals(depths.get(i))) {
+                    last = false;
+                    break;
+                }
+            }
+            lastFlags.add(last);
+        }
+    }
+
+    private static int depthOf(String path) {
+        int depth = 0;
+        for (int i = 0; i < path.length(); i++) {
+            if (path.charAt(i) == '.') {
+                depth++;
+            }
+        }
+        return depth;
+    }
+
+    @Override
+    protected void init() {
+        addRenderableWidget(Button.builder(Component.literal("关闭"), b -> back())
+                .bounds(width / 2 - 40, height - 26, 80, 20).build());
+    }
+
+    private void back() {
+        Minecraft.getInstance().setScreen(parent);
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        graphics.fill(0, 0, width, height, 0xFF1E1E1E);
+        graphics.drawString(font, "选择节点 · 点击跳转 · 滚轮翻页", 12, 10, 0xFFFFD700);
+        int rows = Math.max(1, (height - 60) / ROW_H);
+        int first = Math.min(scroll, Math.max(0, nodes.size() - rows));
+        boolean[] ancestorLast = new boolean[32];
+        for (int i = first; i < Math.min(nodes.size(), first + rows); i++) {
+            int y = 30 + (i - first) * ROW_H;
+            JsonStructureNode node = nodes.get(i);
+            int depth = Math.min(31, depths.get(i));
+            StringBuilder guide = new StringBuilder();
+            if (depth > 0) {
+                for (int a = 0; a < depth; a++) {
+                    guide.append(ancestorLast[a] ? "   " : "│  ");
+                }
+                guide.append(lastFlags.get(i) ? "└─ " : "├─ ");
+            }
+            if (node == parent.selectedNodeForPicker()) {
+                graphics.fill(10, y - 2, width - 10, y + 10, 0xFF256B43);
+            }
+            graphics.drawString(font, guide.toString(), 14, y, 0xFF6A6A6A);
+            int x = 14 + font.width(guide.toString());
+            graphics.drawString(font, clip(node.label(), width - x - 20), x, y, 0xFFD4D4D4);
+            ancestorLast[depth] = lastFlags.get(i);
+        }
+        super.render(graphics, mouseX, mouseY, partialTick);
+    }
+
+    private String clip(String text, int maxWidth) {
+        if (font.width(text) <= maxWidth) {
+            return text;
+        }
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < text.length(); i++) {
+            if (font.width(out.toString() + text.charAt(i)) > maxWidth - font.width("...")) {
+                break;
+            }
+            out.append(text.charAt(i));
+        }
+        return out.append("...").toString();
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 && mouseY >= 28 && mouseY < height - 30) {
+            int rows = Math.max(1, (height - 60) / ROW_H);
+            int first = Math.min(scroll, Math.max(0, nodes.size() - rows));
+            int index = first + (int) ((mouseY - 30) / ROW_H);
+            if (index >= 0 && index < nodes.size()) {
+                parent.selectNodeFromPicker(nodes.get(index));
+                Minecraft.getInstance().setScreen(parent);
+                return true;
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        scroll = Math.max(0, scroll + (delta < 0 ? 1 : -1));
+        return true;
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == 256 || keyCode == 257) {
+            back();
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+}

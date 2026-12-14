@@ -1,0 +1,8 @@
+{
+  "credit": "Infinity What storage controller",
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "infwhat:block/storage_controller",
+    "particle": "infwhat:block/storage_controller"
+  }
+}

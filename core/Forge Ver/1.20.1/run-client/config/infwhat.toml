@@ -1,0 +1,66 @@
+
+#Balance options for the Infinity generators.
+[balance]
+	#Master switch for the infinite behaviour of both generators.
+	#Fluid generator: if false it behaves like a normal tank limited to finiteTankCapacity.
+	#Item generator: if false it never becomes an unlimited item source.
+	enableInfiniteSource = true
+	#Capacity in mB used when enableInfiniteSource is false.
+	#Range: > 1
+	finiteTankCapacity = 16000
+
+#Server-side output limits. Rates are per side unless stated otherwise.
+#The totals are the sum of all enabled sides; writes above a limit are rejected.
+[limits]
+	#Maximum item rate per side, in items per tick.
+	#Range: 1 ~ 2147483647
+	maxItemRatePerSide = 2147483647
+	#Maximum total item rate, in items per tick.
+	#Range: 1 ~ 9223372036854775807
+	maxItemTotalRate = 12884901882
+	#Maximum fluid rate per side, in mB per tick.
+	#Range: 1 ~ 2147483647000
+	maxFluidRatePerSideMb = 2147483647000
+	#Maximum total fluid rate, in mB per tick.
+	#Range: 1 ~ 9223372036854775807
+	maxFluidTotalRateMb = 12884901882000
+
+#Item filter for the item generator.
+[item_filter]
+	#BLACKLIST: listed item ids can never be inserted.
+	#WHITELIST: only listed item ids can be inserted.
+	#Allowed Values: BLACKLIST, WHITELIST
+	mode = "BLACKLIST"
+	#Item ids (e.g. "minecraft:diamond") the mode above applies to.
+	list = []
+
+#Fluid filter for the fluid generator.
+[fluid_filter]
+	#BLACKLIST: listed fluid ids can never be inserted.
+	#WHITELIST: only listed fluid ids can be inserted.
+	#Allowed Values: BLACKLIST, WHITELIST
+	mode = "BLACKLIST"
+	#Fluid ids (e.g. "minecraft:water") the mode above applies to.
+	list = []
+
+#Server governance. These values are enforced on the server side.
+#Changing them requires a world/server restart unless the mod says otherwise.
+[governance]
+	#If true, only permission level 2 (OP) players may open the generator GUI
+	#or change generator settings.
+	requireOp = false
+	#Dedicated servers must explicitly enable this before generators produce infinite resources.
+	#Single-player and LAN worlds ignore this switch.
+	dedicatedServerInfinite = false
+	#Dimensions where infinite output is forbidden.
+	#Example: "minecraft:overworld".
+	dimensionBlacklist = []
+	#If non-empty, only these dimensions allow infinite output.
+	#Example: "minecraft:overworld".
+	dimensionWhitelist = []
+	#Write governance actions to logs/infwhat-audit.log.
+	auditEnabled = true
+	#Remove Infinity What recipes from the server recipe manager.
+	#Useful for public servers that only want pre-placed generators.
+	disableRecipes = false
+
