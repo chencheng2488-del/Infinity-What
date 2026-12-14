@@ -12,4 +12,8 @@ public class CommonProxy {
 
     public void init(FMLInitializationEvent event) {
     }
+
+    /** Client-only Loot Studio screen hook; the server proxy intentionally does nothing. */
+    public void openLootStudio() {
+    }
 }

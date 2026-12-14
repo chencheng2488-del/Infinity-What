@@ -3,6 +3,7 @@ package com.bandybus.infwhat.block.entity;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.container.InfFluidGeneratorContainer;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.NetworkManager;
 import net.minecraft.network.play.server.SPacketUpdateTileEntity;
@@ -127,7 +128,8 @@ public class InfFluidGeneratorTileEntity extends TileEntity implements ITickable
     }
 
     private boolean effectivelyInfinite() {
-        return this.infinite && this.tank != null && InfinityWhatConfig.infiniteEnabled();
+        return this.infinite && this.tank != null
+                && ServerGovernance.isInfiniteAllowed(this.world);
     }
 
     /** Display amount: Long.MAX_VALUE buckets when infinite, otherwise the stored mB amount. */

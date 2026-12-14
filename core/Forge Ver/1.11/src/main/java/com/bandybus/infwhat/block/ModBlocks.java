@@ -8,7 +8,7 @@ import net.minecraft.item.ItemBlock;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 
 /**
- * Block and BlockItem registration for the 1.11.2 Forge release.
+ * Block and BlockItem registration for the 1.11 Forge release.
  */
 public final class ModBlocks {
 

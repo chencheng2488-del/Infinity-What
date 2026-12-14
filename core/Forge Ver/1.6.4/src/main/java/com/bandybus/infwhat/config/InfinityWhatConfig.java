@@ -24,6 +24,13 @@ public final class InfinityWhatConfig {
     }
 
     private static Configuration configuration;
+    private static File configFile;
+    private static boolean governanceRequireOp = false;
+    private static boolean governanceDedicatedServerInfinite = false;
+    private static List<String> governanceDimensionBlacklist = new ArrayList<String>();
+    private static List<String> governanceDimensionWhitelist = new ArrayList<String>();
+    private static boolean governanceAuditEnabled = true;
+    private static boolean governanceDisableRecipes = false;
     private static boolean infiniteEnabled = true;
     private static int finiteCapacity = 16000;
     private static long maxItemRatePerSide = Integer.MAX_VALUE;
@@ -49,6 +56,7 @@ public final class InfinityWhatConfig {
     private static int storageControllerBlockId = 3005;
     private static int transportNodeBlockId = 3006;
     private static int nodeConnectorItemId = 30002;
+    private static int lootStudioItemId = 30003;
     private static int maxTransportItemRate = 64;
     private static int maxTransportFluidRate = 100000;
     private static int maxTransportEnergyRate = 100000;
@@ -58,6 +66,7 @@ public final class InfinityWhatConfig {
 
     /** Loads (and creates on first launch) the configuration file. */
     public static void load(File file) {
+        configFile = file;
         configuration = new Configuration(file);
         configuration.load();
 
@@ -74,6 +83,7 @@ public final class InfinityWhatConfig {
         storageControllerBlockId = configuration.getBlock("storageController", 3005).getInt();
         transportNodeBlockId = configuration.getBlock("transportNode", 3006).getInt();
         nodeConnectorItemId = configuration.getItem("nodeConnector", 30002).getInt();
+        lootStudioItemId = configuration.getItem("mobLootEditor", 30003).getInt();
 
         configuration.addCustomCategoryComment("balance",
                 "Balance options for the Infinity generators.");
@@ -130,9 +140,55 @@ public final class InfinityWhatConfig {
                 "Maximum custom instability accepted by the GUI. TC4 instability is limited "
                         + "to 0-25.").getInt();
 
+        configuration.addCustomCategoryComment("governance",
+                "Server governance. These values are enforced on the server side.\n"
+                        + "Dimension lists accept the dimension id (0, -1, 1, modded ids) or the\n"
+                        + "vanilla names overworld / the_nether / the_end (with or without minecraft:).");
+        governanceRequireOp = configuration.get("governance", "requireOp", false,
+                "When true only OP (permission level 2) may open the generator/Loot Studio GUIs.")
+                .getBoolean(false);
+        governanceDedicatedServerInfinite = configuration.get("governance",
+                "dedicatedServerInfinite", false,
+                "On a dedicated server infinite output is only allowed when this is true.")
+                .getBoolean(false);
+        governanceDimensionBlacklist = cleanList(configuration.get("governance",
+                "dimensionBlacklist", new String[0],
+                "Dimensions where infinite output is forbidden. Example: 0 or the_nether")
+                .getStringList());
+        governanceDimensionWhitelist = cleanList(configuration.get("governance",
+                "dimensionWhitelist", new String[0],
+                "If non-empty, only these dimensions allow infinite output.")
+                .getStringList());
+        governanceAuditEnabled = configuration.get("governance", "auditEnabled", true,
+                "Write governance/loot actions to logs/infwhat-audit.log.")
+                .getBoolean(true);
+        governanceDisableRecipes = configuration.get("governance", "disableRecipes", false,
+                "Remove the Infinity What recipes from the crafting registry on server start/reload.")
+                .getBoolean(false);
+
         if (configuration.hasChanged()) {
             configuration.save();
         }
+    }
+
+    /** Re-reads the configuration file (used by {@code /infwhat reload}). */
+    public static boolean reload() {
+        if (configFile == null) {
+            return false;
+        }
+        load(configFile);
+        return true;
+    }
+
+    /** Keeps every non-empty trimmed value; dimension lists accept plain ids and names. */
+    private static List<String> cleanList(String[] values) {
+        List<String> result = new ArrayList<String>();
+        for (String value : values) {
+            if (value != null && !value.trim().isEmpty()) {
+                result.add(value.trim());
+            }
+        }
+        return result;
     }
 
     /** Reads one long limit; stored as text so values above the int range survive a round trip. */
@@ -285,5 +341,40 @@ public final class InfinityWhatConfig {
     /** Maximum custom stability value accepted from the GUI or a packet. */
     public static int ordoMatrixMaxStability() {
         return ordoMatrixMaxStability;
+    }
+
+    /** Numeric id of the Mob Loot Editor (Loot Studio) item. */
+    public static int lootStudioItemId() {
+        return lootStudioItemId;
+    }
+
+    /** Whether generator/Loot Studio GUIs require OP (permission level 2). */
+    public static boolean governanceRequireOp() {
+        return governanceRequireOp;
+    }
+
+    /** Whether the dedicated server may produce infinite output. */
+    public static boolean dedicatedServerInfinite() {
+        return governanceDedicatedServerInfinite;
+    }
+
+    /** Dimensions where infinite output is forbidden. */
+    public static List<String> dimensionBlacklist() {
+        return governanceDimensionBlacklist;
+    }
+
+    /** If non-empty, the only dimensions where infinite output is allowed. */
+    public static List<String> dimensionWhitelist() {
+        return governanceDimensionWhitelist;
+    }
+
+    /** Whether governance and Loot Studio actions are written to the audit log. */
+    public static boolean auditEnabled() {
+        return governanceAuditEnabled;
+    }
+
+    /** Whether Infinity What recipes are removed from the crafting registry. */
+    public static boolean disableRecipes() {
+        return governanceDisableRecipes;
     }
 }

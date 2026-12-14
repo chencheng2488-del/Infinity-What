@@ -1,6 +1,7 @@
 package com.bandybus.infwhat.block.entity;
 
 import com.bandybus.infwhat.block.RedstoneMode;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.NetworkManager;
@@ -19,7 +20,7 @@ import java.util.Arrays;
 
 /**
  * Stores a single fluid type. When the infinite source switch is enabled, inserting any allowed
- * fluid immediately turns it into an unlimited source. 1.8.9 has no fluid capability, so this
+ * fluid immediately turns it into an unlimited source. 1.8 has no fluid capability, so this
  * tile entity implements the legacy {@link IFluidHandler} interface directly.
  *
  * <p>Output is configured per face: six independent rates, a redstone gate, a batch size and a
@@ -105,7 +106,7 @@ public class InfFluidGeneratorTileEntity extends TileEntity
 
     /** The persisted flag is only honoured while the balance switch is enabled. */
     private boolean effectivelyInfinite() {
-        return this.infinite && this.tank != null && InfinityWhatConfig.infiniteEnabled();
+        return this.infinite && this.tank != null && ServerGovernance.isInfiniteAllowed(this.worldObj);
     }
 
     public long getStoredAmount() {
@@ -706,7 +707,7 @@ public class InfFluidGeneratorTileEntity extends TileEntity
     }
 
     // ------------------------------------------------------------------
-    // Legacy IFluidHandler (1.8.9 has no fluid capability)
+    // Legacy IFluidHandler (1.8 has no fluid capability)
     // ------------------------------------------------------------------
 
     @Override
@@ -719,7 +720,7 @@ public class InfFluidGeneratorTileEntity extends TileEntity
             return 0;
         }
 
-        if (InfinityWhatConfig.infiniteEnabled()) {
+        if (ServerGovernance.isInfiniteAllowed(this.worldObj)) {
             if (doFill) {
                 FluidStack single = resource.copy();
                 single.amount = 1;

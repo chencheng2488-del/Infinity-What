@@ -50,6 +50,32 @@ public final class ModNetworking {
                 TransportNodeFilterMessage.class, 7, Side.SERVER);
         INSTANCE.registerMessage(TransportNodeSnapshotMessage.Handler.class,
                 TransportNodeSnapshotMessage.class, 8, Side.CLIENT);
+        INSTANCE.registerMessage(LootStudioActionMessage.Handler.class,
+                LootStudioActionMessage.class, 9, Side.SERVER);
+        INSTANCE.registerMessage(LootStudioDataMessage.Handler.class,
+                LootStudioDataMessage.class, 10, Side.CLIENT);
+        INSTANCE.registerMessage(LootStudioSaveJsonMessage.Handler.class,
+                LootStudioSaveJsonMessage.class, 11, Side.SERVER);
+    }
+
+    public static void sendLootStudioAction(String action, String entity, String item, String name,
+                                            int index, int weight, int min, int max) {
+        INSTANCE.sendToServer(new LootStudioActionMessage(action, entity, item, name,
+                index, weight, min, max));
+    }
+
+    public static void sendLootStudioSaveJson(String entity, String json) {
+        java.util.List<String> chunks = LootStudioWire.split(json);
+        for (int i = 0; i < chunks.size(); i++) {
+            INSTANCE.sendToServer(new LootStudioSaveJsonMessage(entity, i, chunks.size(), chunks.get(i)));
+        }
+    }
+
+    public static void sendLootStudioData(EntityPlayerMP player, String table, String json) {
+        java.util.List<String> chunks = LootStudioWire.split(json);
+        for (int i = 0; i < chunks.size(); i++) {
+            INSTANCE.sendTo(new LootStudioDataMessage(table, i, chunks.size(), chunks.get(i)), player);
+        }
     }
 
     public static void sendTransportFilter(BlockPos nodePos, List<String> filter) {

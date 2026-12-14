@@ -14,7 +14,7 @@ import java.util.Map;
 /**
  * Direct per-block fluid transfer for a linked pair.
  *
- * <p>Forge 1.9.4 has no fluid-handler capability: mods expose {@link IFluidHandler} directly on
+ * <p>Forge 1.9 has no fluid-handler capability: mods expose {@link IFluidHandler} directly on
  * the tile entity. The side argument is passed as {@code null} (unknown side).</p>
  */
 public final class TransportFluidTransfer {

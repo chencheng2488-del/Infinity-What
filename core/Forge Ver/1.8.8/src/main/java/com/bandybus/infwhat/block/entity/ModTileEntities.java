@@ -4,7 +4,7 @@ import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.transport.TransportNodeTileEntity;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 
-/** Tile entity registration for the 1.8.9 Forge release. */
+/** Tile entity registration for the 1.8.8 Forge release. */
 public final class ModTileEntities {
 
     private ModTileEntities() {

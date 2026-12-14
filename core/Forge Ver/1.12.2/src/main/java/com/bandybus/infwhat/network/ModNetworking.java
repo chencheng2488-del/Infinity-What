@@ -44,6 +44,12 @@ public final class ModNetworking {
                 TransportNodeFilterMessage.class, 7, Side.SERVER);
         INSTANCE.registerMessage(TransportNodeSnapshotMessage.Handler.class,
                 TransportNodeSnapshotMessage.class, 8, Side.CLIENT);
+        INSTANCE.registerMessage(LootStudioActionMessage.Handler.class,
+                LootStudioActionMessage.class, 9, Side.SERVER);
+        INSTANCE.registerMessage(LootStudioDataMessage.Handler.class,
+                LootStudioDataMessage.class, 10, Side.CLIENT);
+        INSTANCE.registerMessage(LootStudioSaveJsonMessage.Handler.class,
+                LootStudioSaveJsonMessage.class, 11, Side.SERVER);
     }
 
     public static void sendOutputRate(int windowId, boolean fluidGenerator, long amount) {
@@ -118,6 +124,59 @@ public final class ModNetworking {
                 node.energyEnabled(), node.fluidStates().size(), node.energyStates().size(),
                 node.itemRate(), node.fluidRate(), node.energyRate(), node.visualEnabled(),
                 visualAllowed, node.linkPos()), player);
+    }
+
+    // ------------------------------------------------------------------
+    // Loot Studio
+    // ------------------------------------------------------------------
+
+    private static final int LOOT_CHUNK_CHARS = 6000;
+
+    public static void sendLootStudioAction(String action, String entity, String item, String name,
+                                            int index, int weight, int min, int max) {
+        INSTANCE.sendToServer(new LootStudioActionMessage(
+                action, entity, item, name, index, weight, min, max));
+    }
+
+    /**
+     * 1.12's CPacketCustomPayload (client -> server) is limited to 32767 bytes, so the editor's
+     * JSON is sent as numbered chunks; the server reassembles them per player.
+     */
+    public static void sendLootStudioSaveJson(String entity, String json) {
+        List<String> chunks = lootChunks(json);
+        for (int i = 0; i < chunks.size(); i++) {
+            INSTANCE.sendToServer(new LootStudioSaveJsonMessage(
+                    entity, i, chunks.size(), chunks.get(i)));
+        }
+    }
+
+    public static void sendLootStudioData(EntityPlayerMP player, String table, String json) {
+        List<String> chunks = lootChunks(json);
+        for (int i = 0; i < chunks.size(); i++) {
+            INSTANCE.sendTo(new LootStudioDataMessage(table, i, chunks.size(), chunks.get(i)), player);
+        }
+    }
+
+    /** Splits by characters without ever cutting a surrogate pair. */
+    private static List<String> lootChunks(String text) {
+        String value = text == null ? "" : text;
+        List<String> chunks = new ArrayList<String>();
+        int position = 0;
+        while (position < value.length()) {
+            int end = Math.min(value.length(), position + LOOT_CHUNK_CHARS);
+            if (end < value.length() && Character.isHighSurrogate(value.charAt(end - 1))) {
+                end--;
+            }
+            if (end <= position) {
+                end = Math.min(value.length(), position + 1);
+            }
+            chunks.add(value.substring(position, end));
+            position = end;
+        }
+        if (chunks.isEmpty()) {
+            chunks.add("");
+        }
+        return chunks;
     }
 
     static SimpleNetworkWrapper channel() {

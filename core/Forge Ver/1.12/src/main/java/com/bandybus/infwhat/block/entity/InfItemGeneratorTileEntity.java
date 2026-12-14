@@ -3,6 +3,7 @@ package com.bandybus.infwhat.block.entity;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.container.InfItemGeneratorContainer;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.NetworkManager;
@@ -454,7 +455,7 @@ public class InfItemGeneratorTileEntity extends TileEntity implements ITickable 
     private boolean effectivelyInfinite() {
         return this.infiniteModeEnabled
                 && !this.itemHandler.getInternalStack().isEmpty()
-                && InfinityWhatConfig.infiniteEnabled();
+                && ServerGovernance.isInfiniteAllowed(this.world);
     }
 
     public IItemHandler getItemHandler() {

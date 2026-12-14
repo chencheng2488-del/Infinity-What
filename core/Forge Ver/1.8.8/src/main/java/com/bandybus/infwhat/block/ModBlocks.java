@@ -8,7 +8,7 @@ import net.minecraft.item.ItemBlock;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 
 /**
- * Block and BlockItem registration for the 1.8.9 Forge release. Blocks are created once during
+ * Block and BlockItem registration for the 1.8.8 Forge release. Blocks are created once during
  * class initialisation and published through {@link GameRegistry}.
  */
 public final class ModBlocks {

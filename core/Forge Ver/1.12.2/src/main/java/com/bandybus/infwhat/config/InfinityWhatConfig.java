@@ -54,6 +54,12 @@ public final class InfinityWhatConfig {
     private static int ordoMatrixRange = 8;
     private static int ordoMatrixMaxSpeed = 10;
     private static int ordoMatrixMaxStability = 100;
+    private static boolean requireOp = false;
+    private static boolean dedicatedServerInfinite = false;
+    private static List<String> dimensionBlacklist = new ArrayList<String>();
+    private static List<String> dimensionWhitelist = new ArrayList<String>();
+    private static boolean auditEnabled = true;
+    private static boolean disableRecipes = false;
 
     private InfinityWhatConfig() {
     }
@@ -106,6 +112,26 @@ public final class InfinityWhatConfig {
         fluidFilterList = sanitize(configuration.getStringList("list", "fluid_filter",
                 new String[0], "Fluid ids (e.g. \"minecraft:water\") the mode above applies to."));
 
+        configuration.setCategoryComment("governance",
+                "Server governance. These values are enforced on the server side.\n"
+                        + "Changes can be applied at runtime with /infwhat reload (except disableRecipes, "
+                        + "which is read when the server starts).\n"
+                        + "Dimensions are matched by numeric id (0, -1, 1, modded ids) or, for the three "
+                        + "vanilla dimensions, by name such as minecraft:overworld / minecraft:the_nether / "
+                        + "minecraft:the_end.");
+        requireOp = configuration.getBoolean("requireOp", "governance", false,
+                "If true, only permission level 2 (OP) players may open the generator GUI.");
+        dedicatedServerInfinite = configuration.getBoolean("dedicatedServerInfinite", "governance", false,
+                "Dedicated servers must explicitly enable this before generators produce infinite resources.");
+        dimensionBlacklist = sanitizeList(configuration.getStringList("dimensionBlacklist", "governance",
+                new String[0], "Dimensions where infinite output is forbidden."));
+        dimensionWhitelist = sanitizeList(configuration.getStringList("dimensionWhitelist", "governance",
+                new String[0], "If non-empty, only these dimensions allow infinite output."));
+        auditEnabled = configuration.getBoolean("auditEnabled", "governance", true,
+                "Write governance actions to logs/infwhat-audit.log.");
+        disableRecipes = configuration.getBoolean("disableRecipes", "governance", false,
+                "Remove Infinity What recipes from the server recipe registry on server start.");
+
         configuration.setCategoryComment("thaumcraft",
                 "Optional Thaumcraft infusion-altar integration.");
         ordoMatrixEnabled = configuration.getBoolean("enableOrdoUsurpatoryMatrix", "thaumcraft",
@@ -144,6 +170,17 @@ public final class InfinityWhatConfig {
         List<String> result = new ArrayList<String>();
         for (String value : values) {
             if (value != null && value.trim().contains(":")) {
+                result.add(value.trim());
+            }
+        }
+        return result;
+    }
+
+    /** Dimension entries may be names or numeric ids, so only trim them. */
+    private static List<String> sanitizeList(String[] values) {
+        List<String> result = new ArrayList<String>();
+        for (String value : values) {
+            if (value != null && !value.trim().isEmpty()) {
                 result.add(value.trim());
             }
         }
@@ -207,6 +244,30 @@ public final class InfinityWhatConfig {
     /** Exposes the immutable snapshot for debug logging. */
     public static List<String> getItemFilterList() {
         return Arrays.asList(itemFilterList.toArray(new String[itemFilterList.size()]));
+    }
+
+    public static boolean requireOp() {
+        return requireOp;
+    }
+
+    public static boolean dedicatedServerInfinite() {
+        return dedicatedServerInfinite;
+    }
+
+    public static List<String> dimensionBlacklist() {
+        return dimensionBlacklist;
+    }
+
+    public static List<String> dimensionWhitelist() {
+        return dimensionWhitelist;
+    }
+
+    public static boolean auditEnabled() {
+        return auditEnabled;
+    }
+
+    public static boolean disableRecipes() {
+        return disableRecipes;
     }
 
     public static boolean ordoMatrixEnabled() {

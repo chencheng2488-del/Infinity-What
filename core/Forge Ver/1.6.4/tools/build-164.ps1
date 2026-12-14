@@ -14,7 +14,7 @@ $fat = 'build\fat'
 $stage = 'build\stage'
 $devJar = "build\libs\infwhat-1.6.4-forge-$modVersion-dev.jar"
 $finalJar = "build\libs\infwhat-1.6.4-forge-$modVersion.jar"
-$cp = '..\..\..\libs\minecraft-1.6.4-mcp.jar;..\..\..\libs\forge-1.6.4-mcp.jar;..\..\..\libs\lwjgl-2.9.1.jar;..\..\..\libs\Thaumcraft4.1.0g.jar'
+$cp = '..\..\..\libs\minecraft-1.6.4-mcp.jar;..\..\..\libs\forge-1.6.4-mcp.jar;..\..\..\libs\lwjgl-2.9.1.jar;..\..\..\libs\Thaumcraft4.1.0g.jar;..\..\..\libs\gson-2.10.1.jar'
 
 foreach ($dir in @('build\classes', 'build\libs', 'build\fat', 'build\stage')) {
     if (Test-Path $dir) { Remove-Item -Recurse -Force $dir }

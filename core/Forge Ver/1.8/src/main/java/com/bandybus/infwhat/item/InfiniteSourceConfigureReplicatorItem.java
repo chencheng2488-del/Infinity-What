@@ -307,7 +307,7 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
                 "item.infwhat.infinite_source_config_replicator.fields",
                 StatCollector.translateToLocal(
                         "item.infwhat.infinite_source_config_replicator.fields." + mode.key())));
-        // 1.8.9 tooltips do not wrap; split the long instruction text so the tooltip stays
+        // 1.8 tooltips do not wrap; split the long instruction text so the tooltip stays
         // narrow enough to render fully even when hovering the leftmost inventory column.
         String instructions = StatCollector.translateToLocal(
                 "item.infwhat.infinite_source_config_replicator.instructions");

@@ -42,6 +42,12 @@ public class ClientProxy extends CommonProxy {
     }
 
     @Override
+    public void openLootStudioGui() {
+        Minecraft.getMinecraft().displayGuiScreen(
+                new com.bandybus.infwhat.client.screen.LootStudioScreen());
+    }
+
+    @Override
     public void showNotLinkedWarning(EntityPlayer player) {
         // 1.6.4 has no chat component API; the formatting code is part of the message string.
         Minecraft.getMinecraft().ingameGUI.getChatGUI().printChatMessage(

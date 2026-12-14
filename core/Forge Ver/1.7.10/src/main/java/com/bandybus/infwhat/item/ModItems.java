@@ -13,6 +13,9 @@ public final class ModItems {
     /** Node Connector (2.3.5). */
     public static final NodeConnectorItem NODE_CONNECTOR = new NodeConnectorItem();
 
+    /** Mob Loot Editor (Loot Studio). */
+    public static final LootStudioItem MOB_LOOT_EDITOR = new LootStudioItem();
+
     /** Arcane machine configuration shard instance. */
     public static final ArcaneOrdRecordShardItem ARCANE_ORD_RECORD_SHARD =
             new ArcaneOrdRecordShardItem();
@@ -25,6 +28,7 @@ public final class ModItems {
         GameRegistry.registerItem(INFINITE_SOURCE_CONFIG_REPLICATOR,
                 "infinite_source_config_replicator");
         GameRegistry.registerItem(NODE_CONNECTOR, "node_connector");
+        GameRegistry.registerItem(MOB_LOOT_EDITOR, "mob_loot_editor");
         if (ThaumcraftIntegration.isActive()) {
             GameRegistry.registerItem(ARCANE_ORD_RECORD_SHARD, "arcane_ord_record_shard");
         }

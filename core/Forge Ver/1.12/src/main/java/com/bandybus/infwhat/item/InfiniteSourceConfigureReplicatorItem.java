@@ -5,6 +5,7 @@ import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.block.entity.InfFluidGeneratorTileEntity;
 import com.bandybus.infwhat.block.entity.InfItemGeneratorTileEntity;
 import com.bandybus.infwhat.creative.ModCreativeTab;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.entity.player.EntityPlayer;
@@ -64,6 +65,10 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
         }
 
         if (worldIn.isRemote) {
+            return EnumActionResult.SUCCESS;
+        }
+        if (!ServerGovernance.canUse(player) || !ServerGovernance.isDimensionAllowed(worldIn)) {
+            show(player, "message.infwhat.replicator.denied", TextFormatting.RED);
             return EnumActionResult.SUCCESS;
         }
         if (player.isSneaking()) {

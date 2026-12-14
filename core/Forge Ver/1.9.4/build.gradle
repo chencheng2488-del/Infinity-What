@@ -16,6 +16,10 @@ archivesBaseName = 'infwhat-1.9.4-forge'
 
 sourceCompatibility = targetCompatibility = '1.8'
 
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}
+
 minecraft {
     version = "1.9.4-12.17.0.2317-1.9.4"
     runDir = "run"

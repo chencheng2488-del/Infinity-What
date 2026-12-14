@@ -4,13 +4,16 @@ import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.entity.InfItemGeneratorTileEntity;
 import com.bandybus.infwhat.container.ModGuiHandler;
 import com.bandybus.infwhat.creative.ModCreativeTab;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.item.InfiniteSourceConfigureReplicatorItem;
+import com.bandybus.infwhat.util.Chat;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockContainer;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumBlockRenderType;
@@ -59,6 +62,13 @@ public class InfItemGeneratorBlock extends BlockContainer {
         ItemStack held = playerIn.getHeldItem(hand);
         if (held != null && held.getItem() instanceof InfiniteSourceConfigureReplicatorItem) {
             return false;
+        }
+        if (!ServerGovernance.canUse(playerIn) || !ServerGovernance.isDimensionAllowed(worldIn)) {
+            if (!worldIn.isRemote && playerIn instanceof EntityPlayerMP) {
+                Chat.send((EntityPlayerMP) playerIn,
+                        "[infwhat] generator access denied by server governance");
+            }
+            return true;
         }
         if (!worldIn.isRemote) {
             playerIn.openGui(InfinityWhat.instance, ModGuiHandler.ITEM_GENERATOR,

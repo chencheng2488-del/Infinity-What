@@ -23,7 +23,13 @@ public class ClientProxy extends CommonProxy {
         register(Item.getItemFromBlock(ModBlocks.STORAGE_CONTROLLER), "storage_controller");
         register(Item.getItemFromBlock(ModBlocks.TRANSPORT_NODE), "transport_node");
         register(ModItems.INFINITE_SOURCE_CONFIG_REPLICATOR, "infinite_source_config_replicator");
+        register(ModItems.LOOT_STUDIO, "mob_loot_editor");
         register(ModItems.NODE_CONNECTOR, "node_connector");
+    }
+
+    @Override
+    public void openLootStudio() {
+        LootStudioClient.open();
     }
 
     private static void register(Item item, String name) {

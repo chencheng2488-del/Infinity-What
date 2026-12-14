@@ -22,6 +22,7 @@ public final class InfinityWhatConfig {
     }
 
     private static Configuration configuration;
+    private static File configFile;
     private static boolean infiniteEnabled = true;
     private static int finiteCapacity = 16000;
     private static long maxItemRatePerSide = Integer.MAX_VALUE;
@@ -35,12 +36,19 @@ public final class InfinityWhatConfig {
     private static int maxTransportItemRate = 64;
     private static int maxTransportFluidRate = 100000;
     private static int maxTransportEnergyRate = 100000;
+    private static boolean requireOp = false;
+    private static boolean dedicatedServerInfinite = false;
+    private static List<String> dimensionBlacklist = new ArrayList<String>();
+    private static List<String> dimensionWhitelist = new ArrayList<String>();
+    private static boolean auditEnabled = true;
+    private static boolean disableRecipes = false;
 
     private InfinityWhatConfig() {
     }
 
     /** Loads (and creates on first launch) the configuration file. */
     public static void load(File file) {
+        configFile = file;
         configuration = new Configuration(file);
         configuration.load();
 
@@ -89,8 +97,40 @@ public final class InfinityWhatConfig {
         fluidFilterList = sanitize(configuration.getStringList("list", "fluid_filter",
                 new String[0], "Fluid ids (e.g. \"minecraft:water\") the mode above applies to."));
 
+        configuration.setCategoryComment("governance",
+                "Server governance. Values are enforced on the server side; /infwhat reload\n"
+                        + "re-reads this file without restarting.");
+        requireOp = configuration.getBoolean("requireOp", "governance", false,
+                "If true, only permission level 2 (OP) players may open the generator GUI.");
+        dedicatedServerInfinite = configuration.getBoolean("dedicatedServerInfinite", "governance",
+                false, "Dedicated servers must explicitly enable this before generators produce"
+                        + " infinite resources.");
+        dimensionBlacklist = sanitizeDimensions(configuration.getStringList("dimensionBlacklist",
+                "governance", new String[0],
+                "Dimensions where infinite output is forbidden. Example: minecraft:overworld"));
+        dimensionWhitelist = sanitizeDimensions(configuration.getStringList("dimensionWhitelist",
+                "governance", new String[0],
+                "If non-empty, only these dimensions allow infinite output."));
+        auditEnabled = configuration.getBoolean("auditEnabled", "governance", true,
+                "Write governance actions to logs/infwhat-audit.log.");
+        disableRecipes = configuration.getBoolean("disableRecipes", "governance", false,
+                "Remove Infinity What recipes from the server recipe manager.");
+
         if (configuration.hasChanged()) {
             configuration.save();
+        }
+    }
+
+    /** Re-reads the config from disk; used by {@code /infwhat reload}. */
+    public static boolean reload() {
+        if (configFile == null) {
+            return false;
+        }
+        try {
+            load(configFile);
+            return true;
+        } catch (RuntimeException error) {
+            return false;
         }
     }
 
@@ -122,6 +162,17 @@ public final class InfinityWhatConfig {
         List<String> result = new ArrayList<String>();
         for (String value : values) {
             if (value != null && value.trim().contains(":")) {
+                result.add(value.trim());
+            }
+        }
+        return result;
+    }
+
+    /** Dimension ids may be namespaced names, bare names or numeric ids. */
+    private static List<String> sanitizeDimensions(String[] values) {
+        List<String> result = new ArrayList<String>();
+        for (String value : values) {
+            if (value != null && !value.trim().isEmpty()) {
                 result.add(value.trim());
             }
         }
@@ -162,6 +213,30 @@ public final class InfinityWhatConfig {
 
     public static int maxTransportEnergyRate() {
         return maxTransportEnergyRate;
+    }
+
+    public static boolean requireOp() {
+        return requireOp;
+    }
+
+    public static boolean dedicatedServerInfinite() {
+        return dedicatedServerInfinite;
+    }
+
+    public static List<String> dimensionBlacklist() {
+        return dimensionBlacklist;
+    }
+
+    public static List<String> dimensionWhitelist() {
+        return dimensionWhitelist;
+    }
+
+    public static boolean auditEnabled() {
+        return auditEnabled;
+    }
+
+    public static boolean disableRecipes() {
+        return disableRecipes;
     }
 
     /** Whether the given item id may be inserted into the item generator. */

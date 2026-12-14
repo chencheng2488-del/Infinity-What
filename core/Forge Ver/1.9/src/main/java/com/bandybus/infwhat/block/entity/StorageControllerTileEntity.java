@@ -378,7 +378,7 @@ public class StorageControllerTileEntity extends TileEntity implements ITickable
     }
 
     // ------------------------------------------------------------------
-    // Legacy IFluidHandler facade (1.9.4 has no fluid capability)
+    // Legacy IFluidHandler facade (1.9 has no fluid capability)
     // ------------------------------------------------------------------
 
     @Override

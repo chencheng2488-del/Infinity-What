@@ -41,6 +41,7 @@ public class ClientProxy extends CommonProxy {
         register(ModItems.INFINITE_SOURCE_CONFIG_REPLICATOR, "infinite_source_config_replicator");
         register(ModItems.ARCANE_ORD_RECORD_SHARD, "arcane_ord_record_shard");
         register(ModItems.NODE_CONNECTOR, "node_connector");
+        register(ModItems.LOOT_STUDIO, "mob_loot_editor");
         if (ThaumcraftIntegration.isActive()) {
             Item item = Item.getItemFromBlock(ModBlocks.ORDO_USURPATORY_MATRIX);
             if (item != null) {
@@ -64,6 +65,12 @@ public class ClientProxy extends CommonProxy {
             minecraft.displayGuiScreen(new GuiOrdoUsurpatoryMatrix(
                     (OrdoUsurpatoryMatrixTileEntity) tile));
         }
+    }
+
+    @Override
+    public void openLootStudioGui() {
+        Minecraft.getMinecraft().displayGuiScreen(
+                new com.bandybus.infwhat.client.screen.LootStudioScreen());
     }
 
     private static void register(Item item, String name) {

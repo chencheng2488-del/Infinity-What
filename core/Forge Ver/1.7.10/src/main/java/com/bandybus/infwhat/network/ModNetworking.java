@@ -54,6 +54,29 @@ public final class ModNetworking {
                 TransportNodeFilterMessage.class, 7, Side.SERVER);
         INSTANCE.registerMessage(TransportNodeSnapshotMessage.Handler.class,
                 TransportNodeSnapshotMessage.class, 8, Side.CLIENT);
+        INSTANCE.registerMessage(LootStudioActionMessage.Handler.class,
+                LootStudioActionMessage.class, 9, Side.SERVER);
+        INSTANCE.registerMessage(LootStudioDataMessage.Handler.class,
+                LootStudioDataMessage.class, 10, Side.CLIENT);
+        INSTANCE.registerMessage(LootStudioSaveJsonMessage.Handler.class,
+                LootStudioSaveJsonMessage.class, 11, Side.SERVER);
+    }
+
+    /** Sends one Loot Studio GUI action to the server. */
+    public static void sendLootStudioAction(String action, String entity, String item, String name,
+                                            int index, int weight, int min, int max) {
+        INSTANCE.sendToServer(new LootStudioActionMessage(action, entity, item, name, index,
+                weight, min, max));
+    }
+
+    /** Sends raw JSON from the Loot Studio editor to the server. */
+    public static void sendLootStudioSaveJson(String entity, String json) {
+        INSTANCE.sendToServer(new LootStudioSaveJsonMessage(entity, json));
+    }
+
+    /** Sends the effective table JSON to one player. Server side only. */
+    static void sendLootStudioData(EntityPlayerMP player, String table, String json) {
+        INSTANCE.sendTo(new LootStudioDataMessage(table, json), player);
     }
 
     public static void sendTransportFilter(BlockPosLite nodePos, List<String> filter) {

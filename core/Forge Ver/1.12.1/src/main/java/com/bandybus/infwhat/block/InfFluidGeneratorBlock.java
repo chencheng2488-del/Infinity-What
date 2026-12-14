@@ -4,6 +4,7 @@ import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.entity.InfFluidGeneratorTileEntity;
 import com.bandybus.infwhat.container.ModGuiHandler;
 import com.bandybus.infwhat.creative.ModCreativeTab;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.item.InfiniteSourceConfigureReplicatorItem;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockContainer;
@@ -16,6 +17,7 @@ import net.minecraft.util.EnumBlockRenderType;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.TextComponentString;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
@@ -57,6 +59,11 @@ public class InfFluidGeneratorBlock extends BlockContainer {
             return false;
         }
         if (!worldIn.isRemote) {
+            if (!ServerGovernance.canUse(playerIn) || !ServerGovernance.isDimensionAllowed(worldIn)) {
+                playerIn.sendStatusMessage(new TextComponentString(
+                        "[infwhat] generator access denied by server governance"), true);
+                return true;
+            }
             // Pipes and cables interact through the fluid capability, not this method.
             playerIn.openGui(InfinityWhat.instance, ModGuiHandler.FLUID_GENERATOR,
                     worldIn, pos.getX(), pos.getY(), pos.getZ());

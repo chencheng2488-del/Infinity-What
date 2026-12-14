@@ -43,6 +43,12 @@ public class ClientProxy extends CommonProxy {
     }
 
     @Override
+    public void openLootStudioGui() {
+        Minecraft.getMinecraft().displayGuiScreen(
+                new com.bandybus.infwhat.client.screen.LootStudioScreen());
+    }
+
+    @Override
     public void showNotLinkedWarning(EntityPlayer player) {
         Minecraft.getMinecraft().ingameGUI.getChatGUI().printChatMessage(
                 new ChatComponentTranslation("message.infwhat.arcane_shard.not_linked")

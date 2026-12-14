@@ -22,4 +22,8 @@ public class CommonProxy {
     /** Client-only chat hook used when the shard is clicked on an unsupported machine. */
     public void showNotLinkedWarning(EntityPlayer player) {
     }
+
+    /** Client-only Loot Studio screen hook; the server proxy intentionally does nothing. */
+    public void openLootStudioGui() {
+    }
 }

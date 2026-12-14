@@ -18,6 +18,8 @@ public final class ModItems {
 
     public static final NodeConnectorItem NODE_CONNECTOR = new NodeConnectorItem();
 
+    public static final LootStudioItem LOOT_STUDIO = new LootStudioItem();
+
     private ModItems() {
     }
 
@@ -25,6 +27,7 @@ public final class ModItems {
     public static void registerItems(RegistryEvent.Register<net.minecraft.item.Item> event) {
         event.getRegistry().register(INFINITE_SOURCE_CONFIG_REPLICATOR);
         event.getRegistry().register(NODE_CONNECTOR);
+        event.getRegistry().register(LOOT_STUDIO);
         if (ThaumcraftIntegration.isActive()) {
             event.getRegistry().register(ARCANE_ORD_RECORD_SHARD);
         }

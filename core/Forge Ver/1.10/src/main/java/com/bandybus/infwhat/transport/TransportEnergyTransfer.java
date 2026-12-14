@@ -7,7 +7,7 @@ import net.minecraft.world.WorldServer;
  *
  * <p>Forge Energy ({@code net.minecraftforge.energy}) is not available on this version, so it
  * has no standard energy capability to move. The ENERGY channel keeps its state and GUI entry so a
- * save can be carried forward, but no energy is scanned or transferred. The 1.10.2 build adds the
+ * save can be carried forward, but no energy is scanned or transferred. The 1.10 build adds the
  * Forge Energy implementation.</p>
  */
 public final class TransportEnergyTransfer {
