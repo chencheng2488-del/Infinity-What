@@ -30,23 +30,9 @@ final class LootStudioCompat {
     private LootStudioCompat() {
     }
 
-    /** A world usable for instantiating entities, on both the server and the client. */
+    /** The server overworld; client previews get their world from the client proxy hook. */
     static World currentWorld() {
-        WorldServer serverWorld = DimensionManager.getWorld(0);
-        if (serverWorld != null) {
-            return serverWorld;
-        }
-        try {
-            Class<?> minecraft = Class.forName("net.minecraft.client.Minecraft");
-            Object instance = minecraft.getMethod("getMinecraft").invoke(null);
-            try {
-                return (World) minecraft.getField("theWorld").get(instance);
-            } catch (NoSuchFieldException ignored) {
-                return (World) minecraft.getField("world").get(instance);
-            }
-        } catch (Throwable ignored) {
-            return null;
-        }
+        return DimensionManager.getWorld(0);
     }
 
     static List<String> livingEntityNames() {
@@ -95,7 +81,19 @@ final class LootStudioCompat {
             return null;
         }
         try {
-            Method method = EntityLiving.class.getDeclaredMethod("getLootTable");
+            Method method = null;
+            // "getLootTable" is the MCP name (development); production jars are SRG-named.
+            for (String candidate : new String[]{"getLootTable", "func_184647_J"}) {
+                try {
+                    method = EntityLiving.class.getDeclaredMethod(candidate);
+                    break;
+                } catch (NoSuchMethodException ignored) {
+                    // Try the next name.
+                }
+            }
+            if (method == null) {
+                return null;
+            }
             method.setAccessible(true);
             Object value = method.invoke(entity);
             return value instanceof ResourceLocation ? (ResourceLocation) value : null;

@@ -26,18 +26,9 @@ final class LootStudioCompat {
     private LootStudioCompat() {
     }
 
+    /** The server overworld; client previews get their world from the client proxy hook. */
     static World currentWorld() {
-        WorldServer serverWorld = DimensionManager.getWorld(0);
-        if (serverWorld != null) {
-            return serverWorld;
-        }
-        try {
-            Class<?> minecraft = Class.forName("net.minecraft.client.Minecraft");
-            Object instance = minecraft.getMethod("getMinecraft").invoke(null);
-            return (World) minecraft.getField("theWorld").get(instance);
-        } catch (Throwable ignored) {
-            return null;
-        }
+        return DimensionManager.getWorld(0);
     }
 
     static List<String> livingEntityNames() {

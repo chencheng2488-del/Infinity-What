@@ -69,14 +69,33 @@ public final class LootStudioService {
         return LootStudioCompat.createEntity(entityName, world);
     }
 
+    /** Supplies the client world for entity previews without loading client classes on a server. */
+    public interface WorldSource {
+        net.minecraft.world.World get();
+    }
+
+    private static volatile WorldSource clientWorldSource;
+
+    public static void setClientWorldSource(WorldSource source) {
+        clientWorldSource = source;
+    }
+
+    /** Client world when available (previews), otherwise the server overworld. */
     public static net.minecraft.world.World currentWorld() {
+        WorldSource source = clientWorldSource;
+        if (source != null) {
+            net.minecraft.world.World world = source.get();
+            if (world != null) {
+                return world;
+            }
+        }
         return LootStudioCompat.currentWorld();
     }
 
     /** Localised display name for the entity list; falls back to the registry name. */
     public static String entityDisplayName(String entityName) {
         net.minecraft.entity.Entity entity = LootStudioCompat.createEntity(entityName,
-                LootStudioCompat.currentWorld());
+                currentWorld());
         if (entity == null) {
             return entityName;
         }

@@ -1,10 +1,13 @@
 package com.bandybus.infwhat.client;
 
 import com.bandybus.infwhat.CommonProxy;
+import com.bandybus.infwhat.loot.LootStudioService;
 import com.bandybus.infwhat.block.ModBlocks;
 import com.bandybus.infwhat.item.ModItems;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.item.Item;
+import net.minecraft.world.World;
 import net.minecraftforge.client.model.ModelLoader;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.relauncher.Side;
@@ -17,6 +20,13 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void preInit(FMLPreInitializationEvent event) {
         super.preInit(event);
+        // Loot Studio entity previews need the client world, not the integrated server's.
+        LootStudioService.setClientWorldSource(new LootStudioService.WorldSource() {
+            @Override
+            public World get() {
+                return Minecraft.getMinecraft().theWorld;
+            }
+        });
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new TransportNodeRenderer());
         register(Item.getItemFromBlock(ModBlocks.INF_FLUID_GENERATOR), "inf_fluid_generator");
         register(Item.getItemFromBlock(ModBlocks.INF_ITEM_GENERATOR), "inf_item_generator");
