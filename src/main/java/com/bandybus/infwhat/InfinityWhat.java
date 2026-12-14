@@ -4,6 +4,8 @@ import com.bandybus.infwhat.block.ModBlocks;
 import com.bandybus.infwhat.block.entity.ModBlockEntities;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.creative.ModCreativeTabs;
+import com.bandybus.infwhat.event.ConnectorEvents;
+import com.bandybus.infwhat.event.GovernanceEvents;
 import com.bandybus.infwhat.item.ModItems;
 import com.bandybus.infwhat.menu.ModMenuTypes;
 import com.bandybus.infwhat.network.ModNetworking;
@@ -14,17 +16,17 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Infinity What - adds an Infinity Fluid Generator block that stores an arbitrary
- * fluid and turns it into an unlimited source, exposing a Fabric {@code FluidStorage}
- * lookup so any transfer-aware pipe/cable mod (AE2, GregTech Modern, Pipez, Mekanism,
- * Create, ...) can import/export fluids.
+ * fluid and turns it into an unlimited source, exposing a Fabric transfer API
+ * {@code Storage<FluidVariant>} so any pipe/cable mod (AE2, GregTech Modern, Pipez,
+ * Mekanism, Create, ...) can import/export fluids.
  *
- * <p>NOTE ON NAMES: the requested registry id is {@code Infwhat}. Minecraft resource locations
+ * NOTE ON NAMES: the requested registry id is {@code Infwhat}. Minecraft resource locations
  * and mod ids must be lowercase English, so it is normalized to {@code infwhat}; the block is
  * registered as {@code infwhat:inf_fluid_generator}. (The Java package stays
  * {@code com.bandybus.infwhat} per the project constraint and is unrelated
  * to the registry namespace.)
  *
- * <p>NOTE ON OPTIONAL DEPS: no hard dependency is declared against AE2/Mekanism/etc. All
+ * NOTE ON OPTIONAL DEPS: no hard dependency is declared against AE2/Mekanism/etc. All
  * interop goes through the generic Fabric transfer API, so those mods are detected at
  * runtime and the generator degrades gracefully (works with plain storage pipes) when
  * they are absent.
@@ -46,13 +48,11 @@ public class InfinityWhat implements ModInitializer {
         ModItems.register();
         ModBlockEntities.register();
         ModMenuTypes.register();
-        ModNetworking.registerPayloads();
         ModCreativeTabs.register();
+        ModNetworking.registerServer();
+        ConnectorEvents.register();
+        GovernanceEvents.register();
 
-        logOptionalFluidMods();
-    }
-
-    private void logOptionalFluidMods() {
         StringBuilder detected = new StringBuilder();
         for (String id : OPTIONAL_FLUID_MODS) {
             if (FabricLoader.getInstance().isModLoaded(id)) {
@@ -64,10 +64,10 @@ public class InfinityWhat implements ModInitializer {
         }
         if (detected.length() == 0) {
             LOGGER.info("Infinity What: no optional fluid/pipe mods detected. "
-                    + "The Infinity Fluid Generator still works through the generic Fabric fluid storage API.");
+                    + "The Infinity Fluid Generator still works through the Fabric transfer API.");
         } else {
             LOGGER.info("Infinity What: detected optional fluid/pipe mods [{}]. "
-                    + "Fluid storage interop enabled.", detected);
+                    + "Storage-based fluid interop enabled.", detected);
         }
     }
 }

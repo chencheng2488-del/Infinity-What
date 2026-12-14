@@ -3,11 +3,9 @@ package com.bandybus.infwhat.menu;
 import com.bandybus.infwhat.block.ModBlocks;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.block.entity.InfItemGeneratorBlockEntity;
-import com.bandybus.infwhat.config.InfinityWhatConfig;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.Container;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -16,6 +14,7 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,20 +48,16 @@ public class InfItemGeneratorMenu extends AbstractContainerMenu {
     private final GeneratorSlot generatorSlot;
     private final List<VisibilitySlot> playerSlots = new ArrayList<>();
 
-    // Client constructor: receives the block pos written by getScreenOpeningData.
+    // Client constructor: receives the block pos sent by getScreenOpeningData.
     public InfItemGeneratorMenu(int containerId, Inventory playerInventory, BlockPos pos) {
-        this(containerId, playerInventory, resolveBlockEntity(playerInventory, pos));
-    }
-
-    private static InfItemGeneratorBlockEntity resolveBlockEntity(Inventory inventory, BlockPos pos) {
-        return (InfItemGeneratorBlockEntity) inventory.player.level().getBlockEntity(pos);
+        this(containerId, playerInventory,
+                playerInventory.player.level().getBlockEntity(pos));
     }
 
     // Server constructor.
-    public InfItemGeneratorMenu(int containerId, Inventory playerInventory,
-                                InfItemGeneratorBlockEntity blockEntity) {
+    public InfItemGeneratorMenu(int containerId, Inventory playerInventory, BlockEntity blockEntity) {
         super(ModMenuTypes.INF_ITEM_GENERATOR, containerId);
-        this.blockEntity = blockEntity;
+        this.blockEntity = (InfItemGeneratorBlockEntity) blockEntity;
         this.level = playerInventory.player.level();
 
         for (int row = 0; row < 3; ++row) {
@@ -79,36 +74,62 @@ public class InfItemGeneratorMenu extends AbstractContainerMenu {
             this.addSlot(slot);
         }
 
-        this.generatorSlot = new GeneratorSlot(this.blockEntity, new TemplateContainer(this.blockEntity),
-                SLOT_X, SLOT_Y);
+        this.generatorSlot = new GeneratorSlot(this.blockEntity, SLOT_X, SLOT_Y);
         this.addSlot(this.generatorSlot);
     }
 
     /**
-     * Slot backed by the generator's template item; picking the item up is blocked while
-     * infinite. Vanilla clicks always pass through the container proxy below, so the generator
-     * keeps holding at most one template unit.
+     * Slot backed directly by the generator block entity. Fabric has no item-handler slots, so
+     * reads and writes are proxied onto the block entity's internal template item.
      */
     private static class GeneratorSlot extends Slot {
         private final InfItemGeneratorBlockEntity blockEntity;
         private boolean visible = true;
 
-        GeneratorSlot(InfItemGeneratorBlockEntity blockEntity, Container container, int x, int y) {
-            super(container, 0, x, y);
+        GeneratorSlot(InfItemGeneratorBlockEntity blockEntity, int x, int y) {
+            super(new SimpleContainer(1), 0, x, y);
             this.blockEntity = blockEntity;
         }
 
         @Override
-        public boolean mayPickup(Player player) {
-            return !this.blockEntity.isInfinite() && super.mayPickup(player);
+        public ItemStack getItem() {
+            return this.blockEntity.getStoredItem();
+        }
+
+        @Override
+        public boolean hasItem() {
+            return !this.blockEntity.getStoredItem().isEmpty();
+        }
+
+        @Override
+        public void set(ItemStack stack) {
+            this.blockEntity.setStoredItem(stack);
+        }
+
+        @Override
+        public void setChanged() {
+            this.blockEntity.setChanged();
+        }
+
+        @Override
+        public ItemStack remove(int amount) {
+            ItemStack stored = this.blockEntity.getStoredItem();
+            if (stored.isEmpty() || amount <= 0) {
+                return ItemStack.EMPTY;
+            }
+            ItemStack removed = stored.copyWithCount(Math.min(amount, stored.getCount()));
+            this.blockEntity.removeStored(removed.getCount());
+            return removed;
         }
 
         @Override
         public boolean mayPlace(ItemStack stack) {
-            // Honour the item filter even if the backing container is bypassed by click routing.
-            return !this.blockEntity.isInfinite()
-                    && InfinityWhatConfig.isItemAllowed(BuiltInRegistries.ITEM.getKey(stack.getItem()))
-                    && super.mayPlace(stack);
+            return this.blockEntity.canInsertItem(stack);
+        }
+
+        @Override
+        public boolean mayPickup(Player player) {
+            return !this.blockEntity.isInfinite();
         }
 
         @Override
@@ -123,65 +144,6 @@ public class InfItemGeneratorMenu extends AbstractContainerMenu {
 
         void setVisible(boolean visible) {
             this.visible = visible;
-        }
-    }
-
-    /** One-slot container view over the block entity's template item. */
-    private static class TemplateContainer implements Container {
-        private final InfItemGeneratorBlockEntity blockEntity;
-
-        TemplateContainer(InfItemGeneratorBlockEntity blockEntity) {
-            this.blockEntity = blockEntity;
-        }
-
-        @Override
-        public int getContainerSize() {
-            return 1;
-        }
-
-        @Override
-        public boolean isEmpty() {
-            return this.blockEntity.getStoredItem().isEmpty();
-        }
-
-        @Override
-        public ItemStack getItem(int slot) {
-            return this.blockEntity.getStoredItem();
-        }
-
-        @Override
-        public ItemStack removeItem(int slot, int amount) {
-            return this.blockEntity.extractStored(amount);
-        }
-
-        @Override
-        public ItemStack removeItemNoUpdate(int slot) {
-            return this.blockEntity.extractStored(1);
-        }
-
-        @Override
-        public void setItem(int slot, ItemStack stack) {
-            this.blockEntity.setStoredItem(stack);
-        }
-
-        @Override
-        public void setChanged() {
-            this.blockEntity.markUpdated();
-        }
-
-        @Override
-        public boolean stillValid(Player player) {
-            return true;
-        }
-
-        @Override
-        public void clearContent() {
-            this.blockEntity.removeStored(1);
-        }
-
-        @Override
-        public int getMaxStackSize() {
-            return 1;
         }
     }
 
@@ -209,14 +171,15 @@ public class InfItemGeneratorMenu extends AbstractContainerMenu {
                 return ItemStack.EMPTY;
             }
         } else {
-            // Older moveItemStackTo implementations merge against the item's stack limit rather
-            // than the slot limit, so place exactly one template item explicitly here.
+            // 1.18.2–1.20.4 的 moveItemStackTo 在“同物品合并”时用的是物品堆叠上限而不是
+            // 槽位上限，shift-click 会把整摞并进模板槽；这里显式只放 1 个。
             boolean moved = false;
-            if (this.generatorSlot.mayPlace(stack) && this.generatorSlot.getItem().isEmpty()) {
+            Slot generatorSlot = this.slots.get(GENERATOR_SLOT_INDEX);
+            if (!stack.isEmpty() && generatorSlot.mayPlace(stack) && generatorSlot.getItem().isEmpty()) {
                 ItemStack single = stack.copy();
                 single.setCount(1);
-                this.generatorSlot.set(single);
-                this.generatorSlot.setChanged();
+                generatorSlot.set(single);
+                generatorSlot.setChanged();
                 stack.shrink(1);
                 moved = true;
             }
