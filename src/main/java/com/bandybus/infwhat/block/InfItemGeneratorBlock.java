@@ -2,10 +2,13 @@ package com.bandybus.infwhat.block;
 
 import com.bandybus.infwhat.block.entity.InfItemGeneratorBlockEntity;
 import com.bandybus.infwhat.block.entity.ModBlockEntities;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.item.ModItems;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -17,18 +20,19 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import com.mojang.serialization.MapCodec;
 
 import javax.annotation.Nullable;
 
 /**
  * The Infinity Item Generator block. It mirrors the Infinity Fluid Generator: right-clicking
  * opens a small UI, while every side exposes a Forge {@code IItemHandler} capability so pipe
- * mods can pull from it. The server tick handles only the explicitly configured active output;
- * redstone gates that output through the GUI-selected mode.
+ * mods can pull from it. The server tick handles only the explicitly configured active output,
+ * gated by the per-generator redstone mode.
  */
 public class InfItemGeneratorBlock extends BaseEntityBlock {
-    public static final MapCodec<InfItemGeneratorBlock> CODEC = simpleCodec(InfItemGeneratorBlock::new);
+
+    public static final MapCodec<InfItemGeneratorBlock> CODEC =
+            simpleCodec(InfItemGeneratorBlock::new);
 
     public InfItemGeneratorBlock(Properties properties) {
         super(properties);
@@ -61,6 +65,18 @@ public class InfItemGeneratorBlock extends BaseEntityBlock {
                 InfItemGeneratorBlockEntity::serverTick);
     }
 
+    @Nullable
+    @Override
+    public MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        return blockEntity instanceof MenuProvider provider ? provider : null;
+    }
+
+    @Override
+    public boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
     /** A changed neighbor may free capacity or expose a new handler, so retry output immediately. */
     @Override
     public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block,
@@ -69,11 +85,6 @@ public class InfItemGeneratorBlock extends BaseEntityBlock {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof InfItemGeneratorBlockEntity generator) {
             generator.wakeOutput();
         }
-    }
-
-    @Override
-    public boolean hasAnalogOutputSignal(BlockState state) {
-        return true;
     }
 
     @Override
@@ -88,6 +99,13 @@ public class InfItemGeneratorBlock extends BaseEntityBlock {
                                  InteractionHand hand, BlockHitResult hit) {
         if (player.getItemInHand(hand).is(ModItems.INFINITE_SOURCE_CONFIG_REPLICATOR.get())) {
             return InteractionResult.PASS;
+        }
+        if (!ServerGovernance.canUse(player) || !ServerGovernance.isDimensionAllowed(level)) {
+            if (!level.isClientSide) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                        "[infwhat] generator access denied by server governance"), true);
+            }
+            return InteractionResult.FAIL;
         }
         if (!level.isClientSide && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
@@ -104,16 +122,14 @@ public class InfItemGeneratorBlock extends BaseEntityBlock {
      * and this hook restores it either way.
      */
     @Override
-    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        if (!level.isClientSide) {
-            BlockEntity blockEntity = level.getBlockEntity(pos);
-            if (blockEntity instanceof InfItemGeneratorBlockEntity generator) {
-                ItemStack stored = generator.getStoredItem();
-                if (!stored.isEmpty()) {
-                    popResource(level, pos, stored.copy());
-                }
+    public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state,
+                              @Nullable BlockEntity blockEntity, ItemStack tool) {
+        if (!level.isClientSide && blockEntity instanceof InfItemGeneratorBlockEntity generator) {
+            ItemStack stored = generator.getStoredItem();
+            if (!stored.isEmpty()) {
+                popResource(level, pos, stored.copy());
             }
         }
-        return super.playerWillDestroy(level, pos, state, player);
+        super.playerDestroy(level, player, pos, state, blockEntity, tool);
     }
 }
