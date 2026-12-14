@@ -426,6 +426,10 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
         float red = ((tint >> 16) & 0xFF) / 255.0F;
         float green = ((tint >> 8) & 0xFF) / 255.0F;
         float blue = (tint & 0xFF) / 255.0F;
+        int color = (Math.round(alpha * 255.0F) << 24)
+                | (Math.round(red * 255.0F) << 16)
+                | (Math.round(green * 255.0F) << 8)
+                | Math.round(blue * 255.0F);
 
         int x = this.leftPos + InfFluidGeneratorMenu.TANK_X;
         int yBottom = this.topPos + InfFluidGeneratorMenu.TANK_Y + InfFluidGeneratorMenu.TANK_HEIGHT;
@@ -437,7 +441,7 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
         for (int drawn = 0; drawn < fill; drawn += tile) {
             int tileY = yBottom - drawn - tile;
             graphics.blitSprite(RenderType::guiTextured, sprite, x, tileY,
-                    InfFluidGeneratorMenu.TANK_WIDTH, tile);
+                    InfFluidGeneratorMenu.TANK_WIDTH, tile, color);
         }
         graphics.disableScissor();
     }
