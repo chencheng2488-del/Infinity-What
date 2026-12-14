@@ -20,6 +20,14 @@ public class ModMenuTypes {
             MENUS.register("inf_item_generator",
                     () -> IForgeMenuType.create(InfItemGeneratorMenu::new));
 
+    public static final RegistryObject<MenuType<TransportNodeMenu>> TRANSPORT_NODE =
+            MENUS.register("transport_node",
+                    () -> IForgeMenuType.create(TransportNodeMenu::new));
+
+    public static final RegistryObject<MenuType<StorageControllerMenu>> STORAGE_CONTROLLER =
+            MENUS.register("storage_controller",
+                    () -> IForgeMenuType.create(StorageControllerMenu::new));
+
     public static void register(IEventBus eventBus) {
         MENUS.register(eventBus);
     }
