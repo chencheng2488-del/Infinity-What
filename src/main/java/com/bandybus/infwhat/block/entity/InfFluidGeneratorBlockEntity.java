@@ -3,6 +3,7 @@ package com.bandybus.infwhat.block.entity;
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.menu.InfFluidGeneratorMenu;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
@@ -13,15 +14,16 @@ import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -30,27 +32,41 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Stores a single fluid type. When the infinite source is enabled (config), inserting any
  * allowed fluid immediately turns it into an unlimited source. Output goes through the
  * Fabric transfer API {@link Storage} view.
  *
- * AMOUNT UNIT: Fabric stores fluid amounts in droplets, so 1 mB = 81 droplets. The GUI, save
- * data rates and the 2.2 rate model still speak millibuckets; conversion happens at this boundary.
+ * AMOUNT UNIT: Fabric stores fluid amounts in droplets, so 1 mB = 81 droplets. The GUI, NBT
+ * rates and the 2.2 rate model still speak millibuckets; conversion happens at this boundary.
  */
-public class InfFluidGeneratorBlockEntity extends BlockEntity
-        implements ExtendedScreenHandlerFactory<BlockPos> {
+public class InfFluidGeneratorBlockEntity extends BlockEntity implements ExtendedScreenHandlerFactory<BlockPos> {
+
+    /** Server-side loaded block-entity count, used by {@code /infwhat stats}. */
+    private static final AtomicInteger LOADED = new AtomicInteger();
+
+    public static int loadedCount() {
+        return LOADED.get();
+    }
+
+    public static void onLoaded() {
+        LOADED.incrementAndGet();
+    }
+
+    public static void onUnloaded() {
+        LOADED.decrementAndGet();
+    }
 
     public static final long DROPLETS_PER_MB = 81L;
 
-    private static final String KEY_FLUID = "Fluid";
-    private static final String KEY_AMOUNT = "Amount";
+    private static final String KEY_TANK = "Tank";
+    private static final String KEY_TANK_AMOUNT = "TankAmount";
     private static final String KEY_INFINITE = "Infinite";
     private static final String KEY_OUTPUT_ENABLED = "OutputEnabled";
     private static final String KEY_OUTPUT_SIDES = "OutputSides";
@@ -139,7 +155,7 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity
     // Data exposed to the GUI
     // ------------------------------------------------------------------
 
-    public FluidVariant getStoredVariant() {
+    public FluidVariant getStoredFluid() {
         return this.tank;
     }
 
@@ -151,7 +167,7 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity
      * The persisted {@code infinite} flag is only honoured while the balance switch is enabled.
      */
     private boolean effectivelyInfinite() {
-        return this.infinite && InfinityWhatConfig.infiniteEnabled();
+        return this.infinite && ServerGovernance.isInfiniteAllowed(this.level);
     }
 
     /** Display amount in millibuckets: Long.MAX_VALUE when infinite, otherwise the stored amount. */
@@ -622,10 +638,9 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        if (!this.tank.isBlank()) {
-            ResourceLocation fluidId = BuiltInRegistries.FLUID.getKey(this.tank.getFluid());
-            output.putString(KEY_FLUID, fluidId == null ? "" : fluidId.toString());
-            output.putLong(KEY_AMOUNT, this.tankAmount);
+        if (!this.tank.isBlank() && this.tankAmount > 0) {
+            output.store(KEY_TANK, FluidVariant.CODEC, this.tank);
+            output.putLong(KEY_TANK_AMOUNT, this.tankAmount);
         }
         output.putInt(KEY_DATA_VERSION, DATA_VERSION);
         output.putBoolean(KEY_INFINITE, this.infinite);
@@ -647,21 +662,11 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity
         this.tank = FluidVariant.blank();
         this.tankAmount = 0;
         this.infinite = false;
-        String fluidId = input.getStringOr(KEY_FLUID, "");
-        if (!fluidId.isEmpty()) {
-            ResourceLocation id = ResourceLocation.tryParse(fluidId);
-            if (id != null) {
-                Fluid fluid = BuiltInRegistries.FLUID.get(id)
-                        .map(net.minecraft.core.Holder.Reference::value)
-                        .orElse(null);
-                if (fluid != null) {
-                    FluidVariant loaded = FluidVariant.of(fluid);
-                    if (!loaded.isBlank()) {
-                        this.tank = loaded;
-                        this.tankAmount = Math.max(0L, input.getLongOr(KEY_AMOUNT, 0L));
-                    }
-                }
-            }
+        FluidVariant loaded = input.read(KEY_TANK, FluidVariant.CODEC).orElse(FluidVariant.blank());
+        long loadedAmount = input.getLongOr(KEY_TANK_AMOUNT, 0L);
+        if (!loaded.isBlank() && loadedAmount > 0) {
+            this.tank = loaded;
+            this.tankAmount = loadedAmount;
         }
         this.infinite = input.getBooleanOr(KEY_INFINITE, false) && !this.tank.isBlank();
         this.outputEnabled = input.getBooleanOr(KEY_OUTPUT_ENABLED, false);
@@ -669,12 +674,15 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity
         this.pulseOnTicks = clampPulseTicks(input, KEY_PULSE_ON);
         this.pulseOffTicks = clampPulseTicks(input, KEY_PULSE_OFF);
         this.batchSize = Math.max(MIN_BATCH_SIZE,
-                Math.min(MAX_BATCH_SIZE, input.getIntOr(KEY_BATCH_SIZE, DEFAULT_BATCH_SIZE)));
+                Math.min(MAX_BATCH_SIZE, input.getIntOr(KEY_BATCH_SIZE, 0)));
         this.batchCounter = 0;
         loadOutputRates(input);
     }
 
     private static int clampPulseTicks(ValueInput input, String key) {
+        if (input.getInt(key).isEmpty()) {
+            return DEFAULT_PULSE_TICKS;
+        }
         return Math.max(MIN_PULSE_TICKS,
                 Math.min(MAX_PULSE_TICKS, input.getIntOr(key, DEFAULT_PULSE_TICKS)));
     }
@@ -722,7 +730,7 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity
             long[] legacyRates = {1, 10, 100, 1_000, 10_000, 100_000, 1_000_000,
                     10_000_000, 100_000_000, 1_000_000_000};
             int index = Math.max(0, Math.min(legacyRates.length - 1,
-                    input.getIntOr(KEY_LEGACY_OUTPUT_RATE_INDEX, 9)));
+                    input.getIntOr(KEY_LEGACY_OUTPUT_RATE_INDEX, 0)));
             return legacyRates[index];
         }
         return DEFAULT_OUTPUT_RATE_MB;
@@ -809,13 +817,14 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity
             }
             // fluid_type_limit = 1: only one fluid type may be stored at a time
             if (!InfFluidGeneratorBlockEntity.this.tank.isBlank()
-                    && !InfFluidGeneratorBlockEntity.this.tank.isOf(resource.getFluid())) {
+                    && !InfFluidGeneratorBlockEntity.this.tank.equals(resource)) {
                 return 0;
             }
 
-            if (InfinityWhatConfig.infiniteEnabled()) {
+            if (InfinityWhatConfig.infiniteEnabled()
+                    && ServerGovernance.isInfiniteAllowed(InfFluidGeneratorBlockEntity.this.level)) {
                 if (!InfFluidGeneratorBlockEntity.this.infinite
-                        || !InfFluidGeneratorBlockEntity.this.tank.isOf(resource.getFluid())
+                        || !InfFluidGeneratorBlockEntity.this.tank.equals(resource)
                         || InfFluidGeneratorBlockEntity.this.tankAmount <= 0) {
                     updateSnapshots(transaction);
                     // Keep one unit of the type and flip the source to infinite.
@@ -844,7 +853,7 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity
         public long extract(FluidVariant resource, long maxAmount, TransactionContext transaction) {
             if (resource.isBlank() || maxAmount <= 0
                     || InfFluidGeneratorBlockEntity.this.tank.isBlank()
-                    || !InfFluidGeneratorBlockEntity.this.tank.isOf(resource.getFluid())) {
+                    || !InfFluidGeneratorBlockEntity.this.tank.equals(resource)) {
                 return 0;
             }
             if (effectivelyInfinite()) {
