@@ -40,11 +40,11 @@ public final class TransportNodeWarnings {
         }
 
         if (owner.equals(actor.getUUID())) {
-            ownerPlayer.displayClientMessage(Component.literal(
-                    "注意！你的修改导致节点输入/输出受阻！").withStyle(ChatFormatting.RED), true);
+            ownerPlayer.displayClientMessage(Component.translatable(
+                    "message.infwhat.transport.warning_self").withStyle(ChatFormatting.RED), true);
         } else {
-            ownerPlayer.displayClientMessage(Component.literal(
-                    "你的网络已被人修改导致阻塞！修改玩家：" + actor.getGameProfile().getName())
+            ownerPlayer.displayClientMessage(Component.translatable(
+                    "message.infwhat.transport.warning_other", actor.getGameProfile().getName())
                     .withStyle(ChatFormatting.RED), true);
         }
     }

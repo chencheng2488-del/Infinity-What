@@ -7,6 +7,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
+import javax.annotation.Nullable;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -130,10 +131,12 @@ public final class ServerGovernance {
             List<String> blacklist = null;
             List<String> whitelist = null;
             String section = "";
+            boolean sawGovernanceKey = false;
+            boolean invalid = false;
 
             for (String raw : lines) {
-                String line = raw.trim();
-                if (line.isEmpty() || line.startsWith("#")) {
+                String line = stripComment(raw).trim();
+                if (line.isEmpty()) {
                     continue;
                 }
                 if (line.startsWith("[") && line.endsWith("]")) {
@@ -150,41 +153,84 @@ public final class ServerGovernance {
                 String key = line.substring(0, eq).trim();
                 String value = line.substring(eq + 1).trim();
                 switch (key) {
-                    case "requireOp" -> requireOp = Boolean.parseBoolean(value);
-                    case "dedicatedServerInfinite" -> dedicated = Boolean.parseBoolean(value);
-                    case "auditEnabled" -> audit = Boolean.parseBoolean(value);
-                    case "disableRecipes" -> recipes = Boolean.parseBoolean(value);
-                    case "dimensionBlacklist" -> blacklist = parseList(value);
-                    case "dimensionWhitelist" -> whitelist = parseList(value);
+                    case "requireOp" -> {
+                        sawGovernanceKey = true;
+                        Boolean parsed = strictBoolean(value);
+                        if (parsed == null) invalid = true;
+                        else requireOp = parsed;
+                    }
+                    case "dedicatedServerInfinite" -> {
+                        sawGovernanceKey = true;
+                        Boolean parsed = strictBoolean(value);
+                        if (parsed == null) invalid = true;
+                        else dedicated = parsed;
+                    }
+                    case "auditEnabled" -> {
+                        sawGovernanceKey = true;
+                        Boolean parsed = strictBoolean(value);
+                        if (parsed == null) invalid = true;
+                        else audit = parsed;
+                    }
+                    case "disableRecipes" -> {
+                        sawGovernanceKey = true;
+                        Boolean parsed = strictBoolean(value);
+                        if (parsed == null) invalid = true;
+                        else recipes = parsed;
+                    }
+                    case "dimensionBlacklist" -> {
+                        sawGovernanceKey = true;
+                        blacklist = parseList(value);
+                    }
+                    case "dimensionWhitelist" -> {
+                        sawGovernanceKey = true;
+                        whitelist = parseList(value);
+                    }
                     default -> {
                     }
                 }
             }
 
-            if (requireOp != null) {
-                requireOpOverride = requireOp;
+            if (invalid || !sawGovernanceKey) {
+                InfinityWhat.LOGGER.warn(
+                        "Infinity What: governance reload rejected for {} (invalid or missing keys)", file);
+                return false;
             }
-            if (dedicated != null) {
-                dedicatedInfiniteOverride = dedicated;
-            }
-            if (audit != null) {
-                auditOverride = audit;
-            }
-            if (recipes != null) {
-                disableRecipesOverride = recipes;
-            }
-            if (blacklist != null) {
-                blacklistOverride = blacklist;
-            }
-            if (whitelist != null) {
-                whitelistOverride = whitelist;
-            }
+            requireOpOverride = requireOp;
+            dedicatedInfiniteOverride = dedicated;
+            auditOverride = audit;
+            disableRecipesOverride = recipes;
+            blacklistOverride = blacklist;
+            whitelistOverride = whitelist;
             InfinityWhat.LOGGER.info("Infinity What: governance config reloaded from {}", file);
             return true;
         } catch (IOException | RuntimeException error) {
             InfinityWhat.LOGGER.warn("Infinity What: failed to reload governance config", error);
             return false;
         }
+    }
+
+    private static String stripComment(String line) {
+        boolean inQuote = false;
+        for (int i = 0; i < line.length(); i++) {
+            char c = line.charAt(i);
+            if (c == '"') {
+                inQuote = !inQuote;
+            } else if (c == '#' && !inQuote) {
+                return line.substring(0, i);
+            }
+        }
+        return line;
+    }
+
+    @Nullable
+    private static Boolean strictBoolean(String value) {
+        if ("true".equalsIgnoreCase(value)) {
+            return Boolean.TRUE;
+        }
+        if ("false".equalsIgnoreCase(value)) {
+            return Boolean.FALSE;
+        }
+        return null;
     }
 
     private static List<String> parseList(String value) {

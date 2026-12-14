@@ -20,6 +20,9 @@ public final class TransportNodeActionPacket {
     public static final int TOGGLE_ENERGY = 3;
     public static final int TOGGLE_VISUAL = 4;
     public static final int TOGGLE_BLOCK_VISUAL = 5;
+    public static final int SET_ITEM_RATE = 6;
+    public static final int SET_FLUID_RATE = 7;
+    public static final int SET_ENERGY_RATE = 8;
 
     private final BlockPos nodePos;
     private final int action;
@@ -87,17 +90,19 @@ public final class TransportNodeActionPacket {
                 case TOGGLE_FLUID -> {
                     node.setFluidEnabled(!node.fluidEnabled());
                     node.scanContainers(level);
-                    if (node.isLinked() && level.getBlockEntity(node.linkPos())
-                            instanceof TransportNodeBlockEntity other) {
-                        node.autoAssignIfBlocked(other);
+                    if (node.fluidEnabled() && node.linkPos() != null && level.isLoaded(node.linkPos())
+                            && level.getBlockEntity(node.linkPos()) instanceof TransportNodeBlockEntity other
+                            && node.isMutuallyLinked(other)) {
+                        node.autoAssignFluidIfBlocked(other);
                     }
                 }
                 case TOGGLE_ENERGY -> {
                     node.setEnergyEnabled(!node.energyEnabled());
                     node.scanContainers(level);
-                    if (node.isLinked() && level.getBlockEntity(node.linkPos())
-                            instanceof TransportNodeBlockEntity other) {
-                        node.autoAssignIfBlocked(other);
+                    if (node.energyEnabled() && node.linkPos() != null && level.isLoaded(node.linkPos())
+                            && level.getBlockEntity(node.linkPos()) instanceof TransportNodeBlockEntity other
+                            && node.isMutuallyLinked(other)) {
+                        node.autoAssignEnergyIfBlocked(other);
                     }
                 }
                 case TOGGLE_VISUAL -> node.setVisualEnabled(!node.visualEnabled());
@@ -106,6 +111,9 @@ public final class TransportNodeActionPacket {
                         node.toggleVisualHidden(packet.targetPos);
                     }
                 }
+                case SET_ITEM_RATE -> node.setItemRate(packet.value);
+                case SET_FLUID_RATE -> node.setFluidRate(packet.value);
+                case SET_ENERGY_RATE -> node.setEnergyRate(packet.value);
                 default -> {
                     return;
                 }

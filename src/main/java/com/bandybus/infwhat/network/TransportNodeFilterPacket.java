@@ -34,9 +34,12 @@ public final class TransportNodeFilterPacket {
     public static TransportNodeFilterPacket decode(FriendlyByteBuf buffer) {
         BlockPos pos = buffer.readBlockPos();
         int count = buffer.readVarInt();
+        if (count < 0 || count > 64 || count > buffer.readableBytes()) {
+            throw new IllegalArgumentException("invalid filter count");
+        }
         List<String> filter = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
-            filter.add(buffer.readUtf());
+            filter.add(buffer.readUtf(128));
         }
         return new TransportNodeFilterPacket(pos, filter);
     }

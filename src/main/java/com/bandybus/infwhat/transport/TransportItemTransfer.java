@@ -1,6 +1,7 @@
 package com.bandybus.infwhat.transport;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -21,7 +22,7 @@ import java.util.Map;
  */
 public final class TransportItemTransfer {
 
-    private static final int MAX_PER_SLOT = 8;
+    private static final int DEFAULT_ITEM_RATE = 8;
 
     private TransportItemTransfer() {
     }
@@ -33,6 +34,9 @@ public final class TransportItemTransfer {
         }
         BlockEntity secondEntity = level.getBlockEntity(secondPos);
         if (!(secondEntity instanceof TransportNodeBlockEntity second)) {
+            return;
+        }
+        if (!first.isMutuallyLinked(second)) {
             return;
         }
         transferDirection(level, first, second);
@@ -49,7 +53,7 @@ public final class TransportItemTransfer {
 
         for (Container from : sources) {
             for (int slot = 0; slot < from.handler.getSlots(); slot++) {
-                ItemStack available = from.handler.extractItem(slot, MAX_PER_SLOT, true);
+                ItemStack available = from.handler.extractItem(slot, Math.max(1, source.itemRate()), true);
                 if (available.isEmpty()) {
                     continue;
                 }
@@ -59,36 +63,53 @@ public final class TransportItemTransfer {
                         continue;
                     }
                 }
-                for (Container to : sinks) {
+                int remaining = available.getCount();
+                int start = source.transferCursor() % Math.max(1, sinks.size());
+                for (int k = 0; k < sinks.size() && remaining > 0; k++) {
+                    Container to = sinks.get((start + k) % sinks.size());
                     if (to.pos.equals(from.pos)) {
                         continue;
                     }
-                    int targetSlot = -1;
-                    int accepted = 0;
-                    for (int toSlot = 0; toSlot < to.handler.getSlots(); toSlot++) {
-                        ItemStack remainder = to.handler.insertItem(toSlot, available, true);
-                        int canAccept = available.getCount() - remainder.getCount();
-                        if (canAccept > 0) {
-                            targetSlot = toSlot;
-                            accepted = canAccept;
-                            break;
-                        }
-                    }
-                    if (targetSlot < 0) {
+                    int slotsLeft = sinks.size() - k;
+                    int share = Math.max(1, remaining / Math.max(1, slotsLeft));
+                    ItemStack request = available.copy();
+                    request.setCount(Math.min(share, remaining));
+                    int accepted = simulateAccepted(to, request);
+                    if (accepted <= 0) {
                         continue;
                     }
                     ItemStack extracted = from.handler.extractItem(slot, accepted, false);
                     if (extracted.isEmpty()) {
                         continue;
                     }
-                    ItemStack left = to.handler.insertItem(targetSlot, extracted, false);
+                    ItemStack left = insertInto(to, extracted);
                     if (!left.isEmpty()) {
                         from.handler.insertItem(slot, left, false);
                     }
-                    break;
+                    remaining -= extracted.getCount() - left.getCount();
+                    source.advanceTransferCursor();
                 }
             }
         }
+    }
+
+    private static int simulateAccepted(Container to, ItemStack stack) {
+        for (int toSlot = 0; toSlot < to.handler.getSlots(); toSlot++) {
+            ItemStack remainder = to.handler.insertItem(toSlot, stack, true);
+            int accepted = stack.getCount() - remainder.getCount();
+            if (accepted > 0) {
+                return accepted;
+            }
+        }
+        return 0;
+    }
+
+    private static ItemStack insertInto(Container to, ItemStack stack) {
+        ItemStack remaining = stack;
+        for (int toSlot = 0; toSlot < to.handler.getSlots() && !remaining.isEmpty(); toSlot++) {
+            remaining = to.handler.insertItem(toSlot, remaining, false);
+        }
+        return remaining;
     }
 
     private static List<Container> containers(ServerLevel level, TransportNodeBlockEntity node,
@@ -110,10 +131,26 @@ public final class TransportItemTransfer {
             if (be == null) {
                 continue;
             }
-            be.getCapability(ForgeCapabilities.ITEM_HANDLER, null).ifPresent(handler ->
-                    result.add(new Container(pos, handler)));
+            IItemHandler handler = findHandler(be);
+            if (handler != null) {
+                result.add(new Container(pos, handler));
+            }
         }
         return result;
+    }
+
+    private static IItemHandler findHandler(BlockEntity be) {
+        IItemHandler direct = be.getCapability(ForgeCapabilities.ITEM_HANDLER, null).orElse(null);
+        if (direct != null) {
+            return direct;
+        }
+        for (Direction side : Direction.values()) {
+            IItemHandler sided = be.getCapability(ForgeCapabilities.ITEM_HANDLER, side).orElse(null);
+            if (sided != null) {
+                return sided;
+            }
+        }
+        return null;
     }
 
     private record Container(BlockPos pos, IItemHandler handler) {

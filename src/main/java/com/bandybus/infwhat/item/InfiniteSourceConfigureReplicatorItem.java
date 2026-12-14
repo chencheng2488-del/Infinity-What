@@ -48,16 +48,32 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
+        if (level.isClientSide) {
+            return InteractionResult.SUCCESS;
+        }
+        net.minecraft.world.entity.player.Player actor = context.getPlayer();
+        if (actor == null) {
+            return InteractionResult.PASS;
+        }
+        if (!com.bandybus.infwhat.governance.ServerGovernance.canUse(actor)
+                || !com.bandybus.infwhat.governance.ServerGovernance.isDimensionAllowed(level)) {
+            show(context, "message.infwhat.replicator.denied", ChatFormatting.RED);
+            return InteractionResult.CONSUME;
+        }
         BlockEntity target = level.getBlockEntity(context.getClickedPos());
         boolean itemTarget = target instanceof InfItemGeneratorBlockEntity;
         boolean fluidTarget = target instanceof InfFluidGeneratorBlockEntity;
         boolean nodeTarget = target instanceof TransportNodeBlockEntity;
         if (nodeTarget) {
-            if (level.isClientSide) return InteractionResult.SUCCESS;
             if (context.getPlayer() == null) return InteractionResult.PASS;
+            TransportNodeBlockEntity node = (TransportNodeBlockEntity) target;
+            if (node.owner() != null && !node.owner().equals(context.getPlayer().getUUID())
+                    && !context.getPlayer().hasPermissions(2)) {
+                show(context, "message.infwhat.replicator.denied", ChatFormatting.RED);
+                return InteractionResult.CONSUME;
+            }
             ItemStack card = context.getItemInHand();
             if (context.getPlayer().isShiftKeyDown()) {
-                TransportNodeBlockEntity node = (TransportNodeBlockEntity) target;
                 CompoundTag config = new CompoundTag();
                 config.putString(KEY_TYPE, "node");
                 config.putInt("Radius", node.radius());
@@ -81,7 +97,6 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
                 show(context, "message.infwhat.replicator.type_mismatch", ChatFormatting.RED);
                 return InteractionResult.CONSUME;
             }
-            TransportNodeBlockEntity node = (TransportNodeBlockEntity) target;
             node.setRadius(config.getInt("Radius"));
             node.setVisualEnabled(config.getBoolean("VisualEnabled"));
             net.minecraft.nbt.ListTag filters = config.getList("ItemFilter", net.minecraft.nbt.Tag.TAG_STRING);

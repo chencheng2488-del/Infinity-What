@@ -90,9 +90,14 @@ public final class ModNetworking {
     public static void sendTransportSnapshot(ServerPlayer player,
                                              com.bandybus.infwhat.transport.TransportNodeBlockEntity node) {
         java.util.List<TransportNodeSnapshotPacket.Entry> entries = new java.util.ArrayList<>();
-        node.states().forEach((pos, state) ->
-                entries.add(new TransportNodeSnapshotPacket.Entry(pos, (byte) state.ordinal(),
-                        !node.isVisualHidden(pos))));
+        node.states().forEach((pos, state) -> {
+            if (entries.size() >= 512 || !node.getLevel().isLoaded(pos)) {
+                return;
+            }
+            entries.add(new TransportNodeSnapshotPacket.Entry(pos, (byte) state.ordinal(),
+                    !node.isVisualHidden(pos),
+                    node.getLevel().getBlockState(pos).getBlock().getName().getString()));
+        });
         boolean editable = node.owner() == null || node.owner().equals(player.getUUID())
                 || player.hasPermissions(2);
         boolean visualAllowed = node.owner() == null || node.owner().equals(player.getUUID())
@@ -106,7 +111,8 @@ public final class ModNetworking {
                 new TransportNodeSnapshotPacket(node.getBlockPos(), node.isLinked(), editable,
                         node.radius(), entries, node.itemFilter(), node.fluidEnabled(),
                         node.energyEnabled(), node.fluidStates().size(), node.energyStates().size(),
-                        node.visualEnabled(), visualAllowed));
+                        node.itemRate(), node.fluidRate(), node.energyRate(),
+                        node.visualEnabled(), visualAllowed, node.linkPos()));
     }
 
     public static void sendLootStudioSaveJson(String entity, String json) {
@@ -544,9 +550,23 @@ public final class ModNetworking {
             context.enqueueWork(() -> {
                 ServerPlayer player = context.getSender();
                 if (player == null) return;
+                if (!player.hasPermissions(2)) {
+                    player.displayClientMessage(Component.literal(
+                            "[infwhat] loot editing requires permission level 2"), false);
+                    return;
+                }
+                if (packet.json.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 30000) {
+                    player.displayClientMessage(Component.literal(
+                            "[infwhat] loot JSON is too large to save; max ~30 KB"), false);
+                    return;
+                }
                 try {
-                    EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(
-                            ResourceLocation.parse(packet.entity));
+                    ResourceLocation entityId = ResourceLocation.tryParse(packet.entity);
+                    if (entityId == null) {
+                        throw new IllegalArgumentException("invalid entity id");
+                    }
+                    EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(entityId)
+                            .orElseThrow(() -> new IllegalArgumentException("unknown entity"));
                     ResourceLocation table = LootStudioService.defaultLootTable(type);
                     if (table == null) {
                         player.displayClientMessage(Component.literal(
@@ -554,6 +574,9 @@ public final class ModNetworking {
                         return;
                     }
                     LootStudioService.writeJsonOverride(player.getServer(), table, packet.json);
+                    AuditLog.write(player.server, player.getGameProfile().getName(),
+                            "loot_save_json", table + " bytes="
+                                    + packet.json.getBytes(java.nio.charset.StandardCharsets.UTF_8).length);
                     player.displayClientMessage(Component.literal("[infwhat] loot JSON saved"), true);
                 } catch (Exception error) {
                     player.displayClientMessage(Component.literal(

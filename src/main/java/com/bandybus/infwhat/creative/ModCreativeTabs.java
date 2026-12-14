@@ -27,6 +27,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.LOOT_STUDIO.get());
                         output.accept(ModBlocks.TRANSPORT_NODE.get());
                         output.accept(ModItems.NODE_CONNECTOR.get());
+                        output.accept(ModBlocks.STORAGE_CONTROLLER.get());
                     })
                     .build());
 

@@ -1,13 +1,17 @@
 package com.bandybus.infwhat.transport;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+
+import javax.annotation.Nullable;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 
 import javax.annotation.Nullable;
@@ -40,6 +44,10 @@ public class TransportNodeBlockEntity extends BlockEntity {
     private static final String TAG_ENERGY_ENABLED = "EnergyEnabled";
     private static final String TAG_VISUAL_ENABLED = "VisualEnabled";
     private static final String TAG_HIDDEN = "Hidden";
+    private static final String TAG_MANUAL_IGNORED = "ManualIgnored";
+    private static final String TAG_ITEM_RATE = "ItemRate";
+    private static final String TAG_FLUID_RATE = "FluidRate";
+    private static final String TAG_ENERGY_RATE = "EnergyRate";
 
     @Nullable
     private UUID owner;
@@ -57,7 +65,12 @@ public class TransportNodeBlockEntity extends BlockEntity {
     private boolean fluidEnabled;
     private boolean energyEnabled;
     private boolean visualEnabled = true;
+    private int transferCursor;
+    private int itemRate = 8;
+    private int fluidRate = 1000;
+    private int energyRate = 1000;
     private final Set<BlockPos> hiddenVisual = new HashSet<>();
+    private final Set<BlockPos> manualIgnored = new HashSet<>();
 
     public TransportNodeBlockEntity(BlockPos pos, BlockState state) {
         super(com.bandybus.infwhat.block.entity.ModBlockEntities.TRANSPORT_NODE.get(), pos, state);
@@ -65,8 +78,19 @@ public class TransportNodeBlockEntity extends BlockEntity {
 
     public static void serverTick(Level level, BlockPos pos, BlockState state,
                                   TransportNodeBlockEntity node) {
-        if (level instanceof ServerLevel serverLevel && node.isLinked()
-                && node.getBlockPos().compareTo(node.linkPos()) < 0
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        if (node.isLinked() && node.linkPos() != null && serverLevel.isLoaded(node.linkPos())) {
+            if (!(serverLevel.getBlockEntity(node.linkPos()) instanceof TransportNodeBlockEntity other)
+                    || !node.isMutuallyLinked(other)) {
+                node.unlink();
+            }
+        }
+        if (serverLevel.getGameTime() % 200L == 0L) {
+            node.scanContainers(serverLevel);
+        }
+        if (node.isLinked() && node.getBlockPos().compareTo(node.linkPos()) < 0
                 && serverLevel.getGameTime() % 10L == 0L) {
             TransportItemTransfer.tick(serverLevel, node);
             if (node.fluidEnabled()) {
@@ -107,6 +131,13 @@ public class TransportNodeBlockEntity extends BlockEntity {
         return linkId;
     }
 
+    public boolean isMutuallyLinked(TransportNodeBlockEntity other) {
+        return isLinked() && other.isLinked()
+                && linkPos.equals(other.getBlockPos())
+                && other.linkPos != null && other.linkPos.equals(getBlockPos())
+                && linkId != null && linkId.equals(other.linkId);
+    }
+
     public int radius() {
         return radius;
     }
@@ -126,6 +157,12 @@ public class TransportNodeBlockEntity extends BlockEntity {
 
     public void setState(BlockPos pos, NodeState state) {
         states.put(pos.immutable(), state);
+        if (fluidStates.containsKey(pos)) {
+            fluidStates.put(pos.immutable(), state);
+        }
+        if (energyStates.containsKey(pos)) {
+            energyStates.put(pos.immutable(), state);
+        }
         setChanged();
     }
 
@@ -169,6 +206,41 @@ public class TransportNodeBlockEntity extends BlockEntity {
         setChanged();
     }
 
+    public int itemRate() {
+        return itemRate;
+    }
+
+    public int transferCursor() {
+        return transferCursor;
+    }
+
+    public void advanceTransferCursor() {
+        transferCursor = (transferCursor + 1) & 0x3FFFFFFF;
+    }
+
+    public void setItemRate(int rate) {
+        this.itemRate = Math.max(1, Math.min(com.bandybus.infwhat.config.InfinityWhatConfig.maxTransportItemRate(), rate));
+        setChanged();
+    }
+
+    public int fluidRate() {
+        return fluidRate;
+    }
+
+    public void setFluidRate(int rate) {
+        this.fluidRate = Math.max(1, Math.min(com.bandybus.infwhat.config.InfinityWhatConfig.maxTransportFluidRate(), rate));
+        setChanged();
+    }
+
+    public int energyRate() {
+        return energyRate;
+    }
+
+    public void setEnergyRate(int rate) {
+        this.energyRate = Math.max(1, Math.min(com.bandybus.infwhat.config.InfinityWhatConfig.maxTransportEnergyRate(), rate));
+        setChanged();
+    }
+
     public boolean isVisualHidden(BlockPos pos) {
         return hiddenVisual.contains(pos);
     }
@@ -197,10 +269,49 @@ public class TransportNodeBlockEntity extends BlockEntity {
      * Existing per-block states are preserved; new containers start Neutral; invalid
      * containers are removed. Only loaded chunks are touched.
      */
+    private static <T> boolean has(BlockEntity be, Capability<T> capability) {
+        if (be.getCapability(capability, null).isPresent()) {
+            return true;
+        }
+        for (Direction side : Direction.values()) {
+            if (be.getCapability(capability, side).isPresent()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Create's fluid tank exposes a capability from every segment. The tank itself has one
+     * controller block; dedupe by that position so one multiblock becomes one node entry.
+     * Reflection keeps Create optional (no compile/runtime dependency).
+     */
+    @Nullable
+    public static BlockPos multiblockController(BlockEntity be) {
+        try {
+            Class<?> tankClass = Class.forName(
+                    "com.simibubi.create.content.fluids.tank.FluidTankBlockEntity");
+            if (!tankClass.isInstance(be)) {
+                return null;
+            }
+            Object controller = tankClass.getMethod("getControllerBE").invoke(be);
+            if (controller instanceof BlockEntity controllerBe) {
+                return controllerBe.getBlockPos();
+            }
+            Object pos = tankClass.getMethod("getController").invoke(be);
+            return pos instanceof BlockPos blockPos ? blockPos : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
     public void scanContainers(ServerLevel level) {
         Set<BlockPos> foundItems = new HashSet<>();
         Set<BlockPos> foundFluids = new HashSet<>();
         Set<BlockPos> foundEnergy = new HashSet<>();
+        Set<BlockPos> foundAll = new HashSet<>();
+        Set<BlockPos> unloaded = new HashSet<>();
+        Set<BlockPos> createTankControllers = new HashSet<>();
         int r = radius;
         for (int dx = -r; dx <= r; dx++) {
             for (int dy = -r; dy <= r; dy++) {
@@ -209,35 +320,158 @@ public class TransportNodeBlockEntity extends BlockEntity {
                     if (pos.equals(getBlockPos()) || pos.equals(linkPos)) {
                         continue;
                     }
+                    if (manualIgnored.contains(pos)) {
+                        continue;
+                    }
                     if (!level.isLoaded(pos)) {
+                        unloaded.add(pos.immutable());
                         continue;
                     }
                     BlockEntity be = level.getBlockEntity(pos);
                     if (be == null || be instanceof TransportNodeBlockEntity) {
                         continue;
                     }
-                    if (be.getCapability(ForgeCapabilities.ITEM_HANDLER, null).isPresent()) {
+                    boolean item = has(be, ForgeCapabilities.ITEM_HANDLER);
+                    boolean fluid = has(be, ForgeCapabilities.FLUID_HANDLER);
+                    boolean energy = has(be, ForgeCapabilities.ENERGY);
+                    if (item) {
                         foundItems.add(pos.immutable());
                     }
-                    if (be.getCapability(ForgeCapabilities.FLUID_HANDLER, null).isPresent()) {
-                        foundFluids.add(pos.immutable());
+                    if (fluid) {
+                        BlockPos fluidPos = pos.immutable();
+                        BlockPos tankController = multiblockController(be);
+                        if (tankController != null) {
+                            if (!createTankControllers.add(tankController)) {
+                                fluid = false;
+                            } else {
+                                // Register the controller position once, not every tank
+                                // segment. getControllerBE() delegates to the shared tank
+                                // handler, so the node still sees the whole multiblock.
+                                fluidPos = tankController;
+                            }
+                        }
+                        if (fluid) {
+                            foundFluids.add(fluidPos);
+                        }
                     }
-                    if (be.getCapability(ForgeCapabilities.ENERGY, null).isPresent()) {
+                    if (energy) {
                         foundEnergy.add(pos.immutable());
+                    }
+                    if (item || fluid || energy) {
+                        foundAll.add(pos.immutable());
                     }
                 }
             }
         }
 
-        boolean changed = updateFound(states, foundItems);
-        changed |= updateFound(fluidStates, foundFluids);
-        changed |= updateFound(energyStates, foundEnergy);
+        boolean changed = updateFound(states, foundAll, unloaded);
+        changed |= updateFound(fluidStates, foundFluids, unloaded);
+        changed |= updateFound(energyStates, foundEnergy, unloaded);
         if (changed) {
             setChanged();
         }
     }
 
-    private static boolean updateFound(Map<BlockPos, NodeState> map, Set<BlockPos> found) {
+    /** Cheap request-time cleanup: only remove entries whose chunk is loaded and block is gone. */
+    public void pruneMissing(ServerLevel level) {
+        boolean changed = states.keySet().removeIf(pos -> level.isLoaded(pos) && level.getBlockEntity(pos) == null);
+        changed |= fluidStates.keySet().removeIf(pos -> level.isLoaded(pos) && level.getBlockEntity(pos) == null);
+        changed |= energyStates.keySet().removeIf(pos -> level.isLoaded(pos) && level.getBlockEntity(pos) == null);
+        if (changed) {
+            setChanged();
+        }
+    }
+
+    public boolean isBlockConnected(BlockPos pos) {
+        return states.containsKey(pos) || fluidStates.containsKey(pos) || energyStates.containsKey(pos);
+    }
+
+    /** True if this node already has this multiblock (any segment maps to its controller). */
+    public boolean isMultiblockConnected(ServerLevel level, BlockPos controller) {
+        if (isBlockConnected(controller)) {
+            return true;
+        }
+        for (BlockPos pos : states.keySet()) {
+            if (sameMultiblock(level, pos, controller)) {
+                return true;
+            }
+        }
+        for (BlockPos pos : fluidStates.keySet()) {
+            if (sameMultiblock(level, pos, controller)) {
+                return true;
+            }
+        }
+        for (BlockPos pos : energyStates.keySet()) {
+            if (sameMultiblock(level, pos, controller)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean sameMultiblock(ServerLevel level, BlockPos pos, BlockPos controller) {
+        BlockEntity be = level.getBlockEntity(pos);
+        return be != null && controller.equals(multiblockController(be));
+    }
+
+    public boolean isWithinRange(BlockPos pos) {
+        return Math.abs(pos.getX() - getBlockPos().getX()) <= radius
+                && Math.abs(pos.getY() - getBlockPos().getY()) <= radius
+                && Math.abs(pos.getZ() - getBlockPos().getZ()) <= radius;
+    }
+
+    /**
+     * Explicitly connects a supported block to this node. The block still has to be within
+     * the node radius; the item/fluid/energy role is added as Neutral until the player edits it.
+     */
+    public boolean attachBlock(ServerLevel level, BlockPos pos) {
+        if (pos.equals(getBlockPos()) || pos.equals(linkPos) || !isWithinRange(pos)) {
+            return false;
+        }
+        BlockEntity be = level.getBlockEntity(pos);
+        if (be == null || be instanceof TransportNodeBlockEntity) {
+            return false;
+        }
+        boolean item = has(be, ForgeCapabilities.ITEM_HANDLER);
+        boolean fluid = has(be, ForgeCapabilities.FLUID_HANDLER);
+        boolean energy = has(be, ForgeCapabilities.ENERGY);
+        if (!item && !fluid && !energy) {
+            return false;
+        }
+        manualIgnored.remove(pos);
+        boolean changed = false;
+        if (!states.containsKey(pos)) {
+            states.put(pos.immutable(), NodeState.NEUTRAL);
+            changed = true;
+        }
+        if (fluid && !fluidStates.containsKey(pos)) {
+            fluidStates.put(pos.immutable(), NodeState.NEUTRAL);
+            changed = true;
+        }
+        if (energy && !energyStates.containsKey(pos)) {
+            energyStates.put(pos.immutable(), NodeState.NEUTRAL);
+            changed = true;
+        }
+        if (changed) {
+            setChanged();
+        }
+        return changed;
+    }
+
+    /** Explicitly disconnects a block and remembers it until it is manually re-attached. */
+    public void detachBlock(BlockPos pos) {
+        boolean changed = states.remove(pos) != null;
+        changed |= fluidStates.remove(pos) != null;
+        changed |= energyStates.remove(pos) != null;
+        changed |= hiddenVisual.remove(pos);
+        changed |= manualIgnored.add(pos.immutable());
+        if (changed) {
+            setChanged();
+        }
+    }
+
+    private static boolean updateFound(Map<BlockPos, NodeState> map, Set<BlockPos> found,
+                                       Set<BlockPos> unloaded) {
         boolean changed = false;
         for (BlockPos pos : found) {
             if (!map.containsKey(pos)) {
@@ -245,7 +479,8 @@ public class TransportNodeBlockEntity extends BlockEntity {
                 changed = true;
             }
         }
-        if (map.keySet().removeIf(pos -> !found.contains(pos))) {
+        // An unloaded chunk is unknown, not proof that the block was removed.
+        if (map.keySet().removeIf(pos -> !found.contains(pos) && !unloaded.contains(pos))) {
             changed = true;
         }
         return changed;
@@ -276,21 +511,33 @@ public class TransportNodeBlockEntity extends BlockEntity {
     }
 
     /**
-     * Auto-assignment at link time only. If neither direction can flow, every block on the
-     * first node becomes Input and every block on the second becomes Output. Mixed states are
-     * never overwritten.
+     * Auto-assigns directions when a pair is linked. Channels that are enabled later use
+     * their matching method below so their endpoints do not remain Neutral forever.
      */
     public void autoAssignIfBlocked(TransportNodeBlockEntity second) {
-        autoAssignChannel(states, second.states);
+        autoAssignChannel(second, states, second.states);
         if (fluidEnabled && second.fluidEnabled) {
-            autoAssignChannel(fluidStates, second.fluidStates);
+            autoAssignChannel(second, fluidStates, second.fluidStates);
         }
         if (energyEnabled && second.energyEnabled) {
-            autoAssignChannel(energyStates, second.energyStates);
+            autoAssignChannel(second, energyStates, second.energyStates);
         }
     }
 
-    private void autoAssignChannel(Map<BlockPos, NodeState> first,
+    public void autoAssignFluidIfBlocked(TransportNodeBlockEntity second) {
+        if (fluidEnabled && second.fluidEnabled) {
+            autoAssignChannel(second, fluidStates, second.fluidStates);
+        }
+    }
+
+    public void autoAssignEnergyIfBlocked(TransportNodeBlockEntity second) {
+        if (energyEnabled && second.energyEnabled) {
+            autoAssignChannel(second, energyStates, second.energyStates);
+        }
+    }
+
+    private void autoAssignChannel(TransportNodeBlockEntity secondNode,
+                                   Map<BlockPos, NodeState> first,
                                    Map<BlockPos, NodeState> second) {
         if (hasMixed(first) || hasMixed(second)) {
             return;
@@ -298,14 +545,39 @@ public class TransportNodeBlockEntity extends BlockEntity {
         boolean valid = (canSend(first) && canReceive(second))
                 || (canSend(second) && canReceive(first));
         if (!valid) {
-            assignAll(first, NodeState.INPUT);
-            assignAll(second, NodeState.OUTPUT);
+            if (first != states && second != secondNode.states
+                    && ((canSend(states) && secondNode.canReceive(secondNode.states))
+                    || (secondNode.canSend(secondNode.states) && canReceive(states)))) {
+                copyDirections(this, first);
+                copyDirections(secondNode, second);
+                setChanged();
+                secondNode.setChanged();
+                return;
+            }
+            if (first != states && (hasMixed(states) || secondNode.hasMixed(secondNode.states))) {
+                return;
+            }
+            assignAll(this, first, NodeState.INPUT);
+            assignAll(secondNode, second, NodeState.OUTPUT);
+            setChanged();
+            secondNode.setChanged();
         }
     }
 
-    private static void assignAll(Map<BlockPos, NodeState> map, NodeState state) {
-        for (Map.Entry<BlockPos, NodeState> entry : map.entrySet()) {
-            entry.setValue(state);
+    private static void copyDirections(TransportNodeBlockEntity owner,
+                                       Map<BlockPos, NodeState> channelStates) {
+        for (BlockPos pos : channelStates.keySet()) {
+            channelStates.put(pos, owner.states.getOrDefault(pos, NodeState.NEUTRAL));
+        }
+    }
+
+    private static void assignAll(TransportNodeBlockEntity owner,
+                                  Map<BlockPos, NodeState> map, NodeState state) {
+        for (BlockPos pos : map.keySet()) {
+            map.put(pos, state);
+            if (map != owner.states) {
+                owner.states.put(pos, state);
+            }
         }
     }
 
@@ -324,7 +596,7 @@ public class TransportNodeBlockEntity extends BlockEntity {
     }
 
     public void assignAll(NodeState state) {
-        assignAll(states, state);
+        assignAll(this, states, state);
         setChanged();
     }
 
@@ -436,7 +708,12 @@ public class TransportNodeBlockEntity extends BlockEntity {
         tag.putBoolean(TAG_FLUID_ENABLED, fluidEnabled);
         tag.putBoolean(TAG_ENERGY_ENABLED, energyEnabled);
         tag.putBoolean(TAG_VISUAL_ENABLED, visualEnabled);
+        tag.putInt(TAG_ITEM_RATE, itemRate);
+        tag.putInt(TAG_FLUID_RATE, fluidRate);
+        tag.putInt(TAG_ENERGY_RATE, energyRate);
         tag.putLongArray(TAG_HIDDEN, hiddenVisual.stream().mapToLong(BlockPos::asLong).toArray());
+        tag.putLongArray(TAG_MANUAL_IGNORED,
+                manualIgnored.stream().mapToLong(BlockPos::asLong).toArray());
         net.minecraft.nbt.ListTag filterTag = new net.minecraft.nbt.ListTag();
         for (String id : itemFilter) {
             filterTag.add(net.minecraft.nbt.StringTag.valueOf(id));
@@ -457,16 +734,29 @@ public class TransportNodeBlockEntity extends BlockEntity {
             linkDim = null;
             linkId = null;
         }
-        radius = tag.contains(TAG_RADIUS) ? tag.getInt(TAG_RADIUS) : 8;
+        radius = Math.max(1, Math.min(16, tag.contains(TAG_RADIUS) ? tag.getInt(TAG_RADIUS) : 8));
         readStates(tag, TAG_STATES, states);
         readStates(tag, TAG_FLUID_STATES, fluidStates);
         readStates(tag, TAG_ENERGY_STATES, energyStates);
         fluidEnabled = tag.getBoolean(TAG_FLUID_ENABLED);
         energyEnabled = tag.getBoolean(TAG_ENERGY_ENABLED);
         visualEnabled = !tag.contains(TAG_VISUAL_ENABLED) || tag.getBoolean(TAG_VISUAL_ENABLED);
+        itemRate = Math.max(1, Math.min(
+                com.bandybus.infwhat.config.InfinityWhatConfig.maxTransportItemRate(),
+                tag.contains(TAG_ITEM_RATE) ? tag.getInt(TAG_ITEM_RATE) : 8));
+        fluidRate = Math.max(1, Math.min(
+                com.bandybus.infwhat.config.InfinityWhatConfig.maxTransportFluidRate(),
+                tag.contains(TAG_FLUID_RATE) ? tag.getInt(TAG_FLUID_RATE) : 1000));
+        energyRate = Math.max(1, Math.min(
+                com.bandybus.infwhat.config.InfinityWhatConfig.maxTransportEnergyRate(),
+                tag.contains(TAG_ENERGY_RATE) ? tag.getInt(TAG_ENERGY_RATE) : 1000));
         hiddenVisual.clear();
         for (long packed : tag.getLongArray(TAG_HIDDEN)) {
             hiddenVisual.add(BlockPos.of(packed));
+        }
+        manualIgnored.clear();
+        for (long packed : tag.getLongArray(TAG_MANUAL_IGNORED)) {
+            manualIgnored.add(BlockPos.of(packed));
         }
         itemFilter.clear();
         if (tag.contains(TAG_ITEM_FILTER, Tag.TAG_LIST)) {
@@ -477,3 +767,4 @@ public class TransportNodeBlockEntity extends BlockEntity {
         }
     }
 }
+

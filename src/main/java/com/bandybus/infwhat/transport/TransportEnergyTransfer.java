@@ -14,7 +14,7 @@ import java.util.Map;
 /** Direct per-block FE transfer for a linked pair. */
 public final class TransportEnergyTransfer {
 
-    private static final int MAX_FE = 1000;
+    private static final int DEFAULT_ENERGY_RATE = 1000;
 
     private TransportEnergyTransfer() {
     }
@@ -27,6 +27,12 @@ public final class TransportEnergyTransfer {
         if (!(level.getBlockEntity(secondPos) instanceof TransportNodeBlockEntity second)) {
             return;
         }
+        if (!first.isMutuallyLinked(second)) {
+            return;
+        }
+        if (!first.energyEnabled() || !second.energyEnabled()) {
+            return;
+        }
         transfer(level, first, second);
         transfer(level, second, first);
     }
@@ -36,15 +42,20 @@ public final class TransportEnergyTransfer {
         List<Container> sources = containers(level, source.energyStates(), true);
         List<Container> sinks = containers(level, sink.energyStates(), false);
         for (Container from : sources) {
-            int available = from.handler.extractEnergy(MAX_FE, true);
+            int available = from.handler.extractEnergy(Math.max(1, source.energyRate()), true);
             if (available <= 0) {
                 continue;
             }
-            for (Container to : sinks) {
+            int remaining = available;
+            int start = source.transferCursor() % Math.max(1, sinks.size());
+            for (int k = 0; k < sinks.size() && remaining > 0; k++) {
+                Container to = sinks.get((start + k) % sinks.size());
                 if (to.pos.equals(from.pos)) {
                     continue;
                 }
-                int accepted = to.handler.receiveEnergy(available, true);
+                int slotsLeft = sinks.size() - k;
+                int share = Math.max(1, remaining / Math.max(1, slotsLeft));
+                int accepted = to.handler.receiveEnergy(Math.min(share, remaining), true);
                 if (accepted <= 0) {
                     continue;
                 }
@@ -56,7 +67,8 @@ public final class TransportEnergyTransfer {
                 if (received < extracted) {
                     from.handler.receiveEnergy(extracted - received, false);
                 }
-                break;
+                remaining -= received;
+                source.advanceTransferCursor();
             }
         }
     }
@@ -76,7 +88,7 @@ public final class TransportEnergyTransfer {
             if (be == null) {
                 continue;
             }
-            IEnergyStorage handler = findHandler(be);
+            IEnergyStorage handler = findHandler(be, source);
             if (handler != null) {
                 result.add(new Container(entry.getKey(), handler));
             }
@@ -84,18 +96,28 @@ public final class TransportEnergyTransfer {
         return result;
     }
 
-    private static IEnergyStorage findHandler(BlockEntity be) {
-        IEnergyStorage direct = be.getCapability(ForgeCapabilities.ENERGY, null).orElse(null);
-        if (direct != null) {
-            return direct;
-        }
+    private static IEnergyStorage findHandler(BlockEntity be, boolean source) {
+        // Some blocks expose canExtract/canReceive on the null-side facade but the facade
+        // accepts/returns 0. Test an actual unit before accepting a handler (SFM-style proxy
+        // probing); otherwise a Mekanism energy cube is selected but never moves FE.
         for (Direction side : Direction.values()) {
             IEnergyStorage sided = be.getCapability(ForgeCapabilities.ENERGY, side).orElse(null);
-            if (sided != null) {
+            if (works(sided, source)) {
                 return sided;
             }
         }
+        IEnergyStorage direct = be.getCapability(ForgeCapabilities.ENERGY, null).orElse(null);
+        if (works(direct, source)) {
+            return direct;
+        }
         return null;
+    }
+
+    private static boolean works(IEnergyStorage handler, boolean source) {
+        if (handler == null) {
+            return false;
+        }
+        return source ? handler.extractEnergy(1, true) > 0 : handler.receiveEnergy(1, true) > 0;
     }
 
     private record Container(BlockPos pos, IEnergyStorage handler) {

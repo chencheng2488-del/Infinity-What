@@ -260,6 +260,11 @@ public class LootStudioJsonEditorScreen extends Screen {
             error = true;
             return;
         }
+        if (json.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 30000) {
+            status = "表过大（>30 KB），请精简后再保存";
+            error = true;
+            return;
+        }
         com.bandybus.infwhat.network.ModNetworking.sendLootStudioSaveJson(
                 EntityType.getKey(entityType).toString(), json);
         buffer.markSaved();
@@ -908,7 +913,14 @@ public class LootStudioJsonEditorScreen extends Screen {
     }
 
     private void adjustModule(String field, int delta) {
-        JsonElement root = JsonParser.parseString(buffer.getText());
+        JsonElement root;
+        try {
+            root = JsonParser.parseString(buffer.getText());
+        } catch (RuntimeException broken) {
+            status = "JSON 语法错误，无法调整";
+            error = true;
+            return;
+        }
         JsonElement element = elementAt(root, selectedNode.path());
         JsonObject module = element != null && element.isJsonObject() ? element.getAsJsonObject() : null;
         if (module == null) {
@@ -930,7 +942,14 @@ public class LootStudioJsonEditorScreen extends Screen {
     }
 
     private void adjust(String field, int delta) {
-        JsonElement root = JsonParser.parseString(buffer.getText());
+        JsonElement root;
+        try {
+            root = JsonParser.parseString(buffer.getText());
+        } catch (RuntimeException broken) {
+            status = "JSON 语法错误，无法调整";
+            error = true;
+            return;
+        }
         JsonElement element = elementAt(root, entryPath());
         JsonObject entry = element != null && element.isJsonObject() ? element.getAsJsonObject() : null;
         if (entry == null) {
