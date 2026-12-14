@@ -1,9 +1,11 @@
 package com.bandybus.infwhat.block;
 
+import com.mojang.serialization.MapCodec;
+
 import com.bandybus.infwhat.block.entity.InfItemGeneratorBlockEntity;
 import com.bandybus.infwhat.block.entity.ModBlockEntities;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.item.ModItems;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -20,11 +22,12 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * The Infinity Item Generator block. It mirrors the Infinity Fluid Generator: right-clicking
- * opens a small UI, while every side exposes a Fabric {@code ItemStorage} so pipe mods can pull
- * from it. The server tick handles only the explicitly configured active output;
- * redstone does not affect this block.
+ * opens a small UI, while every side exposes an item storage so pipe mods can pull from it. The
+ * server tick handles only the explicitly configured active output; redstone does not affect
+ * this block.
  */
 public class InfItemGeneratorBlock extends BaseEntityBlock {
+
     public static final MapCodec<InfItemGeneratorBlock> CODEC = simpleCodec(InfItemGeneratorBlock::new);
 
     public InfItemGeneratorBlock(Properties properties) {
@@ -61,6 +64,17 @@ public class InfItemGeneratorBlock extends BaseEntityBlock {
                                                 BlockHitResult hit) {
         if (player.getMainHandItem().is(ModItems.INFINITE_SOURCE_CONFIG_REPLICATOR)) {
             return InteractionResult.PASS;
+        }
+        // Server-authoritative permission check. The Forge original also called canUse() on the
+        // client, where a local player's permission level is always 0 and requireOp=true would
+        // wrongly block the click before it ever reaches the server.
+        if ((!level.isClientSide && !ServerGovernance.canUse(player))
+                || !ServerGovernance.isDimensionAllowed(level)) {
+            if (!level.isClientSide) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                        "[infwhat] generator access denied by server governance"), true);
+            }
+            return InteractionResult.FAIL;
         }
         if (!level.isClientSide && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
