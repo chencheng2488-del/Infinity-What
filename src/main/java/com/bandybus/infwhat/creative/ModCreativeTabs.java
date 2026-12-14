@@ -28,6 +28,10 @@ public final class ModCreativeTabs {
             items.add(new ItemStack(ModBlocks.INF_FLUID_GENERATOR.get()));
             items.add(new ItemStack(ModBlocks.INF_ITEM_GENERATOR.get()));
             items.add(new ItemStack(ModItems.INFINITE_SOURCE_CONFIG_REPLICATOR.get()));
+            items.add(new ItemStack(ModItems.LOOT_STUDIO.get()));
+            items.add(new ItemStack(ModBlocks.TRANSPORT_NODE.get()));
+            items.add(new ItemStack(ModItems.NODE_CONNECTOR.get()));
+            items.add(new ItemStack(ModBlocks.STORAGE_CONTROLLER.get()));
         }
     // 1.19.2 has no default tab background for modded tabs; reuse the vanilla generic items
     // background so the tab does not render a missing texture.
