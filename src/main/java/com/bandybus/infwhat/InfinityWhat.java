@@ -2,6 +2,8 @@ package com.bandybus.infwhat;
 
 import com.bandybus.infwhat.block.ModBlocks;
 import com.bandybus.infwhat.block.entity.ModBlockEntities;
+import com.bandybus.infwhat.command.InfWhatCommand;
+import com.bandybus.infwhat.governance.RecipeGovernance;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.creative.ModCreativeTabs;
 import com.bandybus.infwhat.item.ModItems;
@@ -9,6 +11,7 @@ import com.bandybus.infwhat.menu.ModMenuTypes;
 import com.bandybus.infwhat.network.ModNetworking;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModList;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -54,25 +57,30 @@ public class InfinityWhat {
 
         InfinityWhatConfig.register();
 
+        MinecraftForge.EVENT_BUS.addListener(InfWhatCommand::register);
+        MinecraftForge.EVENT_BUS.addListener(RecipeGovernance::onServerStarted);
         modEventBus.addListener(this::commonSetup);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
-        StringBuilder detected = new StringBuilder();
-        for (String id : OPTIONAL_FLUID_MODS) {
-            if (ModList.get().isLoaded(id)) {
-                if (detected.length() > 0) {
-                    detected.append(", ");
+        // Forge 32 (1.16.1) has no enqueueWork on lifecycle events; DeferredWorkQueue is the equivalent API.
+        net.minecraftforge.fml.DeferredWorkQueue.runLater(() -> {
+            StringBuilder detected = new StringBuilder();
+            for (String id : OPTIONAL_FLUID_MODS) {
+                if (ModList.get().isLoaded(id)) {
+                    if (detected.length() > 0) {
+                        detected.append(", ");
+                    }
+                    detected.append(id);
                 }
-                detected.append(id);
             }
-        }
-        if (detected.length() == 0) {
-            LOGGER.info("Infinity What: no optional fluid/pipe mods detected. "
-                    + "The Infinity Fluid Generator still works through the generic Forge fluid capability.");
-        } else {
-            LOGGER.info("Infinity What: detected optional fluid/pipe mods [{}]. "
-                    + "Capability-based fluid interop enabled.", detected);
-        }
+            if (detected.length() == 0) {
+                LOGGER.info("Infinity What: no optional fluid/pipe mods detected. "
+                        + "The Infinity Fluid Generator still works through the generic Forge fluid capability.");
+            } else {
+                LOGGER.info("Infinity What: detected optional fluid/pipe mods [{}]. "
+                        + "Capability-based fluid interop enabled.", detected);
+            }
+        });
     }
 }

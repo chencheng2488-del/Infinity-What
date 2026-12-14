@@ -25,12 +25,31 @@ public class ModBlocks {
             () -> new InfFluidGeneratorBlock(Block.Properties.of(Material.METAL, MaterialColor.METAL)
                     .strength(3.5F, 10.0F)
                     .sound(SoundType.METAL)
+                    // 1.16.5 has no mineable/pickaxe-driven tool requirement; Forge's ToolType is the
+                    // 1.16.5 equivalent of the modern "wooden pickaxe or better" tag.
                     .harvestTool(ToolType.PICKAXE)
                     .harvestLevel(0)));
 
     public static final RegistryObject<Block> INF_ITEM_GENERATOR = registerBlock("inf_item_generator",
             () -> new InfItemGeneratorBlock(Block.Properties.of(Material.METAL, MaterialColor.METAL)
                     .strength(3.5F, 10.0F)
+                    .sound(SoundType.METAL)
+                    // Prevent a redstone line touching the machine from powering dust on its
+                    // far side through the generator's otherwise solid block shape.
+                    .harvestTool(ToolType.PICKAXE)
+                    .harvestLevel(0)));
+
+    public static final RegistryObject<Block> TRANSPORT_NODE = registerBlock("transport_node",
+            () -> new TransportNodeBlock(Block.Properties.of(Material.METAL, MaterialColor.METAL)
+                    .strength(3.0F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .harvestTool(ToolType.PICKAXE)
+                    .harvestLevel(0)));
+
+    public static final RegistryObject<Block> STORAGE_CONTROLLER = registerBlock("storage_controller",
+            () -> new StorageControllerBlock(Block.Properties.of(Material.METAL, MaterialColor.METAL)
+                    .strength(3.0F, 6.0F)
                     .sound(SoundType.METAL)
                     .harvestTool(ToolType.PICKAXE)
                     .harvestLevel(0)));

@@ -2,6 +2,7 @@ package com.bandybus.infwhat.block;
 
 import com.bandybus.infwhat.block.entity.InfItemGeneratorBlockEntity;
 import com.bandybus.infwhat.item.ModItems;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
@@ -38,12 +39,6 @@ public class InfItemGeneratorBlock extends ContainerBlock {
         return BlockRenderType.MODEL;
     }
 
-    /** 1.15.2 has no block-property flag for this, so the shape check is overridden directly. */
-    @Override
-    public boolean isRedstoneConductor(BlockState state, IBlockReader reader, BlockPos pos) {
-        return false;
-    }
-
     @Nullable
     @Override
     public TileEntity newBlockEntity(IBlockReader world) {
@@ -73,6 +68,13 @@ public class InfItemGeneratorBlock extends ContainerBlock {
     }
 
     @Override
+    public boolean isRedstoneConductor(BlockState state, IBlockReader world, BlockPos pos) {
+        // 1.15 has no Block.Properties#isRedstoneConductor; prevent redstone dust from
+        // being powered through the generator's otherwise solid block shape.
+        return false;
+    }
+
+    @Override
     public int getAnalogOutputSignal(BlockState state, World world, BlockPos pos) {
         TileEntity tileEntity = world.getBlockEntity(pos);
         return tileEntity instanceof InfItemGeneratorBlockEntity
@@ -85,6 +87,13 @@ public class InfItemGeneratorBlock extends ContainerBlock {
         if (player.getItemInHand(hand).getItem() == ModItems.INFINITE_SOURCE_CONFIG_REPLICATOR.get()) {
             return ActionResultType.PASS;
         }
+        if (!ServerGovernance.canUse(player) || !ServerGovernance.isDimensionAllowed(world)) {
+            if (!world.isClientSide) {
+                player.displayClientMessage(new net.minecraft.util.text.StringTextComponent(
+                        "[infwhat] generator access denied by server governance"), false);
+            }
+            return ActionResultType.FAIL;
+        }
         if (!world.isClientSide && player instanceof ServerPlayerEntity) {
             TileEntity tileEntity = world.getBlockEntity(pos);
             if (tileEntity instanceof InfItemGeneratorBlockEntity) {
@@ -92,7 +101,7 @@ public class InfItemGeneratorBlock extends ContainerBlock {
                         (InfItemGeneratorBlockEntity) tileEntity, pos);
             }
         }
-        return world.isClientSide ? ActionResultType.SUCCESS : ActionResultType.CONSUME;
+        return (world.isClientSide ? ActionResultType.SUCCESS : ActionResultType.CONSUME);
     }
 
     /**
@@ -101,9 +110,9 @@ public class InfItemGeneratorBlock extends ContainerBlock {
      * and this hook restores it either way.
      */
     @Override
-    public void playerDestroy(World world, PlayerEntity player, BlockPos pos, BlockState state,
-                              TileEntity tileEntity, ItemStack tool) {
+    public void playerWillDestroy(World world, BlockPos pos, BlockState state, PlayerEntity player) {
         if (!world.isClientSide) {
+            TileEntity tileEntity = world.getBlockEntity(pos);
             if (tileEntity instanceof InfItemGeneratorBlockEntity) {
                 ItemStack stored = ((InfItemGeneratorBlockEntity) tileEntity).getStoredItem();
                 if (!stored.isEmpty()) {
@@ -111,6 +120,6 @@ public class InfItemGeneratorBlock extends ContainerBlock {
                 }
             }
         }
-        super.playerDestroy(world, player, pos, state, tileEntity, tool);
+        super.playerWillDestroy(world, pos, state, player);
     }
 }
