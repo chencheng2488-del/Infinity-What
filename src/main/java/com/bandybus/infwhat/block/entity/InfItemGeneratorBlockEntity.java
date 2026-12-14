@@ -3,11 +3,11 @@ package com.bandybus.infwhat.block.entity;
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.menu.InfItemGeneratorMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -21,24 +21,24 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.Arrays;
 
 import javax.annotation.Nullable;
 
-
 /**
  * Infinity Item Generator. Its GUI-controlled infinite-mode switch makes the stored item an
  * unlimited source. Active output is independently configurable and can be limited to selected
- * sides; the standard Forge {@link IItemHandler} capability remains available to pipes/import
- * buses on every side.
+ * sides; the standard item handler capability remains available to pipes/import buses on
+ * every side.
  *
  * ENGINE LIMIT: {@link ItemStack} stores its count as an {@code int}, so a true
  * {@code Long.MAX_VALUE} count cannot be stored. The internal slot always holds exactly one
@@ -48,6 +48,23 @@ import javax.annotation.Nullable;
  * infinity badge to avoid clashing with the vanilla stack-count overlay.
  */
 public class InfItemGeneratorBlockEntity extends BlockEntity implements MenuProvider {
+    private static final java.util.concurrent.atomic.AtomicInteger LOADED = new java.util.concurrent.atomic.AtomicInteger();
+
+    public static int loadedCount() {
+        return LOADED.get();
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        LOADED.incrementAndGet();
+    }
+
+    @Override
+    public void setRemoved() {
+        LOADED.decrementAndGet();
+        super.setRemoved();
+    }
 
     private static final String KEY_ITEM = "Item";
     private static final String KEY_INFINITE_MODE = "InfiniteMode";
@@ -89,7 +106,6 @@ public class InfItemGeneratorBlockEntity extends BlockEntity implements MenuProv
     /** Last non-zero rate per side, so toggling a side back on restores a useful value. */
     private final int[] lastNonZeroRates = new int[SIDE_COUNT];
 
-    /** Menu-facing slot: always holds exactly one template item. */
     private final GeneratorItemHandler itemHandler = new GeneratorItemHandler();
     /**
      * Capability view of the single slot. It reports the huge infinite count and lets pipes/AE2
@@ -460,7 +476,7 @@ public class InfItemGeneratorBlockEntity extends BlockEntity implements MenuProv
     private boolean effectivelyInfinite() {
         return this.infiniteModeEnabled
                 && !this.itemHandler.getInternalStack().isEmpty()
-                && InfinityWhatConfig.infiniteEnabled();
+                && ServerGovernance.isInfiniteAllowed(this.level);
     }
 
     public IItemHandler getItemHandler() {
@@ -531,8 +547,8 @@ public class InfItemGeneratorBlockEntity extends BlockEntity implements MenuProv
     }
 
     /**
-     * Tries to insert the generated item into selected adjacent blocks that expose a Forge
-     * {@link IItemHandler} (chests, hoppers, AE2 interfaces, pipe endpoints, ...).
+     * Tries to insert the generated item into selected adjacent blocks that expose an item
+     * handler (chests, hoppers, AE2 interfaces, pipe endpoints, ...).
      *
      * @return {@link OutputStatus#OK} if anything was accepted, otherwise full/rejected/none.
      */
@@ -572,8 +588,8 @@ public class InfItemGeneratorBlockEntity extends BlockEntity implements MenuProv
             // Copy (so NBT/components survive); the helper splits large counts across target slots.
             ItemStack offer = stored.copy();
             offer.setCount(count);
-            ItemStack leftover = ItemHandlerHelper.insertItemStacked(target, offer, false);
-            int accepted = count - leftover.getCount();
+            ItemStack remainder = ItemHandlerHelper.insertItemStacked(target, offer, false);
+            int accepted = count - remainder.getCount();
             if (accepted > 0) {
                 result = OutputStatus.OK;
             } else if (validSlot) {
@@ -642,25 +658,23 @@ public class InfItemGeneratorBlockEntity extends BlockEntity implements MenuProv
      * Reads the six per-side rates, migrating 2.1.x saves that only stored one global rate.
      * This runs on the client as well (update tags reuse load), so it must stay side-effect free.
      */
-    private void loadOutputRates(ValueInput input) {
-        int dataVersion = input.getIntOr(KEY_DATA_VERSION, 1);
-        int legacyMask = input.getIntOr(KEY_OUTPUT_SIDES, ALL_SIDES) & ALL_SIDES;
-        boolean hasLegacyRate = input.getInt(KEY_LEGACY_OUTPUT_RATE).isPresent();
-        int legacyRate = Math.max(1, input.getIntOr(KEY_LEGACY_OUTPUT_RATE, DEFAULT_OUTPUT_RATE));
+    private void loadOutputRates(ValueInput tag) {
+        int dataVersion = tag.getIntOr(KEY_DATA_VERSION, 1);
+        int legacyMask = tag.getIntOr(KEY_OUTPUT_SIDES, ALL_SIDES) & ALL_SIDES;
+        boolean hasLegacyRate = tag.getInt(KEY_LEGACY_OUTPUT_RATE).isPresent();
+        int legacyRate = Math.max(1, tag.getIntOr(KEY_LEGACY_OUTPUT_RATE, DEFAULT_OUTPUT_RATE));
 
         int[] loaded = new int[this.sideRates.length];
         for (Direction direction : Direction.values()) {
             int index = sideIndex(direction);
-            if (dataVersion >= DATA_VERSION) {
-                int fallback = hasLegacyRate ? legacyRate : DEFAULT_OUTPUT_RATE;
-                loaded[index] = input.getIntOr(SIDE_RATE_KEYS[index], fallback);
-            } else {
-                loaded[index] = legacyRate;
-            }
+            loaded[index] = dataVersion >= DATA_VERSION
+                    ? tag.getIntOr(SIDE_RATE_KEYS[index],
+                            hasLegacyRate ? legacyRate : DEFAULT_OUTPUT_RATE)
+                    : legacyRate;
         }
 
         this.outputSideMask = (dataVersion >= DATA_VERSION
-                ? input.getIntOr(KEY_OUTPUT_SIDES, ALL_SIDES) : legacyMask) & ALL_SIDES;
+                ? tag.getIntOr(KEY_OUTPUT_SIDES, ALL_SIDES) : legacyMask) & ALL_SIDES;
         int maxPerSide = (int) Math.min(Integer.MAX_VALUE, InfinityWhatConfig.maxItemRatePerSide());
         for (int i = 0; i < loaded.length; i++) {
             loaded[i] = Math.max(0, Math.min(maxPerSide, loaded[i]));
@@ -722,7 +736,7 @@ public class InfItemGeneratorBlockEntity extends BlockEntity implements MenuProv
     // ------------------------------------------------------------------
 
     /**
-     * The {@link IItemHandler} given to pipes and AE2 storage buses. While the generator is
+     * The item handler given to pipes and AE2 storage buses. While the generator is
      * infinite it reports {@link Integer#MAX_VALUE} for the single slot and never depletes on
      * extraction, so the network sees an effectively unbounded amount instead of one item.
      * Insertion is always limited to one template item.

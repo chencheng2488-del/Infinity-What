@@ -2,6 +2,7 @@ package com.bandybus.infwhat.block.entity;
 
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.ModBlocks;
+import com.bandybus.infwhat.transport.TransportNodeBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -16,13 +17,31 @@ public class ModBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<InfFluidGeneratorBlockEntity>> INF_FLUID_GENERATOR =
             BLOCK_ENTITIES.register("inf_fluid_generator", () ->
-                    new BlockEntityType<>(InfFluidGeneratorBlockEntity::new,
-                            ModBlocks.INF_FLUID_GENERATOR.get()));
+                    new BlockEntityType<>(
+                            InfFluidGeneratorBlockEntity::new,
+                            ModBlocks.INF_FLUID_GENERATOR.get()
+                    ));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<InfItemGeneratorBlockEntity>> INF_ITEM_GENERATOR =
             BLOCK_ENTITIES.register("inf_item_generator", () ->
-                    new BlockEntityType<>(InfItemGeneratorBlockEntity::new,
-                            ModBlocks.INF_ITEM_GENERATOR.get()));
+                    new BlockEntityType<>(
+                            InfItemGeneratorBlockEntity::new,
+                            ModBlocks.INF_ITEM_GENERATOR.get()
+                    ));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TransportNodeBlockEntity>> TRANSPORT_NODE =
+            BLOCK_ENTITIES.register("transport_node", () ->
+                    new BlockEntityType<>(
+                            TransportNodeBlockEntity::new,
+                            ModBlocks.TRANSPORT_NODE.get()
+                    ));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StorageControllerBlockEntity>> STORAGE_CONTROLLER =
+            BLOCK_ENTITIES.register("storage_controller", () ->
+                    new BlockEntityType<>(
+                            StorageControllerBlockEntity::new,
+                            ModBlocks.STORAGE_CONTROLLER.get()
+                    ));
 
     public static void register(IEventBus eventBus) {
         BLOCK_ENTITIES.register(eventBus);
@@ -33,5 +52,9 @@ public class ModBlockEntities {
                 (blockEntity, side) -> blockEntity.getFluidHandler());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, INF_ITEM_GENERATOR.get(),
                 (blockEntity, side) -> blockEntity.getCapabilityHandler());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, STORAGE_CONTROLLER.get(),
+                (blockEntity, side) -> blockEntity.getItemHandler());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, STORAGE_CONTROLLER.get(),
+                (blockEntity, side) -> blockEntity.getFluidHandler());
     }
 }
