@@ -23,7 +23,11 @@ public final class ModCreativeTabs {
                 .appendItems(stacks -> {
                     stacks.add(new ItemStack(ModBlocks.INF_FLUID_GENERATOR));
                     stacks.add(new ItemStack(ModBlocks.INF_ITEM_GENERATOR));
+                    stacks.add(new ItemStack(ModBlocks.TRANSPORT_NODE));
+                    stacks.add(new ItemStack(ModBlocks.STORAGE_CONTROLLER));
                     stacks.add(new ItemStack(ModItems.INFINITE_SOURCE_CONFIG_REPLICATOR));
+                    stacks.add(new ItemStack(ModItems.LOOT_STUDIO));
+                    stacks.add(new ItemStack(ModItems.NODE_CONNECTOR));
                 })
                 .build();
     }
