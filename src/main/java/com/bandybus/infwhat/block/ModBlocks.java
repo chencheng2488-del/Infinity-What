@@ -24,6 +24,7 @@ public class ModBlocks {
                     .mapColor(MapColor.METAL)
                     .strength(3.5F, 10.0F)
                     .sound(SoundType.METAL)
+                    .isRedstoneConductor((state, level, pos) -> false)
                     .requiresCorrectToolForDrops()));
 
     public static final RegistryObject<Block> INF_ITEM_GENERATOR = registerBlock("inf_item_generator",
@@ -34,6 +35,21 @@ public class ModBlocks {
                     // Prevent a redstone line touching the machine from powering dust on its
                     // far side through the generator's otherwise solid block shape.
                     .isRedstoneConductor((state, level, pos) -> false)
+                    .requiresCorrectToolForDrops()));
+
+    public static final RegistryObject<Block> TRANSPORT_NODE = registerBlock("transport_node",
+            () -> new TransportNodeBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.0F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()));
+
+    public static final RegistryObject<Block> STORAGE_CONTROLLER = registerBlock("storage_controller",
+            () -> new StorageControllerBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.0F, 6.0F)
+                    .sound(SoundType.METAL)
                     .requiresCorrectToolForDrops()));
 
     private static <T extends Block> RegistryObject<T> registerBlock(String name, Supplier<T> block) {
