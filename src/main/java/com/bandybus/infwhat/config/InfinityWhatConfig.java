@@ -47,6 +47,9 @@ public class InfinityWhatConfig {
     private static final long DEFAULT_MAX_FLUID_RATE_PER_SIDE_MB = (long) Integer.MAX_VALUE * 1_000L;
     private static final long DEFAULT_MAX_FLUID_TOTAL_RATE_MB =
             (long) Integer.MAX_VALUE * 1_000L * 6L;
+    private static final int DEFAULT_MAX_TRANSPORT_ITEM_RATE = 64;
+    private static final int DEFAULT_MAX_TRANSPORT_FLUID_RATE = 100_000;
+    private static final int DEFAULT_MAX_TRANSPORT_ENERGY_RATE = 100_000;
 
     private static final String DEFAULT_FILE = ""
             + "# Infinity What configuration.\n"
@@ -67,6 +70,29 @@ public class InfinityWhatConfig {
             + "maxItemTotalRate = 12884901882\n"
             + "maxFluidRatePerSideMb = 2147483647000\n"
             + "maxFluidTotalRateMb = 12884901882000\n"
+            + "\n"
+            + "[transport_rates]\n"
+            + "# Maximum ITEM rate per source slot per transfer (Transport Node).\n"
+            + "maxItemRate = 64\n"
+            + "# Maximum FLUID rate per source tank per transfer, in mB (Transport Node).\n"
+            + "maxFluidRate = 100000\n"
+            + "# Maximum ENERGY rate per source per transfer, in FE (Transport Node).\n"
+            + "# ENERGY transfer is unavailable on 1.16.5 (no Fabric energy API).\n"
+            + "maxEnergyRate = 100000\n"
+            + "\n"
+            + "[governance]\n"
+            + "# If true, only permission level 2 (OP) players may open the generator GUI.\n"
+            + "requireOp = false\n"
+            + "# Dedicated servers must explicitly enable this before generators produce infinite resources.\n"
+            + "dedicatedServerInfinite = false\n"
+            + "# Dimensions where infinite output is forbidden, e.g. \"minecraft:overworld\".\n"
+            + "dimensionBlacklist = []\n"
+            + "# If non-empty, only these dimensions allow infinite output.\n"
+            + "dimensionWhitelist = []\n"
+            + "# Write governance actions to logs/infwhat-audit.log.\n"
+            + "auditEnabled = true\n"
+            + "# Remove Infinity What recipes from the server recipe manager.\n"
+            + "disableRecipes = false\n"
             + "\n"
             + "[item_filter]\n"
             + "# BLACKLIST: listed item ids can never be inserted.\n"
@@ -90,6 +116,15 @@ public class InfinityWhatConfig {
     private static long maxItemTotalRate = DEFAULT_MAX_ITEM_TOTAL_RATE;
     private static long maxFluidRatePerSideMb = DEFAULT_MAX_FLUID_RATE_PER_SIDE_MB;
     private static long maxFluidTotalRateMb = DEFAULT_MAX_FLUID_TOTAL_RATE_MB;
+    private static int maxTransportItemRate = DEFAULT_MAX_TRANSPORT_ITEM_RATE;
+    private static int maxTransportFluidRate = DEFAULT_MAX_TRANSPORT_FLUID_RATE;
+    private static int maxTransportEnergyRate = DEFAULT_MAX_TRANSPORT_ENERGY_RATE;
+    private static boolean requireOp = false;
+    private static boolean dedicatedServerInfinite = false;
+    private static List<String> dimensionBlacklist = Collections.emptyList();
+    private static List<String> dimensionWhitelist = Collections.emptyList();
+    private static boolean auditEnabled = true;
+    private static boolean disableRecipes = false;
     private static FilterMode itemFilterMode = FilterMode.BLACKLIST;
     private static List<String> itemFilterList = Collections.emptyList();
     private static FilterMode fluidFilterMode = FilterMode.BLACKLIST;
@@ -117,6 +152,42 @@ public class InfinityWhatConfig {
 
     public static long maxFluidTotalRateMb() {
         return maxFluidTotalRateMb;
+    }
+
+    public static int maxTransportItemRate() {
+        return maxTransportItemRate;
+    }
+
+    public static int maxTransportFluidRate() {
+        return maxTransportFluidRate;
+    }
+
+    public static int maxTransportEnergyRate() {
+        return maxTransportEnergyRate;
+    }
+
+    public static boolean requireOp() {
+        return requireOp;
+    }
+
+    public static boolean dedicatedServerInfinite() {
+        return dedicatedServerInfinite;
+    }
+
+    public static List<? extends String> dimensionBlacklist() {
+        return dimensionBlacklist;
+    }
+
+    public static List<? extends String> dimensionWhitelist() {
+        return dimensionWhitelist;
+    }
+
+    public static boolean auditEnabled() {
+        return auditEnabled;
+    }
+
+    public static boolean disableRecipes() {
+        return disableRecipes;
     }
 
     /** Whether the given item id may be inserted into the item generator. */
@@ -198,6 +269,28 @@ public class InfinityWhatConfig {
                 maxFluidTotalRateMb = parsePositiveLong(value,
                         DEFAULT_MAX_FLUID_TOTAL_RATE_MB);
             }
+        } else if ("transport_rates".equals(section)) {
+            if (key.equals("maxitemrate")) {
+                maxTransportItemRate = parseTransportRate(value, DEFAULT_MAX_TRANSPORT_ITEM_RATE);
+            } else if (key.equals("maxfluidrate")) {
+                maxTransportFluidRate = parseTransportRate(value, DEFAULT_MAX_TRANSPORT_FLUID_RATE);
+            } else if (key.equals("maxenergyrate")) {
+                maxTransportEnergyRate = parseTransportRate(value, DEFAULT_MAX_TRANSPORT_ENERGY_RATE);
+            }
+        } else if ("governance".equals(section)) {
+            if (key.equals("requireop")) {
+                requireOp = parseBoolean(value, false);
+            } else if (key.equals("dedicatedserverinfinite")) {
+                dedicatedServerInfinite = parseBoolean(value, false);
+            } else if (key.equals("auditenabled")) {
+                auditEnabled = parseBoolean(value, true);
+            } else if (key.equals("disablerecipes")) {
+                disableRecipes = parseBoolean(value, false);
+            } else if (key.equals("dimensionblacklist")) {
+                dimensionBlacklist = parseList(value);
+            } else if (key.equals("dimensionwhitelist")) {
+                dimensionWhitelist = parseList(value);
+            }
         } else if ("item_filter".equals(section)) {
             if (key.equals("mode")) {
                 itemFilterMode = parseMode(value, FilterMode.BLACKLIST);
@@ -240,6 +333,18 @@ public class InfinityWhatConfig {
         try {
             long parsed = Long.parseLong(value.trim());
             return parsed >= 1L ? parsed : fallback;
+        } catch (NumberFormatException exception) {
+            return fallback;
+        }
+    }
+
+    private static int parseTransportRate(String value, int fallback) {
+        try {
+            long parsed = Long.parseLong(value.trim());
+            if (parsed < 1L) {
+                return fallback;
+            }
+            return (int) Math.min(Integer.MAX_VALUE, parsed);
         } catch (NumberFormatException exception) {
             return fallback;
         }
