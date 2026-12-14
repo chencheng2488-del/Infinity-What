@@ -319,9 +319,10 @@ public class GuiLootStudioJsonEditor extends GuiScreen {
     }
 
     private void drawTemplatePalette(int x, int y) {
-        GuiCompat.text("ADD COMPLEX", x, y, 0xFFFFD700);
-        String[] labels = {"ALT", "GROUP", "SEQ", "TABLE", "EMPTY"};
-        int[] widths = {36, 48, 36, 48, 48};
+        GuiCompat.text("ADD ENTRY", x, y, 0xFFFFD700);
+        // This Minecraft generation only has item / loot_table / empty entries.
+        String[] labels = {"TABLE", "EMPTY"};
+        int[] widths = {48, 48};
         int cursor = x;
         for (int i = 0; i < labels.length; i++) {
             GuiCompat.rect(cursor, y + 12, cursor + widths[i], y + 26, 0xFF3A3D41);
@@ -329,15 +330,8 @@ public class GuiLootStudioJsonEditor extends GuiScreen {
             cursor += widths[i] + 4;
         }
         int controls = y + 34;
-        GuiCompat.text("CHILD " + complexChildCount, x, controls + 4, MUTED);
-        GuiCompat.rect(x + 64, controls, x + 82, controls + 14, 0xFF3A3D41);
-        GuiCompat.text("-", x + 71, controls + 3, TEXT);
-        GuiCompat.rect(x + 86, controls, x + 104, controls + 14, 0xFF3A3D41);
-        GuiCompat.text("+", x + 93, controls + 3, TEXT);
-        GuiCompat.rect(x + 112, controls, x + 190, controls + 14, 0xFF3A3D41);
-        GuiCompat.text(complexTableChild ? "TYPE TABLE" : "TYPE ITEM", x + 117, controls + 3, TEXT);
-        GuiCompat.rect(x + 196, controls, x + 264, controls + 14, 0xFF3A3D41);
-        GuiCompat.text("POOL " + complexPoolIndex, x + 201, controls + 3, TEXT);
+        GuiCompat.rect(x, controls, x + 68, controls + 14, 0xFF3A3D41);
+        GuiCompat.text("POOL " + complexPoolIndex, x + 5, controls + 3, TEXT);
     }
 
     private void addChildToSelected(boolean table) {
@@ -375,7 +369,7 @@ public class GuiLootStudioJsonEditor extends GuiScreen {
     }
 
     private void addComplexTemplate(int index) {
-        String[] types = {"alternatives", "group", "sequence", "loot_table", "empty"};
+        String[] types = {"loot_table", "empty"};
         if (index < 0 || index >= types.length) {
             return;
         }
@@ -493,10 +487,6 @@ public class GuiLootStudioJsonEditor extends GuiScreen {
             }
             GuiCompat.text("• " + label, x + 8, y + 60 + i * 12, TEXT);
         }
-        GuiCompat.rect(x, y + 104, x + 54, y + 118, 0xFF3A3D41);
-        GuiCompat.text("+ ITEM", x + 6, y + 107, TEXT);
-        GuiCompat.rect(x + 58, y + 104, x + 114, y + 118, 0xFF3A3D41);
-        GuiCompat.text("+ TABLE", x + 64, y + 107, TEXT);
     }
 
     private void drawFieldCard(int x, int y, String label, int value) {
@@ -987,21 +977,9 @@ public class GuiLootStudioJsonEditor extends GuiScreen {
                 }
             }
         }
-        if (view == View.FORM && selectedEntry() != null
-                && mouseY >= TAB_H + 132 && mouseY <= TAB_H + 146) {
-            int left = editorX() + 8;
-            if (mouseX >= left && mouseX <= left + 54) {
-                addChildToSelected(false);
-                return;
-            }
-            if (mouseX >= left + 58 && mouseX <= left + 114) {
-                addChildToSelected(true);
-                return;
-            }
-        }
         if (view == View.FORM && mouseY >= TAB_H + 162 && mouseY <= TAB_H + 178) {
             int cursor = editorX() + 8;
-            int[] widths = {36, 48, 36, 48, 48};
+            int[] widths = {48, 48};
             for (int i = 0; i < widths.length; i++) {
                 if (mouseX >= cursor && mouseX <= cursor + widths[i]) {
                     addComplexTemplate(i);
@@ -1012,19 +990,7 @@ public class GuiLootStudioJsonEditor extends GuiScreen {
         }
         if (view == View.FORM && mouseY >= TAB_H + 184 && mouseY <= TAB_H + 200) {
             int left = editorX() + 8;
-            if (mouseX >= left + 64 && mouseX <= left + 82) {
-                complexChildCount = Math.max(1, complexChildCount - 1);
-                return;
-            }
-            if (mouseX >= left + 86 && mouseX <= left + 104) {
-                complexChildCount = Math.min(4, complexChildCount + 1);
-                return;
-            }
-            if (mouseX >= left + 112 && mouseX <= left + 190) {
-                complexTableChild = !complexTableChild;
-                return;
-            }
-            if (mouseX >= left + 196 && mouseX <= left + 264) {
+            if (mouseX >= left && mouseX <= left + 68) {
                 complexPoolIndex = (complexPoolIndex + 1) % 4;
                 return;
             }
