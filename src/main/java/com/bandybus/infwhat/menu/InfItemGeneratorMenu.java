@@ -317,7 +317,8 @@ public class InfItemGeneratorMenu extends AbstractContainerMenu {
             }
             int leftover = taken.getCount() - moved;
             if (leftover > 0) {
-                ItemStack rest = taken.copyWithCount(leftover);
+                ItemStack rest = taken.copy();
+                rest.setCount(leftover);
                 if (!player.getInventory().add(rest)) {
                     player.drop(rest, false);
                 }

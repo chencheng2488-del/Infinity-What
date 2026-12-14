@@ -222,9 +222,6 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
         boolean mixed = this.menu.hasMixedSideRates();
         if (!this.outputRateField.isFocused() && this.outputRateField != this.editingField) {
             this.outputRateField.setValue(mixed ? "" : formatUnitRate(this.menu.getUniformSideRate()));
-            this.outputRateField.setHint(mixed
-                    ? Component.translatable("gui." + InfinityWhat.MOD_ID + ".io.rate.mixed")
-                    : Component.empty());
         }
         for (int i = 0; i < this.sideRateFields.length; i++) {
             EditBox field = this.sideRateFields[i];
@@ -323,7 +320,6 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
             boolean show = isFaceDetailPage() && this.faceDetail == i;
             if (show) {
                 field.setX(this.leftPos + DETAIL_RATE_X);
-                field.setY(this.topPos + DETAIL_RATE_Y);
                 field.setWidth(IO_RATE_FIELD_RIGHT - DETAIL_RATE_X);
             }
             field.setVisible(show);

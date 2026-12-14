@@ -235,9 +235,6 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
         boolean mixed = this.menu.hasMixedSideRates();
         if (!this.outputRateField.isFocused() && this.outputRateField != this.editingField) {
             this.outputRateField.setValue(mixed ? "" : formatUnitRate(this.menu.getUniformSideRateMb()));
-            this.outputRateField.setHint(mixed
-                    ? Component.translatable("gui." + InfinityWhat.MOD_ID + ".io.rate.mixed")
-                    : Component.empty());
         }
         for (int i = 0; i < this.sideRateFields.length; i++) {
             EditBox field = this.sideRateFields[i];
@@ -335,7 +332,6 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
             boolean show = isFaceDetailPage() && this.faceDetail == i;
             if (show) {
                 field.setX(this.leftPos + DETAIL_RATE_X);
-                field.setY(this.topPos + DETAIL_RATE_Y);
                 field.setWidth(IO_RATE_FIELD_RIGHT - DETAIL_RATE_X);
             }
             field.setVisible(show);
@@ -438,10 +434,10 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
         int yTop = yBottom - fill;
         int tile = Math.max(1, sprite.contents().height());
 
+        // Render the fluid at native texel scale and clip it to the framed tank interior.
         // 1.19.4's tinted GuiComponent.blit does not bind the sprite atlas; bind the block atlas
         // explicitly so the water sprite is sampled from the atlas instead of the GUI texture.
         RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS);
-        // Render the fluid at native texel scale and clip it to the framed tank interior.
         GuiComponent.enableScissor(x, yTop, x + InfFluidGeneratorMenu.TANK_WIDTH, yBottom);
         for (int drawn = 0; drawn < fill; drawn += tile) {
             int tileY = yBottom - drawn - tile;
@@ -450,6 +446,7 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
         }
         GuiComponent.disableScissor();
     }
+
 
     @Override
     protected void renderLabels(PoseStack poseStack, int mouseX, int mouseY) {
