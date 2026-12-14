@@ -75,3 +75,19 @@ jar {
         ])
     }
 }
+
+minecraft {
+    runs {
+        configureEach {
+            workingDir = project.file('run-data')
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                }
+            }
+        }
+        data {
+            args '--mod', mod_id, '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
+        }
+    }
+}
