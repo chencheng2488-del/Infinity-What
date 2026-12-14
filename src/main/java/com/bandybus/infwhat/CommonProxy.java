@@ -7,8 +7,13 @@ import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 public class CommonProxy {
 
     public void preInit(FMLPreInitializationEvent event) {
+        new com.bandybus.infwhat.transport.LegacyTileTicker();
     }
 
     public void init(FMLInitializationEvent event) {
+    }
+
+    /** Client-only Loot Studio screen hook; the server proxy intentionally does nothing. */
+    public void openLootStudio() {
     }
 }
