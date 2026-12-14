@@ -3,11 +3,13 @@ package com.bandybus.infwhat.block.entity;
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.menu.InfItemGeneratorMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -21,8 +23,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
@@ -32,8 +32,11 @@ import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.annotation.Nullable;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 /**
  * Infinity Item Generator. Its GUI-controlled infinite-mode switch makes the stored item an
@@ -49,6 +52,24 @@ import javax.annotation.Nullable;
  * infinity badge to avoid clashing with the vanilla stack-count overlay.
  */
 public class InfItemGeneratorBlockEntity extends BlockEntity implements MenuProvider {
+
+    private static final AtomicInteger LOADED = new AtomicInteger();
+
+    public static int loadedCount() {
+        return LOADED.get();
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        LOADED.incrementAndGet();
+    }
+
+    @Override
+    public void setRemoved() {
+        LOADED.decrementAndGet();
+        super.setRemoved();
+    }
 
     private static final String KEY_ITEM = "Item";
     private static final String KEY_INFINITE_MODE = "InfiniteMode";
@@ -477,7 +498,7 @@ public class InfItemGeneratorBlockEntity extends BlockEntity implements MenuProv
     private boolean effectivelyInfinite() {
         return this.infiniteModeEnabled
                 && !this.itemHandler.getInternalStack().isEmpty()
-                && InfinityWhatConfig.infiniteEnabled();
+                && ServerGovernance.isInfiniteAllowed(this.level);
     }
 
     public IItemHandler getItemHandler() {
@@ -635,12 +656,12 @@ public class InfItemGeneratorBlockEntity extends BlockEntity implements MenuProv
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         this.itemHandler.setInternalEmpty();
-        input.read(KEY_ITEM, ItemStack.CODEC).ifPresent(loaded -> {
-            if (!loaded.isEmpty()) {
-                // The slot always holds exactly one template item.
-                this.itemHandler.setInternalStack(loaded.copyWithCount(1));
-            }
-        });
+        input.read(KEY_ITEM, ItemStack.CODEC)
+                .filter(loaded -> !loaded.isEmpty())
+                .ifPresent(loaded -> {
+                    // The slot always holds exactly one template item.
+                    this.itemHandler.setInternalStack(loaded.copyWithCount(1));
+                });
         this.infiniteModeEnabled = input.getBooleanOr(KEY_INFINITE_MODE, false);
         this.outputEnabled = input.getBooleanOr(KEY_OUTPUT_ENABLED, false);
         this.redstoneMode = RedstoneMode.byId(input.getIntOr(KEY_REDSTONE_MODE, 0));
@@ -661,21 +682,23 @@ public class InfItemGeneratorBlockEntity extends BlockEntity implements MenuProv
      * Reads the six per-side rates, migrating 2.1.x saves that only stored one global rate.
      * This runs on the client as well (update tags reuse load), so it must stay side-effect free.
      */
-    private void loadOutputRates(ValueInput input) {
-        int dataVersion = input.getIntOr(KEY_DATA_VERSION, 1);
-        int legacyMask = input.getIntOr(KEY_OUTPUT_SIDES, ALL_SIDES) & ALL_SIDES;
-        int legacyRate = Math.max(1, input.getIntOr(KEY_LEGACY_OUTPUT_RATE, DEFAULT_OUTPUT_RATE));
+    private void loadOutputRates(ValueInput tag) {
+        int dataVersion = tag.getIntOr(KEY_DATA_VERSION, 1);
+        int legacyMask = tag.getIntOr(KEY_OUTPUT_SIDES, ALL_SIDES) & ALL_SIDES;
+        boolean hasLegacyRate = tag.getInt(KEY_LEGACY_OUTPUT_RATE).isPresent();
+        int legacyRate = Math.max(1, tag.getIntOr(KEY_LEGACY_OUTPUT_RATE, DEFAULT_OUTPUT_RATE));
 
         int[] loaded = new int[this.sideRates.length];
         for (Direction direction : Direction.values()) {
             int index = sideIndex(direction);
             loaded[index] = dataVersion >= DATA_VERSION
-                    ? input.getIntOr(SIDE_RATE_KEYS[index], legacyRate)
+                    ? tag.getIntOr(SIDE_RATE_KEYS[index],
+                            hasLegacyRate ? legacyRate : DEFAULT_OUTPUT_RATE)
                     : legacyRate;
         }
 
         this.outputSideMask = (dataVersion >= DATA_VERSION
-                ? input.getIntOr(KEY_OUTPUT_SIDES, ALL_SIDES) : legacyMask) & ALL_SIDES;
+                ? tag.getIntOr(KEY_OUTPUT_SIDES, ALL_SIDES) : legacyMask) & ALL_SIDES;
         int maxPerSide = (int) Math.min(Integer.MAX_VALUE, InfinityWhatConfig.maxItemRatePerSide());
         for (int i = 0; i < loaded.length; i++) {
             loaded[i] = Math.max(0, Math.min(maxPerSide, loaded[i]));
@@ -716,7 +739,9 @@ public class InfItemGeneratorBlockEntity extends BlockEntity implements MenuProv
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveCustomOnly(registries);
+        CompoundTag tag = super.getUpdateTag(registries);
+        tag.merge(this.saveCustomOnly(registries));
+        return tag;
     }
 
     @Nullable

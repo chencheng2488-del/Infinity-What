@@ -2,19 +2,23 @@ package com.bandybus.infwhat;
 
 import com.bandybus.infwhat.block.ModBlocks;
 import com.bandybus.infwhat.block.entity.ModBlockEntities;
+import com.bandybus.infwhat.command.InfWhatCommand;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
+import com.bandybus.infwhat.governance.RecipeGovernance;
 import com.bandybus.infwhat.creative.ModCreativeTabs;
 import com.bandybus.infwhat.item.ModItems;
 import com.bandybus.infwhat.menu.ModMenuTypes;
 import com.bandybus.infwhat.network.ModNetworking;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.bus.BusGroup;
-import net.minecraftforge.eventbus.api.bus.EventBus;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.server.ServerStartedEvent;
 
 /**
  * Infinity What - adds an Infinity Fluid Generator block that stores an arbitrary
@@ -44,18 +48,20 @@ public class InfinityWhat {
     };
 
     public InfinityWhat(FMLJavaModLoadingContext context) {
-        BusGroup modBusGroup = context.getModBusGroup();
+        BusGroup modEventBus = context.getModBusGroup();
 
-        ModBlocks.register(modBusGroup);
-        ModItems.register(modBusGroup);
-        ModCreativeTabs.register(modBusGroup);
-        ModBlockEntities.register(modBusGroup);
-        ModMenuTypes.register(modBusGroup);
+        ModBlocks.register(modEventBus);
+        ModItems.register(modEventBus);
+        ModCreativeTabs.register(modEventBus);
+        ModBlockEntities.register(modEventBus);
+        ModMenuTypes.register(modEventBus);
         ModNetworking.register();
 
         InfinityWhatConfig.register(context);
 
-        EventBus.create(modBusGroup, FMLCommonSetupEvent.class).addListener(this::commonSetup);
+        RegisterCommandsEvent.BUS.addListener(InfWhatCommand::register);
+        ServerStartedEvent.BUS.addListener(RecipeGovernance::onServerStarted);
+        FMLCommonSetupEvent.getBus(modEventBus).addListener(this::commonSetup);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
