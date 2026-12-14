@@ -9,8 +9,8 @@ import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.StorageUtil;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -20,6 +20,7 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -52,20 +53,16 @@ public class InfFluidGeneratorMenu extends AbstractContainerMenu {
     private final Level level;
     private final List<VisibilitySlot> playerSlots = new ArrayList<>();
 
-    // Client constructor: receives the block pos written by getScreenOpeningData.
+    // Client constructor: receives the block pos sent by getScreenOpeningData.
     public InfFluidGeneratorMenu(int containerId, Inventory playerInventory, BlockPos pos) {
-        this(containerId, playerInventory, resolveBlockEntity(playerInventory, pos));
-    }
-
-    private static InfFluidGeneratorBlockEntity resolveBlockEntity(Inventory inventory, BlockPos pos) {
-        return (InfFluidGeneratorBlockEntity) inventory.player.level().getBlockEntity(pos);
+        this(containerId, playerInventory,
+                playerInventory.player.level().getBlockEntity(pos));
     }
 
     // Server constructor.
-    public InfFluidGeneratorMenu(int containerId, Inventory playerInventory,
-                                 InfFluidGeneratorBlockEntity blockEntity) {
+    public InfFluidGeneratorMenu(int containerId, Inventory playerInventory, BlockEntity blockEntity) {
         super(ModMenuTypes.INF_FLUID_GENERATOR, containerId);
-        this.blockEntity = blockEntity;
+        this.blockEntity = (InfFluidGeneratorBlockEntity) blockEntity;
         this.level = playerInventory.player.level();
 
         for (int row = 0; row < 3; ++row) {
@@ -122,7 +119,7 @@ public class InfFluidGeneratorMenu extends AbstractContainerMenu {
         if (itemStorage == null) {
             return;
         }
-        Storage<FluidVariant> tank = this.blockEntity.getFluidHandler();
+        Storage<FluidVariant> tank = this.blockEntity.getFluidStorage();
         long moved;
         try (Transaction transaction = Transaction.openOuter()) {
             moved = StorageUtil.move(tank, itemStorage, variant -> true, Long.MAX_VALUE, transaction);
@@ -200,7 +197,7 @@ public class InfFluidGeneratorMenu extends AbstractContainerMenu {
     }
 
     public FluidVariant getFluidVariant() {
-        return this.blockEntity.getStoredVariant();
+        return this.blockEntity.getStoredFluid();
     }
 
     public boolean isInfinite() {
@@ -274,22 +271,33 @@ public class InfFluidGeneratorMenu extends AbstractContainerMenu {
         }
         if (buttonId == BUTTON_TOGGLE_OUTPUT) {
             this.blockEntity.setOutputEnabled(!this.blockEntity.isOutputEnabled());
+            syncBlockEntity(player);
             return true;
         }
         if (buttonId == BUTTON_CLEAR_FLUID) {
             this.blockEntity.clearFluid();
+            syncBlockEntity(player);
             return true;
         }
         int sideDataValue = buttonId - BUTTON_TOGGLE_SIDE_BASE;
         if (sideDataValue >= 0 && sideDataValue < Direction.values().length) {
             this.blockEntity.toggleOutputSide(Direction.from3DDataValue(sideDataValue));
+            syncBlockEntity(player);
             return true;
         }
         int redstoneMode = buttonId - BUTTON_REDSTONE_MODE_BASE;
         if (redstoneMode >= 0 && redstoneMode < RedstoneMode.values().length) {
             this.blockEntity.setRedstoneMode(RedstoneMode.byId(redstoneMode));
+            syncBlockEntity(player);
             return true;
         }
         return false;
+    }
+
+    /** Pushes the block entity state to the clicking player so button feedback is immediate. */
+    private void syncBlockEntity(Player player) {
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            serverPlayer.connection.send(this.blockEntity.getUpdatePacket());
+        }
     }
 }
