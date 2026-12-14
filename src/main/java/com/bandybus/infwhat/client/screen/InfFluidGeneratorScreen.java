@@ -1,5 +1,6 @@
 package com.bandybus.infwhat.client.screen;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.block.entity.InfFluidGeneratorBlockEntity;
@@ -8,7 +9,13 @@ import com.bandybus.infwhat.menu.InfFluidGeneratorMenu;
 import com.bandybus.infwhat.network.ModNetworking;
 import com.bandybus.infwhat.network.RateRejectReason;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import org.joml.Matrix4f;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandler;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
@@ -17,11 +24,12 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
@@ -233,9 +241,9 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
         boolean mixed = this.menu.hasMixedSideRates();
         if (!this.outputRateField.isFocused() && this.outputRateField != this.editingField) {
             this.outputRateField.setValue(mixed ? "" : formatUnitRate(this.menu.getUniformSideRateMb()));
-            this.outputRateField.setHint(mixed
-                    ? Component.translatable("gui." + InfinityWhat.MOD_ID + ".io.rate.mixed")
-                    : Component.empty());
+            this.outputRateField.setSuggestion(mixed
+                    ? Component.translatable("gui." + InfinityWhat.MOD_ID + ".io.rate.mixed").getString()
+                    : "");
         }
         for (int i = 0; i < this.sideRateFields.length; i++) {
             EditBox field = this.sideRateFields[i];

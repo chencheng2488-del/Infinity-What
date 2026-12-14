@@ -1,5 +1,6 @@
 package com.bandybus.infwhat.client.screen;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.block.entity.InfItemGeneratorBlockEntity;
@@ -16,7 +17,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
@@ -221,9 +222,9 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
         boolean mixed = this.menu.hasMixedSideRates();
         if (!this.outputRateField.isFocused() && this.outputRateField != this.editingField) {
             this.outputRateField.setValue(mixed ? "" : formatUnitRate(this.menu.getUniformSideRate()));
-            this.outputRateField.setHint(mixed
-                    ? Component.translatable("gui." + InfinityWhat.MOD_ID + ".io.rate.mixed")
-                    : Component.empty());
+            this.outputRateField.setSuggestion(mixed
+                    ? Component.translatable("gui." + InfinityWhat.MOD_ID + ".io.rate.mixed").getString()
+                    : "");
         }
         for (int i = 0; i < this.sideRateFields.length; i++) {
             EditBox field = this.sideRateFields[i];

@@ -117,7 +117,7 @@ public class InfItemGeneratorMenu extends AbstractContainerMenu {
             if (stored.isEmpty() || amount <= 0) {
                 return ItemStack.EMPTY;
             }
-            ItemStack removed = stored.copyWithCount(Math.min(amount, stored.getCount()));
+            ItemStack removed = withCount(stored, Math.min(amount, stored.getCount()));
             this.blockEntity.removeStored(removed.getCount());
             return removed;
         }
@@ -317,6 +317,12 @@ public class InfItemGeneratorMenu extends AbstractContainerMenu {
         super.clicked(slotId, button, clickType, player);
     }
 
+    private static ItemStack withCount(ItemStack stack, int count) {
+        ItemStack copy = stack.copy();
+        copy.setCount(count);
+        return copy;
+    }
+
     private int getInfiniteStackSize() {
         ItemStack stored = this.blockEntity.getStoredItem();
         return stored.isEmpty() ? 1 : stored.getMaxStackSize();
@@ -349,7 +355,7 @@ public class InfItemGeneratorMenu extends AbstractContainerMenu {
             }
             int leftover = taken.getCount() - moved;
             if (leftover > 0) {
-                ItemStack rest = taken.copyWithCount(leftover);
+                ItemStack rest = withCount(taken, leftover);
                 if (!player.getInventory().add(rest)) {
                     player.drop(rest, false);
                 }
