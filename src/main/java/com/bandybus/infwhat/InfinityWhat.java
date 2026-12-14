@@ -4,6 +4,8 @@ import com.bandybus.infwhat.block.ModBlocks;
 import com.bandybus.infwhat.block.entity.ModBlockEntities;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.creative.ModCreativeTabs;
+import com.bandybus.infwhat.event.ConnectorEvents;
+import com.bandybus.infwhat.event.GovernanceEvents;
 import com.bandybus.infwhat.item.ModItems;
 import com.bandybus.infwhat.menu.ModMenuTypes;
 import com.bandybus.infwhat.network.ModNetworking;
@@ -48,6 +50,8 @@ public class InfinityWhat implements ModInitializer {
         ModMenuTypes.register();
         ModCreativeTabs.register();
         ModNetworking.registerServer();
+        ConnectorEvents.register();
+        GovernanceEvents.register();
 
         StringBuilder detected = new StringBuilder();
         for (String id : OPTIONAL_FLUID_MODS) {
