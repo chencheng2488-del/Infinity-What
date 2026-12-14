@@ -10,14 +10,18 @@ buildscript {
 
 apply plugin: 'net.minecraftforge.gradle.forge'
 
-version = '2.2.0'
+version = '2.3.5'
 group = 'com.bandybus.infwhat'
-archivesBaseName = 'infwhat-1.10.2-forge'
+archivesBaseName = 'infwhat-1.10-forge'
 
 sourceCompatibility = targetCompatibility = '1.8'
 
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}
+
 minecraft {
-    version = "1.10.2-12.18.3.2511"
+    version = "1.10-12.18.0.2000-1.10.0"
     runDir = "run"
     mappings = "stable_29"
 }
@@ -38,3 +42,4 @@ jar {
         ])
     }
 }
+
