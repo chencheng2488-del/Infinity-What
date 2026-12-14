@@ -1,37 +1,36 @@
 package com.bandybus.infwhat.client.screen;
 
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.block.entity.InfFluidGeneratorBlockEntity;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.menu.InfFluidGeneratorMenu;
-import com.bandybus.infwhat.network.ModNetworking;
-import com.bandybus.infwhat.network.RateRejectReason;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandler;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
 import net.minecraft.resources.Identifier;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.sounds.SoundEvents;
+import com.bandybus.infwhat.network.ModNetworking;
+import com.bandybus.infwhat.network.RateRejectReason;
 import org.lwjgl.glfw.GLFW;
 
 import java.math.BigDecimal;
@@ -391,11 +390,11 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
             Identifier texture = isFaceDetailPage() ? FACE_TEXTURE
                     : this.page.isRedstone() ? REDSTONE_TEXTURE
                     : this.page.isBatch() ? BATCH_TEXTURE : IO_TEXTURE;
-            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, this.leftPos, this.topPos,
-                    0.0F, 0.0F, GUI_WIDTH, GUI_HEIGHT, GUI_WIDTH, GUI_HEIGHT);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, this.leftPos, this.topPos, 0.0F, 0.0F,
+                    GUI_WIDTH, GUI_HEIGHT, GUI_WIDTH, GUI_HEIGHT);
         } else {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos, this.topPos,
-                    0.0F, 0.0F, this.imageWidth, this.imageHeight, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos, this.topPos, 0.0F, 0.0F,
+                    this.imageWidth, this.imageHeight, TEXTURE_WIDTH, TEXTURE_HEIGHT);
         }
         if (this.page == GeneratorPage.MAIN) {
             renderFluid(graphics);
@@ -408,14 +407,14 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
             return;
         }
 
-        Fluid fluid = variant.getFluid();
-        FluidRenderHandler handler = FluidRenderHandlerRegistry.INSTANCE.get(fluid);
+        FluidState state = variant.getFluid().defaultFluidState();
+        FluidRenderHandler handler = FluidRenderHandlerRegistry.INSTANCE.get(variant.getFluid());
         if (handler == null) {
             return;
         }
-        FluidState fluidState = fluid.defaultFluidState();
+        BlockPos tankPos = this.menu.getBlockEntity().getBlockPos();
         TextureAtlasSprite[] sprites = handler.getFluidSprites(
-                this.minecraft == null ? null : this.minecraft.level, null, fluidState);
+                this.menu.getBlockEntity().getLevel(), tankPos, state);
         if (sprites == null || sprites.length == 0) {
             return;
         }
@@ -427,9 +426,12 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
         }
 
         int tint = handler.getFluidColor(
-                this.minecraft == null ? null : this.minecraft.level, null, fluidState);
-        // Keep the fluid's tint but always draw it fully opaque inside the tank frame.
-        int color = 0xFF000000 | (tint & 0x00FFFFFF);
+                this.menu.getBlockEntity().getLevel(), tankPos, state);
+        int alpha = (tint >>> 24) & 0xFF;
+        if (alpha <= 0) {
+            alpha = 0xFF;
+        }
+        int color = (alpha << 24) | (tint & 0x00FFFFFF);
 
         int x = this.leftPos + InfFluidGeneratorMenu.TANK_X;
         int yBottom = this.topPos + InfFluidGeneratorMenu.TANK_Y + InfFluidGeneratorMenu.TANK_HEIGHT;
@@ -873,8 +875,8 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
                     || offTicks > InfFluidGeneratorBlockEntity.MAX_PULSE_TICKS) {
                 throw new NumberFormatException();
             }
-            ClientPlayNetworking.send(new ModNetworking.SetRedstonePayload(this.menu.containerId,
-                    true, this.menu.getRedstoneMode().ordinal(), onTicks, offTicks));
+            ModNetworking.sendRedstone(this.menu.containerId, true,
+                    this.menu.getRedstoneMode().ordinal(), onTicks, offTicks);
             this.pulseOnField.setValue(Integer.toString(onTicks));
             this.pulseOffField.setValue(Integer.toString(offTicks));
         } catch (NumberFormatException exception) {
@@ -895,8 +897,7 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
                     || size > InfFluidGeneratorBlockEntity.MAX_BATCH_SIZE) {
                 throw new NumberFormatException();
             }
-            ClientPlayNetworking.send(new ModNetworking.SetBatchPayload(
-                    this.menu.containerId, true, size));
+            ModNetworking.sendBatch(this.menu.containerId, true, size);
             this.batchSizeField.setValue(Integer.toString(size));
         } catch (NumberFormatException exception) {
             showInvalidBatch();
@@ -1145,6 +1146,8 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
     @Override
     public boolean keyPressed(KeyEvent event) {
         int keyCode = event.key();
+        int scanCode = event.scancode();
+        int modifiers = event.modifiers();
         if (this.page.isSecondary() && keyCode == GLFW.GLFW_KEY_ESCAPE) {
             if (this.page.isFaceDetail()) {
                 setPage(GeneratorPage.IO_LIST, -1);
@@ -1237,11 +1240,10 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
                 return;
             }
             long perTick = this.rateUnit.toPerTick(value);
-            if (perTick > InfFluidGeneratorBlockEntity.MAX_OUTPUT_RATE_MB) {
+            if (perTick > com.bandybus.infwhat.block.entity.InfFluidGeneratorBlockEntity.MAX_OUTPUT_RATE_MB) {
                 throw new NumberFormatException();
             }
-            ClientPlayNetworking.send(new ModNetworking.SetOutputRatePayload(
-                    this.menu.containerId, true, side, perTick));
+            ModNetworking.sendOutputRate(this.menu.containerId, true, side, perTick);
         } catch (NumberFormatException | ArithmeticException exception) {
             field.setValue("");
             showInvalidFluidRate();
@@ -1257,7 +1259,7 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
             amount = new BigDecimal(value.substring(0, value.length() - 1))
                     .multiply(BigDecimal.valueOf(1_000)).longValueExact();
         } else {
-            // Unitless values are interpreted as millibuckets.
+            // Unitless values are interpreted as Forge millibuckets.
             amount = new BigDecimal(value).longValueExact();
         }
         return amount;

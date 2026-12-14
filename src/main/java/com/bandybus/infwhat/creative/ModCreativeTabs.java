@@ -6,7 +6,6 @@ import com.bandybus.infwhat.item.ModItems;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
@@ -14,6 +13,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** Dedicated creative tab for all Infinity What items. */
 public final class ModCreativeTabs {
+
     public static CreativeModeTab INFINITY_WHAT;
 
     public static void register() {
@@ -25,10 +25,15 @@ public final class ModCreativeTabs {
                         .displayItems((parameters, output) -> {
                             output.accept(ModBlocks.INF_FLUID_GENERATOR);
                             output.accept(ModBlocks.INF_ITEM_GENERATOR);
+                            output.accept(ModBlocks.TRANSPORT_NODE);
+                            output.accept(ModBlocks.STORAGE_CONTROLLER);
                             output.accept(ModItems.INFINITE_SOURCE_CONFIG_REPLICATOR);
+                            output.accept(ModItems.LOOT_STUDIO);
+                            output.accept(ModItems.NODE_CONNECTOR);
                         })
                         .build());
     }
 
-    private ModCreativeTabs() {}
+    private ModCreativeTabs() {
+    }
 }
