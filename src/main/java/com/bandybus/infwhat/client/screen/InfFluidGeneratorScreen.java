@@ -7,7 +7,6 @@ import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.menu.InfFluidGeneratorMenu;
 import com.bandybus.infwhat.network.ModNetworking;
 import com.bandybus.infwhat.network.RateRejectReason;
-import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -21,7 +20,6 @@ import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -413,7 +411,7 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
     private void texture(PoseStack pose, ResourceLocation texture, int x, int y,
                          int u, int v, int width, int height, int textureWidth, int textureHeight) {
         RenderSystem.setShaderTexture(0, texture);
-        GuiComponent.blit(pose, x, y, (float) u, (float) v,
+        GuiComponent.blit(pose, x, y, 0, (float) u, (float) v,
                 width, height, textureWidth, textureHeight);
     }
 
@@ -473,13 +471,11 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
         // Render the fluid at native texel scale and clip it to the framed tank interior.
         // 1.19.2 has no colour-tinting sprite blit overload, so each tile is drawn as a
         // POSITION_TEX_COLOR quad with the fluid tint baked into the vertex colours.
-        enableScissor(x, yTop, x + InfFluidGeneratorMenu.TANK_WIDTH, yBottom);
         for (int drawn = 0; drawn < fill; drawn += tile) {
             int tileY = yBottom - drawn - tile;
             blitSpriteTinted(pose, sprite, x, tileY,
                     InfFluidGeneratorMenu.TANK_WIDTH, tile, red, green, blue, alpha);
         }
-        RenderSystem.disableScissor();
     }
 
     /** 1.19.2 has no tinted sprite blit; draw the sprite as a POSITION_TEX_COLOR quad. */
@@ -1454,19 +1450,5 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
 
     private static boolean isInside(int x, int y, int left, int top, int width, int height) {
         return x >= left && x < left + width && y >= top && y < top + height;
-    }
-
-    /**
-     * 1.19 has no {@code GuiComponent#enableScissor}; reproduce it here by converting the GUI
-     * coordinates into the window-space rectangle {@link RenderSystem#enableScissor} expects.
-     */
-    private static void enableScissor(int x1, int y1, int x2, int y2) {
-        Window window = Minecraft.getInstance().getWindow();
-        double scale = window.getGuiScale();
-        int sx = (int) (x1 * scale);
-        int sy = (int) (window.getHeight() - y2 * scale);
-        int sw = Math.max(0, (int) ((x2 - x1) * scale));
-        int sh = Math.max(0, (int) ((y2 - y1) * scale));
-        RenderSystem.enableScissor(sx, sy, sw, sh);
     }
 }
