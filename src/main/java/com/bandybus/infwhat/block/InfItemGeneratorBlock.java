@@ -1,8 +1,10 @@
 package com.bandybus.infwhat.block;
 
-import com.bandybus.infwhat.block.entity.InfItemGeneratorBlockEntity;
 import com.mojang.serialization.MapCodec;
+
+import com.bandybus.infwhat.block.entity.InfItemGeneratorBlockEntity;
 import com.bandybus.infwhat.block.entity.ModBlockEntities;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.item.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
@@ -68,6 +70,17 @@ public class InfItemGeneratorBlock extends BaseEntityBlock {
                                  InteractionHand hand, BlockHitResult hit) {
         if (player.getItemInHand(hand).is(ModItems.INFINITE_SOURCE_CONFIG_REPLICATOR)) {
             return InteractionResult.PASS;
+        }
+        // Server-authoritative permission check. The Forge original also called canUse() on the
+        // client, where a local player's permission level is always 0 and requireOp=true would
+        // wrongly block the click before it ever reaches the server.
+        if ((!level.isClientSide && !ServerGovernance.canUse(player))
+                || !ServerGovernance.isDimensionAllowed(level)) {
+            if (!level.isClientSide) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                        "[infwhat] generator access denied by server governance"), true);
+            }
+            return InteractionResult.FAIL;
         }
         if (!level.isClientSide && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
             BlockEntity blockEntity = level.getBlockEntity(pos);

@@ -278,23 +278,34 @@ public class InfItemGeneratorMenu extends AbstractContainerMenu {
         }
         if (buttonId == BUTTON_TOGGLE_INFINITE) {
             this.blockEntity.setInfiniteModeEnabled(!this.blockEntity.isInfiniteModeEnabled());
+            syncBlockEntity(player);
             return true;
         }
         if (buttonId == BUTTON_TOGGLE_OUTPUT) {
             this.blockEntity.setOutputEnabled(!this.blockEntity.isOutputEnabled());
+            syncBlockEntity(player);
             return true;
         }
         int sideDataValue = buttonId - BUTTON_TOGGLE_SIDE_BASE;
         if (sideDataValue >= 0 && sideDataValue < Direction.values().length) {
             this.blockEntity.toggleOutputSide(Direction.from3DDataValue(sideDataValue));
+            syncBlockEntity(player);
             return true;
         }
         int redstoneMode = buttonId - BUTTON_REDSTONE_MODE_BASE;
         if (redstoneMode >= 0 && redstoneMode < RedstoneMode.values().length) {
             this.blockEntity.setRedstoneMode(RedstoneMode.byId(redstoneMode));
+            syncBlockEntity(player);
             return true;
         }
         return false;
+    }
+
+    /** Pushes the block entity state to the clicking player so button feedback is immediate. */
+    private void syncBlockEntity(Player player) {
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            serverPlayer.connection.send(this.blockEntity.getUpdatePacket());
+        }
     }
 
     /** The single template item held by the generator (used by the screen to label the slot). */
