@@ -2,6 +2,7 @@ package com.bandybus.infwhat.block.entity;
 
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.inventory.ISidedInventory;
@@ -411,7 +412,7 @@ public class InfItemGeneratorTileEntity extends TileEntity
     /** Infinite mode is active only while the switch is on, an item is stored and balance allows it. */
     private boolean effectivelyInfinite() {
         return this.infiniteModeEnabled && this.stored != null && this.stored.stackSize > 0
-                && InfinityWhatConfig.infiniteEnabled();
+                && ServerGovernance.isInfiniteAllowed(this.worldObj);
     }
 
     // ------------------------------------------------------------------

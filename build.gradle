@@ -10,7 +10,7 @@ buildscript {
 
 apply plugin: 'net.minecraftforge.gradle.forge'
 
-version = '2.2.0'
+version = '2.3.5'
 group = 'com.bandybus.infwhat'
 archivesBaseName = 'infwhat-1.8.8-forge'
 
@@ -20,6 +20,10 @@ minecraft {
     version = "1.8.8-11.15.0.1655"
     runDir = "run"
     mappings = "stable_20"
+}
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
 }
 
 dependencies {

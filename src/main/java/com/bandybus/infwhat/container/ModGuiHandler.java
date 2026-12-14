@@ -2,8 +2,12 @@ package com.bandybus.infwhat.container;
 
 import com.bandybus.infwhat.block.entity.InfFluidGeneratorTileEntity;
 import com.bandybus.infwhat.block.entity.InfItemGeneratorTileEntity;
+import com.bandybus.infwhat.block.entity.StorageControllerTileEntity;
 import com.bandybus.infwhat.client.gui.GuiInfFluidGenerator;
 import com.bandybus.infwhat.client.gui.GuiInfItemGenerator;
+import com.bandybus.infwhat.client.gui.GuiStorageController;
+import com.bandybus.infwhat.client.gui.GuiTransportNode;
+import com.bandybus.infwhat.transport.TransportNodeTileEntity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.BlockPos;
@@ -17,6 +21,8 @@ public class ModGuiHandler implements IGuiHandler {
 
     public static final int FLUID_GENERATOR = 0;
     public static final int ITEM_GENERATOR = 1;
+    public static final int STORAGE_CONTROLLER = 4;
+    public static final int TRANSPORT_NODE = 5;
 
     @Override
     public Object getServerGuiElement(int id, EntityPlayer player, World world, int x, int y, int z) {
@@ -28,6 +34,13 @@ public class ModGuiHandler implements IGuiHandler {
         if (id == ITEM_GENERATOR && tileEntity instanceof InfItemGeneratorTileEntity) {
             return new InfItemGeneratorContainer(player.inventory,
                     (InfItemGeneratorTileEntity) tileEntity);
+        }
+        if (id == STORAGE_CONTROLLER && tileEntity instanceof StorageControllerTileEntity) {
+            return new StorageControllerContainer(player.inventory,
+                    (StorageControllerTileEntity) tileEntity);
+        }
+        if (id == TRANSPORT_NODE && tileEntity instanceof TransportNodeTileEntity) {
+            return new TransportNodeContainer(player.inventory, new BlockPos(x, y, z), world);
         }
         return null;
     }
@@ -43,6 +56,13 @@ public class ModGuiHandler implements IGuiHandler {
         if (id == ITEM_GENERATOR && tileEntity instanceof InfItemGeneratorTileEntity) {
             return new GuiInfItemGenerator(new InfItemGeneratorContainer(player.inventory,
                     (InfItemGeneratorTileEntity) tileEntity), player.inventory);
+        }
+        if (id == STORAGE_CONTROLLER && tileEntity instanceof StorageControllerTileEntity) {
+            return new GuiStorageController(new StorageControllerContainer(player.inventory,
+                    (StorageControllerTileEntity) tileEntity), player.inventory);
+        }
+        if (id == TRANSPORT_NODE && tileEntity instanceof TransportNodeTileEntity) {
+            return new GuiTransportNode(new BlockPos(x, y, z));
         }
         return null;
     }
