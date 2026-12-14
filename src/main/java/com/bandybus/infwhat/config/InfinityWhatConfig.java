@@ -20,14 +20,13 @@ import java.util.regex.Pattern;
  * <ul>
  *   <li>{@code balance.enableInfiniteSource} - master switch for the infinite behaviour.</li>
  *   <li>{@code balance.finiteTankCapacity} - tank size used while the infinite switch is off.</li>
- *   <li>{@code limits.*} - server-side per-side and total rate limits.</li>
  *   <li>{@code item_filter} / {@code fluid_filter} - per-type id filters. Each has a
  *       {@code mode} ({@link FilterMode#BLACKLIST} by default) and an initially empty
  *       {@code list}. BLACKLIST rejects listed ids; WHITELIST accepts only listed ids.</li>
  * </ul>
  *
  * Fabric has no config system, so this class contains a deliberately small TOML reader: it only
- * understands the sections, booleans, integers, longs, strings and string arrays used above.
+ * understands the sections, booleans, integers, strings and string arrays used above.
  */
 public class InfinityWhatConfig {
 
@@ -41,11 +40,9 @@ public class InfinityWhatConfig {
 
     private static final String FILE_NAME = "infwhat.toml";
     private static final int DEFAULT_FINITE_CAPACITY = 16000;
-    private static final long DEFAULT_MAX_ITEM_RATE_PER_SIDE = Integer.MAX_VALUE;
-    private static final long DEFAULT_MAX_ITEM_TOTAL_RATE = (long) Integer.MAX_VALUE * 6L;
-    private static final long DEFAULT_MAX_FLUID_RATE_PER_SIDE_MB = (long) Integer.MAX_VALUE * 1_000L;
-    private static final long DEFAULT_MAX_FLUID_TOTAL_RATE_MB =
-            (long) Integer.MAX_VALUE * 1_000L * 6L;
+    private static final int DEFAULT_MAX_TRANSPORT_ITEM_RATE = 64;
+    private static final int DEFAULT_MAX_TRANSPORT_FLUID_RATE = 100_000;
+    private static final int DEFAULT_MAX_TRANSPORT_ENERGY_RATE = 100_000;
 
     private static final String DEFAULT_FILE = """
             # Infinity What configuration.
@@ -60,12 +57,36 @@ public class InfinityWhatConfig {
             finiteTankCapacity = 16000
 
             [limits]
-            # Server-side output limits. Rates are per side unless stated otherwise.
-            # The totals are the sum of all enabled sides; writes above a limit are rejected.
+            # Maximum item rate per side, in items per tick.
             maxItemRatePerSide = 2147483647
+            # Maximum total item rate, in items per tick.
             maxItemTotalRate = 12884901882
+            # Maximum fluid rate per side, in mB per tick.
             maxFluidRatePerSideMb = 2147483647000
+            # Maximum total fluid rate, in mB per tick.
             maxFluidTotalRateMb = 12884901882000
+
+            [transport_rates]
+            # Maximum ITEM rate per source slot per transfer (Transport Node).
+            maxItemRate = 64
+            # Maximum FLUID rate per source tank per transfer, in mB (Transport Node).
+            maxFluidRate = 100000
+            # Maximum ENERGY rate per source per transfer, in FE (Transport Node).
+            maxEnergyRate = 100000
+
+            [governance]
+            # If true, only permission level 2 (OP) players may open the generator GUI.
+            requireOp = false
+            # Dedicated servers must explicitly enable this before generators produce infinite resources.
+            dedicatedServerInfinite = false
+            # Dimensions where infinite output is forbidden, e.g. "minecraft:overworld".
+            dimensionBlacklist = []
+            # If non-empty, only these dimensions allow infinite output.
+            dimensionWhitelist = []
+            # Write governance actions to logs/infwhat-audit.log.
+            auditEnabled = true
+            # Remove Infinity What recipes from the server recipe manager.
+            disableRecipes = false
 
             [item_filter]
             # BLACKLIST: listed item ids can never be inserted.
@@ -86,10 +107,19 @@ public class InfinityWhatConfig {
 
     private static boolean enableInfiniteSource = true;
     private static int finiteTankCapacity = DEFAULT_FINITE_CAPACITY;
-    private static long maxItemRatePerSide = DEFAULT_MAX_ITEM_RATE_PER_SIDE;
-    private static long maxItemTotalRate = DEFAULT_MAX_ITEM_TOTAL_RATE;
-    private static long maxFluidRatePerSideMb = DEFAULT_MAX_FLUID_RATE_PER_SIDE_MB;
-    private static long maxFluidTotalRateMb = DEFAULT_MAX_FLUID_TOTAL_RATE_MB;
+    private static long maxItemRatePerSide = Integer.MAX_VALUE;
+    private static long maxItemTotalRate = (long) Integer.MAX_VALUE * 6L;
+    private static long maxFluidRatePerSideMb = (long) Integer.MAX_VALUE * 1_000L;
+    private static long maxFluidTotalRateMb = (long) Integer.MAX_VALUE * 1_000L * 6L;
+    private static int maxTransportItemRate = DEFAULT_MAX_TRANSPORT_ITEM_RATE;
+    private static int maxTransportFluidRate = DEFAULT_MAX_TRANSPORT_FLUID_RATE;
+    private static int maxTransportEnergyRate = DEFAULT_MAX_TRANSPORT_ENERGY_RATE;
+    private static boolean requireOp = false;
+    private static boolean dedicatedServerInfinite = false;
+    private static List<String> dimensionBlacklist = List.of();
+    private static List<String> dimensionWhitelist = List.of();
+    private static boolean auditEnabled = true;
+    private static boolean disableRecipes = false;
     private static FilterMode itemFilterMode = FilterMode.BLACKLIST;
     private static List<String> itemFilterList = List.of();
     private static FilterMode fluidFilterMode = FilterMode.BLACKLIST;
@@ -118,6 +148,43 @@ public class InfinityWhatConfig {
     public static long maxFluidTotalRateMb() {
         return maxFluidTotalRateMb;
     }
+
+    public static int maxTransportItemRate() {
+        return maxTransportItemRate;
+    }
+
+    public static int maxTransportFluidRate() {
+        return maxTransportFluidRate;
+    }
+
+    public static int maxTransportEnergyRate() {
+        return maxTransportEnergyRate;
+    }
+
+    public static boolean requireOp() {
+        return requireOp;
+    }
+
+    public static boolean dedicatedServerInfinite() {
+        return dedicatedServerInfinite;
+    }
+
+    public static List<? extends String> dimensionBlacklist() {
+        return dimensionBlacklist;
+    }
+
+    public static List<? extends String> dimensionWhitelist() {
+        return dimensionWhitelist;
+    }
+
+    public static boolean auditEnabled() {
+        return auditEnabled;
+    }
+
+    public static boolean disableRecipes() {
+        return disableRecipes;
+    }
+
 
     /** Whether the given item id may be inserted into the item generator. */
     public static boolean isItemAllowed(ResourceLocation itemId) {
@@ -190,15 +257,38 @@ public class InfinityWhatConfig {
             }
             case "limits" -> {
                 if (key.equals("maxitemrateperside")) {
-                    maxItemRatePerSide = parsePositiveLong(value, DEFAULT_MAX_ITEM_RATE_PER_SIDE);
+                    maxItemRatePerSide = parseLimit(value, (long) Integer.MAX_VALUE);
                 } else if (key.equals("maxitemtotalrate")) {
-                    maxItemTotalRate = parsePositiveLong(value, DEFAULT_MAX_ITEM_TOTAL_RATE);
+                    maxItemTotalRate = parseLimit(value, (long) Integer.MAX_VALUE * 6L);
                 } else if (key.equals("maxfluidratepersidemb")) {
-                    maxFluidRatePerSideMb = parsePositiveLong(value,
-                            DEFAULT_MAX_FLUID_RATE_PER_SIDE_MB);
+                    maxFluidRatePerSideMb = parseLimit(value, (long) Integer.MAX_VALUE * 1_000L);
                 } else if (key.equals("maxfluidtotalratemb")) {
-                    maxFluidTotalRateMb = parsePositiveLong(value,
-                            DEFAULT_MAX_FLUID_TOTAL_RATE_MB);
+                    maxFluidTotalRateMb = parseLimit(value,
+                            (long) Integer.MAX_VALUE * 1_000L * 6L);
+                }
+            }
+            case "transport_rates" -> {
+                if (key.equals("maxitemrate")) {
+                    maxTransportItemRate = (int) parseLimit(value, DEFAULT_MAX_TRANSPORT_ITEM_RATE);
+                } else if (key.equals("maxfluidrate")) {
+                    maxTransportFluidRate = (int) parseLimit(value, DEFAULT_MAX_TRANSPORT_FLUID_RATE);
+                } else if (key.equals("maxenergyrate")) {
+                    maxTransportEnergyRate = (int) parseLimit(value, DEFAULT_MAX_TRANSPORT_ENERGY_RATE);
+                }
+            }
+            case "governance" -> {
+                if (key.equals("requireop")) {
+                    requireOp = parseBoolean(value, false);
+                } else if (key.equals("dedicatedserverinfinite")) {
+                    dedicatedServerInfinite = parseBoolean(value, false);
+                } else if (key.equals("auditenabled")) {
+                    auditEnabled = parseBoolean(value, true);
+                } else if (key.equals("disablerecipes")) {
+                    disableRecipes = parseBoolean(value, false);
+                } else if (key.equals("dimensionblacklist")) {
+                    dimensionBlacklist = parseList(value);
+                } else if (key.equals("dimensionwhitelist")) {
+                    dimensionWhitelist = parseList(value);
                 }
             }
             case "item_filter" -> {
@@ -243,7 +333,7 @@ public class InfinityWhatConfig {
         }
     }
 
-    private static long parsePositiveLong(String value, long fallback) {
+    private static long parseLimit(String value, long fallback) {
         try {
             long parsed = Long.parseLong(value.trim());
             return parsed >= 1L ? parsed : fallback;

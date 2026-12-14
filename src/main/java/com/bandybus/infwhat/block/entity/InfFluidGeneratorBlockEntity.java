@@ -1,5 +1,6 @@
 package com.bandybus.infwhat.block.entity;
 
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
@@ -33,6 +34,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Stores a single fluid type. When the infinite source is enabled (config), inserting any
@@ -45,6 +47,21 @@ import java.util.Arrays;
  * millibuckets; the conversion happens at this class' boundary.
  */
 public class InfFluidGeneratorBlockEntity extends BlockEntity implements ExtendedScreenHandlerFactory {
+    /** Server-side loaded block-entity count, used by {@code /infwhat stats}. */
+    private static final AtomicInteger LOADED = new AtomicInteger();
+
+    public static int loadedCount() {
+        return LOADED.get();
+    }
+
+    public static void onLoaded() {
+        LOADED.incrementAndGet();
+    }
+
+    public static void onUnloaded() {
+        LOADED.decrementAndGet();
+    }
+
 
     public static final long DROPLETS_PER_MB = 81L;
 
@@ -152,7 +169,7 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements Extende
      * already placed and converted to infinite sources.
      */
     private boolean effectivelyInfinite() {
-        return this.infinite && InfinityWhatConfig.infiniteEnabled();
+        return this.infinite && ServerGovernance.isInfiniteAllowed(this.level);
     }
 
     /** Display amount in millibuckets: Long.MAX_VALUE when infinite, otherwise the stored amount. */
@@ -727,13 +744,8 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements Extende
             if (neighbor == null || neighbor == this) {
                 continue;
             }
-            Storage<FluidVariant> target;
-            if (neighbor instanceof InfFluidGeneratorBlockEntity generator) {
-                target = generator.getFluidStorage();
-            } else {
-                target = FluidStorage.SIDED.find(this.level, neighborPos,
-                        direction.getOpposite());
-            }
+            Storage<FluidVariant> target = FluidStorage.SIDED.find(this.level, neighborPos,
+                    direction.getOpposite());
             if (target == null) {
                 continue;
             }
@@ -832,7 +844,8 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements Extende
                 return 0;
             }
 
-            if (InfinityWhatConfig.infiniteEnabled()) {
+            if (InfinityWhatConfig.infiniteEnabled()
+                    && ServerGovernance.isInfiniteAllowed(InfFluidGeneratorBlockEntity.this.level)) {
                 if (!InfFluidGeneratorBlockEntity.this.infinite
                         || !InfFluidGeneratorBlockEntity.this.tank.equals(resource)
                         || InfFluidGeneratorBlockEntity.this.tankAmount <= 0) {
