@@ -3,10 +3,10 @@ package com.bandybus.infwhat.block.entity;
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.menu.InfItemGeneratorMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
@@ -28,14 +28,16 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.annotation.Nullable;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 /**
  * Infinity Item Generator. Its GUI-controlled infinite-mode switch makes the stored item an
  * unlimited source. Active output is independently configurable and can be limited to selected
- * sides; the standard item handler capability remains available to pipes/import buses on every
- * side.
+ * sides; the standard Forge {@link IItemHandler} capability remains available to pipes/import
+ * buses on every side.
  *
  * ENGINE LIMIT: {@link ItemStack} stores its count as an {@code int}, so a true
  * {@code Long.MAX_VALUE} count cannot be stored. The internal slot always holds exactly one
@@ -45,6 +47,23 @@ import javax.annotation.Nullable;
  * infinity badge to avoid clashing with the vanilla stack-count overlay.
  */
 public class InfItemGeneratorBlockEntity extends BlockEntity implements MenuProvider {
+    private static final AtomicInteger LOADED = new AtomicInteger();
+
+    public static int loadedCount() {
+        return LOADED.get();
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        LOADED.incrementAndGet();
+    }
+
+    @Override
+    public void setRemoved() {
+        LOADED.decrementAndGet();
+        super.setRemoved();
+    }
 
     private static final String KEY_ITEM = "Item";
     private static final String KEY_INFINITE_MODE = "InfiniteMode";
@@ -456,7 +475,7 @@ public class InfItemGeneratorBlockEntity extends BlockEntity implements MenuProv
     private boolean effectivelyInfinite() {
         return this.infiniteModeEnabled
                 && !this.itemHandler.getInternalStack().isEmpty()
-                && InfinityWhatConfig.infiniteEnabled();
+                && ServerGovernance.isInfiniteAllowed(this.level);
     }
 
     public IItemHandler getItemHandler() {
@@ -527,7 +546,7 @@ public class InfItemGeneratorBlockEntity extends BlockEntity implements MenuProv
     }
 
     /**
-     * Tries to insert the generated item into selected adjacent blocks that expose an
+     * Tries to insert the generated item into selected adjacent blocks that expose a Forge
      * {@link IItemHandler} (chests, hoppers, AE2 interfaces, pipe endpoints, ...).
      *
      * @return {@link OutputStatus#OK} if anything was accepted, otherwise full/rejected/none.
@@ -553,8 +572,8 @@ public class InfItemGeneratorBlockEntity extends BlockEntity implements MenuProv
             if (neighbor == null || neighbor == this) {
                 continue;
             }
-            IItemHandler target = this.level.getCapability(Capabilities.ItemHandler.BLOCK,
-                    neighborPos, direction.getOpposite());
+            IItemHandler target = this.level.getCapability(
+                    Capabilities.ItemHandler.BLOCK, neighborPos, direction.getOpposite());
             if (target == null) {
                 continue;
             }

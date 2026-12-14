@@ -2,11 +2,14 @@ package com.bandybus.infwhat;
 
 import com.bandybus.infwhat.block.ModBlocks;
 import com.bandybus.infwhat.block.entity.ModBlockEntities;
+import com.bandybus.infwhat.command.InfWhatCommand;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.creative.ModCreativeTabs;
+import com.bandybus.infwhat.governance.RecipeGovernance;
 import com.bandybus.infwhat.item.ModItems;
 import com.bandybus.infwhat.menu.ModMenuTypes;
 import com.bandybus.infwhat.network.ModNetworking;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
@@ -40,7 +43,6 @@ public class InfinityWhat {
     private static final String[] OPTIONAL_FLUID_MODS = {
             "ae2", "mekanism", "pipez", "gtm", "gregtech", "create"
     };
-
     public InfinityWhat(IEventBus modEventBus) {
 
         ModBlocks.register(modEventBus);
@@ -53,6 +55,8 @@ public class InfinityWhat {
 
         InfinityWhatConfig.register();
 
+        NeoForge.EVENT_BUS.addListener(InfWhatCommand::register);
+        NeoForge.EVENT_BUS.addListener(RecipeGovernance::onServerStarted);
         modEventBus.addListener(this::commonSetup);
     }
 
