@@ -55,7 +55,7 @@ public class InfFluidGeneratorMenu extends AbstractContainerMenu {
     private final Level level;
     private final List<VisibilitySlot> playerSlots = new ArrayList<>();
 
-    // Client constructor: receives the block pos written by NetworkHooks#openScreen.
+    // Client constructor: receives the block pos written by the menu opening packet.
     public InfFluidGeneratorMenu(int containerId, Inventory playerInventory, FriendlyByteBuf data) {
         this(containerId, playerInventory,
                 playerInventory.player.level().getBlockEntity(data.readBlockPos()));

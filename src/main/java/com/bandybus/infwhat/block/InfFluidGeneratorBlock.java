@@ -2,6 +2,7 @@ package com.bandybus.infwhat.block;
 
 import com.bandybus.infwhat.block.entity.InfFluidGeneratorBlockEntity;
 import com.bandybus.infwhat.block.entity.ModBlockEntities;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.item.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -10,12 +11,12 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -57,26 +58,33 @@ public class InfFluidGeneratorBlock extends BaseEntityBlock {
                 InfFluidGeneratorBlockEntity::serverTick);
     }
 
-    /** A changed neighbor may free capacity or expose a new handler, so retry output immediately. */
+    @Nullable
     @Override
-    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block,
-                                   Orientation orientation, boolean isMoving) {
-        super.neighborChanged(state, level, pos, block, orientation, isMoving);
-        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof InfFluidGeneratorBlockEntity generator) {
-            generator.wakeOutput();
-        }
+    public MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        return blockEntity instanceof MenuProvider provider ? provider : null;
     }
 
     @Override
-    public boolean hasAnalogOutputSignal(BlockState state) {
+    protected boolean hasAnalogOutputSignal(BlockState state) {
         return true;
     }
 
     @Override
-    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
         return blockEntity instanceof InfFluidGeneratorBlockEntity generator
                 ? generator.getComparatorOutput() : 0;
+    }
+
+    /** A changed neighbor may free capacity or expose a new handler, so retry output immediately. */
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock,
+                                   @Nullable Orientation orientation, boolean movedByPiston) {
+        super.neighborChanged(state, level, pos, neighborBlock, orientation, movedByPiston);
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof InfFluidGeneratorBlockEntity generator) {
+            generator.wakeOutput();
+        }
     }
 
     @Override
@@ -84,6 +92,13 @@ public class InfFluidGeneratorBlock extends BaseEntityBlock {
                                                 BlockHitResult hit) {
         if (player.getMainHandItem().is(ModItems.INFINITE_SOURCE_CONFIG_REPLICATOR.get())) {
             return InteractionResult.PASS;
+        }
+        if (!ServerGovernance.canUse(player) || !ServerGovernance.isDimensionAllowed(level)) {
+            if (!level.isClientSide()) {
+                player.sendOverlayMessage(Component.literal(
+                        "[infwhat] generator access denied by server governance"));
+            }
+            return InteractionResult.FAIL;
         }
         if (!level.isClientSide() && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
