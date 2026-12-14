@@ -47,10 +47,19 @@ public final class InfinityWhatConfig {
     private static FilterMode fluidFilterMode = FilterMode.BLACKLIST;
     private static List<String> itemFilterList = new ArrayList<String>();
     private static List<String> fluidFilterList = new ArrayList<String>();
+    private static int maxTransportItemRate = 64;
+    private static int maxTransportFluidRate = 100000;
+    private static int maxTransportEnergyRate = 100000;
     private static boolean ordoMatrixEnabled = true;
     private static int ordoMatrixRange = 8;
     private static int ordoMatrixMaxSpeed = 10;
     private static int ordoMatrixMaxStability = 100;
+    private static boolean requireOp = false;
+    private static boolean dedicatedServerInfinite = false;
+    private static List<String> dimensionBlacklist = new ArrayList<String>();
+    private static List<String> dimensionWhitelist = new ArrayList<String>();
+    private static boolean auditEnabled = true;
+    private static boolean disableRecipes = false;
 
     private InfinityWhatConfig() {
     }
@@ -82,6 +91,17 @@ public final class InfinityWhatConfig {
         maxFluidTotalRateMb = readLong("maxFluidTotalRateMb", DEFAULT_FLUID_TOTAL_RATE_MB,
                 "Maximum total fluid rate, in mB per tick.");
 
+        configuration.setCategoryComment("transport_rates",
+                "Transport Node per-channel caps. The GUI cannot set a value above these.");
+        maxTransportItemRate = configuration.getInt("maxItemRate", "transport_rates", 64, 1,
+                Integer.MAX_VALUE, "Maximum ITEM rate per source slot per transfer.");
+        maxTransportFluidRate = configuration.getInt("maxFluidRate", "transport_rates", 100000,
+                1, Integer.MAX_VALUE,
+                "Maximum FLUID rate per source tank per transfer, in mB.");
+        maxTransportEnergyRate = configuration.getInt("maxEnergyRate", "transport_rates", 100000,
+                1, Integer.MAX_VALUE,
+                "Maximum ENERGY rate per source per transfer, in FE.");
+
         configuration.setCategoryComment("item_filter", "Item filter for the item generator.");
         itemFilterMode = readFilterMode("item_filter", "mode");
         itemFilterList = sanitize(configuration.getStringList("list", "item_filter",
@@ -91,6 +111,26 @@ public final class InfinityWhatConfig {
         fluidFilterMode = readFilterMode("fluid_filter", "mode");
         fluidFilterList = sanitize(configuration.getStringList("list", "fluid_filter",
                 new String[0], "Fluid ids (e.g. \"minecraft:water\") the mode above applies to."));
+
+        configuration.setCategoryComment("governance",
+                "Server governance. These values are enforced on the server side.\n"
+                        + "Changes can be applied at runtime with /infwhat reload (except disableRecipes, "
+                        + "which is read when the server starts).\n"
+                        + "Dimensions are matched by numeric id (0, -1, 1, modded ids) or, for the three "
+                        + "vanilla dimensions, by name such as minecraft:overworld / minecraft:the_nether / "
+                        + "minecraft:the_end.");
+        requireOp = configuration.getBoolean("requireOp", "governance", false,
+                "If true, only permission level 2 (OP) players may open the generator GUI.");
+        dedicatedServerInfinite = configuration.getBoolean("dedicatedServerInfinite", "governance", false,
+                "Dedicated servers must explicitly enable this before generators produce infinite resources.");
+        dimensionBlacklist = sanitizeList(configuration.getStringList("dimensionBlacklist", "governance",
+                new String[0], "Dimensions where infinite output is forbidden."));
+        dimensionWhitelist = sanitizeList(configuration.getStringList("dimensionWhitelist", "governance",
+                new String[0], "If non-empty, only these dimensions allow infinite output."));
+        auditEnabled = configuration.getBoolean("auditEnabled", "governance", true,
+                "Write governance actions to logs/infwhat-audit.log.");
+        disableRecipes = configuration.getBoolean("disableRecipes", "governance", false,
+                "Remove Infinity What recipes from the server recipe registry on server start.");
 
         configuration.setCategoryComment("thaumcraft",
                 "Optional Thaumcraft infusion-altar integration.");
@@ -136,6 +176,17 @@ public final class InfinityWhatConfig {
         return result;
     }
 
+    /** Dimension entries may be names or numeric ids, so only trim them. */
+    private static List<String> sanitizeList(String[] values) {
+        List<String> result = new ArrayList<String>();
+        for (String value : values) {
+            if (value != null && !value.trim().isEmpty()) {
+                result.add(value.trim());
+            }
+        }
+        return result;
+    }
+
     public static boolean infiniteEnabled() {
         return infiniteEnabled;
     }
@@ -160,6 +211,18 @@ public final class InfinityWhatConfig {
         return maxFluidTotalRateMb;
     }
 
+    public static int maxTransportItemRate() {
+        return maxTransportItemRate;
+    }
+
+    public static int maxTransportFluidRate() {
+        return maxTransportFluidRate;
+    }
+
+    public static int maxTransportEnergyRate() {
+        return maxTransportEnergyRate;
+    }
+
     /** Whether the given item id may be inserted into the item generator. */
     public static boolean isItemAllowed(@Nullable String itemId) {
         return isAllowed(itemFilterMode, itemFilterList, itemId);
@@ -181,6 +244,30 @@ public final class InfinityWhatConfig {
     /** Exposes the immutable snapshot for debug logging. */
     public static List<String> getItemFilterList() {
         return Arrays.asList(itemFilterList.toArray(new String[itemFilterList.size()]));
+    }
+
+    public static boolean requireOp() {
+        return requireOp;
+    }
+
+    public static boolean dedicatedServerInfinite() {
+        return dedicatedServerInfinite;
+    }
+
+    public static List<String> dimensionBlacklist() {
+        return dimensionBlacklist;
+    }
+
+    public static List<String> dimensionWhitelist() {
+        return dimensionWhitelist;
+    }
+
+    public static boolean auditEnabled() {
+        return auditEnabled;
+    }
+
+    public static boolean disableRecipes() {
+        return disableRecipes;
     }
 
     public static boolean ordoMatrixEnabled() {

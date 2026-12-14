@@ -4,6 +4,7 @@ import com.bandybus.infwhat.block.entity.ModTileEntities;
 import com.bandybus.infwhat.command.CommandInfWhat;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.container.GuiHandlerRouter;
+import com.bandybus.infwhat.governance.RecipeGovernance;
 import com.bandybus.infwhat.integration.thaumcraft6.ThaumcraftAltarControlManager;
 import com.bandybus.infwhat.integration.thaumcraft6.ThaumcraftIntegration;
 import com.bandybus.infwhat.integration.thaumcraft6.ThaumcraftRecipeIntegration;
@@ -32,7 +33,7 @@ public class InfinityWhat {
 
     public static final String MODID = "infwhat";
     public static final String NAME = "Infinity What";
-    public static final String VERSION = "2.2.0";
+    public static final String VERSION = "2.3.5";
 
     public static final Logger LOGGER = LogManager.getLogger(MODID);
 
@@ -78,5 +79,8 @@ public class InfinityWhat {
     @Mod.EventHandler
     public void serverStarting(FMLServerStartingEvent event) {
         event.registerServerCommand(new CommandInfWhat());
+        // 1.12.2's FMLServerStartingEvent carries the server; the recipe registry has already been
+        // filled by the registry events, so governance.disableRecipes can be applied here.
+        RecipeGovernance.apply(event.getServer());
     }
 }

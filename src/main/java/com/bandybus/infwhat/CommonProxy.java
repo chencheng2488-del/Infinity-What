@@ -16,4 +16,8 @@ public class CommonProxy {
     /** Client-only screen hook; the server proxy intentionally does nothing. */
     public void openOrdoUsurpatoryMatrixGui(BlockPos pos) {
     }
+
+    /** Client-only Loot Studio screen hook; the server proxy intentionally does nothing. */
+    public void openLootStudioGui() {
+    }
 }
