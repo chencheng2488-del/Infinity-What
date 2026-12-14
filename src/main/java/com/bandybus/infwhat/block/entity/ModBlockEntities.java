@@ -24,6 +24,21 @@ public class ModBlockEntities {
                     new BlockEntityType<>(InfItemGeneratorBlockEntity::new,
                             ModBlocks.INF_ITEM_GENERATOR.get()));
 
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.bandybus.infwhat.transport.TransportNodeBlockEntity>> TRANSPORT_NODE =
+            BLOCK_ENTITIES.register("transport_node", () ->
+                    new BlockEntityType<>(
+                            com.bandybus.infwhat.transport.TransportNodeBlockEntity::new,
+                            com.bandybus.infwhat.block.ModBlocks.TRANSPORT_NODE.get()
+                    ));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StorageControllerBlockEntity>> STORAGE_CONTROLLER =
+            BLOCK_ENTITIES.register("storage_controller", () ->
+                    new BlockEntityType<>(
+                            StorageControllerBlockEntity::new,
+                            com.bandybus.infwhat.block.ModBlocks.STORAGE_CONTROLLER.get()
+                    ));
+
     public static void register(IEventBus eventBus) {
         BLOCK_ENTITIES.register(eventBus);
     }
@@ -33,5 +48,9 @@ public class ModBlockEntities {
                 (blockEntity, side) -> blockEntity.getResourceHandler());
         event.registerBlockEntity(Capabilities.Item.BLOCK, INF_ITEM_GENERATOR.get(),
                 (blockEntity, side) -> blockEntity.getResourceHandler());
+        event.registerBlockEntity(Capabilities.Item.BLOCK, STORAGE_CONTROLLER.get(),
+                (blockEntity, side) -> blockEntity.getItemHandler());
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK, STORAGE_CONTROLLER.get(),
+                (blockEntity, side) -> blockEntity.getFluidHandler());
     }
 }
