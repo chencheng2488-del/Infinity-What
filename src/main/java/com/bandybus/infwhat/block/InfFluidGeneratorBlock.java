@@ -85,6 +85,14 @@ public class InfFluidGeneratorBlock extends BaseEntityBlock {
         if (player.getItemInHand(hand).is(ModItems.INFINITE_SOURCE_CONFIG_REPLICATOR.get())) {
             return InteractionResult.PASS;
         }
+        if (!com.bandybus.infwhat.governance.ServerGovernance.canUse(player)
+                || !com.bandybus.infwhat.governance.ServerGovernance.isDimensionAllowed(level)) {
+            if (!level.isClientSide) {
+                player.displayClientMessage(new net.minecraft.network.chat.TextComponent(
+                        "[infwhat] generator access denied by server governance"), true);
+            }
+            return InteractionResult.FAIL;
+        }
         if (!level.isClientSide && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
             if (blockEntity instanceof InfFluidGeneratorBlockEntity generator) {
