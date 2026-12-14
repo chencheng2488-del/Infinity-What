@@ -1,6 +1,7 @@
 package com.bandybus.infwhat.datagen;
 
 import com.bandybus.infwhat.block.ModBlocks;
+import com.bandybus.infwhat.item.ModItems;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeProvider;
@@ -37,6 +38,45 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('D', Items.DIAMOND)
                 .define('C', Items.CHEST)
                 .unlockedBy("has_chest", has(Items.CHEST))
+                .save(writer);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.INFINITE_SOURCE_CONFIG_REPLICATOR.get())
+                .pattern(" P ")
+                .pattern(" R ")
+                .pattern(" I ")
+                .define('P', Items.PAPER)
+                .define('R', Items.REDSTONE)
+                .define('I', Items.IRON_INGOT)
+                .unlockedBy("has_paper", has(Items.PAPER))
+                .save(writer);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.TRANSPORT_NODE.get())
+                .pattern("IAI")
+                .pattern("ACA")
+                .pattern("IAI")
+                .define('I', Items.IRON_INGOT)
+                .define('A', Items.AMETHYST_SHARD)
+                .define('C', Items.ENDER_PEARL)
+                .unlockedBy("has_amethyst", has(Items.AMETHYST_SHARD))
+                .save(writer);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.NODE_CONNECTOR.get())
+                .pattern("  A")
+                .pattern(" S ")
+                .pattern("S  ")
+                .define('A', Items.AMETHYST_SHARD)
+                .define('S', Items.STICK)
+                .unlockedBy("has_amethyst", has(Items.AMETHYST_SHARD))
+                .save(writer);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.STORAGE_CONTROLLER.get())
+                .pattern("ICI")
+                .pattern("CMC")
+                .pattern("ICI")
+                .define('I', Items.IRON_INGOT)
+                .define('C', Items.CHEST)
+                .define('M', Items.COMPARATOR)
+                .unlockedBy("has_comparator", has(Items.COMPARATOR))
                 .save(writer);
     }
 }

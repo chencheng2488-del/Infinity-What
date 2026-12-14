@@ -1,5 +1,13 @@
-// 1.20.1	2026-09-27T16:14:56.2356964	Recipes
-e2eb7df6facceb768269cf5088d039743200de7a data/infwhat/advancements/recipes/misc/inf_fluid_generator.json
-fac1d1e54cdfa5691a98fe199d9f0328b22469d4 data/infwhat/advancements/recipes/misc/inf_item_generator.json
-845f5482bc82a242e5d6f316d8903d9e90e531ca data/infwhat/recipes/inf_fluid_generator.json
-06b2668f8e7f4e3b383dbb0a74f8ce08b3edb445 data/infwhat/recipes/inf_item_generator.json
+// 1.21.1	2026-12-14T20:34:14.0720079	Recipes
+b6e4dabe5df91a4718533e7027c7868b1791611f data/infwhat/advancement/recipes/misc/infinite_source_config_replicator.json
+2276c62e7e1cea26d85d99bb15ad0adf86d157d8 data/infwhat/advancement/recipes/misc/inf_fluid_generator.json
+8e77da8ab0771445e73d084e8c01286024959fa7 data/infwhat/advancement/recipes/misc/inf_item_generator.json
+003081b212c635eafe1a75f8c7fb3410ea0b2ba8 data/infwhat/advancement/recipes/misc/node_connector.json
+2aa691127962b8f74d9758bee98b3c6fc292f9ec data/infwhat/advancement/recipes/misc/storage_controller.json
+f9b70ea9cb90447137fed4c0487693b808a26595 data/infwhat/advancement/recipes/misc/transport_node.json
+bf1f5771a83653a8e60ca5ea4ed4fb82485839e9 data/infwhat/recipe/infinite_source_config_replicator.json
+79d9f9955859f6e8bc86d2048ddd3e50db52e4cc data/infwhat/recipe/inf_fluid_generator.json
+80c2945d2ffc8820b07ea2ed31a7470b59078698 data/infwhat/recipe/inf_item_generator.json
+81d3c9964a5d59e7c748500b821ead983b76aa4e data/infwhat/recipe/node_connector.json
+1d852482860104b614a98dff68f9240bd874e91d data/infwhat/recipe/storage_controller.json
+128cb59384d09094a58674ba9830a1f07cab7f8a data/infwhat/recipe/transport_node.json
