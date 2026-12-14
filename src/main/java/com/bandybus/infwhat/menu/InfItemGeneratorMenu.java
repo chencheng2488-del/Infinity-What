@@ -51,7 +51,7 @@ public class InfItemGeneratorMenu extends AbstractContainerMenu {
     private final GeneratorSlot generatorSlot;
     private final List<VisibilitySlot> playerSlots = new ArrayList<>();
 
-    // Client constructor: receives the block pos written by NetworkHooks#openScreen.
+    // Client constructor: receives the block pos written by the menu opening packet.
     public InfItemGeneratorMenu(int containerId, Inventory playerInventory, FriendlyByteBuf data) {
         this(containerId, playerInventory,
                 playerInventory.player.level().getBlockEntity(data.readBlockPos()));
@@ -82,7 +82,7 @@ public class InfItemGeneratorMenu extends AbstractContainerMenu {
         this.addSlot(this.generatorSlot);
     }
 
-    /** Slot backed by the generator's menu item handler; picking up is blocked while infinite. */
+    /** Slot backed by the generator's item handler; picking the item up is blocked while infinite. */
     private static class GeneratorSlot extends SlotItemHandler {
         private final InfItemGeneratorBlockEntity blockEntity;
         private boolean visible = true;
@@ -138,7 +138,18 @@ public class InfItemGeneratorMenu extends AbstractContainerMenu {
                 return ItemStack.EMPTY;
             }
         } else {
-            boolean moved = this.moveItemStackTo(stack, GENERATOR_SLOT_INDEX, GENERATOR_SLOT_INDEX + 1, false);
+            // moveItemStackTo merges by the item stack limit rather than the slot limit, so
+            // shift-click could push a whole stack into the single template slot; only place one.
+            boolean moved = false;
+            Slot generatorSlot = this.slots.get(GENERATOR_SLOT_INDEX);
+            if (!stack.isEmpty() && generatorSlot.mayPlace(stack) && generatorSlot.getItem().isEmpty()) {
+                ItemStack single = stack.copy();
+                single.setCount(1);
+                generatorSlot.set(single);
+                generatorSlot.setChanged();
+                stack.shrink(1);
+                moved = true;
+            }
             if (!moved && index < PLAYER_SLOTS) {
                 moved = this.moveItemStackTo(stack, PLAYER_SLOTS, PLAYER_SLOTS + HOTBAR_SLOTS, false);
             } else if (!moved) {
