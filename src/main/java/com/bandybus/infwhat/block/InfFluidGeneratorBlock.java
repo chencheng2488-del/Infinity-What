@@ -1,43 +1,47 @@
 package com.bandybus.infwhat.block;
 
+import com.mojang.serialization.MapCodec;
+
 import com.bandybus.infwhat.block.entity.InfFluidGeneratorBlockEntity;
 import com.bandybus.infwhat.block.entity.ModBlockEntities;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.item.ModItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import com.mojang.serialization.MapCodec;
-
 
 public class InfFluidGeneratorBlock extends BaseEntityBlock {
-    public static final MapCodec<InfFluidGeneratorBlock> CODEC = simpleCodec(InfFluidGeneratorBlock::new);
 
     public InfFluidGeneratorBlock(Properties properties) {
         super(properties);
     }
 
     @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
+    public MapCodec<InfFluidGeneratorBlock> codec() {
+        return simpleCodec(InfFluidGeneratorBlock::new);
     }
 
     @Override
     public RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
     }
+
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new InfFluidGeneratorBlockEntity(pos, state);
     }
+
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
                                                                   BlockEntityType<T> blockEntityType) {
@@ -46,6 +50,12 @@ public class InfFluidGeneratorBlock extends BaseEntityBlock {
         }
         return createTickerHelper(blockEntityType, ModBlockEntities.INF_FLUID_GENERATOR,
                 InfFluidGeneratorBlockEntity::serverTick);
+    }
+
+    @Override
+    public MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        return blockEntity instanceof MenuProvider provider ? provider : null;
     }
 
     @Override
@@ -76,11 +86,21 @@ public class InfFluidGeneratorBlock extends BaseEntityBlock {
         if (player.getMainHandItem().is(ModItems.INFINITE_SOURCE_CONFIG_REPLICATOR)) {
             return InteractionResult.PASS;
         }
+        // Server-authoritative permission check (see InfItemGeneratorBlock for why the client
+        // cannot evaluate the local player's permission level).
+        if ((!level.isClientSide && !ServerGovernance.canUse(player))
+                || !ServerGovernance.isDimensionAllowed(level)) {
+            if (!level.isClientSide) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                        "[infwhat] generator access denied by server governance"), true);
+            }
+            return InteractionResult.FAIL;
+        }
         if (!level.isClientSide && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
             if (blockEntity instanceof InfFluidGeneratorBlockEntity generator) {
                 // Opens the fluid GUI. Pipes and cables interact through the fluid
-                // storage lookup instead of this method, so this does not affect them.
+                // storage instead of this method, so this does not affect them.
                 serverPlayer.openMenu(generator);
             }
         }

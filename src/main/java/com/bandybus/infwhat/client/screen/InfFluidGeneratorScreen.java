@@ -5,7 +5,6 @@ import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.block.entity.InfFluidGeneratorBlockEntity;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.menu.InfFluidGeneratorMenu;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandler;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
@@ -874,8 +873,8 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
                     || offTicks > InfFluidGeneratorBlockEntity.MAX_PULSE_TICKS) {
                 throw new NumberFormatException();
             }
-            ClientPlayNetworking.send(new ModNetworking.SetRedstonePayload(this.menu.containerId,
-                    true, this.menu.getRedstoneMode().ordinal(), onTicks, offTicks));
+            ModNetworking.sendRedstone(this.menu.containerId, true,
+                    this.menu.getRedstoneMode().ordinal(), onTicks, offTicks);
             this.pulseOnField.setValue(Integer.toString(onTicks));
             this.pulseOffField.setValue(Integer.toString(offTicks));
         } catch (NumberFormatException exception) {
@@ -896,8 +895,7 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
                     || size > InfFluidGeneratorBlockEntity.MAX_BATCH_SIZE) {
                 throw new NumberFormatException();
             }
-            ClientPlayNetworking.send(new ModNetworking.SetBatchPayload(
-                    this.menu.containerId, true, size));
+            ModNetworking.sendBatch(this.menu.containerId, true, size);
             this.batchSizeField.setValue(Integer.toString(size));
         } catch (NumberFormatException exception) {
             showInvalidBatch();
@@ -1237,8 +1235,7 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
             if (perTick > com.bandybus.infwhat.block.entity.InfFluidGeneratorBlockEntity.MAX_OUTPUT_RATE_MB) {
                 throw new NumberFormatException();
             }
-            ClientPlayNetworking.send(new ModNetworking.SetOutputRatePayload(
-                    this.menu.containerId, true, side, perTick));
+            ModNetworking.sendOutputRate(this.menu.containerId, true, side, perTick);
         } catch (NumberFormatException | ArithmeticException exception) {
             field.setValue("");
             showInvalidFluidRate();

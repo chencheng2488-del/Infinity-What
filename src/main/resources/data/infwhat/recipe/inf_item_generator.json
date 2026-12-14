@@ -18,6 +18,7 @@
     "IDI"
   ],
   "result": {
+    "count": 1,
     "id": "infwhat:inf_item_generator"
   },
   "show_notification": true
