@@ -7,7 +7,6 @@ import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.menu.InfItemGeneratorMenu;
 import com.bandybus.infwhat.network.ModNetworking;
 import com.bandybus.infwhat.network.RateRejectReason;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.gui.components.EditBox;
@@ -750,8 +749,8 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
                     || offTicks > InfItemGeneratorBlockEntity.MAX_PULSE_TICKS) {
                 throw new NumberFormatException();
             }
-            ClientPlayNetworking.send(new ModNetworking.SetRedstonePayload(this.menu.containerId,
-                    false, this.menu.getRedstoneMode().ordinal(), onTicks, offTicks));
+            ModNetworking.sendRedstone(this.menu.containerId, false,
+                    this.menu.getRedstoneMode().ordinal(), onTicks, offTicks);
             this.pulseOnField.setValue(Integer.toString(onTicks));
             this.pulseOffField.setValue(Integer.toString(offTicks));
         } catch (NumberFormatException exception) {
@@ -772,8 +771,7 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
                     || size > InfItemGeneratorBlockEntity.MAX_BATCH_SIZE) {
                 throw new NumberFormatException();
             }
-            ClientPlayNetworking.send(new ModNetworking.SetBatchPayload(
-                    this.menu.containerId, false, size));
+            ModNetworking.sendBatch(this.menu.containerId, false, size);
             this.batchSizeField.setValue(Integer.toString(size));
         } catch (NumberFormatException exception) {
             showInvalidBatch();
@@ -1053,8 +1051,7 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
             }
             long perTick = this.rateUnit.toPerTick(value);
             if (perTick > Integer.MAX_VALUE) throw new NumberFormatException();
-            ClientPlayNetworking.send(new ModNetworking.SetOutputRatePayload(
-                    this.menu.containerId, false, side, perTick));
+            ModNetworking.sendOutputRate(this.menu.containerId, false, side, perTick);
         } catch (NumberFormatException exception) {
             field.setValue("");
             showInvalidItemRate();
