@@ -5,9 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "minecraft:chest"
-            ]
+            "items": "minecraft:chest"
           }
         ]
       },
@@ -22,14 +20,13 @@
   },
   "requirements": [
     [
-      "has_chest",
-      "has_the_recipe"
+      "has_the_recipe",
+      "has_chest"
     ]
   ],
   "rewards": {
     "recipes": [
       "infwhat:inf_item_generator"
     ]
-  },
-  "sends_telemetry_event": false
+  }
 }
