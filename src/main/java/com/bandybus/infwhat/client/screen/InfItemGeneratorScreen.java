@@ -1,5 +1,8 @@
 package com.bandybus.infwhat.client.screen;
 
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.block.entity.InfItemGeneratorBlockEntity;
@@ -7,24 +10,21 @@ import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.menu.InfItemGeneratorMenu;
 import com.bandybus.infwhat.network.ModNetworking;
 import com.bandybus.infwhat.network.RateRejectReason;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.ChatFormatting;
 import org.lwjgl.glfw.GLFW;
 
 /** Item generator main page and the shared active-output I/O page. */
@@ -378,11 +378,11 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
             ResourceLocation texture = isFaceDetailPage() ? FACE_TEXTURE
                     : this.page.isRedstone() ? REDSTONE_TEXTURE
                     : this.page.isBatch() ? BATCH_TEXTURE : IO_TEXTURE;
-            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, this.leftPos, this.topPos,
-                    0.0F, 0.0F, GUI_WIDTH, GUI_HEIGHT, GUI_WIDTH, GUI_HEIGHT);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, this.leftPos, this.topPos, 0.0F, 0.0F,
+                    GUI_WIDTH, GUI_HEIGHT, GUI_WIDTH, GUI_HEIGHT);
         } else {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos, this.topPos,
-                    0.0F, 0.0F, GUI_WIDTH, GUI_HEIGHT, MAIN_TEXTURE_WIDTH, GUI_HEIGHT);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos, this.topPos, 0.0F, 0.0F,
+                    GUI_WIDTH, GUI_HEIGHT, MAIN_TEXTURE_WIDTH, GUI_HEIGHT);
         }
     }
 
@@ -752,8 +752,8 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
                     || offTicks > InfItemGeneratorBlockEntity.MAX_PULSE_TICKS) {
                 throw new NumberFormatException();
             }
-            ClientPlayNetworking.send(new ModNetworking.SetRedstonePayload(this.menu.containerId,
-                    false, this.menu.getRedstoneMode().ordinal(), onTicks, offTicks));
+            ModNetworking.sendRedstone(this.menu.containerId, false,
+                    this.menu.getRedstoneMode().ordinal(), onTicks, offTicks);
             this.pulseOnField.setValue(Integer.toString(onTicks));
             this.pulseOffField.setValue(Integer.toString(offTicks));
         } catch (NumberFormatException exception) {
@@ -774,8 +774,7 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
                     || size > InfItemGeneratorBlockEntity.MAX_BATCH_SIZE) {
                 throw new NumberFormatException();
             }
-            ClientPlayNetworking.send(new ModNetworking.SetBatchPayload(
-                    this.menu.containerId, false, size));
+            ModNetworking.sendBatch(this.menu.containerId, false, size);
             this.batchSizeField.setValue(Integer.toString(size));
         } catch (NumberFormatException exception) {
             showInvalidBatch();
@@ -1058,8 +1057,7 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
             }
             long perTick = this.rateUnit.toPerTick(value);
             if (perTick > Integer.MAX_VALUE) throw new NumberFormatException();
-            ClientPlayNetworking.send(new ModNetworking.SetOutputRatePayload(
-                    this.menu.containerId, false, side, perTick));
+            ModNetworking.sendOutputRate(this.menu.containerId, false, side, perTick);
         } catch (NumberFormatException exception) {
             field.setValue("");
             showInvalidItemRate();
@@ -1128,6 +1126,8 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
     @Override
     public boolean keyPressed(KeyEvent event) {
         int keyCode = event.key();
+        int scanCode = event.scancode();
+        int modifiers = event.modifiers();
         if (this.page.isSecondary() && keyCode == GLFW.GLFW_KEY_ESCAPE) {
             if (this.page.isFaceDetail()) {
                 setPage(GeneratorPage.IO_LIST, -1);
@@ -1247,9 +1247,7 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
                         getNeighborName(direction), getNeighborId(direction));
             }
         }
-        if (tooltip != null) {
-            graphics.setTooltipForNextFrame(this.font, tooltip, mouseX, mouseY);
-        }
+        if (tooltip != null) graphics.setTooltipForNextFrame(this.font, tooltip, mouseX, mouseY);
     }
 
     private Direction getHoveredFace(int x, int y) {
