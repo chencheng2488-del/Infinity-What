@@ -2,6 +2,7 @@ package com.bandybus.infwhat.block;
 
 import com.bandybus.infwhat.block.entity.InfItemGeneratorBlockEntity;
 import com.bandybus.infwhat.block.entity.ModBlockEntities;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.item.ModItems;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -18,7 +19,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
 
 import javax.annotation.Nullable;
@@ -100,6 +100,13 @@ public class InfItemGeneratorBlock extends BaseEntityBlock {
         if (player.getMainHandItem().is(ModItems.INFINITE_SOURCE_CONFIG_REPLICATOR.get())) {
             return InteractionResult.PASS;
         }
+        if (!ServerGovernance.canUse(player) || !ServerGovernance.isDimensionAllowed(level)) {
+            if (!level.isClientSide) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                        "[infwhat] generator access denied by server governance"), true);
+            }
+            return InteractionResult.FAIL;
+        }
         if (!level.isClientSide && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
             if (blockEntity instanceof InfItemGeneratorBlockEntity generator) {
@@ -110,20 +117,19 @@ public class InfItemGeneratorBlock extends BaseEntityBlock {
     }
 
     /**
-     * Drops the template item that is currently stored in the generator when the block is
-     * destroyed, so it is never silently deleted. {@code onDestroyedByPlayer} is used instead of
-     * {@code playerDestroy} because vanilla skips the latter in creative mode, which would lose
-     * the locked template while testing.
+     * Drops the template item that is currently stored in the generator when a player breaks the
+     * block, so it is never silently deleted. The item is locked while infinite mode is enabled,
+     * and this hook restores it either way.
      */
     @Override
-    public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player,
-                                       boolean willHarvest, FluidState fluid) {
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof InfItemGeneratorBlockEntity generator) {
+    public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state,
+                              @Nullable BlockEntity blockEntity, ItemStack tool) {
+        if (!level.isClientSide && blockEntity instanceof InfItemGeneratorBlockEntity generator) {
             ItemStack stored = generator.getStoredItem();
             if (!stored.isEmpty()) {
                 popResource(level, pos, stored.copy());
             }
         }
-        return super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
+        super.playerDestroy(level, player, pos, state, blockEntity, tool);
     }
 }

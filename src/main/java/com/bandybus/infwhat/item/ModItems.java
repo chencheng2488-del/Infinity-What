@@ -15,6 +15,14 @@ public class ModItems {
             "infinite_source_config_replicator",
             () -> new InfiniteSourceConfigureReplicatorItem(new Item.Properties().stacksTo(1)));
 
+    public static final RegistryObject<Item> NODE_CONNECTOR = ITEMS.register(
+            "node_connector",
+            () -> new NodeConnectorItem(new Item.Properties().stacksTo(1)));
+
+    public static final RegistryObject<Item> LOOT_STUDIO = ITEMS.register(
+            "mob_loot_editor",
+            () -> new LootStudioItem(new Item.Properties().stacksTo(1)));
+
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);
     }

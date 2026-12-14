@@ -124,7 +124,7 @@ public class InfFluidGeneratorMenu extends AbstractContainerMenu {
      * contents: the tank first fills the held container, and if that moves nothing the held
      * container is emptied into the tank. Mouse buttons do not influence the direction.
      *
-     * <p>Forge 50 (Minecraft 1.20.6) has the ItemStack fluid capability stubbed out:
+     * <p>Forge 51+ does not expose the item fluid capability for vanilla buckets:
      * {@code FluidUtil.getFluidHandler(ItemStack)} always returns an empty optional and
      * {@code BucketItem#initCapabilities} is commented out, so {@code FluidUtil}'s container
      * methods can never succeed. Vanilla buckets are therefore transferred directly here.
