@@ -1431,11 +1431,6 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
     private static boolean isInside(int x, int y, int left, int top, int width, int height) {
         return x >= left && x < left + width && y >= top && y < top + height;
     }
-
-    /**
-     * 1.19 has no {@code GuiComponent#enableScissor}; reproduce it here by converting the GUI
-     * coordinates into the window-space rectangle {@link RenderSystem#enableScissor} expects.
-     */
     private static void enableScissor(int x1, int y1, int x2, int y2) {
         Window window = Minecraft.getInstance().getWindow();
         double scale = window.getGuiScale();
