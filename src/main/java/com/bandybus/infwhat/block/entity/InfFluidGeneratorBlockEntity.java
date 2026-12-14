@@ -3,6 +3,7 @@ package com.bandybus.infwhat.block.entity;
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.menu.InfFluidGeneratorMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,6 +31,7 @@ import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.annotation.Nullable;
 
@@ -45,6 +47,23 @@ import javax.annotation.Nullable;
  * the GUI presents the conceptual amount as {@code Long.MAX_VALUE B} (buckets, 1 B = 1000 mB).
  */
 public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuProvider {
+    private static final AtomicInteger LOADED = new AtomicInteger();
+
+    public static int loadedCount() {
+        return LOADED.get();
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        LOADED.incrementAndGet();
+    }
+
+    @Override
+    public void setRemoved() {
+        LOADED.decrementAndGet();
+        super.setRemoved();
+    }
 
     private static final String KEY_TANK = "Tank";
     private static final String KEY_INFINITE = "Infinite";
@@ -157,7 +176,7 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuPro
      * already placed and converted to infinite sources.
      */
     private boolean effectivelyInfinite() {
-        return this.infinite && InfinityWhatConfig.infiniteEnabled();
+        return this.infinite && ServerGovernance.isInfiniteAllowed(this.level);
     }
 
     /** Display amount: Long.MAX_VALUE buckets when infinite, otherwise the stored mB amount. */
@@ -655,19 +674,19 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuPro
         load(tag);
     }
 
-    @Override
-    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet) {
-        // 1.17's default is a no-op, so without this the GUI keeps stale buttons/fluid.
-        CompoundTag tag = packet.getTag();
-        if (tag != null) {
-            load(tag);
-        }
-    }
-
     @Nullable
     @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
         return new ClientboundBlockEntityDataPacket(this.worldPosition, 1, this.getUpdateTag());
+    }
+
+    @Override
+    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet) {
+        // 1.17's default is a no-op, so without this the GUI keeps stale state.
+        CompoundTag tag = packet.getTag();
+        if (tag != null) {
+            load(tag);
+        }
     }
 
     private void markUpdated() {
@@ -866,7 +885,8 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuPro
                 return 0;
             }
 
-            if (InfinityWhatConfig.infiniteEnabled()) {
+            if (InfinityWhatConfig.infiniteEnabled()
+                    && ServerGovernance.isInfiniteAllowed(InfFluidGeneratorBlockEntity.this.level)) {
                 if (action.execute()) {
                     // Keep one unit of the type and flip the source to infinite.
                     InfFluidGeneratorBlockEntity.this.tank = new FluidStack(resource, 1);

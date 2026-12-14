@@ -34,6 +34,8 @@ public class ModBlockLootProvider extends LootTableProvider {
         protected void addTables() {
             dropSelf(ModBlocks.INF_FLUID_GENERATOR.get());
             dropSelf(ModBlocks.INF_ITEM_GENERATOR.get());
+            dropSelf(ModBlocks.TRANSPORT_NODE.get());
+            dropSelf(ModBlocks.STORAGE_CONTROLLER.get());
         }
 
         @Override

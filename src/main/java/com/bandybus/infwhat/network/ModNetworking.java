@@ -6,11 +6,17 @@ import com.bandybus.infwhat.block.entity.InfFluidGeneratorBlockEntity;
 import com.bandybus.infwhat.block.entity.InfItemGeneratorBlockEntity;
 import com.bandybus.infwhat.client.network.ClientRateResultHandler;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
+import com.bandybus.infwhat.audit.AuditLog;
+import com.bandybus.infwhat.governance.ServerGovernance;
+import com.bandybus.infwhat.loot.LootStudioService;
 import com.bandybus.infwhat.menu.InfFluidGeneratorMenu;
 import com.bandybus.infwhat.menu.InfItemGeneratorMenu;
 import net.minecraft.core.Direction;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraftforge.api.distmarker.Dist;
@@ -24,7 +30,7 @@ import java.util.function.Supplier;
 
 /** Server-authoritative packets for GUI rates, including their save acknowledgements. */
 public final class ModNetworking {
-    private static final String PROTOCOL = "5";
+    private static final String PROTOCOL = "6";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(InfinityWhat.MOD_ID, "main"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
@@ -44,6 +50,73 @@ public final class ModNetworking {
         CHANNEL.registerMessage(3, SetBatchPacket.class,
                 SetBatchPacket::encode, SetBatchPacket::decode,
                 SetBatchPacket::handle);
+        CHANNEL.registerMessage(4, LootStudioActionPacket.class,
+                LootStudioActionPacket::encode, LootStudioActionPacket::decode,
+                LootStudioActionPacket::handle);
+        CHANNEL.registerMessage(5, LootStudioDataPacket.class,
+                LootStudioDataPacket::encode, LootStudioDataPacket::decode,
+                LootStudioDataPacket::handle);
+        CHANNEL.registerMessage(6, LootStudioSaveJsonPacket.class,
+                LootStudioSaveJsonPacket::encode, LootStudioSaveJsonPacket::decode,
+                LootStudioSaveJsonPacket::handle);
+        CHANNEL.registerMessage(7, TransportNodeRequestPacket.class,
+                TransportNodeRequestPacket::encode, TransportNodeRequestPacket::decode,
+                TransportNodeRequestPacket::handle);
+        CHANNEL.registerMessage(8, TransportNodeActionPacket.class,
+                TransportNodeActionPacket::encode, TransportNodeActionPacket::decode,
+                TransportNodeActionPacket::handle);
+        CHANNEL.registerMessage(9, TransportNodeSnapshotPacket.class,
+                TransportNodeSnapshotPacket::encode, TransportNodeSnapshotPacket::decode,
+                TransportNodeSnapshotPacket::handle);
+        CHANNEL.registerMessage(10, TransportNodeFilterPacket.class,
+                TransportNodeFilterPacket::encode, TransportNodeFilterPacket::decode,
+                TransportNodeFilterPacket::handle);
+    }
+
+    public static void sendTransportFilter(net.minecraft.core.BlockPos nodePos,
+                                           java.util.List<String> filter) {
+        CHANNEL.sendToServer(new TransportNodeFilterPacket(nodePos, filter));
+    }
+
+    public static void requestTransportSnapshot(net.minecraft.core.BlockPos pos) {
+        CHANNEL.sendToServer(new TransportNodeRequestPacket(pos));
+    }
+
+    public static void sendTransportAction(net.minecraft.core.BlockPos nodePos, int action,
+                                           net.minecraft.core.BlockPos targetPos, int value) {
+        CHANNEL.sendToServer(new TransportNodeActionPacket(nodePos, action, targetPos, value));
+    }
+
+    public static void sendTransportSnapshot(ServerPlayer player,
+                                             com.bandybus.infwhat.transport.TransportNodeBlockEntity node) {
+        java.util.List<TransportNodeSnapshotPacket.Entry> entries = new java.util.ArrayList<>();
+        node.states().forEach((pos, state) -> {
+            if (entries.size() >= 512 || !node.getLevel().isLoaded(pos)) {
+                return;
+            }
+            entries.add(new TransportNodeSnapshotPacket.Entry(pos, (byte) state.ordinal(),
+                    !node.isVisualHidden(pos),
+                    node.getLevel().getBlockState(pos).getBlock().getName().getString()));
+        });
+        boolean editable = node.owner() == null || node.owner().equals(player.getUUID())
+                || player.hasPermissions(2);
+        boolean visualAllowed = node.owner() == null || node.owner().equals(player.getUUID())
+                || player.hasPermissions(2)
+                || (node.owner() != null && player.getServer() != null
+                && player.getServer().getPlayerList().getPlayer(node.owner()) != null
+                && player.getTeam() != null
+                && player.getTeam() == player.getServer().getPlayerList()
+                .getPlayer(node.owner()).getTeam());
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new TransportNodeSnapshotPacket(node.getBlockPos(), node.isLinked(), editable,
+                        node.radius(), entries, node.itemFilter(), node.fluidEnabled(),
+                        node.energyEnabled(), node.fluidStates().size(), node.energyStates().size(),
+                        node.itemRate(), node.fluidRate(), node.energyRate(),
+                        node.visualEnabled(), visualAllowed, node.linkPos()));
+    }
+
+    public static void sendLootStudioSaveJson(String entity, String json) {
+        CHANNEL.sendToServer(new LootStudioSaveJsonPacket(entity, json));
     }
 
     public static void sendOutputRate(int containerId, boolean fluidGenerator, long amount) {
@@ -64,20 +137,19 @@ public final class ModNetworking {
         CHANNEL.sendToServer(new SetBatchPacket(containerId, fluidGenerator, size));
     }
 
+    public static void sendLootStudioAction(String action, String entity, String item,
+                                            String name, int weight, int min, int max) {
+        sendLootStudioAction(action, entity, item, name, -1, weight, min, max);
+    }
+
+    public static void sendLootStudioAction(String action, String entity, String item,
+                                            String name, int index, int weight, int min, int max) {
+        CHANNEL.sendToServer(new LootStudioActionPacket(
+                action, entity, item, name, index, weight, min, max));
+    }
+
     /** {@code side} is -1 for "all six sides", otherwise a {@link Direction} data value. */
-    private static final class SetOutputRatePacket {
-        private final int containerId;
-        private final boolean fluidGenerator;
-        private final int side;
-        private final long amount;
-
-        private SetOutputRatePacket(int containerId, boolean fluidGenerator, int side, long amount) {
-            this.containerId = containerId;
-            this.fluidGenerator = fluidGenerator;
-            this.side = side;
-            this.amount = amount;
-        }
-
+    private record SetOutputRatePacket(int containerId, boolean fluidGenerator, int side, long amount) {
         private static void encode(SetOutputRatePacket packet, FriendlyByteBuf buffer) {
             buffer.writeVarInt(packet.containerId);
             buffer.writeBoolean(packet.fluidGenerator);
@@ -102,9 +174,8 @@ public final class ModNetworking {
                 boolean validSide = packet.side >= -1 && packet.side < Direction.values().length;
 
                 if (validSide && menu.containerId == packet.containerId && menu.stillValid(player)) {
-                    if (packet.fluidGenerator && menu instanceof InfFluidGeneratorMenu) {
-                        InfFluidGeneratorBlockEntity blockEntity =
-                                ((InfFluidGeneratorMenu) menu).getBlockEntity();
+                    if (packet.fluidGenerator && menu instanceof InfFluidGeneratorMenu fluidMenu) {
+                        InfFluidGeneratorBlockEntity blockEntity = fluidMenu.getBlockEntity();
                         reason = fluidRejectReason(blockEntity, packet.side, packet.amount);
                         if (reason == RateRejectReason.NONE) {
                             if (packet.side < 0) {
@@ -121,9 +192,8 @@ public final class ModNetworking {
                                 reason = RateRejectReason.REJECTED;
                             }
                         }
-                    } else if (!packet.fluidGenerator && menu instanceof InfItemGeneratorMenu) {
-                        InfItemGeneratorBlockEntity blockEntity =
-                                ((InfItemGeneratorMenu) menu).getBlockEntity();
+                    } else if (!packet.fluidGenerator && menu instanceof InfItemGeneratorMenu itemMenu) {
+                        InfItemGeneratorBlockEntity blockEntity = itemMenu.getBlockEntity();
                         reason = itemRejectReason(blockEntity, packet.side, packet.amount);
                         if (reason == RateRejectReason.NONE) {
                             if (packet.side < 0) {
@@ -215,17 +285,8 @@ public final class ModNetworking {
         return count;
     }
 
-    private static final class SetBatchPacket {
-        private final int containerId;
-        private final boolean fluidGenerator;
-        private final int size;
-
-        private SetBatchPacket(int containerId, boolean fluidGenerator, int size) {
-            this.containerId = containerId;
-            this.fluidGenerator = fluidGenerator;
-            this.size = size;
-        }
-
+    /** {@code side} is -1 for "all six sides", otherwise a {@link Direction} data value. */
+    private record SetBatchPacket(int containerId, boolean fluidGenerator, int size) {
         private static void encode(SetBatchPacket packet, FriendlyByteBuf buffer) {
             buffer.writeVarInt(packet.containerId);
             buffer.writeBoolean(packet.fluidGenerator);
@@ -244,32 +305,19 @@ public final class ModNetworking {
                 if (player == null) return;
                 AbstractContainerMenu menu = player.containerMenu;
                 if (menu.containerId != packet.containerId || !menu.stillValid(player)) return;
-                if (packet.fluidGenerator && menu instanceof InfFluidGeneratorMenu) {
-                    ((InfFluidGeneratorMenu) menu).getBlockEntity().setBatchSize(packet.size);
-                } else if (!packet.fluidGenerator && menu instanceof InfItemGeneratorMenu) {
-                    ((InfItemGeneratorMenu) menu).getBlockEntity().setBatchSize(packet.size);
+                if (packet.fluidGenerator && menu instanceof InfFluidGeneratorMenu fluidMenu) {
+                    fluidMenu.getBlockEntity().setBatchSize(packet.size);
+                } else if (!packet.fluidGenerator && menu instanceof InfItemGeneratorMenu itemMenu) {
+                    itemMenu.getBlockEntity().setBatchSize(packet.size);
                 }
             });
             context.setPacketHandled(true);
         }
     }
 
-    private static final class SetRedstonePacket {
-        private final int containerId;
-        private final boolean fluidGenerator;
-        private final int mode;
-        private final int pulseOnTicks;
-        private final int pulseOffTicks;
-
-        private SetRedstonePacket(int containerId, boolean fluidGenerator, int mode,
-                                  int pulseOnTicks, int pulseOffTicks) {
-            this.containerId = containerId;
-            this.fluidGenerator = fluidGenerator;
-            this.mode = mode;
-            this.pulseOnTicks = pulseOnTicks;
-            this.pulseOffTicks = pulseOffTicks;
-        }
-
+    /** {@code side} is -1 for "all six sides", otherwise a {@link Direction} data value. */
+    private record SetRedstonePacket(int containerId, boolean fluidGenerator, int mode,
+                                     int pulseOnTicks, int pulseOffTicks) {
         private static void encode(SetRedstonePacket packet, FriendlyByteBuf buffer) {
             buffer.writeVarInt(packet.containerId);
             buffer.writeBoolean(packet.fluidGenerator);
@@ -292,15 +340,13 @@ public final class ModNetworking {
                 if (menu.containerId != packet.containerId || !menu.stillValid(player)) return;
                 if (packet.mode < 0 || packet.mode >= RedstoneMode.values().length) return;
                 RedstoneMode mode = RedstoneMode.byId(packet.mode);
-                if (packet.fluidGenerator && menu instanceof InfFluidGeneratorMenu) {
-                    InfFluidGeneratorBlockEntity blockEntity =
-                            ((InfFluidGeneratorMenu) menu).getBlockEntity();
+                if (packet.fluidGenerator && menu instanceof InfFluidGeneratorMenu fluidMenu) {
+                    InfFluidGeneratorBlockEntity blockEntity = fluidMenu.getBlockEntity();
                     if (blockEntity.setPulseTicks(packet.pulseOnTicks, packet.pulseOffTicks)) {
                         blockEntity.setRedstoneMode(mode);
                     }
-                } else if (!packet.fluidGenerator && menu instanceof InfItemGeneratorMenu) {
-                    InfItemGeneratorBlockEntity blockEntity =
-                            ((InfItemGeneratorMenu) menu).getBlockEntity();
+                } else if (!packet.fluidGenerator && menu instanceof InfItemGeneratorMenu itemMenu) {
+                    InfItemGeneratorBlockEntity blockEntity = itemMenu.getBlockEntity();
                     if (blockEntity.setPulseTicks(packet.pulseOnTicks, packet.pulseOffTicks)) {
                         blockEntity.setRedstoneMode(mode);
                     }
@@ -310,24 +356,9 @@ public final class ModNetworking {
         }
     }
 
-    private static final class OutputRateResultPacket {
-        private final int containerId;
-        private final boolean fluidGenerator;
-        private final int side;
-        private final boolean success;
-        private final long amount;
-        private final int reason;
-
-        private OutputRateResultPacket(int containerId, boolean fluidGenerator, int side,
-                                       boolean success, long amount, int reason) {
-            this.containerId = containerId;
-            this.fluidGenerator = fluidGenerator;
-            this.side = side;
-            this.success = success;
-            this.amount = amount;
-            this.reason = reason;
-        }
-
+    /** {@code side} is -1 for "all six sides", otherwise a {@link Direction} data value. */
+    private record OutputRateResultPacket(int containerId, boolean fluidGenerator, int side,
+                                          boolean success, long amount, int reason) {
         private static void encode(OutputRateResultPacket packet, FriendlyByteBuf buffer) {
             buffer.writeVarInt(packet.containerId);
             buffer.writeBoolean(packet.fluidGenerator);
@@ -344,10 +375,235 @@ public final class ModNetworking {
 
         private static void handle(OutputRateResultPacket packet, Supplier<NetworkEvent.Context> supplier) {
             NetworkEvent.Context context = supplier.get();
-            context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+            context.enqueueWork(() -> net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
                     () -> () -> ClientRateResultHandler.handle(packet.containerId,
                             packet.fluidGenerator, packet.side, packet.success, packet.amount,
                             RateRejectReason.byId(packet.reason))));
+            context.setPacketHandled(true);
+        }
+    }
+    private record LootStudioActionPacket(String action, String entity, String item,
+                                         String name, int index, int weight, int min, int max) {
+        private static void encode(LootStudioActionPacket packet, FriendlyByteBuf buffer) {
+            buffer.writeUtf(packet.action, 32);
+            buffer.writeUtf(packet.entity, 128);
+            buffer.writeUtf(packet.item, 128);
+            buffer.writeUtf(packet.name, 128);
+            buffer.writeVarInt(packet.index);
+            buffer.writeVarInt(packet.weight);
+            buffer.writeVarInt(packet.min);
+            buffer.writeVarInt(packet.max);
+        }
+
+        private static LootStudioActionPacket decode(FriendlyByteBuf buffer) {
+            return new LootStudioActionPacket(buffer.readUtf(32), buffer.readUtf(128),
+                    buffer.readUtf(128), buffer.readUtf(128), buffer.readVarInt(),
+                    buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt());
+        }
+
+        private static void handle(LootStudioActionPacket packet, Supplier<NetworkEvent.Context> supplier) {
+            NetworkEvent.Context context = supplier.get();
+            context.enqueueWork(() -> handleAction(packet, context.getSender()));
+            context.setPacketHandled(true);
+        }
+
+        private static void handleAction(LootStudioActionPacket packet, ServerPlayer player) {
+            if (player == null) {
+                return;
+            }
+            if (!ServerGovernance.canUse(player)) {
+                player.displayClientMessage(new net.minecraft.network.chat.TextComponent(
+                        "[infwhat] loot studio requires OP permission"), true);
+                return;
+            }
+            try {
+                String action = packet.action;
+                if ("reload".equals(action)) {
+                    LootStudioService.reload(player.server);
+                    AuditLog.write(player.server, player.getGameProfile().getName(), "loot_reload", "gui");
+                    player.displayClientMessage(new net.minecraft.network.chat.TextComponent(
+                            "[infwhat] loot datapack reload requested"), false);
+                    return;
+                }
+                ResourceLocation entityId = ResourceLocation.tryParse(packet.entity);
+                EntityType<?> type = entityId == null ? null
+                        : ForgeRegistries.ENTITIES.getValue(entityId);
+                if (type == null) {
+                    throw new IllegalArgumentException("unknown entity: " + packet.entity);
+                }
+                ResourceLocation table = LootStudioService.defaultLootTable(type);
+                if (table == null) {
+                    throw new IllegalArgumentException("entity has no default loot table");
+                }
+                if ("read".equals(action)) {
+                    sendLootData(player, table);
+                    return;
+                }
+                switch (action) {
+                    case "add" -> {
+                        ResourceLocation item = requireItem(packet.item);
+                        requireCount(packet.min, packet.max);
+                        LootStudioService.addSimpleEntry(player.server, table, item,
+                                packet.weight, packet.min, packet.max);
+                        AuditLog.write(player.server, player.getGameProfile().getName(), "loot_add",
+                                table + " item=" + item);
+                    }
+                    case "update" -> {
+                        ResourceLocation item = requireItem(packet.item);
+                        requireCount(packet.min, packet.max);
+                        LootStudioService.updateSimpleEntry(player.server, table, packet.index, item,
+                                packet.weight, packet.min, packet.max);
+                        AuditLog.write(player.server, player.getGameProfile().getName(), "loot_update",
+                                table + " index=" + packet.index + " item=" + item);
+                    }
+                    case "delete" -> {
+                        LootStudioService.removeEntry(player.server, table, packet.index);
+                        AuditLog.write(player.server, player.getGameProfile().getName(), "loot_delete",
+                                table + " index=" + packet.index);
+                    }
+                    case "export" -> {
+                        LootStudioService.export(player.server, table, packet.name);
+                        AuditLog.write(player.server, player.getGameProfile().getName(), "loot_export",
+                                table + " -> " + packet.name);
+                    }
+                    case "import" -> {
+                        LootStudioService.importJson(player.server, table, packet.name);
+                        AuditLog.write(player.server, player.getGameProfile().getName(), "loot_import",
+                                table + " <- " + packet.name);
+                    }
+                    case "set" -> {
+                        ResourceLocation item = ResourceLocation.tryParse(packet.item);
+                        if (item == null || ForgeRegistries.ITEMS.getValue(item) == null) {
+                            throw new IllegalArgumentException("unknown item: " + packet.item);
+                        }
+                        if (packet.min > packet.max) {
+                            throw new IllegalArgumentException("min must be <= max");
+                        }
+                        LootStudioService.setSimpleDrop(player.server, table, item,
+                                packet.weight, packet.min, packet.max);
+                        AuditLog.write(player.server, player.getGameProfile().getName(), "loot_set",
+                                table + " item=" + item);
+                    }
+                    case "clear" -> {
+                        LootStudioService.clear(player.server, table);
+                        AuditLog.write(player.server, player.getGameProfile().getName(), "loot_clear",
+                                table.toString());
+                    }
+                    case "reset" -> {
+                        LootStudioService.reset(player.server, table);
+                        AuditLog.write(player.server, player.getGameProfile().getName(), "loot_reset",
+                                table.toString());
+                    }
+                    default -> throw new IllegalArgumentException("unknown action: " + action);
+                }
+                if ("add".equals(action) || "update".equals(action) || "delete".equals(action)) {
+                    sendLootData(player, table);
+                }
+                player.displayClientMessage(new net.minecraft.network.chat.TextComponent("[infwhat] loot " + action
+                        + " ok for " + table), false);
+            } catch (Exception error) {
+                String message = error.getMessage() == null
+                        ? error.getClass().getSimpleName() : error.getMessage();
+                player.displayClientMessage(new net.minecraft.network.chat.TextComponent("[infwhat] loot error: " + message), false);
+                InfinityWhat.LOGGER.warn("Loot Studio GUI action failed: {}", message, error);
+            }
+        }
+
+        private static ResourceLocation requireItem(String raw) {
+            ResourceLocation item = ResourceLocation.tryParse(raw);
+            if (item == null || ForgeRegistries.ITEMS.getValue(item) == null) {
+                throw new IllegalArgumentException("unknown item: " + raw);
+            }
+            return item;
+        }
+
+        private static void requireCount(int min, int max) {
+            if (min < 1 || max < 1 || min > max) {
+                throw new IllegalArgumentException("count must satisfy 1 <= min <= max");
+            }
+        }
+
+        private static void sendLootData(ServerPlayer player, ResourceLocation table) {
+            try {
+                String json = LootStudioService.readTableJson(player.server, table);
+                CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                        new LootStudioDataPacket(table.toString(), json));
+            } catch (Exception error) {
+                player.displayClientMessage(new net.minecraft.network.chat.TextComponent(
+                        "[infwhat] loot read error: " + error.getMessage()), false);
+            }
+        }
+    }
+
+    private record LootStudioSaveJsonPacket(String entity, String json) {
+        private static void encode(LootStudioSaveJsonPacket packet, FriendlyByteBuf buffer) {
+            buffer.writeUtf(packet.entity, 128);
+            buffer.writeUtf(packet.json, 1_048_576);
+        }
+
+        private static LootStudioSaveJsonPacket decode(FriendlyByteBuf buffer) {
+            return new LootStudioSaveJsonPacket(buffer.readUtf(128), buffer.readUtf(1_048_576));
+        }
+
+        private static void handle(LootStudioSaveJsonPacket packet, Supplier<NetworkEvent.Context> supplier) {
+            NetworkEvent.Context context = supplier.get();
+            context.enqueueWork(() -> {
+                ServerPlayer player = context.getSender();
+                if (player == null) return;
+                if (!player.hasPermissions(2)) {
+                    player.displayClientMessage(new net.minecraft.network.chat.TextComponent(
+                            "[infwhat] loot editing requires permission level 2"), false);
+                    return;
+                }
+                if (packet.json.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 30000) {
+                    player.displayClientMessage(new net.minecraft.network.chat.TextComponent(
+                            "[infwhat] loot JSON is too large to save; max ~30 KB"), false);
+                    return;
+                }
+                try {
+                    ResourceLocation entityId = ResourceLocation.tryParse(packet.entity);
+                    if (entityId == null) {
+                        throw new IllegalArgumentException("invalid entity id");
+                    }
+                    EntityType<?> type = ForgeRegistries.ENTITIES.getValue(entityId);
+                    if (type == null) {
+                        throw new IllegalArgumentException("unknown entity");
+                    }
+                    ResourceLocation table = LootStudioService.defaultLootTable(type);
+                    if (table == null) {
+                        player.displayClientMessage(new net.minecraft.network.chat.TextComponent(
+                                "[infwhat] entity has no loot table"), false);
+                        return;
+                    }
+                    LootStudioService.writeJsonOverride(player.getServer(), table, packet.json);
+                    AuditLog.write(player.server, player.getGameProfile().getName(),
+                            "loot_save_json", table + " bytes="
+                                    + packet.json.getBytes(java.nio.charset.StandardCharsets.UTF_8).length);
+                    player.displayClientMessage(new net.minecraft.network.chat.TextComponent("[infwhat] loot JSON saved"), true);
+                } catch (Exception error) {
+                    player.displayClientMessage(new net.minecraft.network.chat.TextComponent(
+                            "[infwhat] JSON save failed: " + error.getMessage()), false);
+                }
+            });
+            context.setPacketHandled(true);
+        }
+    }
+
+    private record LootStudioDataPacket(String table, String json) {
+        private static void encode(LootStudioDataPacket packet, FriendlyByteBuf buffer) {
+            buffer.writeUtf(packet.table, 256);
+            buffer.writeUtf(packet.json, 2_000_000);
+        }
+
+        private static LootStudioDataPacket decode(FriendlyByteBuf buffer) {
+            return new LootStudioDataPacket(buffer.readUtf(256), buffer.readUtf(2_000_000));
+        }
+
+        private static void handle(LootStudioDataPacket packet, Supplier<NetworkEvent.Context> supplier) {
+            NetworkEvent.Context context = supplier.get();
+            context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                    () -> () -> com.bandybus.infwhat.client.LootStudioClient.handleData(
+                            packet.table, packet.json)));
             context.setPacketHandled(true);
         }
     }
