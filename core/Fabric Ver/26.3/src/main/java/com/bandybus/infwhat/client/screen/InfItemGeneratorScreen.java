@@ -1,5 +1,8 @@
 package com.bandybus.infwhat.client.screen;
 
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.block.entity.InfItemGeneratorBlockEntity;
@@ -7,25 +10,22 @@ import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.menu.InfItemGeneratorMenu;
 import com.bandybus.infwhat.network.ModNetworking;
 import com.bandybus.infwhat.network.RateRejectReason;
-import com.mojang.blaze3d.platform.InputConstants;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.ChatFormatting;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /** Item generator main page and the shared active-output I/O page. */
 public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGeneratorMenu> {
@@ -174,7 +174,7 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
         this.outputRateField.setTextColor(BUTTON_TEXT);
         this.outputRateField.setBordered(false);
         this.outputRateField.setVisible(isIoPage());
-        this.addRenderableWidget(this.outputRateField);
+        this.addWidget(this.outputRateField);
 
         for (int i = 0; i < this.sideRateFields.length; i++) {
             EditBox field = new EditBox(this.font,
@@ -186,7 +186,7 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
             field.setBordered(false);
             field.setVisible(false);
             this.sideRateFields[i] = field;
-            this.addRenderableWidget(field);
+            this.addWidget(field);
         }
         this.pulseOnField = createPulseField(
                 RS_PULSE_ON_FIELD_X, RS_PULSE_ON_FIELD_RIGHT, RS_PULSE_ON_LABEL_Y);
@@ -200,7 +200,7 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
         this.batchSizeField.setTextColor(BUTTON_TEXT);
         this.batchSizeField.setBordered(false);
         this.batchSizeField.setVisible(false);
-        this.addRenderableWidget(this.batchSizeField);
+        this.addWidget(this.batchSizeField);
         setPage(GeneratorPage.MAIN, -1);
     }
 
@@ -213,7 +213,7 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
         field.setTextColor(BUTTON_TEXT);
         field.setBordered(false);
         field.setVisible(false);
-        this.addRenderableWidget(field);
+        this.addWidget(field);
         return field;
     }
 
@@ -320,6 +320,11 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
         for (int i = 0; i < this.sideRateFields.length; i++) {
             EditBox field = this.sideRateFields[i];
             boolean show = isFaceDetailPage() && this.faceDetail == i;
+            if (show) {
+                field.setX(this.leftPos + DETAIL_RATE_X);
+                field.setY(this.topPos + DETAIL_RATE_Y);
+                field.setWidth(IO_RATE_FIELD_RIGHT - DETAIL_RATE_X);
+            }
             field.setVisible(show);
             if (!show) {
                 field.setFocused(false);
@@ -372,11 +377,11 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
             Identifier texture = isFaceDetailPage() ? FACE_TEXTURE
                     : this.page.isRedstone() ? REDSTONE_TEXTURE
                     : this.page.isBatch() ? BATCH_TEXTURE : IO_TEXTURE;
-            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, this.leftPos, this.topPos,
-                    0.0F, 0.0F, GUI_WIDTH, GUI_HEIGHT, GUI_WIDTH, GUI_HEIGHT);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, this.leftPos, this.topPos, 0.0F, 0.0F,
+                    GUI_WIDTH, GUI_HEIGHT, GUI_WIDTH, GUI_HEIGHT);
         } else {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos, this.topPos,
-                    0.0F, 0.0F, GUI_WIDTH, GUI_HEIGHT, MAIN_TEXTURE_WIDTH, GUI_HEIGHT);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos, this.topPos, 0.0F, 0.0F,
+                    GUI_WIDTH, GUI_HEIGHT, MAIN_TEXTURE_WIDTH, GUI_HEIGHT);
         }
     }
 
@@ -407,6 +412,8 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
         }
         if (isIoPage()) {
             renderIoPage(graphics, mouseX, mouseY);
+            for (EditBox field : this.sideRateFields) {
+            }
         } else if (this.page.isRedstone()) {
             renderRedstonePage(graphics, mouseX, mouseY);
         } else if (this.page.isBatch()) {
@@ -691,7 +698,7 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
     private void drawCenteredInBox(GuiGraphicsExtractor graphics, Component label,
                                    int boxX, int boxWidth, int y) {
         int x = boxX + (boxWidth - this.font.width(label)) / 2;
-        graphics.text(this.font, label, this.leftPos + x, this.topPos + y,
+        graphics.text(this.font, label.getString(), this.leftPos + x, this.topPos + y,
                 BUTTON_TEXT, false);
     }
 
@@ -737,8 +744,8 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
                     || offTicks > InfItemGeneratorBlockEntity.MAX_PULSE_TICKS) {
                 throw new NumberFormatException();
             }
-            ClientPlayNetworking.send(new ModNetworking.SetRedstonePayload(this.menu.containerId,
-                    false, this.menu.getRedstoneMode().ordinal(), onTicks, offTicks));
+            ModNetworking.sendRedstone(this.menu.containerId, false,
+                    this.menu.getRedstoneMode().ordinal(), onTicks, offTicks);
             this.pulseOnField.setValue(Integer.toString(onTicks));
             this.pulseOffField.setValue(Integer.toString(offTicks));
         } catch (NumberFormatException exception) {
@@ -747,9 +754,9 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
     }
 
     private void showInvalidPulse() {
-        this.minecraft.gui.hud.setOverlayMessage(Component.translatable(
+        this.minecraft.player.sendOverlayMessage(Component.translatable(
                 "gui." + InfinityWhat.MOD_ID + ".redstone.pulse.invalid")
-                .withStyle(ChatFormatting.RED), false);
+                .withStyle(ChatFormatting.RED));
     }
 
     private void submitBatch() {
@@ -759,8 +766,7 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
                     || size > InfItemGeneratorBlockEntity.MAX_BATCH_SIZE) {
                 throw new NumberFormatException();
             }
-            ClientPlayNetworking.send(new ModNetworking.SetBatchPayload(
-                    this.menu.containerId, false, size));
+            ModNetworking.sendBatch(this.menu.containerId, false, size);
             this.batchSizeField.setValue(Integer.toString(size));
         } catch (NumberFormatException exception) {
             showInvalidBatch();
@@ -768,9 +774,9 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
     }
 
     private void showInvalidBatch() {
-        this.minecraft.gui.hud.setOverlayMessage(Component.translatable(
+        this.minecraft.player.sendOverlayMessage(Component.translatable(
                 "gui." + InfinityWhat.MOD_ID + ".batch.invalid")
-                .withStyle(ChatFormatting.RED), false);
+                .withStyle(ChatFormatting.RED));
     }
 
     private String getNeighborName(Direction direction) {
@@ -1035,16 +1041,15 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
             if (value < 0) throw new NumberFormatException();
             if (!this.rateUnit.isExact(value)) {
                 field.setValue("");
-                this.minecraft.gui.hud.setOverlayMessage(Component.translatable(
+                this.minecraft.player.sendOverlayMessage(Component.translatable(
                         "gui." + InfinityWhat.MOD_ID + ".io.rate.inexact",
                         Long.toString(this.rateUnit.ticksPerUnit()))
-                        .withStyle(ChatFormatting.RED), false);
+                        .withStyle(ChatFormatting.RED));
                 return;
             }
             long perTick = this.rateUnit.toPerTick(value);
             if (perTick > Integer.MAX_VALUE) throw new NumberFormatException();
-            ClientPlayNetworking.send(new ModNetworking.SetOutputRatePayload(
-                    this.menu.containerId, false, side, perTick));
+            ModNetworking.sendOutputRate(this.menu.containerId, false, side, perTick);
         } catch (NumberFormatException exception) {
             field.setValue("");
             showInvalidItemRate();
@@ -1052,9 +1057,9 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
     }
 
     private void showInvalidItemRate() {
-        this.minecraft.gui.hud.setOverlayMessage(Component.translatable(
+        this.minecraft.player.sendOverlayMessage(Component.translatable(
                 "gui." + InfinityWhat.MOD_ID + ".io.rate.invalid_item")
-                .withStyle(ChatFormatting.RED), false);
+                .withStyle(ChatFormatting.RED));
     }
 
     private void playButtonSound() {
@@ -1086,12 +1091,12 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
             }
         }
         if (success) {
-            this.minecraft.gui.hud.setOverlayMessage(Component.translatable(
+            this.minecraft.player.sendOverlayMessage(Component.translatable(
                     "gui." + InfinityWhat.MOD_ID + ".io.rate.saved")
-                    .withStyle(ChatFormatting.GREEN), false);
+                    .withStyle(ChatFormatting.GREEN));
         } else {
-            this.minecraft.gui.hud.setOverlayMessage(itemRateRejectMessage(reason)
-                    .copy().withStyle(ChatFormatting.RED), false);
+            this.minecraft.player.sendOverlayMessage(itemRateRejectMessage(reason)
+                    .copy().withStyle(ChatFormatting.RED));
         }
     }
 
@@ -1113,6 +1118,7 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
     @Override
     public boolean keyPressed(KeyEvent event) {
         int keyCode = event.key();
+        int modifiers = event.modifiers();
         if (this.page.isSecondary() && keyCode == InputConstants.KEY_ESCAPE) {
             if (this.page.isFaceDetail()) {
                 setPage(GeneratorPage.IO_LIST, -1);
@@ -1232,9 +1238,7 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
                         getNeighborName(direction), getNeighborId(direction));
             }
         }
-        if (tooltip != null) {
-            graphics.setTooltipForNextFrame(this.font, tooltip, mouseX, mouseY);
-        }
+        if (tooltip != null) graphics.setTooltipForNextFrame(this.font, tooltip, mouseX, mouseY);
     }
 
     private Direction getHoveredFace(int x, int y) {

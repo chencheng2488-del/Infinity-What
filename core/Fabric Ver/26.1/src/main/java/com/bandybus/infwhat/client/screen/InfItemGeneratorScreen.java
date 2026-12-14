@@ -10,7 +10,7 @@ import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.menu.InfItemGeneratorMenu;
 import com.bandybus.infwhat.network.ModNetworking;
 import com.bandybus.infwhat.network.RateRejectReason;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -25,7 +25,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.ChatFormatting;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /** Item generator main page and the shared active-output I/O page. */
 public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGeneratorMenu> {
@@ -156,9 +156,7 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
     private RateUnit rateUnit = RateUnit.PER_TICK;
 
     public InfItemGeneratorScreen(InfItemGeneratorMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title);
-        this.imageWidth = GUI_WIDTH;
-        this.imageHeight = GUI_HEIGHT;
+        super(menu, inventory, title, GUI_WIDTH, GUI_HEIGHT);
         this.inventoryLabelX = 12;
         this.inventoryLabelY = 86;
         this.titleLabelX = 12;
@@ -373,7 +371,8 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
     }
 
     @Override
-    protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(graphics, mouseX, mouseY, partialTick);
         if (this.page.isSecondary()) {
             Identifier texture = isFaceDetailPage() ? FACE_TEXTURE
                     : this.page.isRedstone() ? REDSTONE_TEXTURE
@@ -387,24 +386,23 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
     }
 
     @Override
-    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (this.page == GeneratorPage.MAIN) {
-            graphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY,
+            graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY,
                     0xFFE9F1F4, false);
-            graphics.drawString(this.font, this.playerInventoryTitle,
+            graphics.text(this.font, this.playerInventoryTitle,
                     this.inventoryLabelX, this.inventoryLabelY, 0xFFE9F1F4, false);
         }
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         if (this.editingField != null && this.editingField.isVisible()
                 && !this.editingField.isFocused()) {
             this.editingField.setFocused(true);
         }
-        this.renderBackground(graphics, mouseX, mouseY, partialTick);
         // Keep JEI, FTB and other third-party controls in their original screen coordinates.
-        super.render(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         if (this.page.isSecondary()) {
             if (this.refreshCooldown > 0) {
                 this.refreshCooldown--;
@@ -414,27 +412,21 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
         }
         if (isIoPage()) {
             renderIoPage(graphics, mouseX, mouseY);
-            this.outputRateField.render(graphics, mouseX, mouseY, partialTick);
             for (EditBox field : this.sideRateFields) {
-                field.render(graphics, mouseX, mouseY, partialTick);
             }
         } else if (this.page.isRedstone()) {
             renderRedstonePage(graphics, mouseX, mouseY);
-            this.pulseOnField.render(graphics, mouseX, mouseY, partialTick);
-            this.pulseOffField.render(graphics, mouseX, mouseY, partialTick);
         } else if (this.page.isBatch()) {
             renderBatchPage(graphics, mouseX, mouseY);
-            this.batchSizeField.render(graphics, mouseX, mouseY, partialTick);
         } else {
             renderStoredInfo(graphics);
             renderMainButtons(graphics, mouseX, mouseY);
         }
         renderTabs(graphics, mouseX, mouseY);
-        this.renderTooltip(graphics, mouseX, mouseY);
         renderControlTooltip(graphics, mouseX, mouseY);
     }
 
-    private void renderTabs(GuiGraphics graphics, int mouseX, int mouseY) {
+    private void renderTabs(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         drawTab(graphics, TAB_START_X, mainTabWidth(), mainTabLabel(),
                 this.page == GeneratorPage.MAIN, mouseX, mouseY);
         drawTab(graphics, ioTabX(), tabWidth(ioTabLabel()), ioTabLabel(),
@@ -481,7 +473,7 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
         return this.font.width(label) + TAB_PADDING * 2;
     }
 
-    private void drawTab(GuiGraphics graphics, int x, int width, Component label,
+    private void drawTab(GuiGraphicsExtractor graphics, int x, int width, Component label,
                          boolean active, int mouseX, int mouseY) {
         int absoluteX = this.leftPos + x;
         int absoluteY = this.topPos + TAB_TOP_Y;
@@ -490,11 +482,11 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
                 absoluteY + TAB_HEIGHT, BUTTON_BORDER);
         int fill = hovered ? BUTTON_HOVER : (active ? BUTTON_ON : BUTTON_OFF);
         graphics.fill(absoluteX, absoluteY, absoluteX + width, absoluteY + TAB_HEIGHT, fill);
-        graphics.drawCenteredString(this.font, label,
+        graphics.centeredText(this.font, label,
                 absoluteX + width / 2, absoluteY + (TAB_HEIGHT - 8) / 2, BUTTON_TEXT);
     }
 
-    private void renderMainButtons(GuiGraphics graphics, int mouseX, int mouseY) {
+    private void renderMainButtons(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         drawButton(graphics, MAIN_INFINITE_X, MAIN_INFINITE_Y,
                 MAIN_INFINITE_WIDTH, MAIN_INFINITE_HEIGHT,
                 Component.translatable("gui." + InfinityWhat.MOD_ID + ".items.infinite_mode."
@@ -506,7 +498,7 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
                 isHovering(MAIN_IO_X, MAIN_IO_Y, MAIN_IO_WIDTH, MAIN_IO_HEIGHT, mouseX, mouseY));
     }
 
-    private void renderIoPage(GuiGraphics graphics, int mouseX, int mouseY) {
+    private void renderIoPage(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (isFaceDetailPage()) {
             renderFaceDetail(graphics, mouseX, mouseY);
         } else {
@@ -514,10 +506,10 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
         }
     }
 
-    private void renderIoList(GuiGraphics graphics, int mouseX, int mouseY) {
+    private void renderIoList(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         String title = Component.translatable("gui." + InfinityWhat.MOD_ID + ".io.title_total",
                 formatUnitRate(this.menu.getTotalEffectiveRate()) + this.rateUnit.suffix()).getString();
-        graphics.drawString(this.font, truncate(title, IO_MODE_X - 16),
+        graphics.text(this.font, truncate(title, IO_MODE_X - 16),
                 this.leftPos + 12, this.topPos + 8, BUTTON_TEXT, false);
         drawButton(graphics, IO_MODE_X, IO_MODE_Y, IO_MODE_WIDTH, IO_MODE_HEIGHT,
                 Component.translatable("gui." + InfinityWhat.MOD_ID + ".io.mode."
@@ -534,7 +526,7 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
         String rateLabel = rateLabelText();
         int rateLabelX = IO_RATE_LABEL_BOX_LEFT + (IO_RATE_LABEL_BOX_RIGHT - IO_RATE_LABEL_BOX_LEFT
                 - this.font.width(rateLabel)) / 2;
-        graphics.drawString(this.font, rateLabel,
+        graphics.text(this.font, rateLabel,
                 this.leftPos + rateLabelX, this.topPos + IO_RATE_LABEL_Y,
                 isHoveringRateLabel(mouseX, mouseY, false) ? 0xFFFFD27F : BUTTON_TEXT, false);
         drawButton(graphics, IO_RATE_APPLY_X, IO_RATE_APPLY_Y,
@@ -562,12 +554,12 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
         }
     }
 
-    private void renderFaceDetail(GuiGraphics graphics, int mouseX, int mouseY) {
+    private void renderFaceDetail(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         Direction direction = IO_SIDE_ORDER[this.faceDetail];
         String title = Component.translatable("gui." + InfinityWhat.MOD_ID + ".io.detail.title",
                 Component.translatable("gui." + InfinityWhat.MOD_ID + ".io.side.short."
                         + direction.getName())).getString();
-        graphics.drawString(this.font, truncate(title, DETAIL_BACK_X - 16),
+        graphics.text(this.font, truncate(title, DETAIL_BACK_X - 16),
                 this.leftPos + 12, this.topPos + 8, BUTTON_TEXT, false);
         drawButton(graphics, DETAIL_BACK_X, DETAIL_BACK_Y, DETAIL_BACK_WIDTH, DETAIL_BACK_HEIGHT,
                 Component.translatable("gui." + InfinityWhat.MOD_ID + ".io.detail.back"), false,
@@ -581,7 +573,7 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
                         + (this.menu.isOutputSideEnabled(direction) ? "on" : "off")),
                 this.menu.isOutputSideEnabled(direction), isHovering(IO_OUTPUT_X, IO_OUTPUT_Y,
                         IO_OUTPUT_WIDTH, IO_OUTPUT_HEIGHT, mouseX, mouseY));
-        graphics.drawString(this.font, rateLabelText(),
+        graphics.text(this.font, rateLabelText(),
                 this.leftPos + DETAIL_RATE_LABEL_X, this.topPos + DETAIL_RATE_Y,
                 isHoveringRateLabel(mouseX, mouseY, true) ? 0xFFFFD27F : BUTTON_TEXT, false);
         drawButton(graphics, IO_RATE_APPLY_X, IO_RATE_APPLY_Y,
@@ -590,22 +582,22 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
                         IO_RATE_APPLY_WIDTH, IO_RATE_APPLY_HEIGHT, mouseX, mouseY));
 
         BlockPos pos = this.menu.getBlockEntity().getBlockPos().relative(direction);
-        graphics.drawString(this.font, truncate(Component.translatable(
+        graphics.text(this.font, truncate(Component.translatable(
                         "gui." + InfinityWhat.MOD_ID + ".io.detail.facing", getNeighborName(direction)).getString(),
                         GUI_WIDTH - 24), this.leftPos + 12, this.topPos + 56, BUTTON_TEXT, false);
-        graphics.drawString(this.font, truncate(Component.translatable(
+        graphics.text(this.font, truncate(Component.translatable(
                         "gui." + InfinityWhat.MOD_ID + ".io.detail.id", getNeighborId(direction)).getString(),
                         GUI_WIDTH - 24), this.leftPos + 12, this.topPos + 70, 0xFF9FB8C2, false);
-        graphics.drawString(this.font, Component.translatable("gui." + InfinityWhat.MOD_ID + ".io.detail.pos",
+        graphics.text(this.font, Component.translatable("gui." + InfinityWhat.MOD_ID + ".io.detail.pos",
                         pos.getX(), pos.getY(), pos.getZ()).getString(),
                 this.leftPos + 12, this.topPos + 84, 0xFF9FB8C2, false);
-        graphics.drawString(this.font,
+        graphics.text(this.font,
                 Component.translatable("gui." + InfinityWhat.MOD_ID + ".io.detail.hint"),
                 this.leftPos + 12, this.topPos + 137, 0xFF9FB8C2, false);
     }
 
-    private void renderRedstonePage(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(this.font,
+    private void renderRedstonePage(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        graphics.text(this.font,
                 truncate(Component.translatable("gui." + InfinityWhat.MOD_ID + ".redstone.title").getString(),
                         IO_MODE_X - 16),
                 this.leftPos + 12, this.topPos + 8, BUTTON_TEXT, false);
@@ -625,31 +617,31 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
                 IO_RATE_APPLY_WIDTH, IO_RATE_APPLY_HEIGHT,
                 Component.literal("✓"), false, isHovering(IO_RATE_APPLY_X, IO_RATE_APPLY_Y,
                         IO_RATE_APPLY_WIDTH, IO_RATE_APPLY_HEIGHT, mouseX, mouseY));
-        graphics.drawString(this.font, truncate(redstoneStatus().getString(), 74),
+        graphics.text(this.font, truncate(redstoneStatus().getString(), 74),
                 this.leftPos + 14, this.topPos + RS_STATUS_Y, redstoneStatusColor(), false);
-        graphics.drawString(this.font, truncate(Component.translatable("gui." + InfinityWhat.MOD_ID
+        graphics.text(this.font, truncate(Component.translatable("gui." + InfinityWhat.MOD_ID
                         + ".redstone.comparator",
                         this.menu.getBlockEntity().getComparatorOutput()).getString(), 74),
                 this.leftPos + 98, this.topPos + RS_STATUS_Y, 0xFF9FB8C2, false);
-        graphics.drawString(this.font, truncate(Component.translatable("gui." + InfinityWhat.MOD_ID
+        graphics.text(this.font, truncate(Component.translatable("gui." + InfinityWhat.MOD_ID
                         + ".redstone.pulse.note").getString(), 74),
                 this.leftPos + 14, this.topPos + RS_NOTE_Y, 0xFF9FB8C2, false);
-        graphics.drawString(this.font, truncate(Component.translatable("gui." + InfinityWhat.MOD_ID
+        graphics.text(this.font, truncate(Component.translatable("gui." + InfinityWhat.MOD_ID
                         + ".redstone.pulse.range").getString(), 74),
                 this.leftPos + 98, this.topPos + RS_NOTE_Y, 0xFF9FB8C2, false);
         drawButton(graphics, IO_CLOSE_X, IO_CLOSE_Y, IO_CLOSE_WIDTH, IO_CLOSE_HEIGHT,
                 Component.literal("×"), false, isHovering(IO_CLOSE_X, IO_CLOSE_Y,
                         IO_CLOSE_WIDTH, IO_CLOSE_HEIGHT, mouseX, mouseY));
         for (int i = 0; i < 6; i++) {
-            graphics.drawString(this.font, truncate(Component.translatable("gui." + InfinityWhat.MOD_ID
+            graphics.text(this.font, truncate(Component.translatable("gui." + InfinityWhat.MOD_ID
                             + ".redstone.help." + (i + 1)).getString(), 158),
                     this.leftPos + 14, this.topPos + RS_HELP_Y + i * RS_HELP_LINE,
                     0xFF9FB8C2, false);
         }
     }
 
-    private void renderBatchPage(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(this.font,
+    private void renderBatchPage(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        graphics.text(this.font,
                 truncate(Component.translatable("gui." + InfinityWhat.MOD_ID + ".batch.title").getString(),
                         IO_MODE_X - 16),
                 this.leftPos + 12, this.topPos + 8, BUTTON_TEXT, false);
@@ -660,31 +652,31 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
                 IO_RATE_APPLY_WIDTH, IO_RATE_APPLY_HEIGHT,
                 Component.literal("✓"), false, isHovering(IO_RATE_APPLY_X, IO_RATE_APPLY_Y,
                         IO_RATE_APPLY_WIDTH, IO_RATE_APPLY_HEIGHT, mouseX, mouseY));
-        graphics.drawString(this.font, truncate(Component.translatable("gui." + InfinityWhat.MOD_ID
+        graphics.text(this.font, truncate(Component.translatable("gui." + InfinityWhat.MOD_ID
                         + ".batch.info.period", this.menu.getBatchSize()).getString(), 77),
                 this.leftPos + 12, this.topPos + BATCH_INFO_Y, BUTTON_TEXT, false);
-        graphics.drawString(this.font, truncate(Component.translatable("gui." + InfinityWhat.MOD_ID
+        graphics.text(this.font, truncate(Component.translatable("gui." + InfinityWhat.MOD_ID
                         + ".batch.info.burst", Long.toString(
                                 (long) this.menu.getBatchSize() * this.menu.getTotalEffectiveRate())).getString(), 77),
                 this.leftPos + 96, this.topPos + BATCH_INFO_Y, BUTTON_TEXT, false);
-        graphics.drawString(this.font, truncate(Component.translatable("gui." + InfinityWhat.MOD_ID
+        graphics.text(this.font, truncate(Component.translatable("gui." + InfinityWhat.MOD_ID
                         + ".batch.note.once").getString(), 77),
                 this.leftPos + 12, this.topPos + BATCH_NOTE_Y, 0xFF9FB8C2, false);
-        graphics.drawString(this.font, truncate(Component.translatable("gui." + InfinityWhat.MOD_ID
+        graphics.text(this.font, truncate(Component.translatable("gui." + InfinityWhat.MOD_ID
                         + ".batch.note.gated").getString(), 77),
                 this.leftPos + 96, this.topPos + BATCH_NOTE_Y, 0xFF9FB8C2, false);
         drawButton(graphics, IO_CLOSE_X, IO_CLOSE_Y, IO_CLOSE_WIDTH, IO_CLOSE_HEIGHT,
                 Component.literal("×"), false, isHovering(IO_CLOSE_X, IO_CLOSE_Y,
                         IO_CLOSE_WIDTH, IO_CLOSE_HEIGHT, mouseX, mouseY));
         for (int i = 0; i < 6; i++) {
-            graphics.drawString(this.font, truncate(Component.translatable("gui." + InfinityWhat.MOD_ID
+            graphics.text(this.font, truncate(Component.translatable("gui." + InfinityWhat.MOD_ID
                             + ".batch.help." + (i + 1)).getString(), 158),
                     this.leftPos + 14, this.topPos + BATCH_HELP_Y + i * BATCH_HELP_LINE,
                     0xFF9FB8C2, false);
         }
     }
 
-    private void drawModeButton(GuiGraphics graphics, int index, Component label,
+    private void drawModeButton(GuiGraphicsExtractor graphics, int index, Component label,
                                 boolean active, int mouseX, int mouseY) {
         int x = RS_MODE_X[index];
         int absoluteX = this.leftPos + x;
@@ -699,14 +691,14 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
             graphics.fill(absoluteX, absoluteY, absoluteX + 1,
                     absoluteY + RS_MODE_HEIGHT, BUTTON_BORDER);
         }
-        graphics.drawCenteredString(this.font, label,
+        graphics.centeredText(this.font, label,
                 absoluteX + RS_MODE_WIDTH / 2, absoluteY + (RS_MODE_HEIGHT - 8) / 2, BUTTON_TEXT);
     }
 
-    private void drawCenteredInBox(GuiGraphics graphics, Component label,
+    private void drawCenteredInBox(GuiGraphicsExtractor graphics, Component label,
                                    int boxX, int boxWidth, int y) {
         int x = boxX + (boxWidth - this.font.width(label)) / 2;
-        graphics.drawString(this.font, label.getString(), this.leftPos + x, this.topPos + y,
+        graphics.text(this.font, label.getString(), this.leftPos + x, this.topPos + y,
                 BUTTON_TEXT, false);
     }
 
@@ -762,9 +754,9 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
     }
 
     private void showInvalidPulse() {
-        this.minecraft.player.displayClientMessage(Component.translatable(
+        this.minecraft.player.sendOverlayMessage(Component.translatable(
                 "gui." + InfinityWhat.MOD_ID + ".redstone.pulse.invalid")
-                .withStyle(ChatFormatting.RED), true);
+                .withStyle(ChatFormatting.RED));
     }
 
     private void submitBatch() {
@@ -782,9 +774,9 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
     }
 
     private void showInvalidBatch() {
-        this.minecraft.player.displayClientMessage(Component.translatable(
+        this.minecraft.player.sendOverlayMessage(Component.translatable(
                 "gui." + InfinityWhat.MOD_ID + ".batch.invalid")
-                .withStyle(ChatFormatting.RED), true);
+                .withStyle(ChatFormatting.RED));
     }
 
     private String getNeighborName(Direction direction) {
@@ -811,7 +803,7 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
         return state.isAir() ? "-" : BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
     }
 
-    private void drawButton(GuiGraphics graphics, int x, int y, int width, int height,
+    private void drawButton(GuiGraphicsExtractor graphics, int x, int y, int width, int height,
                             Component label, boolean enabled, boolean hovered) {
         int absoluteX = this.leftPos + x;
         int absoluteY = this.topPos + y;
@@ -819,12 +811,12 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
                 absoluteY + height + 1, BUTTON_BORDER);
         int fill = hovered ? BUTTON_HOVER : (enabled ? BUTTON_ON : BUTTON_OFF);
         graphics.fill(absoluteX, absoluteY, absoluteX + width, absoluteY + height, fill);
-        graphics.drawCenteredString(this.font, label,
+        graphics.centeredText(this.font, label,
                 absoluteX + width / 2, absoluteY + (height - 8) / 2, BUTTON_TEXT);
     }
 
     /** Advanced-mode face button: color carries the on/off state, so no explicit switch text. */
-    private void drawFaceButton(GuiGraphics graphics, int x, int y, int width, int height,
+    private void drawFaceButton(GuiGraphicsExtractor graphics, int x, int y, int width, int height,
                                 Direction direction, boolean enabled, boolean hovered) {
         int absoluteX = this.leftPos + x;
         int absoluteY = this.topPos + y;
@@ -835,20 +827,20 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
         graphics.fill(absoluteX, absoluteY, absoluteX + width, absoluteY + height, fill);
         Component label = Component.translatable("gui." + InfinityWhat.MOD_ID + ".items.io.side."
                 + direction.getName());
-        graphics.drawCenteredString(this.font, label, absoluteX + width / 2,
+        graphics.centeredText(this.font, label, absoluteX + width / 2,
                 absoluteY + (height - 8) / 2, BUTTON_TEXT);
     }
 
-    private void renderStoredInfo(GuiGraphics graphics) {
+    private void renderStoredInfo(GuiGraphicsExtractor graphics) {
         ItemStack stored = this.menu.getStoredItem();
         if (stored.isEmpty()) return;
         int maxWidth = GUI_WIDTH - 24;
         String name = truncate(stored.getHoverName().getString(), maxWidth);
         Identifier key = BuiltInRegistries.ITEM.getKey(stored.getItem());
         String id = truncate(key.toString(), maxWidth);
-        graphics.drawCenteredString(this.font, name, this.leftPos + GUI_WIDTH / 2,
+        graphics.centeredText(this.font, name, this.leftPos + GUI_WIDTH / 2,
                 this.topPos + 24, 0xFFE9F1F4);
-        graphics.drawCenteredString(this.font, id, this.leftPos + GUI_WIDTH / 2,
+        graphics.centeredText(this.font, id, this.leftPos + GUI_WIDTH / 2,
                 this.topPos + 35, 0xFF9FB8C2);
     }
 
@@ -1049,10 +1041,10 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
             if (value < 0) throw new NumberFormatException();
             if (!this.rateUnit.isExact(value)) {
                 field.setValue("");
-                this.minecraft.player.displayClientMessage(Component.translatable(
+                this.minecraft.player.sendOverlayMessage(Component.translatable(
                         "gui." + InfinityWhat.MOD_ID + ".io.rate.inexact",
                         Long.toString(this.rateUnit.ticksPerUnit()))
-                        .withStyle(ChatFormatting.RED), true);
+                        .withStyle(ChatFormatting.RED));
                 return;
             }
             long perTick = this.rateUnit.toPerTick(value);
@@ -1065,9 +1057,9 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
     }
 
     private void showInvalidItemRate() {
-        this.minecraft.player.displayClientMessage(Component.translatable(
+        this.minecraft.player.sendOverlayMessage(Component.translatable(
                 "gui." + InfinityWhat.MOD_ID + ".io.rate.invalid_item")
-                .withStyle(ChatFormatting.RED), true);
+                .withStyle(ChatFormatting.RED));
     }
 
     private void playButtonSound() {
@@ -1099,12 +1091,12 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
             }
         }
         if (success) {
-            this.minecraft.player.displayClientMessage(Component.translatable(
+            this.minecraft.player.sendOverlayMessage(Component.translatable(
                     "gui." + InfinityWhat.MOD_ID + ".io.rate.saved")
-                    .withStyle(ChatFormatting.GREEN), true);
+                    .withStyle(ChatFormatting.GREEN));
         } else {
-            this.minecraft.player.displayClientMessage(itemRateRejectMessage(reason)
-                    .copy().withStyle(ChatFormatting.RED), true);
+            this.minecraft.player.sendOverlayMessage(itemRateRejectMessage(reason)
+                    .copy().withStyle(ChatFormatting.RED));
         }
     }
 
@@ -1126,9 +1118,8 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
     @Override
     public boolean keyPressed(KeyEvent event) {
         int keyCode = event.key();
-        int scanCode = event.scancode();
         int modifiers = event.modifiers();
-        if (this.page.isSecondary() && keyCode == GLFW.GLFW_KEY_ESCAPE) {
+        if (this.page.isSecondary() && keyCode == InputConstants.KEY_ESCAPE) {
             if (this.page.isFaceDetail()) {
                 setPage(GeneratorPage.IO_LIST, -1);
             } else {
@@ -1137,25 +1128,25 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
             return true;
         }
         if (this.page == GeneratorPage.IO_LIST
-                && (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER)) {
+                && (keyCode == InputConstants.KEY_RETURN || keyCode == InputConstants.KEY_NUMPADENTER)) {
             playButtonSound();
             submitOutputRate();
             return true;
         }
         if (this.page.isFaceDetail()
-                && (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER)) {
+                && (keyCode == InputConstants.KEY_RETURN || keyCode == InputConstants.KEY_NUMPADENTER)) {
             playButtonSound();
             submitSideRate(this.faceDetail);
             return true;
         }
         if (this.page.isRedstone()
-                && (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER)) {
+                && (keyCode == InputConstants.KEY_RETURN || keyCode == InputConstants.KEY_NUMPADENTER)) {
             playButtonSound();
             submitPulse();
             return true;
         }
         if (this.page.isBatch()
-                && (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER)) {
+                && (keyCode == InputConstants.KEY_RETURN || keyCode == InputConstants.KEY_NUMPADENTER)) {
             playButtonSound();
             submitBatch();
             return true;
@@ -1203,7 +1194,7 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
         setPage(GeneratorPage.MAIN, -1);
     }
 
-    private void renderControlTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+    private void renderControlTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         int x = mouseX - this.leftPos;
         int y = mouseY - this.topPos;
         Component tooltip = null;
