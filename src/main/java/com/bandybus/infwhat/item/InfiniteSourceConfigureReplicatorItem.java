@@ -1,12 +1,16 @@
 package com.bandybus.infwhat.item;
 
+import net.minecraft.server.permissions.Permissions;
+
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.block.entity.InfFluidGeneratorBlockEntity;
 import com.bandybus.infwhat.block.entity.InfItemGeneratorBlockEntity;
+import com.bandybus.infwhat.transport.TransportNodeBlockEntity;
+import com.bandybus.infwhat.transport.TransportNodeWarnings;
 import net.minecraft.ChatFormatting;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -14,15 +18,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.HitResult;
 
-import java.util.function.Consumer;
+import java.util.List;
 
 /** Sneak-use copies a generator configuration; regular use pastes it onto a matching generator. */
 public class InfiniteSourceConfigureReplicatorItem extends Item {
@@ -50,6 +52,56 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
         BlockEntity target = level.getBlockEntity(context.getClickedPos());
         boolean itemTarget = target instanceof InfItemGeneratorBlockEntity;
         boolean fluidTarget = target instanceof InfFluidGeneratorBlockEntity;
+        boolean nodeTarget = target instanceof TransportNodeBlockEntity;
+        if (nodeTarget) {
+            if (context.getPlayer() == null) return InteractionResult.PASS;
+            TransportNodeBlockEntity node = (TransportNodeBlockEntity) target;
+            if (node.owner() != null && !node.owner().equals(context.getPlayer().getUUID())
+                    && !context.getPlayer().permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
+                show(context, "message.infwhat.replicator.denied", ChatFormatting.RED);
+                return InteractionResult.CONSUME;
+            }
+            ItemStack card = context.getItemInHand();
+            if (context.getPlayer().isShiftKeyDown()) {
+                CompoundTag config = new CompoundTag();
+                config.putString(KEY_TYPE, "node");
+                config.putInt("Radius", node.radius());
+                config.putBoolean("VisualEnabled", node.visualEnabled());
+                net.minecraft.nbt.ListTag filters = new net.minecraft.nbt.ListTag();
+                for (String id : node.itemFilter()) {
+                    filters.add(net.minecraft.nbt.StringTag.valueOf(id));
+                }
+                config.put("ItemFilter", filters);
+                CustomData.update(DataComponents.CUSTOM_DATA, card, tag -> tag.put(TAG_CONFIGURATION, config));
+                show(context, "message.infwhat.replicator.copied", ChatFormatting.GREEN);
+                return InteractionResult.CONSUME;
+            }
+            CompoundTag root = getCustomData(card);
+            if (root == null || !root.contains(TAG_CONFIGURATION)) {
+                show(context, "message.infwhat.replicator.empty", ChatFormatting.RED);
+                return InteractionResult.CONSUME;
+            }
+            CompoundTag config = root.getCompoundOrEmpty(TAG_CONFIGURATION);
+            if (!"node".equals(config.getStringOr(KEY_TYPE, ""))) {
+                show(context, "message.infwhat.replicator.type_mismatch", ChatFormatting.RED);
+                return InteractionResult.CONSUME;
+            }
+            node.setRadius(config.getIntOr("Radius", 8));
+            node.setVisualEnabled(config.getBooleanOr("VisualEnabled", true));
+            net.minecraft.nbt.ListTag filters = config.getListOrEmpty("ItemFilter");
+            java.util.List<String> filterIds = new java.util.ArrayList<>();
+            for (int i = 0; i < filters.size() && filterIds.size() < 9; i++) {
+                filterIds.add(filters.getStringOr(i, ""));
+            }
+            node.setItemFilter(filterIds);
+            if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                node.scanContainers(serverLevel);
+                TransportNodeWarnings.afterMutation((net.minecraft.server.level.ServerPlayer) context.getPlayer(), node);
+            }
+            show(context, "message.infwhat.replicator.pasted_mode", ChatFormatting.GREEN,
+                    Component.literal("Radius"));
+            return InteractionResult.CONSUME;
+        }
         if (!itemTarget && !fluidTarget) {
             // Sneak-use on a non-generator block must not fall through to use(Level, Player, ...),
             // which is reserved for clearing the card in air.
@@ -59,6 +111,11 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
 
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (context.getPlayer() == null) return InteractionResult.PASS;
+        if (!com.bandybus.infwhat.governance.ServerGovernance.canUse(context.getPlayer())
+                || !com.bandybus.infwhat.governance.ServerGovernance.isDimensionAllowed(level)) {
+            show(context, "message.infwhat.replicator.denied", ChatFormatting.RED);
+            return InteractionResult.CONSUME;
+        }
         ItemStack card = context.getItemInHand();
         if (context.getPlayer().isShiftKeyDown()) {
             copyConfiguration(card, target, itemTarget);
@@ -113,7 +170,8 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
             show(context, "message.infwhat.replicator.rejected", ChatFormatting.RED);
             return InteractionResult.CONSUME;
         }
-        show(context, "message.infwhat.replicator.pasted_mode", ChatFormatting.GREEN, modeName(pasteMode));
+        show(context, "message.infwhat.replicator.pasted_mode", ChatFormatting.GREEN,
+                modeName(pasteMode));
         return InteractionResult.CONSUME;
     }
 
@@ -131,7 +189,7 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
                 return InteractionResult.SUCCESS;
             }
             ReplicatorPasteMode mode = getPasteMode(card).next();
-            CustomData.update(DataComponents.CUSTOM_DATA, card, tag -> tag.putInt(KEY_MODE, mode.ordinal()));
+            setPasteMode(card, mode);
             show(player, "message.infwhat.replicator.mode", ChatFormatting.AQUA, modeName(mode));
             return InteractionResult.CONSUME;
         }
@@ -154,19 +212,29 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
                 : ReplicatorPasteMode.byId(root.getIntOr(KEY_MODE, 0));
     }
 
+    private static void setPasteMode(ItemStack card, ReplicatorPasteMode mode) {
+        CustomData.update(DataComponents.CUSTOM_DATA, card,
+                tag -> tag.putInt(KEY_MODE, mode.ordinal()));
+    }
+
     private static Component modeName(ReplicatorPasteMode mode) {
         return Component.translatable(
                 "item.infwhat.infinite_source_config_replicator.mode." + mode.key());
     }
 
     private static int readPulse(CompoundTag config, String key) {
+        if (!config.contains(key)) {
+            return InfItemGeneratorBlockEntity.DEFAULT_PULSE_TICKS;
+        }
         return Math.max(InfItemGeneratorBlockEntity.MIN_PULSE_TICKS,
                 Math.min(InfItemGeneratorBlockEntity.MAX_PULSE_TICKS,
                         config.getIntOr(key, InfItemGeneratorBlockEntity.DEFAULT_PULSE_TICKS)));
     }
 
     private static int readBatch(CompoundTag config) {
-        int size = config.getIntOr(KEY_BATCH_SIZE, InfItemGeneratorBlockEntity.DEFAULT_BATCH_SIZE);
+        int size = config.contains(KEY_BATCH_SIZE)
+                ? config.getIntOr(KEY_BATCH_SIZE, InfItemGeneratorBlockEntity.DEFAULT_BATCH_SIZE)
+                : InfItemGeneratorBlockEntity.DEFAULT_BATCH_SIZE;
         return Math.max(InfItemGeneratorBlockEntity.MIN_BATCH_SIZE,
                 Math.min(InfItemGeneratorBlockEntity.MAX_BATCH_SIZE, size));
     }
@@ -174,11 +242,13 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
     private static int[] readItemRates(CompoundTag config) {
         int[] rates = new int[Direction.values().length];
         boolean hasSideRates = config.contains(SIDE_RATE_KEYS[0]);
-        int legacyRate = Math.max(1, config.getIntOr(KEY_OUTPUT_RATE, 1));
+        int legacyRate = Math.max(1, config.contains(KEY_OUTPUT_RATE)
+                ? config.getIntOr(KEY_OUTPUT_RATE, 1) : 1);
         for (Direction direction : Direction.values()) {
             int index = direction.get3DDataValue();
             rates[index] = hasSideRates
-                    ? config.getIntOr(SIDE_RATE_KEYS[index], legacyRate)
+                    ? (config.contains(SIDE_RATE_KEYS[index])
+                            ? config.getIntOr(SIDE_RATE_KEYS[index], legacyRate) : legacyRate)
                     : legacyRate;
         }
         return rates;
@@ -187,11 +257,13 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
     private static long[] readFluidRates(CompoundTag config) {
         long[] rates = new long[Direction.values().length];
         boolean hasSideRates = config.contains(SIDE_RATE_KEYS[0]);
-        long legacyRate = Math.max(1L, config.getLongOr(KEY_OUTPUT_RATE, 1L));
+        long legacyRate = Math.max(1L, config.contains(KEY_OUTPUT_RATE)
+                ? config.getLongOr(KEY_OUTPUT_RATE, 1L) : 1L);
         for (Direction direction : Direction.values()) {
             int index = direction.get3DDataValue();
             rates[index] = hasSideRates
-                    ? config.getLongOr(SIDE_RATE_KEYS[index], legacyRate)
+                    ? (config.contains(SIDE_RATE_KEYS[index])
+                            ? config.getLongOr(SIDE_RATE_KEYS[index], legacyRate) : legacyRate)
                     : legacyRate;
         }
         return rates;
@@ -242,18 +314,13 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
     }
 
     private static void show(UseOnContext context, String translationKey, ChatFormatting color) {
-        if (context.getPlayer() != null) {
-            context.getPlayer().displayClientMessage(
-                    Component.translatable(translationKey).withStyle(color), true);
-        }
+        context.getPlayer().displayClientMessage(Component.translatable(translationKey).withStyle(color), true);
     }
 
     private static void show(UseOnContext context, String translationKey, ChatFormatting color,
                              Component argument) {
-        if (context.getPlayer() != null) {
-            context.getPlayer().displayClientMessage(
-                    Component.translatable(translationKey, argument).withStyle(color), true);
-        }
+        context.getPlayer().displayClientMessage(
+                Component.translatable(translationKey, argument).withStyle(color), true);
     }
 
     private static void show(Player player, String translationKey, ChatFormatting color) {
@@ -266,9 +333,15 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
                 Component.translatable(translationKey, argument).withStyle(color), true);
     }
 
+    private static CompoundTag getCustomData(ItemStack stack) {
+        CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+        return customData == null ? null : customData.copyTag();
+    }
+
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
-                                Consumer<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, TooltipContext context,
+                                net.minecraft.world.item.component.TooltipDisplay display,
+                                java.util.function.Consumer<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, display, tooltip, flag);
         CompoundTag root = getCustomData(stack);
         if (root != null && root.contains(TAG_CONFIGURATION)) {
@@ -290,10 +363,5 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
                 .withStyle(ChatFormatting.DARK_GRAY));
         tooltip.accept(Component.translatable("item.infwhat.infinite_source_config_replicator.instructions")
                 .withStyle(ChatFormatting.DARK_GRAY));
-    }
-
-    private static CompoundTag getCustomData(ItemStack stack) {
-        CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
-        return customData == null ? null : customData.copyTag();
     }
 }
