@@ -3,6 +3,7 @@ package com.bandybus.infwhat.block.entity;
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.menu.InfItemGeneratorMenu;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
@@ -13,10 +14,11 @@ import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -34,17 +36,33 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Infinity Item Generator. Its GUI-controlled infinite-mode switch makes the stored item an
  * unlimited source. Active output is independently configurable and can be limited to selected
  * sides; the Fabric item storage view remains available to pipes/import buses on every side.
  *
- * <p>The internal slot always holds exactly one template item. While infinite, the exposed
- * storage reports {@link Long#MAX_VALUE} so AE2 storage buses and pipes see an effectively
- * unbounded amount, and extraction never depletes.
+ * ENGINE LIMIT: a vanilla {@link ItemStack} stores its count as an {@code int}, so the internal
+ * slot always holds exactly one template item while the exposed storage reports
+ * {@link Long#MAX_VALUE} during infinite mode.
  */
 public class InfItemGeneratorBlockEntity extends BlockEntity implements ExtendedMenuProvider<BlockPos> {
+
+    /** Server-side loaded block-entity count, used by {@code /infwhat stats}. */
+    private static final AtomicInteger LOADED = new AtomicInteger();
+
+    public static int loadedCount() {
+        return LOADED.get();
+    }
+
+    public static void onLoaded() {
+        LOADED.incrementAndGet();
+    }
+
+    public static void onUnloaded() {
+        LOADED.decrementAndGet();
+    }
 
     private static final String KEY_ITEM = "Item";
     private static final String KEY_INFINITE_MODE = "InfiniteMode";
@@ -507,7 +525,7 @@ public class InfItemGeneratorBlockEntity extends BlockEntity implements Extended
     private boolean effectivelyInfinite() {
         return this.infiniteModeEnabled
                 && !this.storedItem.isEmpty()
-                && InfinityWhatConfig.infiniteEnabled();
+                && ServerGovernance.isInfiniteAllowed(this.level);
     }
 
     @Override
@@ -672,15 +690,17 @@ public class InfItemGeneratorBlockEntity extends BlockEntity implements Extended
         this.pulseOnTicks = clampPulseTicks(input, KEY_PULSE_ON);
         this.pulseOffTicks = clampPulseTicks(input, KEY_PULSE_OFF);
         this.batchSize = Math.max(MIN_BATCH_SIZE,
-                Math.min(MAX_BATCH_SIZE, input.getIntOr(KEY_BATCH_SIZE, DEFAULT_BATCH_SIZE)));
+                Math.min(MAX_BATCH_SIZE, input.getIntOr(KEY_BATCH_SIZE, 0)));
         this.batchCounter = 0;
         loadOutputRates(input);
     }
 
     private static int clampPulseTicks(ValueInput input, String key) {
-        return input.getInt(key)
-                .map(value -> Math.max(MIN_PULSE_TICKS, Math.min(MAX_PULSE_TICKS, value)))
-                .orElse(DEFAULT_PULSE_TICKS);
+        if (input.getInt(key).isEmpty()) {
+            return DEFAULT_PULSE_TICKS;
+        }
+        return Math.max(MIN_PULSE_TICKS,
+                Math.min(MAX_PULSE_TICKS, input.getIntOr(key, DEFAULT_PULSE_TICKS)));
     }
 
     /**
@@ -691,14 +711,15 @@ public class InfItemGeneratorBlockEntity extends BlockEntity implements Extended
         int dataVersion = input.getIntOr(KEY_DATA_VERSION, 1);
         int legacyMask = input.getIntOr(KEY_OUTPUT_SIDES, ALL_SIDES) & ALL_SIDES;
         boolean hasLegacyRate = input.getInt(KEY_LEGACY_OUTPUT_RATE).isPresent();
-        int legacyRate = Math.max(1, input.getIntOr(KEY_LEGACY_OUTPUT_RATE, DEFAULT_OUTPUT_RATE));
+        int legacyRate = Math.max(1, hasLegacyRate
+                ? input.getIntOr(KEY_LEGACY_OUTPUT_RATE, DEFAULT_OUTPUT_RATE) : DEFAULT_OUTPUT_RATE);
 
         int[] loaded = new int[this.sideRates.length];
         for (Direction direction : Direction.values()) {
             int index = sideIndex(direction);
             if (dataVersion >= DATA_VERSION) {
-                loaded[index] = input.getInt(SIDE_RATE_KEYS[index])
-                        .orElse(hasLegacyRate ? legacyRate : DEFAULT_OUTPUT_RATE);
+                loaded[index] = input.getIntOr(SIDE_RATE_KEYS[index],
+                        hasLegacyRate ? legacyRate : DEFAULT_OUTPUT_RATE);
             } else {
                 loaded[index] = legacyRate;
             }

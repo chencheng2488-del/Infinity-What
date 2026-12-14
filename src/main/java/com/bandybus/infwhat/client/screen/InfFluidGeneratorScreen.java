@@ -1,49 +1,50 @@
 package com.bandybus.infwhat.client.screen;
 
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.block.entity.InfFluidGeneratorBlockEntity;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.menu.InfFluidGeneratorMenu;
-import com.bandybus.infwhat.network.ModNetworking;
-import com.bandybus.infwhat.network.RateRejectReason;
-import com.mojang.blaze3d.platform.InputConstants;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
-import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.FluidModel;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
 import net.minecraft.resources.Identifier;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.sounds.SoundEvents;
+import com.bandybus.infwhat.network.ModNetworking;
+import com.bandybus.infwhat.network.RateRejectReason;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.math.BigDecimal;
 
 /** Fluid generator main page and its active-output I/O settings page. */
 public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGeneratorMenu> {
 
-    public static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(
-            InfinityWhat.MOD_ID, "textures/gui/container/inf_fluid_generator.png");
+    public static final Identifier TEXTURE =
+            Identifier.fromNamespaceAndPath(InfinityWhat.MOD_ID,
+                    "textures/gui/container/inf_fluid_generator.png");
     private static final Identifier IO_TEXTURE = Identifier.fromNamespaceAndPath(
             InfinityWhat.MOD_ID, "textures/gui/container/inf_source_io.png");
     private static final Identifier FACE_TEXTURE = Identifier.fromNamespaceAndPath(
@@ -190,7 +191,7 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
         this.outputRateField.setTextColor(BUTTON_TEXT);
         this.outputRateField.setBordered(false);
         this.outputRateField.setVisible(isIoPage());
-        this.addRenderableWidget(this.outputRateField);
+        this.addWidget(this.outputRateField);
 
         for (int i = 0; i < this.sideRateFields.length; i++) {
             EditBox field = new EditBox(this.font,
@@ -202,7 +203,7 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
             field.setBordered(false);
             field.setVisible(false);
             this.sideRateFields[i] = field;
-            this.addRenderableWidget(field);
+            this.addWidget(field);
         }
         this.pulseOnField = createPulseField(
                 RS_PULSE_ON_FIELD_X, RS_PULSE_ON_FIELD_RIGHT, RS_PULSE_ON_LABEL_Y);
@@ -216,7 +217,7 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
         this.batchSizeField.setTextColor(BUTTON_TEXT);
         this.batchSizeField.setBordered(false);
         this.batchSizeField.setVisible(false);
-        this.addRenderableWidget(this.batchSizeField);
+        this.addWidget(this.batchSizeField);
         setPage(GeneratorPage.MAIN, -1);
     }
 
@@ -229,7 +230,7 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
         field.setTextColor(BUTTON_TEXT);
         field.setBordered(false);
         field.setVisible(false);
-        this.addRenderableWidget(field);
+        this.addWidget(field);
         return field;
     }
 
@@ -335,6 +336,11 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
         for (int i = 0; i < this.sideRateFields.length; i++) {
             EditBox field = this.sideRateFields[i];
             boolean show = isFaceDetailPage() && this.faceDetail == i;
+            if (show) {
+                field.setX(this.leftPos + DETAIL_RATE_X);
+                field.setY(this.topPos + DETAIL_RATE_Y);
+                field.setWidth(IO_RATE_FIELD_RIGHT - DETAIL_RATE_X);
+            }
             field.setVisible(show);
             if (!show) {
                 field.setFocused(false);
@@ -387,11 +393,11 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
             Identifier texture = isFaceDetailPage() ? FACE_TEXTURE
                     : this.page.isRedstone() ? REDSTONE_TEXTURE
                     : this.page.isBatch() ? BATCH_TEXTURE : IO_TEXTURE;
-            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, this.leftPos, this.topPos,
-                    0.0F, 0.0F, GUI_WIDTH, GUI_HEIGHT, GUI_WIDTH, GUI_HEIGHT);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, this.leftPos, this.topPos, 0.0F, 0.0F,
+                    GUI_WIDTH, GUI_HEIGHT, GUI_WIDTH, GUI_HEIGHT);
         } else {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos, this.topPos,
-                    0.0F, 0.0F, this.imageWidth, this.imageHeight, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos, this.topPos, 0.0F, 0.0F,
+                    this.imageWidth, this.imageHeight, TEXTURE_WIDTH, TEXTURE_HEIGHT);
         }
         if (this.page == GeneratorPage.MAIN) {
             renderFluid(graphics);
@@ -490,6 +496,8 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
         }
         if (isIoPage()) {
             renderIoPage(graphics, mouseX, mouseY);
+            for (EditBox field : this.sideRateFields) {
+            }
         } else if (this.page.isRedstone()) {
             renderRedstonePage(graphics, mouseX, mouseY);
         } else if (this.page.isBatch()) {
@@ -834,7 +842,7 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
     private void drawCenteredInBox(GuiGraphicsExtractor graphics, Component label,
                                    int boxX, int boxWidth, int y) {
         int x = boxX + (boxWidth - this.font.width(label)) / 2;
-        graphics.text(this.font, label, this.leftPos + x, this.topPos + y,
+        graphics.text(this.font, label.getString(), this.leftPos + x, this.topPos + y,
                 BUTTON_TEXT, false);
     }
 
@@ -880,8 +888,8 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
                     || offTicks > InfFluidGeneratorBlockEntity.MAX_PULSE_TICKS) {
                 throw new NumberFormatException();
             }
-            ClientPlayNetworking.send(new ModNetworking.SetRedstonePayload(this.menu.containerId,
-                    true, this.menu.getRedstoneMode().ordinal(), onTicks, offTicks));
+            ModNetworking.sendRedstone(this.menu.containerId, true,
+                    this.menu.getRedstoneMode().ordinal(), onTicks, offTicks);
             this.pulseOnField.setValue(Integer.toString(onTicks));
             this.pulseOffField.setValue(Integer.toString(offTicks));
         } catch (NumberFormatException exception) {
@@ -890,9 +898,9 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
     }
 
     private void showInvalidPulse() {
-        this.minecraft.gui.hud.setOverlayMessage(Component.translatable(
+        this.minecraft.player.sendOverlayMessage(Component.translatable(
                 "gui." + InfinityWhat.MOD_ID + ".redstone.pulse.invalid")
-                .withStyle(ChatFormatting.RED), false);
+                .withStyle(ChatFormatting.RED));
     }
 
     private void submitBatch() {
@@ -902,8 +910,7 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
                     || size > InfFluidGeneratorBlockEntity.MAX_BATCH_SIZE) {
                 throw new NumberFormatException();
             }
-            ClientPlayNetworking.send(new ModNetworking.SetBatchPayload(
-                    this.menu.containerId, true, size));
+            ModNetworking.sendBatch(this.menu.containerId, true, size);
             this.batchSizeField.setValue(Integer.toString(size));
         } catch (NumberFormatException exception) {
             showInvalidBatch();
@@ -911,9 +918,9 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
     }
 
     private void showInvalidBatch() {
-        this.minecraft.gui.hud.setOverlayMessage(Component.translatable(
+        this.minecraft.player.sendOverlayMessage(Component.translatable(
                 "gui." + InfinityWhat.MOD_ID + ".batch.invalid")
-                .withStyle(ChatFormatting.RED), false);
+                .withStyle(ChatFormatting.RED));
     }
 
     private String getNeighborName(Direction direction) {
@@ -972,7 +979,6 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mouseX = event.x();
         double mouseY = event.y();
-        // 26.x MouseButtonEvent uses 1/3 for left/right; container input needs 0/1.
         int button = switch (event.button()) { case 1 -> 0; case 3 -> 1; default -> event.button(); };
         if (this.page == GeneratorPage.MAIN && (button == 0 || button == 1) && isOverTank(mouseX, mouseY)) {
             this.minecraft.gameMode.handleContainerInput(this.menu.containerId,
@@ -1153,6 +1159,7 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
     @Override
     public boolean keyPressed(KeyEvent event) {
         int keyCode = event.key();
+        int modifiers = event.modifiers();
         if (this.page.isSecondary() && keyCode == InputConstants.KEY_ESCAPE) {
             if (this.page.isFaceDetail()) {
                 setPage(GeneratorPage.IO_LIST, -1);
@@ -1238,18 +1245,17 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
             if (value < 0) throw new NumberFormatException();
             if (!this.rateUnit.isExact(value)) {
                 field.setValue("");
-                this.minecraft.gui.hud.setOverlayMessage(Component.translatable(
+                this.minecraft.player.sendOverlayMessage(Component.translatable(
                         "gui." + InfinityWhat.MOD_ID + ".io.rate.inexact",
                         Long.toString(this.rateUnit.ticksPerUnit()))
-                        .withStyle(ChatFormatting.RED), false);
+                        .withStyle(ChatFormatting.RED));
                 return;
             }
             long perTick = this.rateUnit.toPerTick(value);
-            if (perTick > InfFluidGeneratorBlockEntity.MAX_OUTPUT_RATE_MB) {
+            if (perTick > com.bandybus.infwhat.block.entity.InfFluidGeneratorBlockEntity.MAX_OUTPUT_RATE_MB) {
                 throw new NumberFormatException();
             }
-            ClientPlayNetworking.send(new ModNetworking.SetOutputRatePayload(
-                    this.menu.containerId, true, side, perTick));
+            ModNetworking.sendOutputRate(this.menu.containerId, true, side, perTick);
         } catch (NumberFormatException | ArithmeticException exception) {
             field.setValue("");
             showInvalidFluidRate();
@@ -1265,16 +1271,16 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
             amount = new BigDecimal(value.substring(0, value.length() - 1))
                     .multiply(BigDecimal.valueOf(1_000)).longValueExact();
         } else {
-            // Unitless values are interpreted as millibuckets.
+            // Unitless values are interpreted as Forge millibuckets.
             amount = new BigDecimal(value).longValueExact();
         }
         return amount;
     }
 
     private void showInvalidFluidRate() {
-        this.minecraft.gui.hud.setOverlayMessage(Component.translatable(
+        this.minecraft.player.sendOverlayMessage(Component.translatable(
                 "gui." + InfinityWhat.MOD_ID + ".io.rate.invalid_fluid")
-                .withStyle(ChatFormatting.RED), false);
+                .withStyle(ChatFormatting.RED));
     }
 
     public int getContainerId() {
@@ -1306,12 +1312,12 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
             }
         }
         if (success) {
-            this.minecraft.gui.hud.setOverlayMessage(Component.translatable(
+            this.minecraft.player.sendOverlayMessage(Component.translatable(
                     "gui." + InfinityWhat.MOD_ID + ".io.rate.saved")
-                    .withStyle(ChatFormatting.GREEN), false);
+                    .withStyle(ChatFormatting.GREEN));
         } else {
-            this.minecraft.gui.hud.setOverlayMessage(fluidRateRejectMessage(reason)
-                    .copy().withStyle(ChatFormatting.RED), false);
+            this.minecraft.player.sendOverlayMessage(fluidRateRejectMessage(reason)
+                    .copy().withStyle(ChatFormatting.RED));
         }
     }
 
