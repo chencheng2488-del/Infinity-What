@@ -12,7 +12,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import org.lwjgl.opengl.GL11;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Matrix4f;
@@ -463,7 +462,7 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
             blitSpriteTinted(pose, sprite, x, tileY,
                     InfFluidGeneratorMenu.TANK_WIDTH, tile, red, green, blue, alpha);
         }
-        GL11.glDisable(GL11.GL_SCISSOR_TEST);
+        RenderSystem.disableScissor();
     }
 
     /** 1.16.5 has no tinted sprite blit; draw the sprite as a POSITION_TEX_COLOR quad. */
@@ -497,8 +496,7 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
         Window window = this.minecraft.getWindow();
         int height = window.getHeight();
         double scale = window.getGuiScale();
-        GL11.glEnable(GL11.GL_SCISSOR_TEST);
-        GL11.glScissor((int) (x1 * scale), (int) (height - y2 * scale),
+        RenderSystem.enableScissor((int) (x1 * scale), (int) (height - y2 * scale),
                 Math.max(0, (int) ((x2 - x1) * scale)), Math.max(0, (int) ((y2 - y1) * scale)));
     }
 
