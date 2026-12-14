@@ -2,8 +2,11 @@ package com.bandybus.infwhat.block;
 
 import com.bandybus.infwhat.block.entity.InfItemGeneratorBlockEntity;
 import com.bandybus.infwhat.block.entity.ModBlockEntities;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.item.ModItems;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Player;
@@ -17,18 +20,19 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import com.mojang.serialization.MapCodec;
 
 import javax.annotation.Nullable;
 
 /**
  * The Infinity Item Generator block. It mirrors the Infinity Fluid Generator: right-clicking
  * opens a small UI, while every side exposes a Forge {@code IItemHandler} capability so pipe
- * mods can pull from it. The server tick handles only the explicitly configured active output;
- * redstone does not affect this block.
+ * mods can pull from it. The server tick handles only the explicitly configured active output,
+ * gated by the per-generator redstone mode.
  */
 public class InfItemGeneratorBlock extends BaseEntityBlock {
-    public static final MapCodec<InfItemGeneratorBlock> CODEC = simpleCodec(InfItemGeneratorBlock::new);
+
+    public static final MapCodec<InfItemGeneratorBlock> CODEC =
+            simpleCodec(InfItemGeneratorBlock::new);
 
     public InfItemGeneratorBlock(Properties properties) {
         super(properties);
@@ -61,6 +65,13 @@ public class InfItemGeneratorBlock extends BaseEntityBlock {
                 InfItemGeneratorBlockEntity::serverTick);
     }
 
+    @Nullable
+    @Override
+    public MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        return blockEntity instanceof MenuProvider provider ? provider : null;
+    }
+
     @Override
     public boolean hasAnalogOutputSignal(BlockState state) {
         return true;
@@ -88,6 +99,13 @@ public class InfItemGeneratorBlock extends BaseEntityBlock {
                                                 BlockHitResult hit) {
         if (player.getMainHandItem().is(ModItems.INFINITE_SOURCE_CONFIG_REPLICATOR.get())) {
             return InteractionResult.PASS;
+        }
+        if (!ServerGovernance.canUse(player) || !ServerGovernance.isDimensionAllowed(level)) {
+            if (!level.isClientSide) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                        "[infwhat] generator access denied by server governance"), true);
+            }
+            return InteractionResult.FAIL;
         }
         if (!level.isClientSide && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
