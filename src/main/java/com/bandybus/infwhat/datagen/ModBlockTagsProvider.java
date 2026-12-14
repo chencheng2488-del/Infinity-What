@@ -23,5 +23,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         // wooden pickaxe or higher: no tier tag required means any pickaxe works.
         this.tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.INF_FLUID_GENERATOR.get());
         this.tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.INF_ITEM_GENERATOR.get());
+        this.tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.TRANSPORT_NODE.get());
+        this.tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.STORAGE_CONTROLLER.get());
     }
 }

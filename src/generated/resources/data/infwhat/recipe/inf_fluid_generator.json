@@ -18,7 +18,7 @@
     "IDI"
   ],
   "result": {
+    "count": 1,
     "id": "infwhat:inf_fluid_generator"
-  },
-  "show_notification": true
+  }
 }

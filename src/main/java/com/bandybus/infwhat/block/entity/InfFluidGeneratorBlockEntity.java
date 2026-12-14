@@ -3,6 +3,7 @@ package com.bandybus.infwhat.block.entity;
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.menu.InfFluidGeneratorMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -41,6 +42,23 @@ import javax.annotation.Nullable;
  * the GUI presents the conceptual amount as {@code Long.MAX_VALUE B} (buckets, 1 B = 1000 mB).
  */
 public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuProvider {
+    private static final java.util.concurrent.atomic.AtomicInteger LOADED = new java.util.concurrent.atomic.AtomicInteger();
+
+    public static int loadedCount() {
+        return LOADED.get();
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        LOADED.incrementAndGet();
+    }
+
+    @Override
+    public void setRemoved() {
+        LOADED.decrementAndGet();
+        super.setRemoved();
+    }
 
     private static final String KEY_TANK = "Tank";
     private static final String KEY_INFINITE = "Infinite";
@@ -126,7 +144,7 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuPro
      * already placed and converted to infinite sources.
      */
     private boolean effectivelyInfinite() {
-        return this.infinite && InfinityWhatConfig.infiniteEnabled();
+        return this.infinite && ServerGovernance.isInfiniteAllowed(this.level);
     }
 
     /** Display amount: Long.MAX_VALUE buckets when infinite, otherwise the stored mB amount. */
@@ -814,7 +832,9 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuPro
                 return 0;
             }
 
-            if (InfinityWhatConfig.infiniteEnabled()) {
+            if (InfinityWhatConfig.infiniteEnabled()
+                    && ServerGovernance.isInfiniteAllowed(
+                            InfFluidGeneratorBlockEntity.this.level)) {
                 if (action.execute()) {
                     // Keep one unit of the type and flip the source to infinite.
                     InfFluidGeneratorBlockEntity.this.tank = resource.copyWithAmount(1);
