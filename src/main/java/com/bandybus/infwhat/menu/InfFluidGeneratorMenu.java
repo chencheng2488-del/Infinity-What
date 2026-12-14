@@ -5,6 +5,8 @@ import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.block.entity.InfFluidGeneratorBlockEntity;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -12,16 +14,21 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.fluids.FluidActionResult;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraftforge.common.SoundAction;
+import net.minecraftforge.common.SoundActions;
 import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.items.wrapper.PlayerMainInvWrapper;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -116,6 +123,11 @@ public class InfFluidGeneratorMenu extends AbstractContainerMenu {
      * Exchanges fluid between the cursor stack and the tank. The direction is decided by the
      * contents: the tank first fills the held container, and if that moves nothing the held
      * container is emptied into the tank. Mouse buttons do not influence the direction.
+     *
+     * <p>Forge 51+ does not expose the item fluid capability for vanilla buckets:
+     * {@code FluidUtil.getFluidHandler(ItemStack)} always returns an empty optional and
+     * {@code BucketItem#initCapabilities} is commented out, so {@code FluidUtil}'s container
+     * methods can never succeed. Vanilla buckets are therefore transferred directly here.
      */
     private void handleFluidContainer(Player player) {
         ItemStack carried = this.getCarried();
@@ -123,30 +135,80 @@ public class InfFluidGeneratorMenu extends AbstractContainerMenu {
             return;
         }
         IFluidHandler tank = this.blockEntity.getFluidHandler();
-        FluidActionResult result = FluidUtil.tryFillContainer(carried, tank, Integer.MAX_VALUE, player, true);
-        if (!result.isSuccess()) {
-            result = FluidUtil.tryEmptyContainer(carried, tank, Integer.MAX_VALUE, player, true);
+        ItemStack result = carried.is(Items.BUCKET)
+                ? fillBucketFromTank(player, tank)
+                : null;
+        if (result == null && carried.getItem() instanceof BucketItem bucketItem) {
+            Fluid fluid = bucketItem.getFluid();
+            if (fluid != null && !fluid.isSame(Fluids.EMPTY)) {
+                result = emptyBucketIntoTank(player, tank, new FluidStack(fluid, 1000));
+            }
         }
-        if (!result.isSuccess()) {
+        if (result == null) {
             return;
         }
 
-        ItemStack resultStack = result.getResult();
         if (carried.getCount() <= 1) {
-            this.setCarried(resultStack);
+            this.setCarried(result);
         } else {
             // Only one container is converted; the rest stay on the cursor and the produced
             // container goes to the inventory (buckets do not stack once they hold a fluid).
             ItemStack remaining = carried.copy();
             remaining.shrink(1);
             ItemStack leftover = ItemHandlerHelper.insertItemStacked(
-                    new PlayerMainInvWrapper(player.getInventory()), resultStack, false);
+                    new PlayerMainInvWrapper(player.getInventory()), result, false);
             if (!leftover.isEmpty()) {
                 ItemHandlerHelper.giveItemToPlayer(player, leftover);
             }
             this.setCarried(remaining);
         }
         this.broadcastChanges();
+    }
+
+    /**
+     * Fills one empty bucket from the tank. Returns the filled bucket, or null when the tank
+     * cannot provide a full bucket or the fluid has no bucket item.
+     */
+    @Nullable
+    private ItemStack fillBucketFromTank(Player player, IFluidHandler tank) {
+        FluidStack available = tank.drain(1000, IFluidHandler.FluidAction.SIMULATE);
+        if (available.getAmount() < 1000) {
+            return null;
+        }
+        ItemStack bucket = new ItemStack(available.getFluid().getBucket());
+        if (bucket.isEmpty()) {
+            return null;
+        }
+        FluidStack drained = tank.drain(1000, IFluidHandler.FluidAction.EXECUTE);
+        if (drained.getAmount() < 1000) {
+            return null;
+        }
+        playContainerSound(player, drained, SoundActions.BUCKET_FILL);
+        return bucket;
+    }
+
+    /**
+     * Empties one filled bucket into the tank. Returns an empty bucket, or null when the tank
+     * cannot take the whole bucket.
+     */
+    @Nullable
+    private ItemStack emptyBucketIntoTank(Player player, IFluidHandler tank, FluidStack contents) {
+        if (tank.fill(contents, IFluidHandler.FluidAction.SIMULATE) < 1000) {
+            return null;
+        }
+        if (tank.fill(contents, IFluidHandler.FluidAction.EXECUTE) < 1000) {
+            return null;
+        }
+        playContainerSound(player, contents, SoundActions.BUCKET_EMPTY);
+        return new ItemStack(Items.BUCKET);
+    }
+
+    private static void playContainerSound(Player player, FluidStack stack, SoundAction action) {
+        SoundEvent sound = stack.getFluid().getFluidType().getSound(stack, action);
+        if (sound != null) {
+            player.level().playSound(null, player.blockPosition(), sound,
+                    SoundSource.PLAYERS, 1.0F, 1.0F);
+        }
     }
 
     /** Inactive menu target used only by explicit bucket clicks routed from the screen. */

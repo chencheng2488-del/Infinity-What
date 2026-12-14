@@ -28,5 +28,9 @@ public class ModBlockTagsProvider extends TagsProvider<Block> {
                 .add(BuiltInRegistries.BLOCK.getResourceKey(ModBlocks.INF_FLUID_GENERATOR.get()).orElseThrow());
         this.tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .add(BuiltInRegistries.BLOCK.getResourceKey(ModBlocks.INF_ITEM_GENERATOR.get()).orElseThrow());
+        this.tag(BlockTags.MINEABLE_WITH_PICKAXE)
+                .add(BuiltInRegistries.BLOCK.getResourceKey(ModBlocks.TRANSPORT_NODE.get()).orElseThrow());
+        this.tag(BlockTags.MINEABLE_WITH_PICKAXE)
+                .add(BuiltInRegistries.BLOCK.getResourceKey(ModBlocks.STORAGE_CONTROLLER.get()).orElseThrow());
     }
 }
