@@ -7,7 +7,8 @@
     "runner": "windows-latest",
     "enabled": true,
     "branch": "1.6.4-Forge",
-    "note": ""
+    "note": "",
+    "thaumcraft": true
   },
   {
     "platform": "forge",
@@ -17,7 +18,8 @@
     "runner": "windows-latest",
     "enabled": true,
     "branch": "1.7.10-Forge",
-    "note": ""
+    "note": "",
+    "thaumcraft": true
   },
   {
     "platform": "forge",
@@ -137,7 +139,8 @@
     "runner": "windows-latest",
     "enabled": true,
     "branch": "1.12.2-Forge",
-    "note": ""
+    "note": "",
+    "thaumcraft": true
   },
   {
     "platform": "forge",

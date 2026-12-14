@@ -56,6 +56,13 @@ jobs:
         shell: bash
         run: python .ci/ci/prepare_branch.py --root . --legacy
 
+      - name: Fetch Thaumcraft compile dependency
+        if: matrix.thaumcraft == true
+        shell: bash
+        env:
+          THAUMCRAFT_164_URL: ${{ secrets.THAUMCRAFT_164_URL || vars.THAUMCRAFT_164_URL }}
+        run: python .ci/ci/prepare_branch.py --root . --mc ${{ matrix.minecraft }} --thaumcraft
+
       - name: Build on Linux
         if: runner.os == 'Linux'
         shell: bash
