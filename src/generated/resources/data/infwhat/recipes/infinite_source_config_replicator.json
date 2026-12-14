@@ -5,11 +5,11 @@
     "I": {
       "item": "minecraft:iron_ingot"
     },
-    "R": {
-      "item": "minecraft:redstone"
-    },
     "P": {
       "item": "minecraft:paper"
+    },
+    "R": {
+      "item": "minecraft:redstone"
     }
   },
   "pattern": [
@@ -19,6 +19,5 @@
   ],
   "result": {
     "item": "infwhat:infinite_source_config_replicator"
-  },
-  "show_notification": true
+  }
 }

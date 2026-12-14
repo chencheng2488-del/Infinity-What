@@ -1,3 +1,5 @@
-// 1.20.1	2026-09-27T16:14:56.235314378	Loot Tables
-500be6057df1ee67eff55e9661c31bd372bd3269 data/infwhat/loot_tables/blocks/inf_fluid_generator.json
-eb12e0757808a0c48d60a19512bfe9e38b6f25c6 data/infwhat/loot_tables/blocks/inf_item_generator.json
+// 1.19.3	2026-12-14T20:14:44.3443247	Loot Tables
+527e9877b28cedd24b0aa30ff85dd7057c4ce0ee data/infwhat/loot_tables/blocks/inf_fluid_generator.json
+f7234452c050f0d6a92685913c96f986a33430d0 data/infwhat/loot_tables/blocks/inf_item_generator.json
+46898e2a1d6a10a271c49abc4f118c584fa7f740 data/infwhat/loot_tables/blocks/storage_controller.json
+7cb9c0294d14126768d6bf641e1a314e0c98e796 data/infwhat/loot_tables/blocks/transport_node.json

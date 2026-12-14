@@ -241,9 +241,6 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
         boolean mixed = this.menu.hasMixedSideRates();
         if (!this.outputRateField.isFocused() && this.outputRateField != this.editingField) {
             this.outputRateField.setValue(mixed ? "" : formatUnitRate(this.menu.getUniformSideRateMb()));
-            this.outputRateField.setHint(mixed
-                    ? Component.translatable("gui." + InfinityWhat.MOD_ID + ".io.rate.mixed")
-                    : Component.empty());
         }
         for (int i = 0; i < this.sideRateFields.length; i++) {
             EditBox field = this.sideRateFields[i];
@@ -341,7 +338,6 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
             boolean show = isFaceDetailPage() && this.faceDetail == i;
             if (show) {
                 field.setX(this.leftPos + DETAIL_RATE_X);
-                field.setY(this.topPos + DETAIL_RATE_Y);
                 field.setWidth(IO_RATE_FIELD_RIGHT - DETAIL_RATE_X);
             }
             field.setVisible(show);
@@ -444,9 +440,9 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
         int yTop = yBottom - fill;
         int tile = Math.max(1, sprite.contents().height());
 
-        // 1.19.3 的 GuiComponent.blit 没有带 tint 的 sprite 重载，改用自定义四边形。
-        RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS);
         // Render the fluid at native texel scale and clip it to the framed tank interior.
+        // 1.19.3's sprite blit has no per-call tint overload, so each tile is drawn as a
+        // POSITION_TEX_COLOR quad with the fluid tint baked into the vertex colours.
         GuiComponent.enableScissor(x, yTop, x + InfFluidGeneratorMenu.TANK_WIDTH, yBottom);
         for (int drawn = 0; drawn < fill; drawn += tile) {
             int tileY = yBottom - drawn - tile;
@@ -470,6 +466,8 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
         float u1 = sprite.getU1();
         float v0 = sprite.getV0();
         float v1 = sprite.getV1();
+        // POSITION_TEX_COLOR 的元素顺序是 Position → UV0 → Color，调用顺序必须一致；
+        // 写成 color 再 uv 会少填一个元素，endVertex 抛 "Not filled all elements of the vertex"。
         buffer.vertex(matrix, x, y + height, 0.0F)
                 .uv(u0, v1).color(red, green, blue, alpha).endVertex();
         buffer.vertex(matrix, x + width, y + height, 0.0F)
