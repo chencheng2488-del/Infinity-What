@@ -3,8 +3,7 @@
     "description": {
       "text": "${mod_name} resources"
     },
-    "pack_format": 75,
-    "supported_formats": [75, 75]
+    "min_format": 75,
+    "max_format": 94
   }
 }
-
