@@ -42,6 +42,25 @@ public class ModBlocks {
                     .setId(ResourceKey.create(Registries.BLOCK,
                             ResourceLocation.fromNamespaceAndPath(InfinityWhat.MOD_ID, "inf_item_generator")))));
 
+    public static final DeferredHolder<Block, Block> TRANSPORT_NODE = registerBlock("transport_node",
+            () -> new TransportNodeBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.0F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .setId(ResourceKey.create(Registries.BLOCK,
+                            ResourceLocation.fromNamespaceAndPath(InfinityWhat.MOD_ID, "transport_node")))));
+
+    public static final DeferredHolder<Block, Block> STORAGE_CONTROLLER = registerBlock("storage_controller",
+            () -> new StorageControllerBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.0F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .requiresCorrectToolForDrops()
+                    .setId(ResourceKey.create(Registries.BLOCK,
+                            ResourceLocation.fromNamespaceAndPath(InfinityWhat.MOD_ID, "storage_controller")))));
+
     private static <T extends Block> DeferredHolder<Block, T> registerBlock(String name, Supplier<T> block) {
         DeferredHolder<Block, T> toReturn = BLOCKS.register(name, block);
         registerBlockItem(name, toReturn);

@@ -3,6 +3,7 @@ package com.bandybus.infwhat.block.entity;
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.menu.InfFluidGeneratorMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -41,6 +42,23 @@ import javax.annotation.Nullable;
  * the GUI presents the conceptual amount as {@code Long.MAX_VALUE B} (buckets, 1 B = 1000 mB).
  */
 public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuProvider {
+    private static final java.util.concurrent.atomic.AtomicInteger LOADED = new java.util.concurrent.atomic.AtomicInteger();
+
+    public static int loadedCount() {
+        return LOADED.get();
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        LOADED.incrementAndGet();
+    }
+
+    @Override
+    public void setRemoved() {
+        LOADED.decrementAndGet();
+        super.setRemoved();
+    }
 
     private static final String KEY_TANK = "Tank";
     private static final String KEY_INFINITE = "Infinite";
@@ -126,7 +144,7 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuPro
      * already placed and converted to infinite sources.
      */
     private boolean effectivelyInfinite() {
-        return this.infinite && InfinityWhatConfig.infiniteEnabled();
+        return this.infinite && ServerGovernance.isInfiniteAllowed(this.level);
     }
 
     /** Display amount: Long.MAX_VALUE buckets when infinite, otherwise the stored mB amount. */
@@ -525,8 +543,7 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuPro
         if (!tag.contains(key)) {
             return DEFAULT_PULSE_TICKS;
         }
-        return Math.max(MIN_PULSE_TICKS, Math.min(MAX_PULSE_TICKS,
-                tag.getIntOr(key, DEFAULT_PULSE_TICKS)));
+        return Math.max(MIN_PULSE_TICKS, Math.min(MAX_PULSE_TICKS, tag.getIntOr(key, DEFAULT_PULSE_TICKS)));
     }
 
     /**
@@ -534,7 +551,7 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuPro
      * This runs on the client as well (update tags reuse load), so it must stay side-effect free.
      */
     private void loadOutputRates(CompoundTag tag) {
-        int dataVersion = tag.getIntOr(KEY_DATA_VERSION, 1);
+        int dataVersion = tag.contains(KEY_DATA_VERSION) ? tag.getIntOr(KEY_DATA_VERSION, 1) : 1;
         int legacyMask = (tag.contains(KEY_OUTPUT_SIDES)
                 ? tag.getIntOr(KEY_OUTPUT_SIDES, ALL_SIDES) : ALL_SIDES) & ALL_SIDES;
         long legacyRate = readLegacyRate(tag);
@@ -544,7 +561,7 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuPro
             int index = sideIndex(direction);
             loaded[index] = dataVersion >= DATA_VERSION
                     ? (tag.contains(SIDE_RATE_KEYS[index])
-                            ? tag.getLongOr(SIDE_RATE_KEYS[index], DEFAULT_OUTPUT_RATE_MB)
+                            ? tag.getLongOr(SIDE_RATE_KEYS[index], legacyRate)
                             : legacyRate)
                     : legacyRate;
         }
@@ -574,7 +591,7 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuPro
             int[] legacyRates = {1, 10, 100, 1_000, 10_000, 100_000, 1_000_000,
                     10_000_000, 100_000_000, 1_000_000_000};
             int index = Math.max(0, Math.min(legacyRates.length - 1,
-                    tag.getIntOr(KEY_LEGACY_OUTPUT_RATE_INDEX, 9)));
+                    tag.getIntOr(KEY_LEGACY_OUTPUT_RATE_INDEX, 0)));
             return legacyRates[index];
         }
         return DEFAULT_OUTPUT_RATE_MB;
@@ -815,7 +832,9 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuPro
                 return 0;
             }
 
-            if (InfinityWhatConfig.infiniteEnabled()) {
+            if (InfinityWhatConfig.infiniteEnabled()
+                    && ServerGovernance.isInfiniteAllowed(
+                            InfFluidGeneratorBlockEntity.this.level)) {
                 if (action.execute()) {
                     // Keep one unit of the type and flip the source to infinite.
                     InfFluidGeneratorBlockEntity.this.tank = resource.copyWithAmount(1);

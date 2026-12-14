@@ -3,6 +3,7 @@ package com.bandybus.infwhat.block.entity;
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.menu.InfItemGeneratorMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -45,6 +46,23 @@ import javax.annotation.Nullable;
  * infinity badge to avoid clashing with the vanilla stack-count overlay.
  */
 public class InfItemGeneratorBlockEntity extends BlockEntity implements MenuProvider {
+    private static final java.util.concurrent.atomic.AtomicInteger LOADED = new java.util.concurrent.atomic.AtomicInteger();
+
+    public static int loadedCount() {
+        return LOADED.get();
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        LOADED.incrementAndGet();
+    }
+
+    @Override
+    public void setRemoved() {
+        LOADED.decrementAndGet();
+        super.setRemoved();
+    }
 
     private static final String KEY_ITEM = "Item";
     private static final String KEY_INFINITE_MODE = "InfiniteMode";
@@ -456,7 +474,7 @@ public class InfItemGeneratorBlockEntity extends BlockEntity implements MenuProv
     private boolean effectivelyInfinite() {
         return this.infiniteModeEnabled
                 && !this.itemHandler.getInternalStack().isEmpty()
-                && InfinityWhatConfig.infiniteEnabled();
+                && ServerGovernance.isInfiniteAllowed(this.level);
     }
 
     public IItemHandler getItemHandler() {
@@ -636,8 +654,7 @@ public class InfItemGeneratorBlockEntity extends BlockEntity implements MenuProv
         if (!tag.contains(key)) {
             return DEFAULT_PULSE_TICKS;
         }
-        return Math.max(MIN_PULSE_TICKS, Math.min(MAX_PULSE_TICKS,
-                tag.getIntOr(key, DEFAULT_PULSE_TICKS)));
+        return Math.max(MIN_PULSE_TICKS, Math.min(MAX_PULSE_TICKS, tag.getIntOr(key, DEFAULT_PULSE_TICKS)));
     }
 
     /**
@@ -645,7 +662,7 @@ public class InfItemGeneratorBlockEntity extends BlockEntity implements MenuProv
      * This runs on the client as well (update tags reuse load), so it must stay side-effect free.
      */
     private void loadOutputRates(CompoundTag tag) {
-        int dataVersion = tag.getIntOr(KEY_DATA_VERSION, 1);
+        int dataVersion = tag.contains(KEY_DATA_VERSION) ? tag.getIntOr(KEY_DATA_VERSION, 1) : 1;
         int legacyMask = (tag.contains(KEY_OUTPUT_SIDES)
                 ? tag.getIntOr(KEY_OUTPUT_SIDES, ALL_SIDES) : ALL_SIDES) & ALL_SIDES;
         boolean hasLegacyRate = tag.contains(KEY_LEGACY_OUTPUT_RATE);
@@ -657,7 +674,7 @@ public class InfItemGeneratorBlockEntity extends BlockEntity implements MenuProv
             int index = sideIndex(direction);
             if (dataVersion >= DATA_VERSION) {
                 loaded[index] = tag.contains(SIDE_RATE_KEYS[index])
-                        ? tag.getIntOr(SIDE_RATE_KEYS[index], 0)
+                        ? tag.getIntOr(SIDE_RATE_KEYS[index], hasLegacyRate ? legacyRate : DEFAULT_OUTPUT_RATE)
                         : (hasLegacyRate ? legacyRate : DEFAULT_OUTPUT_RATE);
             } else {
                 loaded[index] = legacyRate;

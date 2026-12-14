@@ -3,6 +3,8 @@ package com.bandybus.infwhat.item;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.block.entity.InfFluidGeneratorBlockEntity;
 import com.bandybus.infwhat.block.entity.InfItemGeneratorBlockEntity;
+import com.bandybus.infwhat.transport.TransportNodeBlockEntity;
+import com.bandybus.infwhat.transport.TransportNodeWarnings;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -15,13 +17,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.HitResult;
 
-import java.util.function.Consumer;
+import java.util.List;
 
 /** Sneak-use copies a generator configuration; regular use pastes it onto a matching generator. */
 public class InfiniteSourceConfigureReplicatorItem extends Item {
@@ -49,6 +50,56 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
         BlockEntity target = level.getBlockEntity(context.getClickedPos());
         boolean itemTarget = target instanceof InfItemGeneratorBlockEntity;
         boolean fluidTarget = target instanceof InfFluidGeneratorBlockEntity;
+        boolean nodeTarget = target instanceof TransportNodeBlockEntity;
+        if (nodeTarget) {
+            if (context.getPlayer() == null) return InteractionResult.PASS;
+            TransportNodeBlockEntity node = (TransportNodeBlockEntity) target;
+            if (node.owner() != null && !node.owner().equals(context.getPlayer().getUUID())
+                    && !context.getPlayer().hasPermissions(2)) {
+                show(context, "message.infwhat.replicator.denied", ChatFormatting.RED);
+                return InteractionResult.CONSUME;
+            }
+            ItemStack card = context.getItemInHand();
+            if (context.getPlayer().isShiftKeyDown()) {
+                CompoundTag config = new CompoundTag();
+                config.putString(KEY_TYPE, "node");
+                config.putInt("Radius", node.radius());
+                config.putBoolean("VisualEnabled", node.visualEnabled());
+                net.minecraft.nbt.ListTag filters = new net.minecraft.nbt.ListTag();
+                for (String id : node.itemFilter()) {
+                    filters.add(net.minecraft.nbt.StringTag.valueOf(id));
+                }
+                config.put("ItemFilter", filters);
+                CustomData.update(DataComponents.CUSTOM_DATA, card, tag -> tag.put(TAG_CONFIGURATION, config));
+                show(context, "message.infwhat.replicator.copied", ChatFormatting.GREEN);
+                return InteractionResult.CONSUME;
+            }
+            CompoundTag root = getCustomData(card);
+            if (root == null || !root.contains(TAG_CONFIGURATION)) {
+                show(context, "message.infwhat.replicator.empty", ChatFormatting.RED);
+                return InteractionResult.CONSUME;
+            }
+            CompoundTag config = root.getCompoundOrEmpty(TAG_CONFIGURATION);
+            if (!"node".equals(config.getStringOr(KEY_TYPE, ""))) {
+                show(context, "message.infwhat.replicator.type_mismatch", ChatFormatting.RED);
+                return InteractionResult.CONSUME;
+            }
+            node.setRadius(config.getIntOr("Radius", 8));
+            node.setVisualEnabled(config.getBooleanOr("VisualEnabled", true));
+            net.minecraft.nbt.ListTag filters = config.getListOrEmpty("ItemFilter");
+            java.util.List<String> filterIds = new java.util.ArrayList<>();
+            for (int i = 0; i < filters.size() && filterIds.size() < 9; i++) {
+                filterIds.add(filters.getStringOr(i, ""));
+            }
+            node.setItemFilter(filterIds);
+            if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                node.scanContainers(serverLevel);
+                TransportNodeWarnings.afterMutation((net.minecraft.server.level.ServerPlayer) context.getPlayer(), node);
+            }
+            show(context, "message.infwhat.replicator.pasted_mode", ChatFormatting.GREEN,
+                    Component.literal("Radius"));
+            return InteractionResult.CONSUME;
+        }
         if (!itemTarget && !fluidTarget) {
             // Sneak-use on a non-generator block must not fall through to use(Level, Player, ...),
             // which is reserved for clearing the card in air.
@@ -58,6 +109,11 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
 
         if (level.isClientSide) return InteractionResult.SUCCESS;
         if (context.getPlayer() == null) return InteractionResult.PASS;
+        if (!com.bandybus.infwhat.governance.ServerGovernance.canUse(context.getPlayer())
+                || !com.bandybus.infwhat.governance.ServerGovernance.isDimensionAllowed(level)) {
+            show(context, "message.infwhat.replicator.denied", ChatFormatting.RED);
+            return InteractionResult.CONSUME;
+        }
         ItemStack card = context.getItemInHand();
         if (context.getPlayer().isShiftKeyDown()) {
             copyConfiguration(card, target, itemTarget);
@@ -281,8 +337,9 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
-                                Consumer<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, TooltipContext context,
+                                net.minecraft.world.item.component.TooltipDisplay display,
+                                java.util.function.Consumer<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, display, tooltip, flag);
         CompoundTag root = getCustomData(stack);
         if (root != null && root.contains(TAG_CONFIGURATION)) {
