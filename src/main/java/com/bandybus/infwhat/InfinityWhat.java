@@ -2,19 +2,24 @@ package com.bandybus.infwhat;
 
 import com.bandybus.infwhat.block.ModBlocks;
 import com.bandybus.infwhat.block.entity.ModTileEntities;
+import com.bandybus.infwhat.command.InfWhatCommand;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.container.GuiHandlerRouter;
+import com.bandybus.infwhat.governance.RecipeGovernance;
 import com.bandybus.infwhat.integration.thaumcraft4.ThaumcraftAltarControlManager;
 import com.bandybus.infwhat.integration.thaumcraft4.ThaumcraftBootstrap;
 import com.bandybus.infwhat.integration.thaumcraft4.ThaumcraftIntegration;
 import com.bandybus.infwhat.integration.thaumcraft4.ThaumcraftRecipeIntegration;
 import com.bandybus.infwhat.item.ModItems;
+import com.bandybus.infwhat.loot.LootStudioDrops;
+import com.bandybus.infwhat.network.LootStudioNetworking;
 import com.bandybus.infwhat.network.ModNetworking;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.SidedProxy;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
+import cpw.mods.fml.common.event.FMLServerStartingEvent;
 import cpw.mods.fml.common.network.NetworkMod;
 import cpw.mods.fml.common.network.NetworkRegistry;
 import cpw.mods.fml.common.registry.TickRegistry;
@@ -48,7 +53,7 @@ public class InfinityWhat {
     public static final String NAME = "Infinity What";
 
     /** Mod version. */
-    public static final String VERSION = "2.2.0";
+    public static final String VERSION = "2.3.5";
 
     /** Shared logger; 1.6.4 ships {@code java.util.logging}, not log4j 2. */
     public static final Logger LOGGER = Logger.getLogger(MODID);
@@ -70,6 +75,10 @@ public class InfinityWhat {
         ModItems.register();
         ModTileEntities.register();
         ModNetworking.register();
+        LootStudioNetworking.register();
+        // Loot Studio overrides are applied to vanilla drops through LivingDropsEvent (1.6.4
+        // has no JSON loot tables or datapacks).
+        MinecraftForge.EVENT_BUS.register(new LootStudioDrops());
         if (ThaumcraftIntegration.isActive()) {
             // 1.6.4 posts world ticks on the tick registry and world unload events on the Forge
             // bus. The manager implements ITickHandler and a ForgeSubscribe handler.
@@ -87,6 +96,13 @@ public class InfinityWhat {
         ModRecipes.register();
         NetworkRegistry.instance().registerGuiHandler(this, GuiHandlerRouter.create());
         proxy.init(event);
+    }
+
+    /** Registers the /infwhat commands and applies the optional recipe lock-down. */
+    @Mod.EventHandler
+    public void serverStarting(FMLServerStartingEvent event) {
+        event.registerServerCommand(new InfWhatCommand());
+        RecipeGovernance.apply(event.getServer());
     }
 
     /**

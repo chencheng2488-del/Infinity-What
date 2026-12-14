@@ -8,12 +8,18 @@ import com.bandybus.infwhat.container.InfFluidGeneratorContainer;
 import com.bandybus.infwhat.container.InfItemGeneratorContainer;
 import com.bandybus.infwhat.integration.thaumcraft4.ThaumcraftAltarControlManager;
 import com.bandybus.infwhat.integration.thaumcraft4.ThaumcraftIntegration;
+import com.bandybus.infwhat.transport.BlockPosLite;
+import com.bandybus.infwhat.transport.NodeState;
+import com.bandybus.infwhat.transport.PlayerIds;
+import com.bandybus.infwhat.transport.TransportNodeTileEntity;
+import com.bandybus.infwhat.transport.TransportNodeWarnings;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.network.IPacketHandler;
 import cpw.mods.fml.common.network.NetworkRegistry;
 import cpw.mods.fml.common.network.PacketDispatcher;
 import cpw.mods.fml.common.network.Player;
 import cpw.mods.fml.relauncher.Side;
+import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.inventory.Container;
 import net.minecraft.nbt.NBTTagCompound;
@@ -27,6 +33,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 /**
  * Network channel for GUI edits and tile entity synchronisation.
@@ -51,6 +61,10 @@ public final class ModNetworking implements IPacketHandler {
     private static final byte OP_SET_ORDO = 4;
     private static final byte OP_SYNC_TILE = 5;
     private static final byte OP_REQUEST_SYNC = 6;
+    private static final byte OP_TRANSPORT_REQUEST = 7;
+    private static final byte OP_TRANSPORT_ACTION = 8;
+    private static final byte OP_TRANSPORT_FILTER = 9;
+    private static final byte OP_TRANSPORT_SNAPSHOT = 10;
 
     private static final double SYNC_RANGE = 64.0D;
 
@@ -163,6 +177,172 @@ public final class ModNetworking implements IPacketHandler {
         }
     }
 
+    // ------------------------------------------------------------------
+    // Transport Node protocol (opcodes 7-10)
+    // ------------------------------------------------------------------
+
+    public static void sendTransportFilter(BlockPosLite nodePos, List<String> filter) {
+        try {
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            DataOutputStream out = new DataOutputStream(bytes);
+            out.writeByte(OP_TRANSPORT_FILTER);
+            writePos(out, nodePos);
+            out.writeInt(filter.size());
+            for (String entry : filter) {
+                out.writeUTF(entry);
+            }
+            sendToServer(bytes.toByteArray());
+        } catch (IOException exception) {
+            throw new IllegalStateException("cannot encode a transport filter packet", exception);
+        }
+    }
+
+    public static void requestTransportSnapshot(BlockPosLite pos) {
+        try {
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            DataOutputStream out = new DataOutputStream(bytes);
+            out.writeByte(OP_TRANSPORT_REQUEST);
+            writePos(out, pos);
+            sendToServer(bytes.toByteArray());
+        } catch (IOException exception) {
+            throw new IllegalStateException("cannot encode a transport request", exception);
+        }
+    }
+
+    public static void sendTransportAction(BlockPosLite nodePos, int action,
+                                           BlockPosLite targetPos, int value) {
+        try {
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            DataOutputStream out = new DataOutputStream(bytes);
+            out.writeByte(OP_TRANSPORT_ACTION);
+            writePos(out, nodePos);
+            out.writeInt(action);
+            writePos(out, targetPos);
+            out.writeInt(value);
+            sendToServer(bytes.toByteArray());
+        } catch (IOException exception) {
+            throw new IllegalStateException("cannot encode a transport action", exception);
+        }
+    }
+
+    /** Pushes the current node snapshot to one player. Server side only. */
+    public static void sendTransportSnapshot(EntityPlayerMP player,
+                                             TransportNodeTileEntity node) {
+        try {
+            List<TransportNodeSnapshotMessage.Entry> entries =
+                    new ArrayList<TransportNodeSnapshotMessage.Entry>();
+            if (node.getWorld() != null) {
+                for (Map.Entry<BlockPosLite, NodeState> stateEntry : node.states().entrySet()) {
+                    BlockPosLite pos = stateEntry.getKey();
+                    if (entries.size() >= 512
+                            || !node.getWorld().blockExists(pos.getX(), pos.getY(), pos.getZ())) {
+                        continue;
+                    }
+                    Block block = Block.blocksList[node.getWorld().getBlockId(pos.getX(),
+                            pos.getY(), pos.getZ())];
+                    entries.add(new TransportNodeSnapshotMessage.Entry(pos,
+                            (byte) stateEntry.getValue().ordinal(),
+                            !node.isVisualHidden(pos),
+                            block == null ? "" : block.getLocalizedName()));
+                }
+            }
+            boolean op = player.canCommandSenderUseCommand(2, "");
+            boolean editable = node.owner() == null
+                    || node.owner().equals(PlayerIds.of(player)) || op;
+            TransportNodeSnapshotMessage snapshot = new TransportNodeSnapshotMessage(
+                    node.getPos(), node.isLinked(), editable, node.radius(), entries,
+                    node.itemFilter(), node.fluidEnabled(), node.energyEnabled(),
+                    node.fluidStates().size(), node.energyStates().size(), node.itemRate(),
+                    node.fluidRate(), node.energyRate(), node.visualEnabled(), editable,
+                    node.linkPos());
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            DataOutputStream out = new DataOutputStream(bytes);
+            out.writeByte(OP_TRANSPORT_SNAPSHOT);
+            writeSnapshot(out, snapshot);
+            sendToPlayer(bytes.toByteArray(), player);
+        } catch (IOException exception) {
+            // The UI simply keeps its previous snapshot when the packet cannot be sent.
+        }
+    }
+
+    private static void writePos(DataOutputStream out, BlockPosLite pos) throws IOException {
+        out.writeInt(pos.getX());
+        out.writeInt(pos.getY());
+        out.writeInt(pos.getZ());
+    }
+
+    private static BlockPosLite readPos(DataInputStream in) throws IOException {
+        return new BlockPosLite(in.readInt(), in.readInt(), in.readInt());
+    }
+
+    private static void writeSnapshot(DataOutputStream out, TransportNodeSnapshotMessage snapshot)
+            throws IOException {
+        writePos(out, snapshot.nodePos());
+        out.writeBoolean(snapshot.linked());
+        out.writeBoolean(snapshot.editable());
+        out.writeInt(snapshot.radius());
+        out.writeInt(snapshot.entries().size());
+        for (TransportNodeSnapshotMessage.Entry entry : snapshot.entries()) {
+            writePos(out, entry.pos());
+            out.writeByte(entry.state());
+            out.writeBoolean(entry.visible());
+            out.writeUTF(entry.name() == null ? "" : entry.name());
+        }
+        out.writeInt(snapshot.filter().size());
+        for (String id : snapshot.filter()) {
+            out.writeUTF(id);
+        }
+        out.writeBoolean(snapshot.fluidEnabled());
+        out.writeBoolean(snapshot.energyEnabled());
+        out.writeInt(snapshot.fluidCount());
+        out.writeInt(snapshot.energyCount());
+        out.writeInt(snapshot.itemRate());
+        out.writeInt(snapshot.fluidRate());
+        out.writeInt(snapshot.energyRate());
+        out.writeBoolean(snapshot.visualEnabled());
+        out.writeBoolean(snapshot.visualAllowed());
+        out.writeBoolean(snapshot.linkPos() != null);
+        if (snapshot.linkPos() != null) {
+            writePos(out, snapshot.linkPos());
+        }
+    }
+
+    private static TransportNodeSnapshotMessage readSnapshot(DataInputStream in) throws IOException {
+        BlockPosLite nodePos = readPos(in);
+        boolean linked = in.readBoolean();
+        boolean editable = in.readBoolean();
+        int radius = in.readInt();
+        int count = in.readInt();
+        List<TransportNodeSnapshotMessage.Entry> entries =
+                new ArrayList<TransportNodeSnapshotMessage.Entry>();
+        if (count >= 0 && count <= 512) {
+            for (int i = 0; i < count; i++) {
+                entries.add(new TransportNodeSnapshotMessage.Entry(readPos(in), in.readByte(),
+                        in.readBoolean(), in.readUTF()));
+            }
+        }
+        int filterCount = in.readInt();
+        List<String> filter = new ArrayList<String>();
+        if (filterCount >= 0 && filterCount <= 9) {
+            for (int i = 0; i < filterCount; i++) {
+                filter.add(in.readUTF());
+            }
+        }
+        boolean fluidEnabled = in.readBoolean();
+        boolean energyEnabled = in.readBoolean();
+        int fluidCount = in.readInt();
+        int energyCount = in.readInt();
+        int itemRate = in.readInt();
+        int fluidRate = in.readInt();
+        int energyRate = in.readInt();
+        boolean visualEnabled = in.readBoolean();
+        boolean visualAllowed = in.readBoolean();
+        BlockPosLite linkPos = in.readBoolean() ? readPos(in) : null;
+        return new TransportNodeSnapshotMessage(nodePos, linked, editable, radius, entries,
+                filter, fluidEnabled, energyEnabled, fluidCount, energyCount, itemRate,
+                fluidRate, energyRate, visualEnabled, visualAllowed, linkPos);
+    }
+
     private static void sendToServer(byte[] payload) {
         PacketDispatcher.sendPacketToServer(PacketDispatcher.getPacket(CHANNEL, payload));
     }
@@ -208,6 +388,10 @@ public final class ModNetworking implements IPacketHandler {
                 handleTileSync(in);
                 return;
             }
+            if (opcode == OP_TRANSPORT_SNAPSHOT) {
+                handleTransportSnapshot(in);
+                return;
+            }
             if (!(player instanceof EntityPlayerMP)) {
                 return;
             }
@@ -227,6 +411,15 @@ public final class ModNetworking implements IPacketHandler {
                     break;
                 case OP_REQUEST_SYNC:
                     handleRequestSync(in, sender);
+                    break;
+                case OP_TRANSPORT_REQUEST:
+                    handleTransportRequest(in, sender);
+                    break;
+                case OP_TRANSPORT_ACTION:
+                    handleTransportAction(in, sender);
+                    break;
+                case OP_TRANSPORT_FILTER:
+                    handleTransportFilter(in, sender);
                     break;
                 default:
                     break;
@@ -347,6 +540,189 @@ public final class ModNetworking implements IPacketHandler {
         byte[] payload = encodeTile(tile);
         if (payload != null) {
             sendToPlayer(payload, player);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Transport Node: server side
+    // ------------------------------------------------------------------
+
+    private void handleTransportRequest(DataInputStream in, EntityPlayerMP player)
+            throws IOException {
+        BlockPosLite nodePos = readPos(in);
+        TransportNodeTileEntity node = nodeAt(player, nodePos);
+        if (node == null) {
+            return;
+        }
+        node.pruneMissing((net.minecraft.world.WorldServer) player.worldObj);
+        sendTransportSnapshot(player, node);
+    }
+
+    private void handleTransportAction(DataInputStream in, EntityPlayerMP player)
+            throws IOException {
+        BlockPosLite nodePos = readPos(in);
+        int action = in.readInt();
+        BlockPosLite targetPos = readPos(in);
+        int value = in.readInt();
+        TransportNodeTileEntity node = nodeAt(player, nodePos);
+        if (node == null) {
+            return;
+        }
+        net.minecraft.world.WorldServer level = (net.minecraft.world.WorldServer) player.worldObj;
+        switch (action) {
+            case TransportNodeActionMessage.SET_RADIUS:
+                node.setRadius(value);
+                node.scanContainers(level);
+                break;
+            case TransportNodeActionMessage.CYCLE_STATE: {
+                if (targetPos == null || !node.states().containsKey(targetPos)) {
+                    return;
+                }
+                NodeState current = node.states().get(targetPos);
+                NodeState next;
+                switch (current) {
+                    case NEUTRAL:
+                        next = NodeState.INPUT;
+                        break;
+                    case INPUT:
+                        next = NodeState.OUTPUT;
+                        break;
+                    case OUTPUT:
+                        next = NodeState.MIXED;
+                        break;
+                    case MIXED:
+                    default:
+                        next = NodeState.NEUTRAL;
+                        break;
+                }
+                node.setState(targetPos, next);
+                break;
+            }
+            case TransportNodeActionMessage.TOGGLE_FLUID: {
+                node.setFluidEnabled(!node.fluidEnabled());
+                node.scanContainers(level);
+                if (node.fluidEnabled() && node.linkPos() != null
+                        && level.blockExists(node.linkPos().getX(), node.linkPos().getY(),
+                        node.linkPos().getZ())) {
+                    TileEntity otherEntity = level.getBlockTileEntity(node.linkPos().getX(),
+                            node.linkPos().getY(), node.linkPos().getZ());
+                    if (otherEntity instanceof TransportNodeTileEntity) {
+                        TransportNodeTileEntity other = (TransportNodeTileEntity) otherEntity;
+                        if (node.isMutuallyLinked(other)) {
+                            node.autoAssignFluidIfBlocked(other);
+                        }
+                    }
+                }
+                break;
+            }
+            case TransportNodeActionMessage.TOGGLE_ENERGY: {
+                node.setEnergyEnabled(!node.energyEnabled());
+                node.scanContainers(level);
+                if (node.energyEnabled() && node.linkPos() != null
+                        && level.blockExists(node.linkPos().getX(), node.linkPos().getY(),
+                        node.linkPos().getZ())) {
+                    TileEntity otherEntity = level.getBlockTileEntity(node.linkPos().getX(),
+                            node.linkPos().getY(), node.linkPos().getZ());
+                    if (otherEntity instanceof TransportNodeTileEntity) {
+                        TransportNodeTileEntity other = (TransportNodeTileEntity) otherEntity;
+                        if (node.isMutuallyLinked(other)) {
+                            node.autoAssignEnergyIfBlocked(other);
+                        }
+                    }
+                }
+                break;
+            }
+            case TransportNodeActionMessage.TOGGLE_VISUAL:
+                node.setVisualEnabled(!node.visualEnabled());
+                break;
+            case TransportNodeActionMessage.TOGGLE_BLOCK_VISUAL:
+                if (targetPos != null && node.states().containsKey(targetPos)) {
+                    node.toggleVisualHidden(targetPos);
+                }
+                break;
+            case TransportNodeActionMessage.SET_ITEM_RATE:
+                node.setItemRate(value);
+                break;
+            case TransportNodeActionMessage.SET_FLUID_RATE:
+                node.setFluidRate(value);
+                break;
+            case TransportNodeActionMessage.SET_ENERGY_RATE:
+                node.setEnergyRate(value);
+                break;
+            default:
+                return;
+        }
+        TransportNodeWarnings.afterMutation(player, node);
+        sendTransportSnapshot(player, node);
+    }
+
+    private void handleTransportFilter(DataInputStream in, EntityPlayerMP player)
+            throws IOException {
+        BlockPosLite nodePos = readPos(in);
+        int count = in.readInt();
+        List<String> filter = new ArrayList<String>();
+        if (count >= 0 && count <= 64) {
+            for (int i = 0; i < count; i++) {
+                filter.add(in.readUTF());
+            }
+        }
+        TransportNodeTileEntity node = nodeAt(player, nodePos);
+        if (node == null) {
+            return;
+        }
+        List<String> clean = new ArrayList<String>();
+        for (String id : filter) {
+            if (clean.size() >= 9) {
+                break;
+            }
+            if (id == null || id.trim().length() == 0 || id.length() > 128
+                    || clean.contains(id)) {
+                continue;
+            }
+            clean.add(id);
+        }
+        node.setItemFilter(clean);
+        sendTransportSnapshot(player, node);
+    }
+
+    /** Validates range, block and ownership; returns null when the action must be ignored. */
+    private static TransportNodeTileEntity nodeAt(EntityPlayerMP player, BlockPosLite nodePos) {
+        if (nodePos == null
+                || !player.worldObj.blockExists(nodePos.getX(), nodePos.getY(), nodePos.getZ())) {
+            return null;
+        }
+        TileEntity tileEntity = player.worldObj.getBlockTileEntity(nodePos.getX(), nodePos.getY(),
+                nodePos.getZ());
+        if (!(tileEntity instanceof TransportNodeTileEntity)) {
+            return null;
+        }
+        TransportNodeTileEntity node = (TransportNodeTileEntity) tileEntity;
+        if (player.getDistanceSq(nodePos.getX() + 0.5D, nodePos.getY() + 0.5D,
+                nodePos.getZ() + 0.5D) > 64.0D) {
+            return null;
+        }
+        if (node.owner() != null && !node.owner().equals(PlayerIds.of(player))
+                && !player.canCommandSenderUseCommand(2, "")) {
+            return null;
+        }
+        return node;
+    }
+
+    // ------------------------------------------------------------------
+    // Transport Node: client side
+    // ------------------------------------------------------------------
+
+    private void handleTransportSnapshot(DataInputStream in) throws IOException {
+        TransportNodeSnapshotMessage snapshot = readSnapshot(in);
+        if (FMLCommonHandler.instance().getEffectiveSide() == Side.CLIENT) {
+            try {
+                Class<?> type = Class.forName(
+                        "com.bandybus.infwhat.client.network.TransportNodeClientHandler");
+                type.getMethod("handleSnapshot", TransportNodeSnapshotMessage.class)
+                        .invoke(null, snapshot);
+            } catch (ReflectiveOperationException ignored) {
+                // Client handler absent on a dedicated server.
+            }
         }
     }
 

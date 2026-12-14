@@ -4,6 +4,7 @@ import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.entity.InfFluidGeneratorTileEntity;
 import com.bandybus.infwhat.container.ModGuiHandler;
 import com.bandybus.infwhat.creative.ModCreativeTab;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.item.InfiniteSourceConfigureReplicatorItem;
 import cpw.mods.fml.common.network.FMLNetworkHandler;
 import net.minecraft.block.Block;
@@ -39,10 +40,19 @@ public class InfFluidGeneratorBlock extends BlockContainer {
     public boolean onBlockActivated(World worldIn, int x, int y, int z, EntityPlayer playerIn,
                                     int side, float hitX, float hitY, float hitZ) {
         ItemStack held = playerIn.getHeldItem();
-        if (held != null && held.getItem() instanceof InfiniteSourceConfigureReplicatorItem) {
+        if (held != null && (held.getItem() instanceof InfiniteSourceConfigureReplicatorItem
+                || held.getItem() instanceof com.bandybus.infwhat.item.NodeConnectorItem)) {
             return false;
         }
         if (!worldIn.isRemote) {
+            if (!ServerGovernance.canUse(playerIn)) {
+                ServerGovernance.notifyDenied(playerIn);
+                return true;
+            }
+            if (!ServerGovernance.isDimensionAllowed(worldIn)) {
+                ServerGovernance.notifyDimensionDenied(playerIn);
+                return true;
+            }
             // 1.6.4 adds EntityPlayer#openGui with a Forge patch; the public FML entry point is
             // used here so the mod also compiles against the unpatched MCP jar.
             FMLNetworkHandler.openGui(playerIn, InfinityWhat.instance,

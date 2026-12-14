@@ -25,6 +25,7 @@ public class ClientProxy extends CommonProxy {
     public void preInit(FMLPreInitializationEvent event) {
         super.preInit(event);
         MinecraftForge.EVENT_BUS.register(new ArcaneRangeRenderer());
+        MinecraftForge.EVENT_BUS.register(new TransportNodeRenderer());
     }
 
     @Override
@@ -38,6 +39,12 @@ public class ClientProxy extends CommonProxy {
             minecraft.displayGuiScreen(new GuiOrdoUsurpatoryMatrix(
                     (OrdoUsurpatoryMatrixTileEntity) tile));
         }
+    }
+
+    @Override
+    public void openLootStudioGui() {
+        Minecraft.getMinecraft().displayGuiScreen(
+                new com.bandybus.infwhat.client.screen.LootStudioScreen());
     }
 
     @Override
