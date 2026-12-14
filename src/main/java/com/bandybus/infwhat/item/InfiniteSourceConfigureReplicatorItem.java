@@ -3,12 +3,18 @@ package com.bandybus.infwhat.item;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.block.entity.InfFluidGeneratorBlockEntity;
 import com.bandybus.infwhat.block.entity.InfItemGeneratorBlockEntity;
+import com.bandybus.infwhat.governance.ServerGovernance;
+import com.bandybus.infwhat.transport.TransportNodeBlockEntity;
+import com.bandybus.infwhat.transport.TransportNodeWarnings;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUseContext;
 import net.minecraft.nbt.CompoundNBT;
+import net.minecraft.nbt.ListNBT;
+import net.minecraft.nbt.StringNBT;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.ActionResultType;
@@ -17,12 +23,15 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockRayTraceResult;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.StringTextComponent;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.util.text.TranslationTextComponent;
 import net.minecraft.world.World;
+import net.minecraft.world.server.ServerWorld;
 import net.minecraftforge.common.util.Constants;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.List;
 
 /** Sneak-use copies a generator configuration; regular use pastes it onto a matching generator. */
@@ -48,24 +57,80 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
     @Override
     public ActionResultType useOn(ItemUseContext context) {
         World level = context.getLevel();
-        TileEntity target = level.getBlockEntity(context.getClickedPos());
-        boolean itemTarget = target instanceof InfItemGeneratorBlockEntity;
-        boolean fluidTarget = target instanceof InfFluidGeneratorBlockEntity;
-        if (!itemTarget && !fluidTarget) {
-            // Sneak-use on a non-generator block must not fall through to use(World, Player, Hand),
-            // which is reserved for clearing the card in air.
-            return context.getPlayer() != null && context.getPlayer().isShiftKeyDown()
-                    ? ActionResultType.CONSUME : ActionResultType.PASS;
-        }
-
         if (level.isClientSide) {
             return ActionResultType.SUCCESS;
         }
-        if (context.getPlayer() == null) {
+        PlayerEntity actor = context.getPlayer();
+        if (actor == null) {
             return ActionResultType.PASS;
         }
+        if (!ServerGovernance.canUse(actor) || !ServerGovernance.isDimensionAllowed(level)) {
+            show(context, "message.infwhat.replicator.denied", TextFormatting.RED);
+            return ActionResultType.CONSUME;
+        }
+        TileEntity target = level.getBlockEntity(context.getClickedPos());
+        boolean itemTarget = target instanceof InfItemGeneratorBlockEntity;
+        boolean fluidTarget = target instanceof InfFluidGeneratorBlockEntity;
+        boolean nodeTarget = target instanceof TransportNodeBlockEntity;
+        if (nodeTarget) {
+            TransportNodeBlockEntity node = (TransportNodeBlockEntity) target;
+            if (node.owner() != null && !node.owner().equals(actor.getUUID())
+                    && !actor.hasPermissions(2)) {
+                show(context, "message.infwhat.replicator.denied", TextFormatting.RED);
+                return ActionResultType.CONSUME;
+            }
+            ItemStack nodeCard = context.getItemInHand();
+            if (actor.isShiftKeyDown()) {
+                CompoundNBT nodeConfig = new CompoundNBT();
+                nodeConfig.putString(KEY_TYPE, "node");
+                nodeConfig.putInt("Radius", node.radius());
+                nodeConfig.putBoolean("VisualEnabled", node.visualEnabled());
+                ListNBT filters = new ListNBT();
+                for (String id : node.itemFilter()) {
+                    filters.add(StringNBT.valueOf(id));
+                }
+                nodeConfig.put("ItemFilter", filters);
+                nodeCard.getOrCreateTag().put(TAG_CONFIGURATION, nodeConfig);
+                show(context, "message.infwhat.replicator.copied", TextFormatting.GREEN);
+                return ActionResultType.CONSUME;
+            }
+            CompoundNBT nodeRoot = nodeCard.getTag();
+            if (nodeRoot == null
+                    || !nodeRoot.contains(TAG_CONFIGURATION, Constants.NBT.TAG_COMPOUND)) {
+                show(context, "message.infwhat.replicator.empty", TextFormatting.RED);
+                return ActionResultType.CONSUME;
+            }
+            CompoundNBT nodeConfig = nodeRoot.getCompound(TAG_CONFIGURATION);
+            if (!"node".equals(nodeConfig.getString(KEY_TYPE))) {
+                show(context, "message.infwhat.replicator.type_mismatch", TextFormatting.RED);
+                return ActionResultType.CONSUME;
+            }
+            node.setRadius(nodeConfig.getInt("Radius"));
+            node.setVisualEnabled(nodeConfig.getBoolean("VisualEnabled"));
+            ListNBT nodeFilters = nodeConfig.getList("ItemFilter", Constants.NBT.TAG_STRING);
+            List<String> filterIds = new ArrayList<>();
+            for (int i = 0; i < nodeFilters.size() && filterIds.size() < 9; i++) {
+                filterIds.add(nodeFilters.getString(i));
+            }
+            node.setItemFilter(filterIds);
+            if (level instanceof ServerWorld) {
+                node.scanContainers((ServerWorld) level);
+                if (actor instanceof ServerPlayerEntity) {
+                    TransportNodeWarnings.afterMutation((ServerPlayerEntity) actor, node);
+                }
+            }
+            show(context, "message.infwhat.replicator.pasted_mode", TextFormatting.GREEN,
+                    new StringTextComponent("Radius"));
+            return ActionResultType.CONSUME;
+        }
+        if (!itemTarget && !fluidTarget) {
+            // Sneak-use on a non-generator block must not fall through to use(World, Player, Hand),
+            // which is reserved for clearing the card in air.
+            return actor.isShiftKeyDown() ? ActionResultType.CONSUME : ActionResultType.PASS;
+        }
+
         ItemStack card = context.getItemInHand();
-        if (context.getPlayer().isShiftKeyDown()) {
+        if (actor.isShiftKeyDown()) {
             copyConfiguration(card, target, itemTarget);
             show(context, "message.infwhat.replicator.copied", TextFormatting.GREEN);
             return ActionResultType.CONSUME;
@@ -322,12 +387,7 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
                         new TranslationTextComponent("item.infwhat.infinite_source_config_replicator.fields."
                                 + mode.key()))
                 .withStyle(TextFormatting.DARK_GRAY));
-        // The single instructions line was wider than the screen on small GUI scales, so the
-        // whole tooltip was shifted off the left edge. Keep each step on its own short line.
-        for (int i = 1; i <= 4; i++) {
-            tooltip.add(new TranslationTextComponent(
-                    "item.infwhat.infinite_source_config_replicator.instructions." + i)
-                    .withStyle(TextFormatting.DARK_GRAY));
-        }
+        tooltip.add(new TranslationTextComponent("item.infwhat.infinite_source_config_replicator.instructions")
+                .withStyle(TextFormatting.DARK_GRAY));
     }
 }
