@@ -3,6 +3,7 @@ package com.bandybus.infwhat.block.entity;
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.menu.InfItemGeneratorMenu;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
@@ -13,8 +14,8 @@ import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -33,6 +34,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Infinity Item Generator. Its GUI-controlled infinite-mode switch makes the stored item an
@@ -43,8 +45,22 @@ import java.util.Arrays;
  * slot always holds exactly one template item while the exposed storage reports
  * {@link Long#MAX_VALUE} during infinite mode.
  */
-public class InfItemGeneratorBlockEntity extends BlockEntity
-        implements ExtendedScreenHandlerFactory<BlockPos> {
+public class InfItemGeneratorBlockEntity extends BlockEntity implements ExtendedScreenHandlerFactory<BlockPos> {
+
+    /** Server-side loaded block-entity count, used by {@code /infwhat stats}. */
+    private static final AtomicInteger LOADED = new AtomicInteger();
+
+    public static int loadedCount() {
+        return LOADED.get();
+    }
+
+    public static void onLoaded() {
+        LOADED.incrementAndGet();
+    }
+
+    public static void onUnloaded() {
+        LOADED.decrementAndGet();
+    }
 
     private static final String KEY_ITEM = "Item";
     private static final String KEY_INFINITE_MODE = "InfiniteMode";
@@ -117,7 +133,7 @@ public class InfItemGeneratorBlockEntity extends BlockEntity
     // Item storage
     // ------------------------------------------------------------------
 
-    public Storage<ItemVariant> getItemHandler() {
+    public Storage<ItemVariant> getItemStorage() {
         return this.itemStorage;
     }
 
@@ -507,7 +523,7 @@ public class InfItemGeneratorBlockEntity extends BlockEntity
     private boolean effectivelyInfinite() {
         return this.infiniteModeEnabled
                 && !this.storedItem.isEmpty()
-                && InfinityWhatConfig.infiniteEnabled();
+                && ServerGovernance.isInfiniteAllowed(this.level);
     }
 
     @Override
@@ -675,12 +691,15 @@ public class InfItemGeneratorBlockEntity extends BlockEntity
         this.pulseOnTicks = clampPulseTicks(tag, KEY_PULSE_ON);
         this.pulseOffTicks = clampPulseTicks(tag, KEY_PULSE_OFF);
         this.batchSize = Math.max(MIN_BATCH_SIZE,
-                Math.min(MAX_BATCH_SIZE, tag.getIntOr(KEY_BATCH_SIZE, DEFAULT_BATCH_SIZE)));
+                Math.min(MAX_BATCH_SIZE, tag.getIntOr(KEY_BATCH_SIZE, 0)));
         this.batchCounter = 0;
         loadOutputRates(tag);
     }
 
     private static int clampPulseTicks(CompoundTag tag, String key) {
+        if (!tag.contains(key)) {
+            return DEFAULT_PULSE_TICKS;
+        }
         return Math.max(MIN_PULSE_TICKS,
                 Math.min(MAX_PULSE_TICKS, tag.getIntOr(key, DEFAULT_PULSE_TICKS)));
     }
@@ -693,7 +712,8 @@ public class InfItemGeneratorBlockEntity extends BlockEntity
         int dataVersion = tag.getIntOr(KEY_DATA_VERSION, 1);
         int legacyMask = tag.getIntOr(KEY_OUTPUT_SIDES, ALL_SIDES) & ALL_SIDES;
         boolean hasLegacyRate = tag.contains(KEY_LEGACY_OUTPUT_RATE);
-        int legacyRate = Math.max(1, tag.getIntOr(KEY_LEGACY_OUTPUT_RATE, DEFAULT_OUTPUT_RATE));
+        int legacyRate = Math.max(1, hasLegacyRate
+                ? tag.getIntOr(KEY_LEGACY_OUTPUT_RATE, DEFAULT_OUTPUT_RATE) : DEFAULT_OUTPUT_RATE);
 
         int[] loaded = new int[this.sideRates.length];
         for (Direction direction : Direction.values()) {
@@ -759,7 +779,7 @@ public class InfItemGeneratorBlockEntity extends BlockEntity
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
-    public void markUpdated() {
+    private void markUpdated() {
         setChanged();
         if (this.level != null && !this.level.isClientSide) {
             this.level.sendBlockUpdated(this.worldPosition, getBlockState(), getBlockState(),

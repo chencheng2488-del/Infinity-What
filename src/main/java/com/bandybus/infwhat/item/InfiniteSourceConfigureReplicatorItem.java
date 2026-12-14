@@ -22,7 +22,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.HitResult;
 
-import java.util.List;
 import java.util.function.Consumer;
 
 /** Sneak-use copies a generator configuration; regular use pastes it onto a matching generator. */
@@ -60,6 +59,11 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
 
         if (level.isClientSide) return InteractionResult.SUCCESS;
         if (context.getPlayer() == null) return InteractionResult.PASS;
+        if (!com.bandybus.infwhat.governance.ServerGovernance.canUse(context.getPlayer())
+                || !com.bandybus.infwhat.governance.ServerGovernance.isDimensionAllowed(level)) {
+            show(context, "message.infwhat.replicator.denied", ChatFormatting.RED);
+            return InteractionResult.CONSUME;
+        }
         ItemStack card = context.getItemInHand();
         if (context.getPlayer().isShiftKeyDown()) {
             copyConfiguration(card, target, itemTarget);
@@ -68,7 +72,7 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
         }
 
         CompoundTag root = getCustomData(card);
-        if (root == null || root.getCompound(TAG_CONFIGURATION).isEmpty()) {
+        if (root == null || !root.contains(TAG_CONFIGURATION)) {
             show(context, "message.infwhat.replicator.empty", ChatFormatting.RED);
             return InteractionResult.CONSUME;
         }
@@ -134,7 +138,7 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
             }
             ReplicatorPasteMode mode = getPasteMode(card).next();
             CustomData.update(DataComponents.CUSTOM_DATA, card,
-                    tag -> tag.putInt(KEY_MODE, mode.ordinal()));
+                tag -> tag.putInt(KEY_MODE, mode.ordinal()));
             show(player, "message.infwhat.replicator.mode", ChatFormatting.AQUA, modeName(mode));
             return InteractionResult.CONSUME;
         }
@@ -142,11 +146,12 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
             return InteractionResult.SUCCESS;
         }
         CompoundTag root = getCustomData(card);
-        if (root == null || root.getCompound(TAG_CONFIGURATION).isEmpty()) {
+        if (root == null || !root.contains(TAG_CONFIGURATION)) {
             show(player, "message.infwhat.replicator.empty", ChatFormatting.RED);
             return InteractionResult.CONSUME;
         }
-        CustomData.update(DataComponents.CUSTOM_DATA, card, tag -> tag.remove(TAG_CONFIGURATION));
+        CustomData.update(DataComponents.CUSTOM_DATA, card,
+                tag -> tag.remove(TAG_CONFIGURATION));
         show(player, "message.infwhat.replicator.cleared", ChatFormatting.GREEN);
         return InteractionResult.CONSUME;
     }
@@ -163,6 +168,9 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
     }
 
     private static int readPulse(CompoundTag config, String key) {
+        if (!config.contains(key)) {
+            return InfItemGeneratorBlockEntity.DEFAULT_PULSE_TICKS;
+        }
         return Math.max(InfItemGeneratorBlockEntity.MIN_PULSE_TICKS,
                 Math.min(InfItemGeneratorBlockEntity.MAX_PULSE_TICKS,
                         config.getIntOr(key, InfItemGeneratorBlockEntity.DEFAULT_PULSE_TICKS)));
@@ -181,7 +189,8 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
         for (Direction direction : Direction.values()) {
             int index = direction.get3DDataValue();
             rates[index] = hasSideRates
-                    ? config.getIntOr(SIDE_RATE_KEYS[index], legacyRate) : legacyRate;
+                    ? config.getIntOr(SIDE_RATE_KEYS[index], legacyRate)
+                    : legacyRate;
         }
         return rates;
     }
@@ -193,7 +202,8 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
         for (Direction direction : Direction.values()) {
             int index = direction.get3DDataValue();
             rates[index] = hasSideRates
-                    ? config.getLongOr(SIDE_RATE_KEYS[index], legacyRate) : legacyRate;
+                    ? config.getLongOr(SIDE_RATE_KEYS[index], legacyRate)
+                    : legacyRate;
         }
         return rates;
     }
@@ -228,7 +238,8 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
                         generator.getSideRateMb(direction));
             }
         }
-        CustomData.update(DataComponents.CUSTOM_DATA, card, tag -> tag.put(TAG_CONFIGURATION, config));
+        CustomData.update(DataComponents.CUSTOM_DATA, card,
+                tag -> tag.put(TAG_CONFIGURATION, config));
     }
 
     private static String[] createSideRateKeys() {
@@ -267,7 +278,7 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
                                 Consumer<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, display, tooltip, flag);
         CompoundTag root = getCustomData(stack);
-        if (root != null && root.getCompound(TAG_CONFIGURATION).isPresent()) {
+        if (root != null && root.contains(TAG_CONFIGURATION)) {
             String type = root.getCompoundOrEmpty(TAG_CONFIGURATION).getStringOr(KEY_TYPE, "");
             tooltip.accept(Component.translatable("item.infwhat.infinite_source_config_replicator.saved",
                     Component.translatable("item.infwhat.infinite_source_config_replicator.type." + type))
@@ -287,6 +298,7 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
         tooltip.accept(Component.translatable("item.infwhat.infinite_source_config_replicator.instructions")
                 .withStyle(ChatFormatting.DARK_GRAY));
     }
+
 
     private static CompoundTag getCustomData(ItemStack stack) {
         CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
