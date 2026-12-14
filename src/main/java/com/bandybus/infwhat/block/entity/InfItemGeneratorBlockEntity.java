@@ -1,5 +1,7 @@
 package com.bandybus.infwhat.block.entity;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
@@ -14,7 +16,7 @@ import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
@@ -33,6 +35,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Infinity Item Generator. Its GUI-controlled infinite-mode switch makes the stored item an
@@ -45,6 +48,21 @@ import java.util.Arrays;
  * unbounded amount, and extraction never depletes.
  */
 public class InfItemGeneratorBlockEntity extends BlockEntity implements ExtendedScreenHandlerFactory {
+    /** Server-side loaded block-entity count, used by {@code /infwhat stats}. */
+    private static final AtomicInteger LOADED = new AtomicInteger();
+
+    public static int loadedCount() {
+        return LOADED.get();
+    }
+
+    public static void onLoaded() {
+        LOADED.incrementAndGet();
+    }
+
+    public static void onUnloaded() {
+        LOADED.decrementAndGet();
+    }
+
 
     private static final String KEY_ITEM = "Item";
     private static final String KEY_INFINITE_MODE = "InfiniteMode";
@@ -127,7 +145,7 @@ public class InfItemGeneratorBlockEntity extends BlockEntity implements Extended
 
     /** Replaces the template item; the slot always keeps exactly one unit. */
     public void setStoredItem(ItemStack stack) {
-        ItemStack next = stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1);
+        ItemStack next = stack.isEmpty() ? ItemStack.EMPTY : withCount(stack, 1);
         if (ItemStack.matches(this.storedItem, next)) {
             return;
         }
@@ -156,10 +174,10 @@ public class InfItemGeneratorBlockEntity extends BlockEntity implements Extended
             return ItemStack.EMPTY;
         }
         if (effectivelyInfinite()) {
-            return this.storedItem.copyWithCount(
+            return withCount(this.storedItem,
                     Math.min(amount, this.storedItem.getMaxStackSize()));
         }
-        ItemStack result = this.storedItem.copyWithCount(Math.min(amount, this.storedItem.getCount()));
+        ItemStack result = withCount(this.storedItem, Math.min(amount, this.storedItem.getCount()));
         removeStored(result.getCount());
         return result;
     }
@@ -497,10 +515,16 @@ public class InfItemGeneratorBlockEntity extends BlockEntity implements Extended
      * The generator is only infinite while its GUI switch is enabled, it holds an item, and the
      * shared infinite-source balance switch is enabled.
      */
+    private static ItemStack withCount(ItemStack stack, int count) {
+        ItemStack copy = stack.copy();
+        copy.setCount(count);
+        return copy;
+    }
+
     private boolean effectivelyInfinite() {
         return this.infiniteModeEnabled
                 && !this.storedItem.isEmpty()
-                && InfinityWhatConfig.infiniteEnabled();
+                && ServerGovernance.isInfiniteAllowed(this.level);
     }
 
     @Override
@@ -652,7 +676,7 @@ public class InfItemGeneratorBlockEntity extends BlockEntity implements Extended
             ItemStack loaded = ItemStack.of(tag.getCompound(KEY_ITEM));
             if (!loaded.isEmpty()) {
                 // The slot always holds exactly one template item.
-                this.storedItem = loaded.copyWithCount(1);
+                this.storedItem = withCount(loaded, 1);
             }
         }
         this.infiniteModeEnabled = tag.getBoolean(KEY_INFINITE_MODE);

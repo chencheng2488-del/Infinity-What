@@ -1,8 +1,8 @@
 package com.bandybus.infwhat.block;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.bandybus.infwhat.InfinityWhat;
 import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -16,6 +16,8 @@ public class ModBlocks {
 
     public static InfFluidGeneratorBlock INF_FLUID_GENERATOR;
     public static InfItemGeneratorBlock INF_ITEM_GENERATOR;
+    public static TransportNodeBlock TRANSPORT_NODE;
+    public static StorageControllerBlock STORAGE_CONTROLLER;
 
     public static void register() {
         INF_FLUID_GENERATOR = registerBlock("inf_fluid_generator",
@@ -33,6 +35,21 @@ public class ModBlocks {
                         // Prevent a redstone line touching the machine from powering dust on its
                         // far side through the generator's otherwise solid block shape.
                         .isRedstoneConductor((state, level, pos) -> false)
+                        .requiresCorrectToolForDrops()));
+
+        TRANSPORT_NODE = registerBlock("transport_node",
+                new TransportNodeBlock(BlockBehaviour.Properties.of(Material.METAL)
+                        .color(MaterialColor.METAL)
+                        .strength(3.0F, 6.0F)
+                        .sound(SoundType.METAL)
+                        .noOcclusion()
+                        .requiresCorrectToolForDrops()));
+
+        STORAGE_CONTROLLER = registerBlock("storage_controller",
+                new StorageControllerBlock(BlockBehaviour.Properties.of(Material.METAL)
+                        .color(MaterialColor.METAL)
+                        .strength(3.0F, 6.0F)
+                        .sound(SoundType.METAL)
                         .requiresCorrectToolForDrops()));
     }
 
