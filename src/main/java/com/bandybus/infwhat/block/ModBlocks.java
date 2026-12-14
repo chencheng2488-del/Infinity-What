@@ -8,7 +8,7 @@ import net.minecraft.item.ItemBlock;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 
 /**
- * Block and BlockItem registration for the 1.11.2 Forge release.
+ * Block and BlockItem registration for the 1.11 Forge release.
  */
 public final class ModBlocks {
 
@@ -16,6 +16,10 @@ public final class ModBlocks {
             new InfFluidGeneratorBlock("inf_fluid_generator");
     public static final InfItemGeneratorBlock INF_ITEM_GENERATOR =
             new InfItemGeneratorBlock("inf_item_generator");
+    public static final StorageControllerBlock STORAGE_CONTROLLER =
+            new StorageControllerBlock("storage_controller");
+    public static final TransportNodeBlock TRANSPORT_NODE =
+            new TransportNodeBlock("transport_node");
 
     private ModBlocks() {
     }
@@ -23,6 +27,8 @@ public final class ModBlocks {
     public static void register() {
         registerBlock(INF_FLUID_GENERATOR, "inf_fluid_generator");
         registerBlock(INF_ITEM_GENERATOR, "inf_item_generator");
+        registerBlock(STORAGE_CONTROLLER, "storage_controller");
+        registerBlock(TRANSPORT_NODE, "transport_node");
     }
 
     private static void registerBlock(Block block, String name) {

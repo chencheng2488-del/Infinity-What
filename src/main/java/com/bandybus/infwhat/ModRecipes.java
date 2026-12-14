@@ -27,5 +27,18 @@ public final class ModRecipes {
         GameRegistry.addRecipe(new ItemStack(ModItems.INFINITE_SOURCE_CONFIG_REPLICATOR),
                 " P ", " R ", " I ",
                 'P', Items.PAPER, 'R', Items.REDSTONE, 'I', Items.IRON_INGOT);
+
+        GameRegistry.addRecipe(new ItemStack(ModBlocks.STORAGE_CONTROLLER),
+                "ICI", "CMC", "ICI",
+                'I', Items.IRON_INGOT, 'C', Item.getItemFromBlock(Blocks.CHEST),
+                'M', Items.COMPARATOR);
+
+        GameRegistry.addRecipe(new ItemStack(ModBlocks.TRANSPORT_NODE),
+                "IQI", "QPQ", "IQI",
+                'I', Items.IRON_INGOT, 'Q', Items.QUARTZ, 'P', Items.ENDER_PEARL);
+
+        GameRegistry.addRecipe(new ItemStack(ModItems.NODE_CONNECTOR),
+                "  Q", " S ", "S  ",
+                'Q', Items.QUARTZ, 'S', Items.STICK);
     }
 }
