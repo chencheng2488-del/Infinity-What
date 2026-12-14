@@ -1,17 +1,25 @@
 package com.bandybus.infwhat.network;
 
+import net.minecraft.server.permissions.Permissions;
+
 import com.bandybus.infwhat.InfinityWhat;
+import com.bandybus.infwhat.audit.AuditLog;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.block.entity.InfFluidGeneratorBlockEntity;
 import com.bandybus.infwhat.block.entity.InfItemGeneratorBlockEntity;
 import com.bandybus.infwhat.client.network.ClientRateResultHandler;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
+import com.bandybus.infwhat.governance.ServerGovernance;
+import com.bandybus.infwhat.loot.LootStudioService;
 import com.bandybus.infwhat.menu.InfFluidGeneratorMenu;
 import com.bandybus.infwhat.menu.InfItemGeneratorMenu;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.network.CustomPayloadEvent;
@@ -23,7 +31,7 @@ import net.minecraftforge.network.SimpleChannel;
 
 /** Server-authoritative packets for GUI rates, including their save acknowledgements. */
 public final class ModNetworking {
-    private static final int PROTOCOL_VERSION = 5;
+    private static final int PROTOCOL_VERSION = 7;
     private static final SimpleChannel CHANNEL = ChannelBuilder
             .named(Identifier.fromNamespaceAndPath(InfinityWhat.MOD_ID, "main"))
             .networkProtocolVersion(PROTOCOL_VERSION)
@@ -55,6 +63,100 @@ public final class ModNetworking {
                 .decoder(SetBatchPacket::decode)
                 .consumerMainThread(SetBatchPacket::handle)
                 .add();
+        CHANNEL.messageBuilder(TransportNodeRequestPacket.class)
+                .encoder(TransportNodeRequestPacket::encode)
+                .decoder(TransportNodeRequestPacket::decode)
+                .consumerMainThread(TransportNodeRequestPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(TransportNodeActionPacket.class)
+                .encoder(TransportNodeActionPacket::encode)
+                .decoder(TransportNodeActionPacket::decode)
+                .consumerMainThread(TransportNodeActionPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(TransportNodeSnapshotPacket.class)
+                .encoder(TransportNodeSnapshotPacket::encode)
+                .decoder(TransportNodeSnapshotPacket::decode)
+                .consumerMainThread(TransportNodeSnapshotPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(TransportNodeFilterPacket.class)
+                .encoder(TransportNodeFilterPacket::encode)
+                .decoder(TransportNodeFilterPacket::decode)
+                .consumerMainThread(TransportNodeFilterPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(LootStudioActionPacket.class)
+                .encoder(LootStudioActionPacket::encode)
+                .decoder(LootStudioActionPacket::decode)
+                .consumerMainThread(LootStudioActionPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(LootStudioDataPacket.class)
+                .encoder(LootStudioDataPacket::encode)
+                .decoder(LootStudioDataPacket::decode)
+                .consumerMainThread(LootStudioDataPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(LootStudioSaveJsonPacket.class)
+                .encoder(LootStudioSaveJsonPacket::encode)
+                .decoder(LootStudioSaveJsonPacket::decode)
+                .consumerMainThread(LootStudioSaveJsonPacket::handle)
+                .add();
+    }
+
+    public static void sendLootStudioSaveJson(String entity, String json) {
+        CHANNEL.send(new LootStudioSaveJsonPacket(entity, json), PacketDistributor.SERVER.noArg());
+    }
+
+    public static void sendLootStudioAction(String action, String entity, String item,
+                                            String name, int weight, int min, int max) {
+        sendLootStudioAction(action, entity, item, name, -1, weight, min, max);
+    }
+
+    public static void sendLootStudioAction(String action, String entity, String item,
+                                            String name, int index, int weight, int min, int max) {
+        CHANNEL.send(new LootStudioActionPacket(action, entity, item, name, index, weight, min, max),
+                PacketDistributor.SERVER.noArg());
+    }
+
+    public static void sendTransportFilter(net.minecraft.core.BlockPos nodePos,
+                                           java.util.List<String> filter) {
+        CHANNEL.send(new TransportNodeFilterPacket(nodePos, filter),
+                PacketDistributor.SERVER.noArg());
+    }
+
+    public static void requestTransportSnapshot(net.minecraft.core.BlockPos pos) {
+        CHANNEL.send(new TransportNodeRequestPacket(pos), PacketDistributor.SERVER.noArg());
+    }
+
+    public static void sendTransportAction(net.minecraft.core.BlockPos nodePos, int action,
+                                           net.minecraft.core.BlockPos targetPos, int value) {
+        CHANNEL.send(new TransportNodeActionPacket(nodePos, action, targetPos, value),
+                PacketDistributor.SERVER.noArg());
+    }
+
+    public static void sendTransportSnapshot(ServerPlayer player,
+                                             com.bandybus.infwhat.transport.TransportNodeBlockEntity node) {
+        java.util.List<TransportNodeSnapshotPacket.Entry> entries = new java.util.ArrayList<>();
+        node.states().forEach((pos, state) -> {
+            if (entries.size() >= 512 || !node.getLevel().isLoaded(pos)) {
+                return;
+            }
+            entries.add(new TransportNodeSnapshotPacket.Entry(pos, (byte) state.ordinal(),
+                    !node.isVisualHidden(pos),
+                    node.getLevel().getBlockState(pos).getBlock().getName().getString()));
+        });
+        boolean editable = node.owner() == null || node.owner().equals(player.getUUID())
+                || player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
+        boolean visualAllowed = node.owner() == null || node.owner().equals(player.getUUID())
+                || player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)
+                || (node.owner() != null && player.level().getServer() != null
+                && player.level().getServer().getPlayerList().getPlayer(node.owner()) != null
+                && player.getTeam() != null
+                && player.getTeam() == player.level().getServer().getPlayerList()
+                .getPlayer(node.owner()).getTeam());
+        CHANNEL.send(new TransportNodeSnapshotPacket(node.getBlockPos(), node.isLinked(), editable,
+                        node.radius(), entries, node.itemFilter(), node.fluidEnabled(),
+                        node.energyEnabled(), node.fluidStates().size(), node.energyStates().size(),
+                        node.itemRate(), node.fluidRate(), node.energyRate(),
+                        node.visualEnabled(), visualAllowed, node.linkPos()),
+                PacketDistributor.PLAYER.with(player));
     }
 
     public static void sendOutputRate(int containerId, boolean fluidGenerator, long amount) {
@@ -302,12 +404,237 @@ public final class ModNetworking {
 
         private static void handle(OutputRateResultPacket packet, CustomPayloadEvent.Context context) {
             context.enqueueWork(() -> {
-                if (FMLEnvironment.dist == Dist.CLIENT) {
-                    ClientRateResultHandler.handle(packet.containerId,
+            if (FMLEnvironment.dist == Dist.CLIENT) {
+                ClientRateResultHandler.handle(packet.containerId,
                             packet.fluidGenerator, packet.side, packet.success, packet.amount,
                             RateRejectReason.byId(packet.reason));
+            }
+        });
+            context.setPacketHandled(true);
+        }
+    }
+
+    private record LootStudioActionPacket(String action, String entity, String item,
+                                         String name, int index, int weight, int min, int max) {
+        private static void encode(LootStudioActionPacket packet, FriendlyByteBuf buffer) {
+            buffer.writeUtf(packet.action, 32);
+            buffer.writeUtf(packet.entity, 128);
+            buffer.writeUtf(packet.item, 128);
+            buffer.writeUtf(packet.name, 128);
+            buffer.writeVarInt(packet.index);
+            buffer.writeVarInt(packet.weight);
+            buffer.writeVarInt(packet.min);
+            buffer.writeVarInt(packet.max);
+        }
+
+        private static LootStudioActionPacket decode(FriendlyByteBuf buffer) {
+            return new LootStudioActionPacket(buffer.readUtf(32), buffer.readUtf(128),
+                    buffer.readUtf(128), buffer.readUtf(128), buffer.readVarInt(),
+                    buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt());
+        }
+
+        private static void handle(LootStudioActionPacket packet, CustomPayloadEvent.Context context) {
+            context.enqueueWork(() -> handleAction(packet, context.getSender()));
+            context.setPacketHandled(true);
+        }
+
+        private static void handleAction(LootStudioActionPacket packet, ServerPlayer player) {
+            if (player == null) {
+                return;
+            }
+            if (!ServerGovernance.canUse(player)) {
+                player.sendOverlayMessage(Component.literal(
+                        "[infwhat] loot studio requires OP permission"));
+                return;
+            }
+            try {
+                String action = packet.action;
+                if ("reload".equals(action)) {
+                    LootStudioService.reload(player.level().getServer());
+                    AuditLog.write(player.level().getServer(), player.getGameProfile().name(),
+                            "loot_reload", "gui");
+                    player.sendSystemMessage(Component.literal(
+                            "[infwhat] loot datapack reload requested"));
+                    return;
+                }
+                Identifier entityId = Identifier.tryParse(packet.entity);
+                EntityType<?> type = entityId == null ? null
+                        : BuiltInRegistries.ENTITY_TYPE.getOptional(entityId).orElse(null);
+                if (type == null) {
+                    throw new IllegalArgumentException("unknown entity: " + packet.entity);
+                }
+                Identifier table = LootStudioService.defaultLootTable(type);
+                if (table == null) {
+                    throw new IllegalArgumentException("entity has no default loot table");
+                }
+                if ("read".equals(action)) {
+                    sendLootData(player, table);
+                    return;
+                }
+                switch (action) {
+                    case "add" -> {
+                        Identifier item = requireItem(packet.item);
+                        requireCount(packet.min, packet.max);
+                        LootStudioService.addSimpleEntry(player.level().getServer(), table, item,
+                                packet.weight, packet.min, packet.max);
+                        AuditLog.write(player.level().getServer(), player.getGameProfile().name(), "loot_add",
+                                table + " item=" + item);
+                    }
+                    case "update" -> {
+                        Identifier item = requireItem(packet.item);
+                        requireCount(packet.min, packet.max);
+                        LootStudioService.updateSimpleEntry(player.level().getServer(), table, packet.index, item,
+                                packet.weight, packet.min, packet.max);
+                        AuditLog.write(player.level().getServer(), player.getGameProfile().name(), "loot_update",
+                                table + " index=" + packet.index + " item=" + item);
+                    }
+                    case "delete" -> {
+                        LootStudioService.removeEntry(player.level().getServer(), table, packet.index);
+                        AuditLog.write(player.level().getServer(), player.getGameProfile().name(), "loot_delete",
+                                table + " index=" + packet.index);
+                    }
+                    case "export" -> {
+                        LootStudioService.export(player.level().getServer(), table, packet.name);
+                        AuditLog.write(player.level().getServer(), player.getGameProfile().name(), "loot_export",
+                                table + " -> " + packet.name);
+                    }
+                    case "import" -> {
+                        LootStudioService.importJson(player.level().getServer(), table, packet.name);
+                        AuditLog.write(player.level().getServer(), player.getGameProfile().name(), "loot_import",
+                                table + " <- " + packet.name);
+                    }
+                    case "set" -> {
+                        Identifier item = Identifier.tryParse(packet.item);
+                        if (item == null || BuiltInRegistries.ITEM.getOptional(item).isEmpty()) {
+                            throw new IllegalArgumentException("unknown item: " + packet.item);
+                        }
+                        if (packet.min > packet.max) {
+                            throw new IllegalArgumentException("min must be <= max");
+                        }
+                        LootStudioService.setSimpleDrop(player.level().getServer(), table, item,
+                                packet.weight, packet.min, packet.max);
+                        AuditLog.write(player.level().getServer(), player.getGameProfile().name(), "loot_set",
+                                table + " item=" + item);
+                    }
+                    case "clear" -> {
+                        LootStudioService.clear(player.level().getServer(), table);
+                        AuditLog.write(player.level().getServer(), player.getGameProfile().name(), "loot_clear",
+                                table.toString());
+                    }
+                    case "reset" -> {
+                        LootStudioService.reset(player.level().getServer(), table);
+                        AuditLog.write(player.level().getServer(), player.getGameProfile().name(), "loot_reset",
+                                table.toString());
+                    }
+                    default -> throw new IllegalArgumentException("unknown action: " + action);
+                }
+                if ("add".equals(action) || "update".equals(action) || "delete".equals(action)) {
+                    sendLootData(player, table);
+                }
+                player.sendSystemMessage(Component.literal("[infwhat] loot " + action
+                        + " ok for " + table));
+            } catch (Exception error) {
+                String message = error.getMessage() == null
+                        ? error.getClass().getSimpleName() : error.getMessage();
+                player.sendSystemMessage(Component.literal("[infwhat] loot error: " + message));
+                InfinityWhat.LOGGER.warn("Loot Studio GUI action failed: {}", message, error);
+            }
+        }
+
+        private static Identifier requireItem(String raw) {
+            Identifier item = Identifier.tryParse(raw);
+            if (item == null || BuiltInRegistries.ITEM.getOptional(item).isEmpty()) {
+                throw new IllegalArgumentException("unknown item: " + raw);
+            }
+            return item;
+        }
+
+        private static void requireCount(int min, int max) {
+            if (min < 1 || max < 1 || min > max) {
+                throw new IllegalArgumentException("count must satisfy 1 <= min <= max");
+            }
+        }
+
+        private static void sendLootData(ServerPlayer player, Identifier table) {
+            try {
+                String json = LootStudioService.readTableJson(player.level().getServer(), table);
+                CHANNEL.send(new LootStudioDataPacket(table.toString(), json),
+                        PacketDistributor.PLAYER.with(player));
+            } catch (Exception error) {
+                player.sendSystemMessage(Component.literal(
+                        "[infwhat] loot read error: " + error.getMessage()));
+            }
+        }
+    }
+
+    private record LootStudioSaveJsonPacket(String entity, String json) {
+        private static void encode(LootStudioSaveJsonPacket packet, FriendlyByteBuf buffer) {
+            buffer.writeUtf(packet.entity, 128);
+            buffer.writeUtf(packet.json, 1_048_576);
+        }
+
+        private static LootStudioSaveJsonPacket decode(FriendlyByteBuf buffer) {
+            return new LootStudioSaveJsonPacket(buffer.readUtf(128), buffer.readUtf(1_048_576));
+        }
+
+        private static void handle(LootStudioSaveJsonPacket packet, CustomPayloadEvent.Context context) {
+            context.enqueueWork(() -> {
+                ServerPlayer player = context.getSender();
+                if (player == null) return;
+                if (!player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
+                    player.sendSystemMessage(Component.literal(
+                            "[infwhat] loot editing requires permission level 2"));
+                    return;
+                }
+                if (packet.json.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 30000) {
+                    player.sendSystemMessage(Component.literal(
+                            "[infwhat] loot JSON is too large to save; max ~30 KB"), false);
+                    return;
+                }
+                try {
+                    Identifier entityId = Identifier.tryParse(packet.entity);
+                    if (entityId == null) {
+                        throw new IllegalArgumentException("invalid entity id");
+                    }
+                    EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(entityId)
+                            .orElseThrow(() -> new IllegalArgumentException("unknown entity"));
+                    Identifier table = LootStudioService.defaultLootTable(type);
+                    if (table == null) {
+                        player.sendSystemMessage(Component.literal(
+                                "[infwhat] entity has no loot table"));
+                        return;
+                    }
+                    LootStudioService.writeJsonOverride(player.level().getServer(), table, packet.json);
+                    AuditLog.write(player.level().getServer(), player.getGameProfile().name(),
+                            "loot_save_json", table + " bytes="
+                                    + packet.json.getBytes(java.nio.charset.StandardCharsets.UTF_8).length);
+                    player.sendOverlayMessage(Component.literal("[infwhat] loot JSON saved"));
+                } catch (Exception error) {
+                    player.sendSystemMessage(Component.literal(
+                            "[infwhat] JSON save failed: " + error.getMessage()));
                 }
             });
+            context.setPacketHandled(true);
+        }
+    }
+
+    private record LootStudioDataPacket(String table, String json) {
+        private static void encode(LootStudioDataPacket packet, FriendlyByteBuf buffer) {
+            buffer.writeUtf(packet.table, 256);
+            buffer.writeUtf(packet.json, 2_000_000);
+        }
+
+        private static LootStudioDataPacket decode(FriendlyByteBuf buffer) {
+            return new LootStudioDataPacket(buffer.readUtf(256), buffer.readUtf(2_000_000));
+        }
+
+        private static void handle(LootStudioDataPacket packet, CustomPayloadEvent.Context context) {
+            context.enqueueWork(() -> {
+            if (FMLEnvironment.dist == Dist.CLIENT) {
+                com.bandybus.infwhat.client.LootStudioClient.handleData(
+                            packet.table, packet.json);
+            }
+        });
             context.setPacketHandled(true);
         }
     }
