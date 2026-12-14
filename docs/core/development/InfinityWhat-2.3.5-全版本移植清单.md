@@ -23,20 +23,20 @@
 
 ## Forge（54）
 
-- [x] 1.6.4 — 构建 成功；特性：Storage+Transport；Java 8
-- [x] 1.7.10 — 构建 成功；特性：Storage+Transport；Java 8
-- [x] 1.8 — 构建 成功；特性：Storage+Transport；Java 8
-- [x] 1.8.8 — 构建 成功；特性：Storage+Transport；Java 8
-- [x] 1.8.9 — 构建 成功；特性：Storage+Transport；Java 8
-- [x] 1.9 — 构建 成功；特性：Storage+Transport；Java 8
-- [x] 1.9.4 — 构建 成功；特性：Storage+Transport；Java 8
-- [x] 1.10 — 构建 成功；特性：Storage+Transport；Java 8
-- [x] 1.10.2 — 构建 成功；特性：Storage+Transport；Java 8
-- [x] 1.11 — 构建 成功；特性：Storage+Transport；Java 8
-- [x] 1.11.2 — 构建 成功；特性：Storage+Transport；Java 8
-- [x] 1.12 — 构建 成功；特性：Storage+Transport；Java 8
-- [x] 1.12.1 — 构建 成功；特性：Storage+Transport；Java 8
-- [x] 1.12.2 — 构建 成功；特性：Storage+Transport；Java 8
+- [x] 1.6.4 — 构建 成功；特性：完整 2.3；Java 8
+- [x] 1.7.10 — 构建 成功；特性：完整 2.3；Java 8
+- [x] 1.8 — 构建 成功；特性：完整 2.3；Java 8
+- [x] 1.8.8 — 构建 成功；特性：完整 2.3；Java 8
+- [x] 1.8.9 — 构建 成功；特性：完整 2.3；Java 8
+- [x] 1.9 — 构建 成功；特性：完整 2.3；Java 8
+- [x] 1.9.4 — 构建 成功；特性：完整 2.3；Java 8
+- [x] 1.10 — 构建 成功；特性：完整 2.3；Java 8
+- [x] 1.10.2 — 构建 成功；特性：完整 2.3；Java 8
+- [x] 1.11 — 构建 成功；特性：完整 2.3；Java 8
+- [x] 1.11.2 — 构建 成功；特性：完整 2.3；Java 8
+- [x] 1.12 — 构建 成功；特性：完整 2.3；Java 8
+- [x] 1.12.1 — 构建 成功；特性：完整 2.3；Java 8
+- [x] 1.12.2 — 构建 成功；特性：完整 2.3；Java 8
 - [x] 1.14.4 — 构建 成功；特性：完整 2.3；Java 8
 - [x] 1.15 — 构建 成功；特性：完整 2.3；Java 8
 - [x] 1.15.1 — 构建 成功；特性：完整 2.3；Java 8

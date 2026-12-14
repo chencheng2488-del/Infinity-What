@@ -65,6 +65,7 @@ Forge 1.10 的 Forge 版本坐标从 1.10-12.18.0.2000 修正为 1.10-12.18.0.20
 ```text
 116 / 116 个 enabled 适配器 build 成功
 116 个 infwhat-*-2.3.5.jar 已进入 Build Outputs/Core/INFWHATBUILD
+2.3 内容覆盖：116 / 116（旧 Forge 使用兼容实现）
 ```
 
 矩阵失败项（Forge 1.21.9–1.21.11 的旧结果、Forge 26.1/26.1.2/26.2 的网络超时）
