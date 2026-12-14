@@ -1,0 +1,74 @@
+name: Infinity What Core Full CI
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches:
+      - main
+      - '1.20.1-Forge'
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: set
+        run: |
+          echo "matrix=$(jq -c '[.[] | select(.enabled)]' ci/versions.json)" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: prepare
+    name: "${{ matrix.platform }} ${{ matrix.minecraft }}"
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.prepare.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Prepare portable build environment
+        shell: bash
+        run: python ci/prepare_ci.py
+
+      - name: Prepare legacy 1.7.10 cache
+        if: matrix.platform == 'forge' && matrix.minecraft == '1.7.10'
+        shell: bash
+        run: python ci/prepare_ci.py --legacy
+
+      - name: Build on Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        working-directory: ${{ matrix.path }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace build
+
+      - name: Build on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: ${{ matrix.path }}
+        run: |
+          .\gradlew.bat --no-daemon --stacktrace build
+
+      - name: Upload adapter jars
+        uses: actions/upload-artifact@v4
+        with:
+          name: "infwhat-${{ matrix.platform }}-${{ matrix.minecraft }}"
+          path: |
+            ${{ matrix.path }}/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 14
