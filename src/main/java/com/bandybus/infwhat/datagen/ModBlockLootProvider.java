@@ -4,7 +4,6 @@ import com.bandybus.infwhat.block.ModBlocks;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.Collections;
 
@@ -18,6 +17,8 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
     protected void generate() {
         dropSelf(ModBlocks.INF_FLUID_GENERATOR.get());
         dropSelf(ModBlocks.INF_ITEM_GENERATOR.get());
+        dropSelf(ModBlocks.TRANSPORT_NODE.get());
+        dropSelf(ModBlocks.STORAGE_CONTROLLER.get());
     }
 
     @Override

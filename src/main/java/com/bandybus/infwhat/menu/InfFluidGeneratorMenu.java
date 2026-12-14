@@ -53,7 +53,7 @@ public class InfFluidGeneratorMenu extends AbstractContainerMenu {
     private final Level level;
     private final List<VisibilitySlot> playerSlots = new ArrayList<>();
 
-    // Client constructor: receives the block pos written by Player#openMenu.
+    // Client constructor: receives the block pos written by NetworkHooks#openScreen.
     public InfFluidGeneratorMenu(int containerId, Inventory playerInventory, FriendlyByteBuf data) {
         this(containerId, playerInventory,
                 playerInventory.player.level().getBlockEntity(data.readBlockPos()));
@@ -285,8 +285,9 @@ public class InfFluidGeneratorMenu extends AbstractContainerMenu {
             return true;
         }
         int redstoneMode = buttonId - BUTTON_REDSTONE_MODE_BASE;
-        if (redstoneMode >= 0 && redstoneMode < RedstoneMode.values().length) {
-            this.blockEntity.setRedstoneMode(RedstoneMode.byId(redstoneMode));
+        if (redstoneMode >= 0 && redstoneMode < com.bandybus.infwhat.block.RedstoneMode.values().length) {
+            this.blockEntity.setRedstoneMode(
+                    com.bandybus.infwhat.block.RedstoneMode.byId(redstoneMode));
             return true;
         }
         return false;

@@ -2,11 +2,12 @@ package com.bandybus.infwhat.block.entity;
 
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.ModBlocks;
-import net.minecraft.core.registries.Registries;
+import com.bandybus.infwhat.transport.TransportNodeBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import net.minecraft.core.registries.Registries;
 
 public class ModBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
@@ -24,6 +25,20 @@ public class ModBlockEntities {
                     BlockEntityType.Builder.of(
                             InfItemGeneratorBlockEntity::new,
                             ModBlocks.INF_ITEM_GENERATOR.get()
+                    ).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TransportNodeBlockEntity>> TRANSPORT_NODE =
+            BLOCK_ENTITIES.register("transport_node", () ->
+                    BlockEntityType.Builder.of(
+                            TransportNodeBlockEntity::new,
+                            ModBlocks.TRANSPORT_NODE.get()
+                    ).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StorageControllerBlockEntity>> STORAGE_CONTROLLER =
+            BLOCK_ENTITIES.register("storage_controller", () ->
+                    BlockEntityType.Builder.of(
+                            StorageControllerBlockEntity::new,
+                            ModBlocks.STORAGE_CONTROLLER.get()
                     ).build(null));
 
     public static void register(IEventBus eventBus) {

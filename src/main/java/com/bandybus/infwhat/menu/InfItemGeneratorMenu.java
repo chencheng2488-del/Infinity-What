@@ -6,7 +6,6 @@ import com.bandybus.infwhat.block.entity.InfItemGeneratorBlockEntity;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -21,6 +20,7 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 /**
  * Container menu for the Infinity Item Generator: the player inventory plus a single generator
@@ -253,8 +253,9 @@ public class InfItemGeneratorMenu extends AbstractContainerMenu {
             return true;
         }
         int redstoneMode = buttonId - BUTTON_REDSTONE_MODE_BASE;
-        if (redstoneMode >= 0 && redstoneMode < RedstoneMode.values().length) {
-            this.blockEntity.setRedstoneMode(RedstoneMode.byId(redstoneMode));
+        if (redstoneMode >= 0 && redstoneMode < com.bandybus.infwhat.block.RedstoneMode.values().length) {
+            this.blockEntity.setRedstoneMode(
+                    com.bandybus.infwhat.block.RedstoneMode.byId(redstoneMode));
             return true;
         }
         return false;
