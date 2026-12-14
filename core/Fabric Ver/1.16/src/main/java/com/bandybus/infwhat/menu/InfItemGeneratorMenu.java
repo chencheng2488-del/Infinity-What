@@ -3,28 +3,29 @@ package com.bandybus.infwhat.menu;
 import com.bandybus.infwhat.block.ModBlocks;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.block.entity.InfItemGeneratorBlockEntity;
+import net.minecraft.core.Direction;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.class_1277;
-import net.minecraft.class_1657;
-import net.minecraft.class_1661;
-import net.minecraft.class_1703;
-import net.minecraft.class_1713;
-import net.minecraft.class_1735;
-import net.minecraft.class_1799;
-import net.minecraft.class_1937;
-import net.minecraft.class_2350;
-import net.minecraft.class_2540;
-import net.minecraft.class_2586;
-import net.minecraft.class_3914;
 
 /**
  * Container menu for the Infinity Item Generator: the player inventory plus a single generator
  * slot. The slot always holds exactly one item; while infinite mode is enabled the item becomes
- * an infinite source. Manual retrieval is handled in {@link #method_7593}: left-click gives one item,
+ * an infinite source. Manual retrieval is handled in {@link #clicked}: left-click gives one item,
  * shift+left-click gives a full stack, and the source is never depleted.
  */
-public class InfItemGeneratorMenu extends class_1703 {
+public class InfItemGeneratorMenu extends AbstractContainerMenu {
 
     // Generator slot position inside the 184x178 GUI design canvas.
     public static final int SLOT_X = 84;
@@ -42,102 +43,102 @@ public class InfItemGeneratorMenu extends class_1703 {
     public static final int BUTTON_REDSTONE_MODE_BASE = 8;
 
     private final InfItemGeneratorBlockEntity blockEntity;
-    private final class_1937 level;
+    private final Level level;
     private final GeneratorSlot generatorSlot;
     private final List<VisibilitySlot> playerSlots = new ArrayList<>();
 
     // Client constructor: receives the block pos written by writeScreenOpeningData.
-    public InfItemGeneratorMenu(int containerId, class_1661 playerInventory, class_2540 data) {
+    public InfItemGeneratorMenu(int containerId, Inventory playerInventory, FriendlyByteBuf data) {
         this(containerId, playerInventory,
-                playerInventory.field_7546.field_6002.method_8321(data.method_10811()));
+                playerInventory.player.level.getBlockEntity(data.readBlockPos()));
     }
 
     // Server constructor.
-    public InfItemGeneratorMenu(int containerId, class_1661 playerInventory, class_2586 blockEntity) {
+    public InfItemGeneratorMenu(int containerId, Inventory playerInventory, BlockEntity blockEntity) {
         super(ModMenuTypes.INF_ITEM_GENERATOR, containerId);
         this.blockEntity = (InfItemGeneratorBlockEntity) blockEntity;
-        this.level = playerInventory.field_7546.field_6002;
+        this.level = playerInventory.player.level;
 
         for (int row = 0; row < 3; ++row) {
             for (int col = 0; col < 9; ++col) {
                 VisibilitySlot slot = new VisibilitySlot(playerInventory, col + row * 9 + 9,
                         11 + col * 18, 99 + row * 18);
                 this.playerSlots.add(slot);
-                this.method_7621(slot);
+                this.addSlot(slot);
             }
         }
         for (int col = 0; col < 9; ++col) {
             VisibilitySlot slot = new VisibilitySlot(playerInventory, col, 11 + col * 18, 153);
             this.playerSlots.add(slot);
-            this.method_7621(slot);
+            this.addSlot(slot);
         }
 
         this.generatorSlot = new GeneratorSlot(this.blockEntity, SLOT_X, SLOT_Y);
-        this.method_7621(this.generatorSlot);
+        this.addSlot(this.generatorSlot);
     }
 
     /**
      * Slot backed directly by the generator block entity. Reads and writes are proxied onto the
      * block entity's internal template item.
      */
-    private static class GeneratorSlot extends class_1735 {
+    private static class GeneratorSlot extends Slot {
         private final InfItemGeneratorBlockEntity blockEntity;
         private boolean visible = true;
 
         GeneratorSlot(InfItemGeneratorBlockEntity blockEntity, int x, int y) {
-            super(new class_1277(1), 0, x, y);
+            super(new SimpleContainer(1), 0, x, y);
             this.blockEntity = blockEntity;
         }
 
         @Override
-        public class_1799 method_7677() {
+        public ItemStack getItem() {
             return this.blockEntity.getStoredItem();
         }
 
         @Override
-        public boolean method_7681() {
-            return !this.blockEntity.getStoredItem().method_7960();
+        public boolean hasItem() {
+            return !this.blockEntity.getStoredItem().isEmpty();
         }
 
         @Override
-        public void method_7673(class_1799 stack) {
+        public void set(ItemStack stack) {
             this.blockEntity.setStoredItem(stack);
         }
 
         @Override
-        public void method_7668() {
-            this.blockEntity.method_5431();
+        public void setChanged() {
+            this.blockEntity.setChanged();
         }
 
         @Override
-        public class_1799 method_7671(int amount) {
-            class_1799 stored = this.blockEntity.getStoredItem();
-            if (stored.method_7960() || amount <= 0) {
-                return class_1799.field_8037;
+        public ItemStack remove(int amount) {
+            ItemStack stored = this.blockEntity.getStoredItem();
+            if (stored.isEmpty() || amount <= 0) {
+                return ItemStack.EMPTY;
             }
-            class_1799 removed = stored.method_7972();
-            removed.method_7939(Math.min(amount, stored.method_7947()));
-            this.blockEntity.removeStored(removed.method_7947());
+            ItemStack removed = stored.copy();
+            removed.setCount(Math.min(amount, stored.getCount()));
+            this.blockEntity.removeStored(removed.getCount());
             return removed;
         }
 
         @Override
-        public boolean method_7680(class_1799 stack) {
+        public boolean mayPlace(ItemStack stack) {
             return this.blockEntity.canInsertItem(stack);
         }
 
         @Override
-        public boolean method_7674(class_1657 player) {
+        public boolean mayPickup(Player player) {
             return !this.blockEntity.isInfinite();
         }
 
         @Override
-        public int method_7675() {
+        public int getMaxStackSize() {
             return 1;
         }
 
         @Override
-        public boolean method_7682() {
+        public boolean isActive() {
             return this.visible;
         }
 
@@ -147,55 +148,55 @@ public class InfItemGeneratorMenu extends class_1703 {
     }
 
     @Override
-    public boolean method_7597(class_1657 player) {
-        return method_17695(
-                class_3914.method_17392(this.level, this.blockEntity.method_11016()),
+    public boolean stillValid(Player player) {
+        return stillValid(
+                ContainerLevelAccess.create(this.level, this.blockEntity.getBlockPos()),
                 player,
                 ModBlocks.INF_ITEM_GENERATOR);
     }
 
     @Override
-    public class_1799 method_7601(class_1657 player, int index) {
-        class_1735 slot = this.field_7761.get(index);
-        if (!slot.method_7681()) {
-            return class_1799.field_8037;
+    public ItemStack quickMoveStack(Player player, int index) {
+        Slot slot = this.slots.get(index);
+        if (!slot.hasItem()) {
+            return ItemStack.EMPTY;
         }
-        class_1799 stack = slot.method_7677();
-        class_1799 copy = stack.method_7972();
+        ItemStack stack = slot.getItem();
+        ItemStack copy = stack.copy();
 
         if (index == GENERATOR_SLOT_INDEX) {
             // Never let a locked (infinite) slot be shifted out.
             if (this.blockEntity.isInfinite()
-                    || !this.method_7616(stack, 0, PLAYER_SLOTS + HOTBAR_SLOTS, false)) {
-                return class_1799.field_8037;
+                    || !this.moveItemStackTo(stack, 0, PLAYER_SLOTS + HOTBAR_SLOTS, false)) {
+                return ItemStack.EMPTY;
             }
         } else {
             // 1.16.5's moveItemStackTo merges with the item's stack limit, not the slot limit;
             // shift-click would merge the whole pile into the template slot. Move one only.
             boolean moved = false;
-            class_1735 templateSlot = this.field_7761.get(GENERATOR_SLOT_INDEX);
-            if (!stack.method_7960() && templateSlot.method_7680(stack) && templateSlot.method_7677().method_7960()) {
-                class_1799 single = stack.method_7972();
-                single.method_7939(1);
-                templateSlot.method_7673(single);
-                templateSlot.method_7668();
-                stack.method_7934(1);
+            Slot templateSlot = this.slots.get(GENERATOR_SLOT_INDEX);
+            if (!stack.isEmpty() && templateSlot.mayPlace(stack) && templateSlot.getItem().isEmpty()) {
+                ItemStack single = stack.copy();
+                single.setCount(1);
+                templateSlot.set(single);
+                templateSlot.setChanged();
+                stack.shrink(1);
                 moved = true;
             }
             if (!moved && index < PLAYER_SLOTS) {
-                moved = this.method_7616(stack, PLAYER_SLOTS, PLAYER_SLOTS + HOTBAR_SLOTS, false);
+                moved = this.moveItemStackTo(stack, PLAYER_SLOTS, PLAYER_SLOTS + HOTBAR_SLOTS, false);
             } else if (!moved) {
-                moved = this.method_7616(stack, 0, PLAYER_SLOTS, false);
+                moved = this.moveItemStackTo(stack, 0, PLAYER_SLOTS, false);
             }
             if (!moved) {
-                return class_1799.field_8037;
+                return ItemStack.EMPTY;
             }
         }
 
-        if (stack.method_7960()) {
-            slot.method_7673(class_1799.field_8037);
+        if (stack.isEmpty()) {
+            slot.set(ItemStack.EMPTY);
         } else {
-            slot.method_7668();
+            slot.setChanged();
         }
         return copy;
     }
@@ -224,7 +225,7 @@ public class InfItemGeneratorMenu extends class_1703 {
         return this.blockEntity.hasMixedSideRates();
     }
 
-    public int getSideRate(class_2350 direction) {
+    public int getSideRate(Direction direction) {
         return this.blockEntity.getSideRate(direction);
     }
 
@@ -232,7 +233,7 @@ public class InfItemGeneratorMenu extends class_1703 {
         return this.blockEntity.getTotalEffectiveRate();
     }
 
-    public boolean isOutputSideEnabled(class_2350 direction) {
+    public boolean isOutputSideEnabled(Direction direction) {
         return this.blockEntity.isOutputSideEnabled(direction);
     }
 
@@ -265,10 +266,10 @@ public class InfItemGeneratorMenu extends class_1703 {
     }
 
     @Override
-    public boolean method_7604(class_1657 player, int buttonId) {
+    public boolean clickMenuButton(Player player, int buttonId) {
         // Vanilla invokes this on the client when a GUI button is pressed and again on the
         // server from ServerboundContainerButtonClickPacket. Only the server changes saved data.
-        if (player.field_6002.field_9236) {
+        if (player.level.isClientSide) {
             return true;
         }
         if (buttonId == BUTTON_TOGGLE_INFINITE) {
@@ -280,8 +281,8 @@ public class InfItemGeneratorMenu extends class_1703 {
             return true;
         }
         int sideDataValue = buttonId - BUTTON_TOGGLE_SIDE_BASE;
-        if (sideDataValue >= 0 && sideDataValue < class_2350.values().length) {
-            this.blockEntity.toggleOutputSide(class_2350.method_10143(sideDataValue));
+        if (sideDataValue >= 0 && sideDataValue < Direction.values().length) {
+            this.blockEntity.toggleOutputSide(Direction.from3DDataValue(sideDataValue));
             return true;
         }
         int redstoneMode = buttonId - BUTTON_REDSTONE_MODE_BASE;
@@ -293,7 +294,7 @@ public class InfItemGeneratorMenu extends class_1703 {
     }
 
     /** The single template item held by the generator (used by the screen to label the slot). */
-    public class_1799 getStoredItem() {
+    public ItemStack getStoredItem() {
         return this.blockEntity.getStoredItem();
     }
 
@@ -304,21 +305,21 @@ public class InfItemGeneratorMenu extends class_1703 {
      * All other click types are ignored while the slot is locked in infinite mode.
      */
     @Override
-    public class_1799 method_7593(int slotId, int button, class_1713 clickType, class_1657 player) {
+    public ItemStack clicked(int slotId, int button, ClickType clickType, Player player) {
         if (slotId == GENERATOR_SLOT_INDEX && this.blockEntity.isInfinite()) {
-            if (clickType == class_1713.field_7790 && button == 0) {
+            if (clickType == ClickType.PICKUP && button == 0) {
                 takeFromInfinite(player, 1, false);
-            } else if (clickType == class_1713.field_7794 && button == 0) {
+            } else if (clickType == ClickType.QUICK_MOVE && button == 0) {
                 takeFromInfinite(player, getInfiniteStackSize(), true);
             }
-            return class_1799.field_8037;
+            return ItemStack.EMPTY;
         }
-        return super.method_7593(slotId, button, clickType, player);
+        return super.clicked(slotId, button, clickType, player);
     }
 
     private int getInfiniteStackSize() {
-        class_1799 stored = this.blockEntity.getStoredItem();
-        return stored.method_7960() ? 1 : stored.method_7914();
+        ItemStack stored = this.blockEntity.getStoredItem();
+        return stored.isEmpty() ? 1 : stored.getMaxStackSize();
     }
 
     /**
@@ -326,37 +327,37 @@ public class InfItemGeneratorMenu extends class_1703 {
      * into the carried stack or straight into the inventory (shift-click). The source is never
      * depleted.
      */
-    private void takeFromInfinite(class_1657 player, int amount, boolean toInventory) {
-        class_1799 taken = this.blockEntity.extractStored(amount);
-        if (taken.method_7960()) {
+    private void takeFromInfinite(Player player, int amount, boolean toInventory) {
+        ItemStack taken = this.blockEntity.extractStored(amount);
+        if (taken.isEmpty()) {
             return;
         }
         if (toInventory) {
-            if (!player.field_7514.method_7394(taken)) {
-                player.method_7328(taken, false);
+            if (!player.inventory.add(taken)) {
+                player.drop(taken, false);
             }
             return;
         }
-        class_1799 carried = player.field_7514.method_7399();
-        if (carried.method_7960()) {
-            player.field_7514.method_7396(taken);
-        } else if (class_1799.method_7984(carried, taken)) {
-            int space = carried.method_7914() - carried.method_7947();
-            int moved = Math.min(space, taken.method_7947());
+        ItemStack carried = player.inventory.getCarried();
+        if (carried.isEmpty()) {
+            player.inventory.setCarried(taken);
+        } else if (ItemStack.isSame(carried, taken)) {
+            int space = carried.getMaxStackSize() - carried.getCount();
+            int moved = Math.min(space, taken.getCount());
             if (moved > 0) {
-                carried.method_7933(moved);
+                carried.grow(moved);
             }
-            int leftover = taken.method_7947() - moved;
+            int leftover = taken.getCount() - moved;
             if (leftover > 0) {
-                class_1799 rest = taken.method_7972();
-                rest.method_7939(leftover);
-                if (!player.field_7514.method_7394(rest)) {
-                    player.method_7328(rest, false);
+                ItemStack rest = taken.copy();
+                rest.setCount(leftover);
+                if (!player.inventory.add(rest)) {
+                    player.drop(rest, false);
                 }
             }
-            player.field_7514.method_7396(carried);
-        } else if (!player.field_7514.method_7394(taken)) {
-            player.method_7328(taken, false);
+            player.inventory.setCarried(carried);
+        } else if (!player.inventory.add(taken)) {
+            player.drop(taken, false);
         }
     }
 }

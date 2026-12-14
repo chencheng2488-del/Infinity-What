@@ -1,7 +1,7 @@
 package com.bandybus.infwhat.network;
 
-import net.minecraft.class_2338;
-import net.minecraft.class_2540;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.FriendlyByteBuf;
 
 /** Client -> server Transport Node configuration action. */
 public final class TransportNodeActionPacket {
@@ -16,19 +16,19 @@ public final class TransportNodeActionPacket {
     public static final int SET_FLUID_RATE = 7;
     public static final int SET_ENERGY_RATE = 8;
 
-    private final class_2338 nodePos;
+    private final BlockPos nodePos;
     private final int action;
-    private final class_2338 targetPos;
+    private final BlockPos targetPos;
     private final int value;
 
-    public TransportNodeActionPacket(class_2338 nodePos, int action, class_2338 targetPos, int value) {
+    public TransportNodeActionPacket(BlockPos nodePos, int action, BlockPos targetPos, int value) {
         this.nodePos = nodePos;
         this.action = action;
         this.targetPos = targetPos;
         this.value = value;
     }
 
-    public class_2338 nodePos() {
+    public BlockPos nodePos() {
         return nodePos;
     }
 
@@ -36,7 +36,7 @@ public final class TransportNodeActionPacket {
         return action;
     }
 
-    public class_2338 targetPos() {
+    public BlockPos targetPos() {
         return targetPos;
     }
 
@@ -44,15 +44,15 @@ public final class TransportNodeActionPacket {
         return value;
     }
 
-    public static void encode(TransportNodeActionPacket packet, class_2540 buffer) {
-        buffer.method_10807(packet.nodePos);
-        buffer.method_10804(packet.action);
-        buffer.method_10807(packet.targetPos);
-        buffer.method_10804(packet.value);
+    public static void encode(TransportNodeActionPacket packet, FriendlyByteBuf buffer) {
+        buffer.writeBlockPos(packet.nodePos);
+        buffer.writeVarInt(packet.action);
+        buffer.writeBlockPos(packet.targetPos);
+        buffer.writeVarInt(packet.value);
     }
 
-    public static TransportNodeActionPacket decode(class_2540 buffer) {
-        return new TransportNodeActionPacket(buffer.method_10811(), buffer.method_10816(),
-                buffer.method_10811(), buffer.method_10816());
+    public static TransportNodeActionPacket decode(FriendlyByteBuf buffer) {
+        return new TransportNodeActionPacket(buffer.readBlockPos(), buffer.readVarInt(),
+                buffer.readBlockPos(), buffer.readVarInt());
     }
 }

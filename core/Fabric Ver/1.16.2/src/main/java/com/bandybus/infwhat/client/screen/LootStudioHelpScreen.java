@@ -1,30 +1,31 @@
 package com.bandybus.infwhat.client.screen;
 
-import static net.minecraft.class_332.method_25294;
+import net.minecraft.network.chat.TextComponent;
+import static net.minecraft.client.gui.GuiComponent.fill;
+import net.minecraft.client.Minecraft;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.class_2585;
-import net.minecraft.class_310;
-import net.minecraft.class_4185;
-import net.minecraft.class_437;
-import net.minecraft.class_4587;
-import net.minecraft.class_5481;
 
 /** In-game help: how to create/edit/delete complex loot entries. */
-public final class LootStudioHelpScreen extends class_437 {
+public final class LootStudioHelpScreen extends Screen {
     private static final int BG = 0xFF1E1E1E;
     private static final int HEAD = 0xFFFFD700;
     private static final int TEXT = 0xFFD4D4D4;
     private static final int MUTED = 0xFF9A9A9A;
     private static final int LINE_H = 10;
 
-    private final class_437 parent;
+    private final Screen parent;
     private final List<String> lines = new ArrayList<>();
     private int scroll;
 
-    public LootStudioHelpScreen(class_437 parent) {
-        super(new class_2585("生物掉落表编辑器 · Complex 帮助"));
+    public LootStudioHelpScreen(Screen parent) {
+        super(new TextComponent("生物掉落表编辑器 · Complex 帮助"));
         this.parent = parent;
         lines.add("## 一、先看懂结构");
         lines.add("loot_table 是整张表。");
@@ -74,60 +75,60 @@ public final class LootStudioHelpScreen extends class_437 {
     }
 
     @Override
-    protected void method_25426() {
-        method_25411(new class_4185(field_22789 / 2 - 50, field_22790 - 28, 100, 20, new class_2585("返回编辑器"), b -> back()));
+    protected void init() {
+        addButton(new Button(width / 2 - 50, height - 28, 100, 20, new TextComponent("返回编辑器"), b -> back()));
     }
 
     private void back() {
-        class_310.method_1551().method_1507(parent);
+        Minecraft.getInstance().setScreen(parent);
     }
 
     @Override
-    public void method_25394(class_4587 graphics, int mouseX, int mouseY, float partialTick) {
-        method_25294(graphics, 0, 0, field_22789, field_22790, BG);
+    public void render(PoseStack graphics, int mouseX, int mouseY, float partialTick) {
+        fill(graphics, 0, 0, width, height, BG);
         int x = 16;
         int y = 12 - scroll;
-        int wrap = field_22789 - 36;
+        int wrap = width - 36;
         for (String raw : lines) {
-            if (y > field_22790 - 40) {
+            if (y > height - 40) {
                 break;
             }
             if (raw.startsWith("## ")) {
-                field_22793.method_1720(graphics, raw.substring(3), x, y, HEAD);
+                font.drawShadow(graphics, raw.substring(3), x, y, HEAD);
                 y += LINE_H + 2;
             } else if (raw.isEmpty()) {
                 y += LINE_H / 2;
             } else {
-                for (class_5481 part : field_22793.method_1728(new class_2585(raw), wrap)) {
-                    if (y > field_22790 - 40) {
+                for (FormattedCharSequence part : font.split(new TextComponent(raw), wrap)) {
+                    if (y > height - 40) {
                         break;
                     }
-                    field_22793.method_27517(graphics, part, x, y, TEXT);
+                    font.drawShadow(graphics, part, x, y, TEXT);
                     y += LINE_H;
                 }
             }
         }
-        field_22793.method_1720(graphics, "帮助 · 滚轮翻页 · ESC 返回", x, field_22790 - 40, MUTED);
-        super.method_25394(graphics, mouseX, mouseY, partialTick);
+        font.drawShadow(graphics, "帮助 · 滚轮翻页 · ESC 返回", x, height - 40, MUTED);
+        super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override
-    public boolean method_25401(double mouseX, double mouseY, double delta) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         scroll = Math.max(0, scroll + (delta < 0 ? 12 : -12));
         return true;
     }
 
     @Override
-    public boolean method_25404(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == 256 || keyCode == 257) {
             back();
             return true;
         }
-        return super.method_25404(keyCode, scanCode, modifiers);
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override
-    public boolean method_25421() {
+    public boolean isPauseScreen() {
         return false;
     }
 }

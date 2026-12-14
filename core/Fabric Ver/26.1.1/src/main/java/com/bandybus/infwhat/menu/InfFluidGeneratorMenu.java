@@ -9,8 +9,8 @@ import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.StorageUtil;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -20,6 +20,7 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -52,10 +53,16 @@ public class InfFluidGeneratorMenu extends AbstractContainerMenu {
     private final Level level;
     private final List<VisibilitySlot> playerSlots = new ArrayList<>();
 
-    // Client and server constructor: receives the block pos written by getScreenOpeningData.
+    // Client constructor: receives the block pos sent by getScreenOpeningData.
     public InfFluidGeneratorMenu(int containerId, Inventory playerInventory, BlockPos pos) {
+        this(containerId, playerInventory,
+                playerInventory.player.level().getBlockEntity(pos));
+    }
+
+    // Server constructor.
+    public InfFluidGeneratorMenu(int containerId, Inventory playerInventory, BlockEntity blockEntity) {
         super(ModMenuTypes.INF_FLUID_GENERATOR, containerId);
-        this.blockEntity = (InfFluidGeneratorBlockEntity) playerInventory.player.level().getBlockEntity(pos);
+        this.blockEntity = (InfFluidGeneratorBlockEntity) blockEntity;
         this.level = playerInventory.player.level();
 
         for (int row = 0; row < 3; ++row) {
@@ -81,14 +88,15 @@ public class InfFluidGeneratorMenu extends AbstractContainerMenu {
 
     /**
      * Direct bucket interaction with the tank slot, mirroring AE2: while the GUI is open, a
-     * fluid container on the cursor can be exchanged with the tank, in whichever direction is
-     * possible. Without an open GUI the block only exposes its fluid storage.
+     * fluid container on the cursor can be exchanged with the tank. Without an open GUI the
+     * block only exposes its fluid storage.
      */
     @Override
     public void clicked(int slotId, int button, ContainerInput clickType, Player player) {
         if (slotId == FLUID_SLOT_INDEX && clickType == ContainerInput.PICKUP && (button == 0 || button == 1)) {
-            // The client also calls clicked() locally, so only the authoritative server side
-            // performs the transfer; the result reaches the client through the normal sync.
+            // The client also calls clicked() locally (MultiPlayerGameMode#handleInventoryMouseClick),
+            // so only the authoritative server side performs the transfer; the result reaches the
+            // client through the normal container/block-entity sync.
             if (!player.level().isClientSide()) {
                 handleFluidContainer(player);
             }
@@ -189,7 +197,7 @@ public class InfFluidGeneratorMenu extends AbstractContainerMenu {
     }
 
     public FluidVariant getFluidVariant() {
-        return this.blockEntity.getStoredVariant();
+        return this.blockEntity.getStoredFluid();
     }
 
     public boolean isInfinite() {

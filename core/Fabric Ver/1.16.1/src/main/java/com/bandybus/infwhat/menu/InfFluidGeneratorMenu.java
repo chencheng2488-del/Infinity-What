@@ -3,26 +3,27 @@ package com.bandybus.infwhat.menu;
 import com.bandybus.infwhat.block.ModBlocks;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.block.entity.InfFluidGeneratorBlockEntity;
+import net.minecraft.core.Direction;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
+
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.class_1277;
-import net.minecraft.class_1657;
-import net.minecraft.class_1661;
-import net.minecraft.class_1703;
-import net.minecraft.class_1713;
-import net.minecraft.class_1735;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_1937;
-import net.minecraft.class_2350;
-import net.minecraft.class_2540;
-import net.minecraft.class_2586;
-import net.minecraft.class_2653;
-import net.minecraft.class_3222;
-import net.minecraft.class_3611;
-import net.minecraft.class_3612;
-import net.minecraft.class_3914;
 
 /**
  * Container menu for the Infinity Fluid Generator. There are no item slots for the machine
@@ -32,7 +33,7 @@ import net.minecraft.class_3914;
  * 1.16.5 Fabric has no container-item fluid API, so the tank slot is handled manually with
  * vanilla water/lava buckets.
  */
-public class InfFluidGeneratorMenu extends class_1703 {
+public class InfFluidGeneratorMenu extends AbstractContainerMenu {
 
     // Fluid tank geometry inside the GUI, also used by the screen.
     public static final int TANK_X = 26;
@@ -49,44 +50,44 @@ public class InfFluidGeneratorMenu extends class_1703 {
     private static final int HOTBAR_SLOTS = 9;
     private static final long BUCKET_MB = 1_000L;
 
-    /** Index of the tank slot inside {@link #field_7761}; it is added after the 36 player slots. */
+    /** Index of the tank slot inside {@link #slots}; it is added after the 36 player slots. */
     public static final int FLUID_SLOT_INDEX = PLAYER_SLOTS + HOTBAR_SLOTS;
 
     private final InfFluidGeneratorBlockEntity blockEntity;
-    private final class_1937 level;
+    private final Level level;
     private final List<VisibilitySlot> playerSlots = new ArrayList<>();
 
     // Client constructor: receives the block pos written by writeScreenOpeningData.
-    public InfFluidGeneratorMenu(int containerId, class_1661 playerInventory, class_2540 data) {
+    public InfFluidGeneratorMenu(int containerId, Inventory playerInventory, FriendlyByteBuf data) {
         this(containerId, playerInventory,
-                playerInventory.field_7546.field_6002.method_8321(data.method_10811()));
+                playerInventory.player.level.getBlockEntity(data.readBlockPos()));
     }
 
     // Server constructor.
-    public InfFluidGeneratorMenu(int containerId, class_1661 playerInventory, class_2586 blockEntity) {
+    public InfFluidGeneratorMenu(int containerId, Inventory playerInventory, BlockEntity blockEntity) {
         super(ModMenuTypes.INF_FLUID_GENERATOR, containerId);
         this.blockEntity = (InfFluidGeneratorBlockEntity) blockEntity;
-        this.level = playerInventory.field_7546.field_6002;
+        this.level = playerInventory.player.level;
 
         for (int row = 0; row < 3; ++row) {
             for (int col = 0; col < 9; ++col) {
                 VisibilitySlot slot = new VisibilitySlot(playerInventory, col + row * 9 + 9,
                         11 + col * 18, 99 + row * 18);
                 this.playerSlots.add(slot);
-                this.method_7621(slot);
+                this.addSlot(slot);
             }
         }
         for (int col = 0; col < 9; ++col) {
             VisibilitySlot slot = new VisibilitySlot(playerInventory, col, 11 + col * 18, 153);
             this.playerSlots.add(slot);
-            this.method_7621(slot);
+            this.addSlot(slot);
         }
 
         // Display-only slot over the tank. It never stores items; bucket interactions are
         // handled in clicked(...) so a fluid container on the cursor can be used directly.
         // This synthetic slot is deliberately inactive and offscreen: the screen routes clicks
         // over the larger visible tank area here, but vanilla must not draw a 16x16 hover overlay.
-        this.method_7621(new FluidSlot(-100, -100));
+        this.addSlot(new FluidSlot(-100, -100));
     }
 
     /** Hides the player inventory while a face detail / redstone / batch page is open. */
@@ -102,122 +103,122 @@ public class InfFluidGeneratorMenu extends class_1703 {
      * the GUI, because this branch has no generic fluid handler.
      */
     @Override
-    public class_1799 method_7593(int slotId, int button, class_1713 clickType, class_1657 player) {
-        if (slotId == FLUID_SLOT_INDEX && clickType == class_1713.field_7790 && (button == 0 || button == 1)) {
+    public ItemStack clicked(int slotId, int button, ClickType clickType, Player player) {
+        if (slotId == FLUID_SLOT_INDEX && clickType == ClickType.PICKUP && (button == 0 || button == 1)) {
             // Run on both sides. The client predicts the same result so the cursor stack updates
             // immediately, and the server remains authoritative and re-sends the real stack.
             handleFluidContainer(player);
             syncCarried(player);
-            return class_1799.field_8037;
+            return ItemStack.EMPTY;
         }
-        return super.method_7593(slotId, button, clickType, player);
+        return super.clicked(slotId, button, clickType, player);
     }
 
-    private void handleFluidContainer(class_1657 player) {
-        class_1799 carried = player.field_7514.method_7399();
-        if (carried.method_7960()) {
+    private void handleFluidContainer(Player player) {
+        ItemStack carried = player.inventory.getCarried();
+        if (carried.isEmpty()) {
             return;
         }
-        if (carried.method_7909() == class_1802.field_8550) {
-            if (this.blockEntity.getStoredFluid() == class_3612.field_15906
+        if (carried.getItem() == Items.BUCKET) {
+            if (this.blockEntity.getStoredFluid() == Fluids.EMPTY
                     || this.blockEntity.getStoredAmount() < BUCKET_MB) {
                 return;
             }
-            class_1792 bucket = this.blockEntity.getStoredFluid().method_15774();
-            if (bucket == class_1802.field_8162 || bucket == class_1802.field_8550) {
+            Item bucket = this.blockEntity.getStoredFluid().getBucket();
+            if (bucket == Items.AIR || bucket == Items.BUCKET) {
                 return;
             }
             this.blockEntity.extractFluid(BUCKET_MB);
-            player.field_7514.method_7396(new class_1799(bucket));
+            player.inventory.setCarried(new ItemStack(bucket));
             return;
         }
-        class_3611 fluid = bucketFluid(carried.method_7909());
-        if (fluid == class_3612.field_15906) {
+        Fluid fluid = bucketFluid(carried.getItem());
+        if (fluid == Fluids.EMPTY) {
             return;
         }
         if (this.blockEntity.insertFluid(fluid, BUCKET_MB) > 0L) {
-            player.field_7514.method_7396(new class_1799(class_1802.field_8550));
+            player.inventory.setCarried(new ItemStack(Items.BUCKET));
         }
     }
 
     /**
-     * 1.16.5's {@link class_1703#method_7623()} only diffs slot contents, so a
+     * 1.16.5's {@link AbstractContainerMenu#broadcastChanges()} only diffs slot contents, so a
      * carried stack changed here would stay stale on the client until the GUI is reopened.
      * Send the authoritative cursor stack explicitly.
      */
-    private void syncCarried(class_1657 player) {
-        if (player.field_6002.field_9236 || !(player instanceof class_3222)) {
+    private void syncCarried(Player player) {
+        if (player.level.isClientSide || !(player instanceof ServerPlayer)) {
             return;
         }
-        this.method_7623();
-        ((class_3222) player).field_13987.method_14364(
-                new class_2653(-1, -1, player.field_7514.method_7399()));
+        this.broadcastChanges();
+        ((ServerPlayer) player).connection.send(
+                new ClientboundContainerSetSlotPacket(-1, -1, player.inventory.getCarried()));
     }
 
     /** Vanilla 1.16.5 only has water and lava as fluid buckets. */
-    private static class_3611 bucketFluid(class_1792 item) {
-        if (item == class_1802.field_8705) {
-            return class_3612.field_15910;
+    private static Fluid bucketFluid(Item item) {
+        if (item == Items.WATER_BUCKET) {
+            return Fluids.WATER;
         }
-        if (item == class_1802.field_8187) {
-            return class_3612.field_15908;
+        if (item == Items.LAVA_BUCKET) {
+            return Fluids.LAVA;
         }
-        return class_3612.field_15906;
+        return Fluids.EMPTY;
     }
 
     /** Inactive menu target used only by explicit bucket clicks routed from the screen. */
-    private static class FluidSlot extends class_1735 {
+    private static class FluidSlot extends Slot {
         FluidSlot(int x, int y) {
-            super(new class_1277(1), 0, x, y);
+            super(new SimpleContainer(1), 0, x, y);
         }
 
         @Override
-        public boolean method_7680(class_1799 stack) {
+        public boolean mayPlace(ItemStack stack) {
             return false;
         }
 
         @Override
-        public boolean method_7674(class_1657 player) {
+        public boolean mayPickup(Player player) {
             return false;
         }
 
         @Override
-        public boolean method_7682() {
+        public boolean isActive() {
             return false;
         }
     }
 
     @Override
-    public boolean method_7597(class_1657 player) {
-        return method_17695(
-                class_3914.method_17392(this.level, this.blockEntity.method_11016()),
+    public boolean stillValid(Player player) {
+        return stillValid(
+                ContainerLevelAccess.create(this.level, this.blockEntity.getBlockPos()),
                 player,
                 ModBlocks.INF_FLUID_GENERATOR);
     }
 
     @Override
-    public class_1799 method_7601(class_1657 player, int index) {
-        class_1735 slot = this.field_7761.get(index);
-        if (!slot.method_7681()) {
-            return class_1799.field_8037;
+    public ItemStack quickMoveStack(Player player, int index) {
+        Slot slot = this.slots.get(index);
+        if (!slot.hasItem()) {
+            return ItemStack.EMPTY;
         }
-        class_1799 stack = slot.method_7677();
-        class_1799 copy = stack.method_7972();
+        ItemStack stack = slot.getItem();
+        ItemStack copy = stack.copy();
 
         if (index < PLAYER_SLOTS) {
-            if (!this.method_7616(stack, PLAYER_SLOTS, PLAYER_SLOTS + HOTBAR_SLOTS, false)) {
-                return class_1799.field_8037;
+            if (!this.moveItemStackTo(stack, PLAYER_SLOTS, PLAYER_SLOTS + HOTBAR_SLOTS, false)) {
+                return ItemStack.EMPTY;
             }
         } else {
-            if (!this.method_7616(stack, 0, PLAYER_SLOTS, false)) {
-                return class_1799.field_8037;
+            if (!this.moveItemStackTo(stack, 0, PLAYER_SLOTS, false)) {
+                return ItemStack.EMPTY;
             }
         }
 
-        if (stack.method_7960()) {
-            slot.method_7673(class_1799.field_8037);
+        if (stack.isEmpty()) {
+            slot.set(ItemStack.EMPTY);
         } else {
-            slot.method_7668();
+            slot.setChanged();
         }
         return copy;
     }
@@ -226,7 +227,7 @@ public class InfFluidGeneratorMenu extends class_1703 {
         return this.blockEntity;
     }
 
-    public class_3611 getStoredFluid() {
+    public Fluid getStoredFluid() {
         return this.blockEntity.getStoredFluid();
     }
 
@@ -243,7 +244,7 @@ public class InfFluidGeneratorMenu extends class_1703 {
         return this.blockEntity.isOutputEnabled();
     }
 
-    public long getSideRateMb(class_2350 direction) {
+    public long getSideRateMb(Direction direction) {
         return this.blockEntity.getSideRateMb(direction);
     }
 
@@ -251,7 +252,7 @@ public class InfFluidGeneratorMenu extends class_1703 {
         return this.blockEntity.getTotalEffectiveRateMb();
     }
 
-    public boolean isOutputSideEnabled(class_2350 direction) {
+    public boolean isOutputSideEnabled(Direction direction) {
         return this.blockEntity.isOutputSideEnabled(direction);
     }
 
@@ -284,8 +285,8 @@ public class InfFluidGeneratorMenu extends class_1703 {
     }
 
     @Override
-    public boolean method_7604(class_1657 player, int buttonId) {
-        if (player.field_6002.field_9236) {
+    public boolean clickMenuButton(Player player, int buttonId) {
+        if (player.level.isClientSide) {
             return true;
         }
         if (buttonId == BUTTON_TOGGLE_OUTPUT) {
@@ -297,8 +298,8 @@ public class InfFluidGeneratorMenu extends class_1703 {
             return true;
         }
         int sideDataValue = buttonId - BUTTON_TOGGLE_SIDE_BASE;
-        if (sideDataValue >= 0 && sideDataValue < class_2350.values().length) {
-            this.blockEntity.toggleOutputSide(class_2350.method_10143(sideDataValue));
+        if (sideDataValue >= 0 && sideDataValue < Direction.values().length) {
+            this.blockEntity.toggleOutputSide(Direction.from3DDataValue(sideDataValue));
             return true;
         }
         int redstoneMode = buttonId - BUTTON_REDSTONE_MODE_BASE;

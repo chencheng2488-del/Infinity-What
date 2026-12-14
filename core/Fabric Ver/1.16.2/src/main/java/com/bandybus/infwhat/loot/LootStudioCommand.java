@@ -1,5 +1,6 @@
 package com.bandybus.infwhat.loot;
 
+import net.minecraft.network.chat.TextComponent;
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.audit.AuditLog;
 import com.mojang.brigadier.Command;
@@ -7,14 +8,15 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.core.Registry;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
+
 import java.util.List;
-import net.minecraft.class_1299;
-import net.minecraft.class_2168;
-import net.minecraft.class_2170;
-import net.minecraft.class_2232;
-import net.minecraft.class_2378;
-import net.minecraft.class_2585;
-import net.minecraft.class_2960;
 
 /** `/infwhat loot ...` command tree for the Phase 1 Loot Studio. */
 public final class LootStudioCommand {
@@ -22,61 +24,61 @@ public final class LootStudioCommand {
     private LootStudioCommand() {
     }
 
-    public static LiteralArgumentBuilder<class_2168> build() {
-        return class_2170.method_9247("loot")
-                .then(class_2170.method_9247("list").executes(LootStudioCommand::list))
-                .then(class_2170.method_9247("export")
-                        .then(class_2170.method_9244("entity", class_2232.method_9441())
+    public static LiteralArgumentBuilder<CommandSourceStack> build() {
+        return Commands.literal("loot")
+                .then(Commands.literal("list").executes(LootStudioCommand::list))
+                .then(Commands.literal("export")
+                        .then(Commands.argument("entity", ResourceLocationArgument.id())
                                 .executes(context -> export(context, false))
-                                .then(class_2170.method_9244("name", StringArgumentType.word())
+                                .then(Commands.argument("name", StringArgumentType.word())
                                         .executes(context -> export(context, true)))))
-                .then(class_2170.method_9247("import")
-                        .then(class_2170.method_9244("entity", class_2232.method_9441())
-                                .then(class_2170.method_9244("name", StringArgumentType.word())
+                .then(Commands.literal("import")
+                        .then(Commands.argument("entity", ResourceLocationArgument.id())
+                                .then(Commands.argument("name", StringArgumentType.word())
                                         .executes(LootStudioCommand::importJson))))
-                .then(class_2170.method_9247("set")
-                        .then(class_2170.method_9244("entity", class_2232.method_9441())
-                                .then(class_2170.method_9244("item", class_2232.method_9441())
-                                        .then(class_2170.method_9244("weight", IntegerArgumentType.integer(1, 1000))
-                                                .then(class_2170.method_9244("min", IntegerArgumentType.integer(1, 64))
-                                                        .then(class_2170.method_9244("max", IntegerArgumentType.integer(1, 64))
+                .then(Commands.literal("set")
+                        .then(Commands.argument("entity", ResourceLocationArgument.id())
+                                .then(Commands.argument("item", ResourceLocationArgument.id())
+                                        .then(Commands.argument("weight", IntegerArgumentType.integer(1, 1000))
+                                                .then(Commands.argument("min", IntegerArgumentType.integer(1, 64))
+                                                        .then(Commands.argument("max", IntegerArgumentType.integer(1, 64))
                                                                 .executes(LootStudioCommand::set)))))))
-                .then(class_2170.method_9247("clear")
-                        .then(class_2170.method_9244("entity", class_2232.method_9441())
+                .then(Commands.literal("clear")
+                        .then(Commands.argument("entity", ResourceLocationArgument.id())
                                 .executes(LootStudioCommand::clear)))
-                .then(class_2170.method_9247("reset")
-                        .then(class_2170.method_9244("entity", class_2232.method_9441())
+                .then(Commands.literal("reset")
+                        .then(Commands.argument("entity", ResourceLocationArgument.id())
                                 .executes(LootStudioCommand::reset)))
-                .then(class_2170.method_9247("reload").executes(LootStudioCommand::reload));
+                .then(Commands.literal("reload").executes(LootStudioCommand::reload));
     }
 
-    private static int list(CommandContext<class_2168> context) {
-        class_2168 source = context.getSource();
-        List<class_1299<?>> entities = LootStudioService.listEntities();
+    private static int list(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        List<EntityType<?>> entities = LootStudioService.listEntities();
         StringBuilder text = new StringBuilder("[infwhat] loot entities: ").append(entities.size());
         int shown = Math.min(entities.size(), 40);
         for (int i = 0; i < shown; i++) {
-            text.append('\n').append(class_1299.method_5890(entities.get(i)));
+            text.append('\n').append(EntityType.getKey(entities.get(i)));
         }
         if (entities.size() > shown) {
             text.append("\n... ").append(entities.size() - shown).append(" more");
         }
-        source.method_9226(new class_2585(text.toString()), false);
+        source.sendSuccess(new TextComponent(text.toString()), false);
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int export(CommandContext<class_2168> context, boolean named) {
-        class_2168 source = context.getSource();
+    private static int export(CommandContext<CommandSourceStack> context, boolean named) {
+        CommandSourceStack source = context.getSource();
         try {
-            class_2960 table = table(context.getArgument("entity", class_2960.class));
+            ResourceLocation table = table(context.getArgument("entity", ResourceLocation.class));
             String name = named
                     ? context.getArgument("name", String.class)
-                    : table.method_12832().replace('/', '_');
-            LootStudioService.export(source.method_9211(), table, name);
-            AuditLog.write(source.method_9211(), source.method_9214(), "loot_export",
+                    : table.getPath().replace('/', '_');
+            LootStudioService.export(source.getServer(), table, name);
+            AuditLog.write(source.getServer(), source.getTextName(), "loot_export",
                     table + " -> " + LootStudioService.safeName(name));
-            source.method_9226(new class_2585("[infwhat] exported " + table
-                    + " to " + LootStudioService.exportDirectory(source.method_9211())
+            source.sendSuccess(new TextComponent("[infwhat] exported " + table
+                    + " to " + LootStudioService.exportDirectory(source.getServer())
                     .resolve(name.endsWith(".json") ? name : name + ".json")), false);
             return Command.SINGLE_SUCCESS;
         } catch (Exception error) {
@@ -84,15 +86,15 @@ public final class LootStudioCommand {
         }
     }
 
-    private static int importJson(CommandContext<class_2168> context) {
-        class_2168 source = context.getSource();
+    private static int importJson(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
         try {
-            class_2960 table = table(context.getArgument("entity", class_2960.class));
+            ResourceLocation table = table(context.getArgument("entity", ResourceLocation.class));
             String name = context.getArgument("name", String.class);
-            LootStudioService.importJson(source.method_9211(), table, name);
-            AuditLog.write(source.method_9211(), source.method_9214(), "loot_import",
+            LootStudioService.importJson(source.getServer(), table, name);
+            AuditLog.write(source.getServer(), source.getTextName(), "loot_import",
                     table + " <- " + name);
-            source.method_9226(new class_2585("[infwhat] imported " + name
+            source.sendSuccess(new TextComponent("[infwhat] imported " + name
                     + " for " + table + " and reloaded"), true);
             return Command.SINGLE_SUCCESS;
         } catch (Exception error) {
@@ -100,12 +102,12 @@ public final class LootStudioCommand {
         }
     }
 
-    private static int set(CommandContext<class_2168> context) {
-        class_2168 source = context.getSource();
+    private static int set(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
         try {
-            class_2960 table = table(context.getArgument("entity", class_2960.class));
-            class_2960 item = context.getArgument("item", class_2960.class);
-            if (!class_2378.field_11142.method_17966(item).isPresent()) {
+            ResourceLocation table = table(context.getArgument("entity", ResourceLocation.class));
+            ResourceLocation item = context.getArgument("item", ResourceLocation.class);
+            if (!Registry.ITEM.getOptional(item).isPresent()) {
                 throw new IllegalArgumentException("unknown item: " + item);
             }
             int weight = IntegerArgumentType.getInteger(context, "weight");
@@ -114,36 +116,36 @@ public final class LootStudioCommand {
             if (min > max) {
                 throw new IllegalArgumentException("min must be <= max");
             }
-            LootStudioService.setSimpleDrop(source.method_9211(), table, item, weight, min, max);
-            AuditLog.write(source.method_9211(), source.method_9214(), "loot_set",
+            LootStudioService.setSimpleDrop(source.getServer(), table, item, weight, min, max);
+            AuditLog.write(source.getServer(), source.getTextName(), "loot_set",
                     table + " item=" + item + " weight=" + weight + " count=" + min + ".." + max);
-            source.method_9226(new class_2585("[infwhat] wrote loot override for " + table), true);
+            source.sendSuccess(new TextComponent("[infwhat] wrote loot override for " + table), true);
             return Command.SINGLE_SUCCESS;
         } catch (Exception error) {
             return fail(source, error);
         }
     }
 
-    private static int clear(CommandContext<class_2168> context) {
-        class_2168 source = context.getSource();
+    private static int clear(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
         try {
-            class_2960 table = table(context.getArgument("entity", class_2960.class));
-            LootStudioService.clear(source.method_9211(), table);
-            AuditLog.write(source.method_9211(), source.method_9214(), "loot_clear", table.toString());
-            source.method_9226(new class_2585("[infwhat] cleared drops for " + table), true);
+            ResourceLocation table = table(context.getArgument("entity", ResourceLocation.class));
+            LootStudioService.clear(source.getServer(), table);
+            AuditLog.write(source.getServer(), source.getTextName(), "loot_clear", table.toString());
+            source.sendSuccess(new TextComponent("[infwhat] cleared drops for " + table), true);
             return Command.SINGLE_SUCCESS;
         } catch (Exception error) {
             return fail(source, error);
         }
     }
 
-    private static int reset(CommandContext<class_2168> context) {
-        class_2168 source = context.getSource();
+    private static int reset(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
         try {
-            class_2960 table = table(context.getArgument("entity", class_2960.class));
-            boolean removed = LootStudioService.reset(source.method_9211(), table);
-            AuditLog.write(source.method_9211(), source.method_9214(), "loot_reset", table.toString());
-            source.method_9226(new class_2585("[infwhat] reset " + table
+            ResourceLocation table = table(context.getArgument("entity", ResourceLocation.class));
+            boolean removed = LootStudioService.reset(source.getServer(), table);
+            AuditLog.write(source.getServer(), source.getTextName(), "loot_reset", table.toString());
+            source.sendSuccess(new TextComponent("[infwhat] reset " + table
                     + (removed ? " (override removed)" : " (no override found)")), true);
             return Command.SINGLE_SUCCESS;
         } catch (Exception error) {
@@ -151,32 +153,32 @@ public final class LootStudioCommand {
         }
     }
 
-    private static int reload(CommandContext<class_2168> context) {
-        class_2168 source = context.getSource();
+    private static int reload(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
         try {
-            LootStudioService.reload(source.method_9211());
-            AuditLog.write(source.method_9211(), source.method_9214(), "loot_reload", "datapack");
-            source.method_9226(new class_2585("[infwhat] loot datapack reload requested"), true);
+            LootStudioService.reload(source.getServer());
+            AuditLog.write(source.getServer(), source.getTextName(), "loot_reload", "datapack");
+            source.sendSuccess(new TextComponent("[infwhat] loot datapack reload requested"), true);
             return Command.SINGLE_SUCCESS;
         } catch (Exception error) {
             return fail(source, error);
         }
     }
 
-    private static class_2960 table(class_2960 entityId) {
-        class_1299<?> type = class_2378.field_11145.method_17966(entityId)
+    private static ResourceLocation table(ResourceLocation entityId) {
+        EntityType<?> type = Registry.ENTITY_TYPE.getOptional(entityId)
                 .orElseThrow(() -> new IllegalArgumentException("unknown entity: " + entityId));
-        class_2960 table = LootStudioService.defaultLootTable(type);
+        ResourceLocation table = LootStudioService.defaultLootTable(type);
         if (table == null) {
             throw new IllegalArgumentException("entity has no default loot table: " + entityId);
         }
         return table;
     }
 
-    private static int fail(class_2168 source, Exception error) {
+    private static int fail(CommandSourceStack source, Exception error) {
         String message = error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage();
         InfinityWhat.LOGGER.warn("Loot Studio command failed: {}", message, error);
-        source.method_9213(new class_2585("[infwhat] loot error: " + message));
+        source.sendFailure(new TextComponent("[infwhat] loot error: " + message));
         return 0;
     }
 }

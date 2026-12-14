@@ -1,13 +1,13 @@
 package com.bandybus.infwhat.menu;
 
-import net.minecraft.class_1263;
-import net.minecraft.class_1735;
+import net.minecraft.world.Container;
+import net.minecraft.world.inventory.Slot;
 
 /** A player-inventory slot that can be hidden without rebuilding the menu. */
-public class VisibilitySlot extends class_1735 {
+public class VisibilitySlot extends Slot {
     private boolean visible = true;
 
-    public VisibilitySlot(class_1263 container, int slot, int x, int y) {
+    public VisibilitySlot(Container container, int slot, int x, int y) {
         super(container, slot, x, y);
     }
 
@@ -16,7 +16,7 @@ public class VisibilitySlot extends class_1735 {
     }
 
     @Override
-    public boolean method_7682() {
+    public boolean isActive() {
         return this.visible;
     }
 }

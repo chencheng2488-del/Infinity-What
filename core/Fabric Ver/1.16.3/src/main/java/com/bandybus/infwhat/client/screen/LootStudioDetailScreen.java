@@ -1,6 +1,7 @@
 package com.bandybus.infwhat.client.screen;
 
-import static net.minecraft.class_332.method_25294;
+import net.minecraft.network.chat.TextComponent;
+import static net.minecraft.client.gui.GuiComponent.fill;
 import com.bandybus.infwhat.loot.LootStudioService;
 import com.bandybus.infwhat.network.LootStudioNetworking;
 import com.google.gson.JsonArray;
@@ -8,26 +9,26 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParser;
+import net.minecraft.client.Minecraft;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.core.Registry;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.class_1297;
-import net.minecraft.class_1299;
-import net.minecraft.class_1309;
-import net.minecraft.class_1799;
-import net.minecraft.class_2378;
-import net.minecraft.class_2585;
-import net.minecraft.class_2960;
-import net.minecraft.class_310;
-import net.minecraft.class_342;
-import net.minecraft.class_4185;
-import net.minecraft.class_437;
-import net.minecraft.class_4587;
-import net.minecraft.class_490;
 
 /** Drop editor for one entity: left model, right drop list, bottom CRUD fields. */
-public class LootStudioDetailScreen extends class_437 {
+public class LootStudioDetailScreen extends Screen {
 
     private static final int PANEL_W = 260;
     private static final int PANEL_H = 190;
@@ -42,10 +43,10 @@ public class LootStudioDetailScreen extends class_437 {
     private static final int TEXT_MUTED = 0xFF7A8A92;
     private static final int TEXT_ACCENT = 0xFF7FD08A;
 
-    private final class_1299<?> entityType;
-    private final class_2960 tableId;
+    private final EntityType<?> entityType;
+    private final ResourceLocation tableId;
     private final List<DropRow> drops = new ArrayList<>();
-    private class_1309 preview;
+    private LivingEntity preview;
     private int left;
     private int top;
     private int panelW;
@@ -57,23 +58,23 @@ public class LootStudioDetailScreen extends class_437 {
     private long lastClickTime;
     private String status = "Loading drops...";
     private String rawJson = "{}";
-    private class_342 itemField;
-    private class_342 weightField;
-    private class_342 minField;
-    private class_342 maxField;
+    private EditBox itemField;
+    private EditBox weightField;
+    private EditBox minField;
+    private EditBox maxField;
 
-    public LootStudioDetailScreen(class_1299<?> entityType) {
-        super(new class_2585("生物掉落表编辑器 · 掉落"));
+    public LootStudioDetailScreen(EntityType<?> entityType) {
+        super(new TextComponent("生物掉落表编辑器 · 掉落"));
         this.entityType = entityType;
         this.tableId = LootStudioService.defaultLootTable(entityType);
     }
 
     @Override
-    protected void method_25426() {
-        this.panelW = Math.min(PANEL_W, this.field_22789 - 8);
-        this.panelH = Math.max(120, this.field_22790 - 8);
-        this.left = (this.field_22789 - panelW) / 2;
-        this.top = (this.field_22790 - panelH) / 2;
+    protected void init() {
+        this.panelW = Math.min(PANEL_W, this.width - 8);
+        this.panelH = Math.max(120, this.height - 8);
+        this.left = (this.width - panelW) / 2;
+        this.top = (this.height - panelH) / 2;
         this.visibleRows = Math.max(1, Math.min(VISIBLE, (panelH - 92) / ROW_H));
         this.preview = createPreview();
         int fieldY = top + panelH - 40;
@@ -82,37 +83,37 @@ public class LootStudioDetailScreen extends class_437 {
         this.weightField = addField(left + 86, fieldY, 26, "1");
         this.minField = addField(left + 114, fieldY, 26, "1");
         this.maxField = addField(left + 142, fieldY, 26, "1");
-        method_25411(new class_4185(left + 178, fieldY - 1, 76, 18, new class_2585("Add"), b -> addDrop()));
-        method_25411(new class_4185(left + 4, buttonY, 42, 18, new class_2585("Save"), b -> saveDrop()));
-        method_25411(new class_4185(left + 48, buttonY, 40, 18, new class_2585("Del"), b -> deleteDrop()));
-        method_25411(new class_4185(left + 90, buttonY, 44, 18, new class_2585("JSON"), b -> openJsonEditor(false)));
-        method_25411(new class_4185(left + 136, buttonY, 58, 18, new class_2585("Complex"), b -> openJsonEditor(true)));
-        method_25411(new class_4185(left + 196, buttonY, 58, 18, new class_2585("Back"), b ->
-                        class_310.method_1551().method_1507(new LootStudioScreen())));
-        if (class_310.method_1551().method_1562() != null) {
-            LootStudioNetworking.sendLootStudioAction("read", class_1299.method_5890(entityType).toString(),
+        addButton(new Button(left + 178, fieldY - 1, 76, 18, new TextComponent("Add"), b -> addDrop()));
+        addButton(new Button(left + 4, buttonY, 42, 18, new TextComponent("Save"), b -> saveDrop()));
+        addButton(new Button(left + 48, buttonY, 40, 18, new TextComponent("Del"), b -> deleteDrop()));
+        addButton(new Button(left + 90, buttonY, 44, 18, new TextComponent("JSON"), b -> openJsonEditor(false)));
+        addButton(new Button(left + 136, buttonY, 58, 18, new TextComponent("Complex"), b -> openJsonEditor(true)));
+        addButton(new Button(left + 196, buttonY, 58, 18, new TextComponent("Back"), b ->
+                        Minecraft.getInstance().setScreen(new LootStudioScreen())));
+        if (Minecraft.getInstance().getConnection() != null) {
+            LootStudioNetworking.sendLootStudioAction("read", EntityType.getKey(entityType).toString(),
                     "", "", 0, 0, 0);
         }
     }
 
-    private class_342 addField(int x, int y, int width, String value) {
-        class_342 field = new class_342(this.field_22793, x, y, width, 18, new class_2585(""));
-        field.method_1852(value);
-        field.method_1880(128);
-        method_25411(field);
+    private EditBox addField(int x, int y, int width, String value) {
+        EditBox field = new EditBox(this.font, x, y, width, 18, new TextComponent(""));
+        field.setValue(value);
+        field.setMaxLength(128);
+        addButton(field);
         return field;
     }
 
-    private int previewScale(class_1309 entity, int base) {
-        float height = Math.max(0.5F, entity.method_17682());
+    private int previewScale(LivingEntity entity, int base) {
+        float height = Math.max(0.5F, entity.getBbHeight());
         float factor = Math.min(1.0F, 1.8F / height);
         return Math.max(2, Math.round(base * factor));
     }
 
-    private class_1309 createPreview() {
+    private LivingEntity createPreview() {
         try {
-            class_1297 entity = entityType.method_5883(class_310.method_1551().field_1687);
-            return entity instanceof class_1309 ? (class_1309) entity : null;
+            Entity entity = entityType.create(Minecraft.getInstance().level);
+            return entity instanceof LivingEntity ? (LivingEntity) entity : null;
         } catch (RuntimeException ignored) {
             return null;
         }
@@ -175,17 +176,17 @@ public class LootStudioDetailScreen extends class_437 {
     }
 
     private void openJsonEditor(boolean complexForm) {
-        class_310.method_1551().method_1507(new LootStudioJsonEditorScreen(
+        Minecraft.getInstance().setScreen(new LootStudioJsonEditorScreen(
                 entityType, tableId, rawJson, complexForm));
     }
 
     private void addDrop() {
         try {
-            int weight = Integer.parseInt(weightField.method_1882().trim());
-            int min = Integer.parseInt(minField.method_1882().trim());
-            int max = Integer.parseInt(maxField.method_1882().trim());
-            LootStudioNetworking.sendLootStudioAction("add", class_1299.method_5890(entityType).toString(),
-                    itemField.method_1882().trim(), "", -1, weight, min, max);
+            int weight = Integer.parseInt(weightField.getValue().trim());
+            int min = Integer.parseInt(minField.getValue().trim());
+            int max = Integer.parseInt(maxField.getValue().trim());
+            LootStudioNetworking.sendLootStudioAction("add", EntityType.getKey(entityType).toString(),
+                    itemField.getValue().trim(), "", -1, weight, min, max);
             status = "Adding...";
         } catch (NumberFormatException error) {
             status = "Weight/min/max must be integers.";
@@ -203,11 +204,11 @@ public class LootStudioDetailScreen extends class_437 {
             return;
         }
         try {
-            int weight = Integer.parseInt(weightField.method_1882().trim());
-            int min = Integer.parseInt(minField.method_1882().trim());
-            int max = Integer.parseInt(maxField.method_1882().trim());
-            LootStudioNetworking.sendLootStudioAction("update", class_1299.method_5890(entityType).toString(),
-                    itemField.method_1882().trim(), "", row.index, weight, min, max);
+            int weight = Integer.parseInt(weightField.getValue().trim());
+            int min = Integer.parseInt(minField.getValue().trim());
+            int max = Integer.parseInt(maxField.getValue().trim());
+            LootStudioNetworking.sendLootStudioAction("update", EntityType.getKey(entityType).toString(),
+                    itemField.getValue().trim(), "", row.index, weight, min, max);
             status = "Saving...";
         } catch (NumberFormatException error) {
             status = "Weight/min/max must be integers.";
@@ -239,7 +240,7 @@ public class LootStudioDetailScreen extends class_437 {
             }
             entries.remove(row.index);
             rawJson = new GsonBuilder().setPrettyPrinting().create().toJson(root);
-            LootStudioNetworking.sendLootStudioSaveJson(class_1299.method_5890(entityType).toString(), rawJson);
+            LootStudioNetworking.sendLootStudioSaveJson(EntityType.getKey(entityType).toString(), rawJson);
             selected = -1;
             acceptData(tableId.toString(), rawJson);
             status = "Deleted entry " + row.index;
@@ -262,37 +263,37 @@ public class LootStudioDetailScreen extends class_437 {
     }
 
     @Override
-    public void method_25394(class_4587 graphics, int mouseX, int mouseY, float partialTick) {
-        this.method_25420(graphics);
-        method_25294(graphics, left - 1, top - 1, left + panelW + 1, top + panelH + 1, PANEL_BORDER);
-        method_25294(graphics, left, top, left + panelW, top + panelH, PANEL_BG);
-        this.field_22793.method_30881(graphics, new class_2585("生物掉落表编辑器 · 掉落"), left + 8, top + 7, TEXT_ACCENT);
+    public void render(PoseStack graphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(graphics);
+        fill(graphics, left - 1, top - 1, left + panelW + 1, top + panelH + 1, PANEL_BORDER);
+        fill(graphics, left, top, left + panelW, top + panelH, PANEL_BG);
+        this.font.drawShadow(graphics, new TextComponent("生物掉落表编辑器 · 掉落"), left + 8, top + 7, TEXT_ACCENT);
         if (preview != null) {
             int modelScale = previewScale(preview, 24);
-            preview.field_6012 = 0;
-            preview.method_18800(0, 0, 0);
-            preview.field_6031 = 0;
-            preview.field_5965 = 0;
-            preview.field_6241 = 0;
-            preview.field_6283 = 0;
-            preview.field_6225 = 0.0F;
+            preview.tickCount = 0;
+            preview.setDeltaMovement(0, 0, 0);
+            preview.yRot = 0;
+            preview.xRot = 0;
+            preview.yHeadRot = 0;
+            preview.yBodyRot = 0;
+            preview.animationSpeed = 0.0F;
             ;
             try {
-                class_490.method_2486(left + 45, top + 105, modelScale, (float) (left + 45) - (float) mouseX, (float) (top + 105) - (float) mouseY, preview);
+                InventoryScreen.renderEntityInInventory(left + 45, top + 105, modelScale, (float) (left + 45) - (float) mouseX, (float) (top + 105) - (float) mouseY, preview);
             } catch (RuntimeException ignored) {
                 // Animated/block renderers may require a live level; skip preview only.
             } finally {
                 ;
             }
         }
-        this.field_22793.method_1720(graphics, entityType.method_5897().getString(), left + 6, top + 22, TEXT);
-        this.field_22793.method_1720(graphics, tableId.toString(), left + 6, top + 34, TEXT_MUTED);
+        this.font.drawShadow(graphics, entityType.getDescription().getString(), left + 6, top + 22, TEXT);
+        this.font.drawShadow(graphics, tableId.toString(), left + 6, top + 34, TEXT_MUTED);
         int fieldY = top + panelH - 40;
-        this.field_22793.method_1720(graphics, "物品ID", left + 6, fieldY - 9, TEXT_MUTED);
-        this.field_22793.method_1720(graphics, "权重", left + 86, fieldY - 9, TEXT_MUTED);
-        this.field_22793.method_1720(graphics, "最少", left + 114, fieldY - 9, TEXT_MUTED);
-        this.field_22793.method_1720(graphics, "最多", left + 142, fieldY - 9, TEXT_MUTED);
-        this.field_22793.method_1720(graphics, status, left + 6, top + panelH - 58, TEXT_MUTED);
+        this.font.drawShadow(graphics, "物品ID", left + 6, fieldY - 9, TEXT_MUTED);
+        this.font.drawShadow(graphics, "权重", left + 86, fieldY - 9, TEXT_MUTED);
+        this.font.drawShadow(graphics, "最少", left + 114, fieldY - 9, TEXT_MUTED);
+        this.font.drawShadow(graphics, "最多", left + 142, fieldY - 9, TEXT_MUTED);
+        this.font.drawShadow(graphics, status, left + 6, top + panelH - 58, TEXT_MUTED);
 
         int first = Math.min(scroll, Math.max(0, drops.size() - visibleRows));
         int last = Math.min(drops.size(), first + visibleRows);
@@ -301,26 +302,26 @@ public class LootStudioDetailScreen extends class_437 {
             int y = top + 46 + (i - first) * ROW_H;
             boolean hovered = rowAt(mouseX, mouseY) == i;
             if (i == selected) {
-                method_25294(graphics, left + 94, y, left + panelW - 6, y + ROW_H - 1, ROW_SELECTED);
+                fill(graphics, left + 94, y, left + panelW - 6, y + ROW_H - 1, ROW_SELECTED);
             } else if (hovered) {
-                method_25294(graphics, left + 94, y, left + panelW - 6, y + ROW_H - 1, ROW_HOVER);
+                fill(graphics, left + 94, y, left + panelW - 6, y + ROW_H - 1, ROW_HOVER);
             }
-            class_1799 stack = row.stack();
-            class_310.method_1551().method_1480().method_4010(stack, left + 96, y + 1);
-            this.field_22793.method_1720(graphics, clip(row.label(), 78), left + 116, y + 5, TEXT);
+            ItemStack stack = row.stack();
+            Minecraft.getInstance().getItemRenderer().renderGuiItem(stack, left + 96, y + 1);
+            this.font.drawShadow(graphics, clip(row.label(), 78), left + 116, y + 5, TEXT);
             String meta = "池" + row.poolIndex
                     + (row.complex ? " · " + shortKind(row.kind)
                     : (" · 权" + row.weight + " " + row.min + ".." + row.max));
-            this.field_22793.method_1720(graphics, clip(meta, 54), left + 198, y + 5, TEXT_MUTED);
+            this.font.drawShadow(graphics, clip(meta, 54), left + 198, y + 5, TEXT_MUTED);
         }
         if (drops.size() > visibleRows) {
-            this.field_22793.method_1720(graphics, (first + 1) + "/" + drops.size(), left + panelW - 40, top + 7, TEXT_MUTED);
+            this.font.drawShadow(graphics, (first + 1) + "/" + drops.size(), left + panelW - 40, top + 7, TEXT_MUTED);
         }
-        super.method_25394(graphics, mouseX, mouseY, partialTick);
+        super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override
-    public boolean method_25402(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
             int index = rowAt(mouseX, mouseY);
             if (index >= 0) {
@@ -338,32 +339,32 @@ public class LootStudioDetailScreen extends class_437 {
                     status = "复杂条目已选中；双击进入 JSON，Delete 删除";
                     return true;
                 }
-                itemField.method_1852(row.item);
-                weightField.method_1852(Integer.toString(row.weight));
-                minField.method_1852(Integer.toString(row.min));
-                maxField.method_1852(Integer.toString(row.max));
+                itemField.setValue(row.item);
+                weightField.setValue(Integer.toString(row.weight));
+                minField.setValue(Integer.toString(row.min));
+                maxField.setValue(Integer.toString(row.max));
                 return true;
             }
         }
-        return super.method_25402(mouseX, mouseY, button);
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
-    public boolean method_25401(double mouseX, double mouseY, double delta) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         if (drops.size() > visibleRows) {
             scroll = Math.max(0, Math.min(drops.size() - visibleRows, scroll + (delta < 0 ? 1 : -1)));
             return true;
         }
-        return super.method_25401(mouseX, mouseY, delta);
+        return super.mouseScrolled(mouseX, mouseY, delta);
     }
 
     private String clip(String text, int maxWidth) {
-        if (field_22793.method_1727(text) <= maxWidth) {
+        if (font.width(text) <= maxWidth) {
             return text;
         }
         StringBuilder out = new StringBuilder();
         for (int i = 0; i < text.length(); i++) {
-            if (field_22793.method_1727(out.toString() + text.charAt(i)) > maxWidth - field_22793.method_1727("...")) {
+            if (font.width(out.toString() + text.charAt(i)) > maxWidth - font.width("...")) {
                 break;
             }
             out.append(text.charAt(i));
@@ -401,18 +402,18 @@ public class LootStudioDetailScreen extends class_437 {
             this.kind = kind;
         }
 
-        private class_1799 stack() {
-            class_2960 id = class_2960.method_12829(item);
-            return id == null ? class_1799.field_8037
-                    : class_2378.field_11142.method_17966(id).map(class_1799::new).orElse(class_1799.field_8037);
+        private ItemStack stack() {
+            ResourceLocation id = ResourceLocation.tryParse(item);
+            return id == null ? ItemStack.EMPTY
+                    : Registry.ITEM.getOptional(id).map(ItemStack::new).orElse(ItemStack.EMPTY);
         }
 
         private String label() {
             if (complex) return "复杂条目";
-            class_2960 id = class_2960.method_12829(item);
+            ResourceLocation id = ResourceLocation.tryParse(item);
             if (id == null) return item;
-            return class_2378.field_11142.method_17966(id)
-                    .map(item -> item.method_7848().getString())
+            return Registry.ITEM.getOptional(id)
+                    .map(item -> item.getDescription().getString())
                     .orElse(item);
         }
     }

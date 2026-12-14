@@ -5,20 +5,22 @@ import com.bandybus.infwhat.network.ModNetworking;
 import com.bandybus.infwhat.network.TransportNodeActionPacket;
 import com.bandybus.infwhat.network.TransportNodeSnapshotPacket;
 import com.bandybus.infwhat.transport.NodeState;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.world.entity.player.Inventory;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import net.minecraft.class_1661;
-import net.minecraft.class_2561;
-import net.minecraft.class_2585;
-import net.minecraft.class_310;
-import net.minecraft.class_332;
-import net.minecraft.class_339;
-import net.minecraft.class_342;
-import net.minecraft.class_3936;
-import net.minecraft.class_4185;
-import net.minecraft.class_437;
-import net.minecraft.class_4587;
 
 /**
  * Transport Node control panel.
@@ -26,7 +28,7 @@ import net.minecraft.class_4587;
  * <p>The screen is a dark instrument panel with a left tab rail. It only renders the last
  * server snapshot; every action goes through a packet.</p>
  */
-public class TransportNodeScreen extends class_437 implements class_3936<TransportNodeMenu> {
+public class TransportNodeScreen extends Screen implements MenuAccess<TransportNodeMenu> {
 
     private enum Page {
         OVERVIEW, RANGE, BLOCKS, FILTER, CHANNELS, RATES
@@ -58,33 +60,33 @@ public class TransportNodeScreen extends class_437 implements class_3936<Transpo
     private int scroll;
     private boolean snapshotRequested;
     private int refreshTicks;
-    private class_342 filterInput;
-    private class_342 itemRateInput;
-    private class_342 fluidRateInput;
-    private class_342 energyRateInput;
-    private final List<class_339> managed = new ArrayList<>();
+    private EditBox filterInput;
+    private EditBox itemRateInput;
+    private EditBox fluidRateInput;
+    private EditBox energyRateInput;
+    private final List<AbstractWidget> managed = new ArrayList<>();
 
-    public TransportNodeScreen(TransportNodeMenu menu, class_1661 inventory, class_2561 title) {
+    public TransportNodeScreen(TransportNodeMenu menu, Inventory inventory, Component title) {
         super(title);
         this.menu = menu;
     }
 
-    private <T extends class_339> T addManaged(T widget) {
+    private <T extends AbstractWidget> T addManaged(T widget) {
         managed.add(widget);
-        return this.method_25411(widget);
+        return this.addButton(widget);
     }
 
     private void clearManaged() {
-        for (class_339 widget : managed) {
-            this.field_22791.remove(widget);
-            this.field_22786.remove(widget);
+        for (AbstractWidget widget : managed) {
+            this.buttons.remove(widget);
+            this.children.remove(widget);
         }
         managed.clear();
     }
 
     @Override
-    protected void method_25426() {
-        super.method_25426();
+    protected void init() {
+        super.init();
         managed.clear();
         if (!snapshotRequested) {
             snapshotRequested = true;
@@ -122,8 +124,8 @@ public class TransportNodeScreen extends class_437 implements class_3936<Transpo
     }
 
     @Override
-    public void method_25393() {
-        super.method_25393();
+    public void tick() {
+        super.tick();
         if (++refreshTicks >= 20) {
             refreshTicks = 0;
             ModNetworking.requestTransportSnapshot(menu.nodePos());
@@ -131,11 +133,11 @@ public class TransportNodeScreen extends class_437 implements class_3936<Transpo
     }
 
     private int left() {
-        return (this.field_22789 - PANEL_W) / 2;
+        return (this.width - PANEL_W) / 2;
     }
 
     private int top() {
-        return (this.field_22790 - PANEL_H) / 2;
+        return (this.height - PANEL_H) / 2;
     }
 
     private void rebuild() {
@@ -154,7 +156,7 @@ public class TransportNodeScreen extends class_437 implements class_3936<Transpo
             }, page == target));
         }
         this.addManaged(new NodeButton(left + PANEL_W - 24, top + 8, 16, 16, "x",
-                this::method_25419, false));
+                this::onClose, false));
 
         int cx = left + CONTENT_X;
         int cy = top + 46;
@@ -206,12 +208,12 @@ public class TransportNodeScreen extends class_437 implements class_3936<Transpo
                             }));
                 }
         } else if (page == Page.FILTER) {
-                String previous = filterInput == null ? "" : filterInput.method_1882();
-                filterInput = new class_342(this.field_22793, cx + 8, cy + 12, CONTENT_W - 62, 20,
-                        new class_2585("minecraft:diamond"));
-                filterInput.method_1880(128);
-                filterInput.method_1858(false);
-                filterInput.method_1852(previous);
+                String previous = filterInput == null ? "" : filterInput.getValue();
+                filterInput = new EditBox(this.font, cx + 8, cy + 12, CONTENT_W - 62, 20,
+                        new TextComponent("minecraft:diamond"));
+                filterInput.setMaxLength(128);
+                filterInput.setBordered(false);
+                filterInput.setValue(previous);
                 this.addManaged(filterInput);
                 this.addManaged(button("Add",
                         cx + CONTENT_W - 50, cy + 12, 50, 20, this::addFilter));
@@ -257,14 +259,14 @@ public class TransportNodeScreen extends class_437 implements class_3936<Transpo
         if (snapshot == null || !snapshot.editable() || filterInput == null) {
             return;
         }
-        String value = filterInput.method_1882().trim();
+        String value = filterInput.getValue().trim();
         if (value.isEmpty() || snapshot.filter().size() >= 9 || snapshot.filter().contains(value)) {
             return;
         }
         List<String> next = new java.util.ArrayList<>(snapshot.filter());
         next.add(value);
         ModNetworking.sendTransportFilter(menu.nodePos(), next);
-        filterInput.method_1852("");
+        filterInput.setValue("");
     }
 
     private void changeRadius(int delta) {
@@ -276,20 +278,20 @@ public class TransportNodeScreen extends class_437 implements class_3936<Transpo
                 menu.nodePos(), value);
     }
 
-    private class_342 rateInput(int x, int y, int value) {
-        class_342 input = new class_342(this.field_22793, x, y, 100, 20, new class_2585("1"));
-        input.method_1880(10);
-        input.method_1858(false);
-        input.method_1852(String.valueOf(value));
+    private EditBox rateInput(int x, int y, int value) {
+        EditBox input = new EditBox(this.font, x, y, 100, 20, new TextComponent("1"));
+        input.setMaxLength(10);
+        input.setBordered(false);
+        input.setValue(String.valueOf(value));
         return input;
     }
 
-    private void applyRate(int action, class_342 input) {
+    private void applyRate(int action, EditBox input) {
         if (snapshot == null || !snapshot.editable() || input == null) {
             return;
         }
         try {
-            int value = Integer.parseInt(input.method_1882().trim());
+            int value = Integer.parseInt(input.getValue().trim());
             ModNetworking.sendTransportAction(menu.nodePos(), action, menu.nodePos(), value);
         } catch (NumberFormatException ignored) {
             // Leave the previous value on the server.
@@ -297,35 +299,35 @@ public class TransportNodeScreen extends class_437 implements class_3936<Transpo
     }
 
     @Override
-    public void method_25394(class_4587 pose, int mouseX, int mouseY, float partialTick) {
-        this.method_25420(pose);
+    public void render(PoseStack pose, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(pose);
         int left = left();
         int top = top();
         int cx = left + CONTENT_X;
         int cy = top + 46;
 
-        class_332.method_25294(pose, left, top, left + PANEL_W, top + PANEL_H, BG);
-        class_332.method_25294(pose, left + 1, top + 1, left + PANEL_W - 1, top + PANEL_H - 1, PANEL);
-        class_332.method_25294(pose, left, top, left + PANEL_W, top + 1, BORDER);
-        class_332.method_25294(pose, left, top + PANEL_H - 1, left + PANEL_W, top + PANEL_H, BORDER);
-        class_332.method_25294(pose, left, top, left + 1, top + PANEL_H, BORDER);
-        class_332.method_25294(pose, left + PANEL_W - 1, top, left + PANEL_W, top + PANEL_H, BORDER);
+        GuiComponent.fill(pose, left, top, left + PANEL_W, top + PANEL_H, BG);
+        GuiComponent.fill(pose, left + 1, top + 1, left + PANEL_W - 1, top + PANEL_H - 1, PANEL);
+        GuiComponent.fill(pose, left, top, left + PANEL_W, top + 1, BORDER);
+        GuiComponent.fill(pose, left, top + PANEL_H - 1, left + PANEL_W, top + PANEL_H, BORDER);
+        GuiComponent.fill(pose, left, top, left + 1, top + PANEL_H, BORDER);
+        GuiComponent.fill(pose, left + PANEL_W - 1, top, left + PANEL_W, top + PANEL_H, BORDER);
 
-        this.method_25296(pose, left + 1, top + 1, left + PANEL_W - 1, top + 34,
+        this.fillGradient(pose, left + 1, top + 1, left + PANEL_W - 1, top + 34,
                 HEADER, 0xFF07111B);
-        class_332.method_25294(pose, left + 8, top + 34, left + PANEL_W - 8, top + 35, ACCENT_SOFT);
-        class_332.method_25294(pose, left + 8, top + 10, left + 12, top + 26, ACCENT);
-        this.field_22793.method_1729(pose, "Transport Node", left + 18, top + 9, TEXT);
-        this.field_22793.method_1729(pose, "TRANSPORT NODE", left + 18, top + 21, MUTED);
-        this.field_22793.method_1729(pose, snapshot != null && snapshot.linked() ? "LINKED" : "STANDBY",
+        GuiComponent.fill(pose, left + 8, top + 34, left + PANEL_W - 8, top + 35, ACCENT_SOFT);
+        GuiComponent.fill(pose, left + 8, top + 10, left + 12, top + 26, ACCENT);
+        this.font.draw(pose, "Transport Node", left + 18, top + 9, TEXT);
+        this.font.draw(pose, "TRANSPORT NODE", left + 18, top + 21, MUTED);
+        this.font.draw(pose, snapshot != null && snapshot.linked() ? "LINKED" : "STANDBY",
                 left + PANEL_W - 82, top + 15,
                 snapshot != null && snapshot.linked() ? GREEN : MUTED);
 
-        class_332.method_25294(pose, left + 79, top + 38, left + 80, top + PANEL_H - 1, BORDER);
+        GuiComponent.fill(pose, left + 79, top + 38, left + 80, top + PANEL_H - 1, BORDER);
         renderTabs(pose, left, top);
 
         if (snapshot == null) {
-            this.field_22793.method_1729(pose, "Syncing node data...", cx + 8, cy + 8, MUTED);
+            this.font.draw(pose, "Syncing node data...", cx + 8, cy + 8, MUTED);
         } else {
             if (page == Page.OVERVIEW) {
                 renderOverview(pose, cx, cy);
@@ -342,43 +344,43 @@ public class TransportNodeScreen extends class_437 implements class_3936<Transpo
             }
         }
 
-        class_332.method_25294(pose, left + 8, top + PANEL_H - 18, left + PANEL_W - 8,
+        GuiComponent.fill(pose, left + 8, top + PANEL_H - 18, left + PANEL_W - 8,
                 top + PANEL_H - 17, BORDER);
-        this.field_22793.method_1729(pose, "Hold the connector to see the pairing beam",
+        this.font.draw(pose, "Hold the connector to see the pairing beam",
                 left + CONTENT_X + 8, top + PANEL_H - 13, MUTED);
         drawFrame(pose, left, top);
-        super.method_25394(pose, mouseX, mouseY, partialTick);
+        super.render(pose, mouseX, mouseY, partialTick);
     }
 
-    private void drawFrame(class_4587 pose, int left, int top) {
+    private void drawFrame(PoseStack pose, int left, int top) {
         int right = left + PANEL_W;
         int bottom = top + PANEL_H;
-        class_332.method_25294(pose, left, top, right, top + 2, BORDER);
-        class_332.method_25294(pose, left, bottom - 2, right, bottom, BORDER);
-        class_332.method_25294(pose, left, top, left + 2, bottom, BORDER);
-        class_332.method_25294(pose, right - 2, top, right, bottom, BORDER);
-        class_332.method_25294(pose, left, top, left + 2, top + 14, ACCENT);
-        class_332.method_25294(pose, left, top, left + 14, top + 2, ACCENT);
-        class_332.method_25294(pose, right - 2, bottom - 14, right, bottom, PURPLE);
-        class_332.method_25294(pose, right - 14, bottom - 2, right, bottom, PURPLE);
+        GuiComponent.fill(pose, left, top, right, top + 2, BORDER);
+        GuiComponent.fill(pose, left, bottom - 2, right, bottom, BORDER);
+        GuiComponent.fill(pose, left, top, left + 2, bottom, BORDER);
+        GuiComponent.fill(pose, right - 2, top, right, bottom, BORDER);
+        GuiComponent.fill(pose, left, top, left + 2, top + 14, ACCENT);
+        GuiComponent.fill(pose, left, top, left + 14, top + 2, ACCENT);
+        GuiComponent.fill(pose, right - 2, bottom - 14, right, bottom, PURPLE);
+        GuiComponent.fill(pose, right - 14, bottom - 2, right, bottom, PURPLE);
     }
 
-    private void renderTabs(class_4587 pose, int left, int top) {
+    private void renderTabs(PoseStack pose, int left, int top) {
         int y = top + 44;
         int index = page.ordinal();
-        class_332.method_25294(pose, left + 6, y + index * 22 - 2, left + 6 + TAB_W + 4,
+        GuiComponent.fill(pose, left + 6, y + index * 22 - 2, left + 6 + TAB_W + 4,
                 y + index * 22 + 19, ACCENT_SOFT);
-        class_332.method_25294(pose, left + 6, y + index * 22 - 2, left + 8,
+        GuiComponent.fill(pose, left + 6, y + index * 22 - 2, left + 8,
                 y + index * 22 + 19, ACCENT);
     }
 
-    private void renderOverview(class_4587 pose, int cx, int cy) {
+    private void renderOverview(PoseStack pose, int cx, int cy) {
         boolean linked = snapshot.linked();
-        class_332.method_25294(pose, cx + 8, cy + 8, cx + CONTENT_W - 8, cy + 28, 0x30000000);
-        class_332.method_25294(pose, cx + 12, cy + 15, cx + 18, cy + 21, linked ? GREEN : MUTED);
-        this.field_22793.method_1729(pose, linked ? "Linked" : "Not linked", cx + 24, cy + 14,
+        GuiComponent.fill(pose, cx + 8, cy + 8, cx + CONTENT_W - 8, cy + 28, 0x30000000);
+        GuiComponent.fill(pose, cx + 12, cy + 15, cx + 18, cy + 21, linked ? GREEN : MUTED);
+        this.font.draw(pose, linked ? "Linked" : "Not linked", cx + 24, cy + 14,
                 linked ? GREEN : MUTED);
-        this.field_22793.method_1729(pose, linked ? "Pair established" : "Use the connector to pair nodes",
+        this.font.draw(pose, linked ? "Pair established" : "Use the connector to pair nodes",
                 cx + 24, cy + 25, MUTED);
 
         int cardY = cy + 44;
@@ -390,76 +392,76 @@ public class TransportNodeScreen extends class_437 implements class_3936<Transpo
         card(pose, cx + 8 + (cardW + 4) * 2, cardY, cardW, 42, "Channels",
                 String.valueOf(channels), AMBER);
 
-        this.field_22793.method_1729(pose, "ITEM always on", cx + 8, cy + 96, MUTED);
-        this.field_22793.method_1729(pose, "FLUID " + (snapshot.fluidEnabled() ? "ON" : "OFF")
+        this.font.draw(pose, "ITEM always on", cx + 8, cy + 96, MUTED);
+        this.font.draw(pose, "FLUID " + (snapshot.fluidEnabled() ? "ON" : "OFF")
                 + "   ENERGY " + (snapshot.energyEnabled() ? "ON" : "OFF"), cx + 8, cy + 110, TEXT);
     }
 
-    private void card(class_4587 pose, int x, int y, int w, int h,
+    private void card(PoseStack pose, int x, int y, int w, int h,
                       String label, String value, int color) {
-        class_332.method_25294(pose, x, y, x + w, y + h, 0x40101C2A);
-        class_332.method_25294(pose, x, y, x + 2, y + h, color);
-        this.field_22793.method_1729(pose, label, x + 7, y + 7, MUTED);
-        this.field_22793.method_1729(pose, value, x + 7, y + 22, color);
+        GuiComponent.fill(pose, x, y, x + w, y + h, 0x40101C2A);
+        GuiComponent.fill(pose, x, y, x + 2, y + h, color);
+        this.font.draw(pose, label, x + 7, y + 7, MUTED);
+        this.font.draw(pose, value, x + 7, y + 22, color);
     }
 
-    private void renderRange(class_4587 pose, int cx, int cy) {
-        this.field_22793.method_1729(pose, "Scan radius", cx + 8, cy + 8, MUTED);
-        this.field_22793.method_1729(pose, String.valueOf(snapshot.radius()), cx + 8, cy + 22, ACCENT);
-        this.field_22793.method_1729(pose, "Cube - loaded chunks only", cx + 8, cy + 40, MUTED);
-        this.field_22793.method_1729(pose, "The Show toggle controls the range and block boxes",
+    private void renderRange(PoseStack pose, int cx, int cy) {
+        this.font.draw(pose, "Scan radius", cx + 8, cy + 8, MUTED);
+        this.font.draw(pose, String.valueOf(snapshot.radius()), cx + 8, cy + 22, ACCENT);
+        this.font.draw(pose, "Cube - loaded chunks only", cx + 8, cy + 40, MUTED);
+        this.font.draw(pose, "The Show toggle controls the range and block boxes",
                 cx + 8, cy + 92, MUTED);
         int max = snapshot.entries().size();
-        this.field_22793.method_1729(pose, "Connected: " + max + " blocks", cx + 8, cy + 106, TEXT);
+        this.font.draw(pose, "Connected: " + max + " blocks", cx + 8, cy + 106, TEXT);
     }
 
-    private void renderBlocks(class_4587 pose, int cx, int cy) {
+    private void renderBlocks(PoseStack pose, int cx, int cy) {
         List<TransportNodeSnapshotPacket.Entry> entries = snapshot.entries();
-        this.field_22793.method_1729(pose, "Connected blocks", cx + 8, cy - 2, MUTED);
+        this.font.draw(pose, "Connected blocks", cx + 8, cy - 2, MUTED);
         if (entries.isEmpty()) {
-            this.field_22793.method_1729(pose, "No connected blocks", cx + 8, cy + 16, MUTED);
+            this.font.draw(pose, "No connected blocks", cx + 8, cy + 16, MUTED);
         }
         if (entries.size() > 64) {
-            this.field_22793.method_1729(pose, "Too many blocks; showing a subset", cx + 8, cy + 102, AMBER);
+            this.font.draw(pose, "Too many blocks; showing a subset", cx + 8, cy + 102, AMBER);
         }
         for (int i = 0; i < Math.min(VISIBLE_ROWS, entries.size() - scroll); i++) {
             TransportNodeSnapshotPacket.Entry entry = entries.get(scroll + i);
             int y = cy + 12 + i * ROW_H;
-            class_332.method_25294(pose, cx + 6, y, cx + 9, y + 18, stateColor(stateOf(entry.state())));
+            GuiComponent.fill(pose, cx + 6, y, cx + 9, y + 18, stateColor(stateOf(entry.state())));
         }
-        this.field_22793.method_1729(pose, "Left click state - eye toggles - scroll to page",
+        this.font.draw(pose, "Left click state - eye toggles - scroll to page",
                 cx + 8, cy + 118, MUTED);
     }
 
-    private void renderFilter(class_4587 pose, int cx, int cy) {
-        this.field_22793.method_1729(pose, "Item whitelist", cx + 8, cy - 2, MUTED);
-        class_332.method_25294(pose, cx + 8, cy + 12, cx + CONTENT_W - 54, cy + 32, 0xFF0B1722);
-        class_332.method_25294(pose, cx + 8, cy + 32, cx + CONTENT_W - 54, cy + 33, BORDER);
-        this.field_22793.method_1729(pose, "Empty = allow all - max 9", cx + 8, cy + 74, MUTED);
+    private void renderFilter(PoseStack pose, int cx, int cy) {
+        this.font.draw(pose, "Item whitelist", cx + 8, cy - 2, MUTED);
+        GuiComponent.fill(pose, cx + 8, cy + 12, cx + CONTENT_W - 54, cy + 32, 0xFF0B1722);
+        GuiComponent.fill(pose, cx + 8, cy + 32, cx + CONTENT_W - 54, cy + 33, BORDER);
+        this.font.draw(pose, "Empty = allow all - max 9", cx + 8, cy + 74, MUTED);
     }
 
-    private void renderChannels(class_4587 pose, int cx, int cy) {
-        this.field_22793.method_1729(pose, "Independent channels", cx + 8, cy - 2, MUTED);
-        this.field_22793.method_1729(pose, "FLUID blocks " + snapshot.fluidCount(),
+    private void renderChannels(PoseStack pose, int cx, int cy) {
+        this.font.draw(pose, "Independent channels", cx + 8, cy - 2, MUTED);
+        this.font.draw(pose, "FLUID blocks " + snapshot.fluidCount(),
                 cx + 8, cy + 16, 0xFF55AAFF);
-        this.field_22793.method_1729(pose, "ENERGY blocks " + snapshot.energyCount(),
+        this.font.draw(pose, "ENERGY blocks " + snapshot.energyCount(),
                 cx + 8, cy + 26, 0xFFFFAA55);
-        this.field_22793.method_1729(pose, "ITEM always on - FLUID/ENERGY require both sides",
+        this.font.draw(pose, "ITEM always on - FLUID/ENERGY require both sides",
                 cx + 8, cy + 92, MUTED);
-        this.field_22793.method_1729(pose, "First enable inherits the current block directions",
+        this.font.draw(pose, "First enable inherits the current block directions",
                 cx + 8, cy + 106, MUTED);
     }
 
-    private void renderRates(class_4587 pose, int cx, int cy) {
-        this.field_22793.method_1729(pose, "Rate per transfer", cx + 8, cy - 2, MUTED);
-        this.field_22793.method_1729(pose, "ITEM", cx + 8, cy + 20, 0xFF55AAFF);
-        this.field_22793.method_1729(pose, "FLUID", cx + 8, cy + 60, 0xFF55AAFF);
-        this.field_22793.method_1729(pose, "ENERGY unavailable", cx + 8, cy + 100, 0xFFFFAA55);
+    private void renderRates(PoseStack pose, int cx, int cy) {
+        this.font.draw(pose, "Rate per transfer", cx + 8, cy - 2, MUTED);
+        this.font.draw(pose, "ITEM", cx + 8, cy + 20, 0xFF55AAFF);
+        this.font.draw(pose, "FLUID", cx + 8, cy + 60, 0xFF55AAFF);
+        this.font.draw(pose, "ENERGY unavailable", cx + 8, cy + 100, 0xFFFFAA55);
         for (int y : new int[]{cy + 14, cy + 54}) {
-            class_332.method_25294(pose, cx + 50, y, cx + 150, y + 20, 0xFF0B1722);
-            class_332.method_25294(pose, cx + 50, y + 20, cx + 150, y + 21, BORDER);
+            GuiComponent.fill(pose, cx + 50, y, cx + 150, y + 20, 0xFF0B1722);
+            GuiComponent.fill(pose, cx + 50, y + 20, cx + 150, y + 21, BORDER);
         }
-        this.field_22793.method_1729(pose, "Capped by config (int max)", cx + 8, cy + 122, MUTED);
+        this.font.draw(pose, "Capped by config (int max)", cx + 8, cy + 122, MUTED);
     }
 
     private static int stateColor(NodeState state) {
@@ -482,12 +484,12 @@ public class TransportNodeScreen extends class_437 implements class_3936<Transpo
 
 
     @Override
-    public TransportNodeMenu method_17577() {
+    public TransportNodeMenu getMenu() {
         return menu;
     }
 
     @Override
-    public boolean method_25421() {
+    public boolean isPauseScreen() {
         return false;
     }
 
@@ -495,34 +497,34 @@ public class TransportNodeScreen extends class_437 implements class_3936<Transpo
         return new NodeButton(x, y, w, h, text, action, false);
     }
 
-    private static final class NodeButton extends class_4185 {
+    private static final class NodeButton extends Button {
 
         private final boolean highlighted;
 
         private NodeButton(int x, int y, int w, int h, String text, Runnable action,
                            boolean highlighted) {
-            super(x, y, w, h, new class_2585(text), b -> action.run());
+            super(x, y, w, h, new TextComponent(text), b -> action.run());
             this.highlighted = highlighted;
         }
 
         @Override
-        public void method_25359(class_4587 pose, int mouseX, int mouseY, float partialTick) {
-            int x = this.field_22760;
-            int y = this.field_22761;
-            int w = this.field_22758;
-            int h = this.field_22759;
-            boolean hover = method_25367() || method_25370();
+        public void renderButton(PoseStack pose, int mouseX, int mouseY, float partialTick) {
+            int x = this.x;
+            int y = this.y;
+            int w = this.width;
+            int h = this.height;
+            boolean hover = isHovered() || isFocused();
             int fill = highlighted ? 0xFF17354B : hover ? 0xFF1C3042 : 0xFF122534;
-            class_332.method_25294(pose, x, y, x + w, y + h, fill);
-            class_332.method_25294(pose, x, y, x + w, y + 1, highlighted || hover ? ACCENT : BORDER);
-            class_332.method_25294(pose, x, y + h - 1, x + w, y + h, BORDER);
-            class_332.method_25294(pose, x, y, x + 1, y + h, highlighted ? ACCENT : BORDER);
-            class_332.method_25294(pose, x + w - 1, y, x + w, y + h, BORDER);
+            GuiComponent.fill(pose, x, y, x + w, y + h, fill);
+            GuiComponent.fill(pose, x, y, x + w, y + 1, highlighted || hover ? ACCENT : BORDER);
+            GuiComponent.fill(pose, x, y + h - 1, x + w, y + h, BORDER);
+            GuiComponent.fill(pose, x, y, x + 1, y + h, highlighted ? ACCENT : BORDER);
+            GuiComponent.fill(pose, x + w - 1, y, x + w, y + h, BORDER);
             if (highlighted) {
-                class_332.method_25294(pose, x, y, x + 3, y + h, ACCENT);
+                GuiComponent.fill(pose, x, y, x + 3, y + h, ACCENT);
             }
-            int color = field_22763 ? (highlighted || hover ? TEXT : 0xFFB8C9D9) : 0xFF607585;
-            class_332.method_27534(pose, class_310.method_1551().field_1772, method_25369(),
+            int color = active ? (highlighted || hover ? TEXT : 0xFFB8C9D9) : 0xFF607585;
+            GuiComponent.drawCenteredString(pose, Minecraft.getInstance().font, getMessage(),
                     x + w / 2, y + (h - 8) / 2, color);
         }
     }

@@ -3,27 +3,29 @@ package com.bandybus.infwhat.item;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.block.entity.InfFluidGeneratorBlockEntity;
 import com.bandybus.infwhat.block.entity.InfItemGeneratorBlockEntity;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.HitResult;
+
 import java.util.List;
-import net.minecraft.class_124;
-import net.minecraft.class_1268;
-import net.minecraft.class_1269;
-import net.minecraft.class_1271;
-import net.minecraft.class_1657;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1836;
-import net.minecraft.class_1838;
-import net.minecraft.class_1937;
-import net.minecraft.class_2350;
-import net.minecraft.class_239;
-import net.minecraft.class_2487;
-import net.minecraft.class_2561;
-import net.minecraft.class_2586;
-import net.minecraft.class_2588;
-import net.minecraft.class_3959;
 
 /** Sneak-use copies a generator configuration; regular use pastes it onto a matching generator. */
-public class InfiniteSourceConfigureReplicatorItem extends class_1792 {
+public class InfiniteSourceConfigureReplicatorItem extends Item {
     private static final String TAG_CONFIGURATION = "Configuration";
     private static final String KEY_MODE = "PasteMode";
     private static final String KEY_TYPE = "Type";
@@ -38,51 +40,51 @@ public class InfiniteSourceConfigureReplicatorItem extends class_1792 {
     private static final String KEY_INFINITE_MODE = "InfiniteMode";
     private static final String[] SIDE_RATE_KEYS = createSideRateKeys();
 
-    public InfiniteSourceConfigureReplicatorItem(class_1793 properties) {
+    public InfiniteSourceConfigureReplicatorItem(Properties properties) {
         super(properties);
     }
 
     @Override
-    public class_1269 method_7884(class_1838 context) {
-        class_1937 level = context.method_8045();
-        class_2586 target = level.method_8321(context.method_8037());
+    public InteractionResult useOn(UseOnContext context) {
+        Level level = context.getLevel();
+        BlockEntity target = level.getBlockEntity(context.getClickedPos());
         boolean itemTarget = target instanceof InfItemGeneratorBlockEntity;
         boolean fluidTarget = target instanceof InfFluidGeneratorBlockEntity;
         if (!itemTarget && !fluidTarget) {
             // Sneak-use on a non-generator block must not fall through to use(Level, Player, ...),
             // which is reserved for clearing the card in air.
-            return context.method_8036() != null && context.method_8036().method_5715()
-                    ? class_1269.field_21466 : class_1269.field_5811;
+            return context.getPlayer() != null && context.getPlayer().isShiftKeyDown()
+                    ? InteractionResult.CONSUME : InteractionResult.PASS;
         }
 
-        if (level.field_9236) return class_1269.field_5812;
-        if (context.method_8036() == null) return class_1269.field_5811;
-        if (!com.bandybus.infwhat.governance.ServerGovernance.canUse(context.method_8036())
+        if (level.isClientSide) return InteractionResult.SUCCESS;
+        if (context.getPlayer() == null) return InteractionResult.PASS;
+        if (!com.bandybus.infwhat.governance.ServerGovernance.canUse(context.getPlayer())
                 || !com.bandybus.infwhat.governance.ServerGovernance.isDimensionAllowed(level)) {
-            show(context, "message.infwhat.replicator.denied", class_124.field_1061);
-            return class_1269.field_21466;
+            show(context, "message.infwhat.replicator.denied", ChatFormatting.RED);
+            return InteractionResult.CONSUME;
         }
-        class_1799 card = context.method_8041();
-        if (context.method_8036().method_5715()) {
+        ItemStack card = context.getItemInHand();
+        if (context.getPlayer().isShiftKeyDown()) {
             copyConfiguration(card, target, itemTarget);
-            show(context, "message.infwhat.replicator.copied", class_124.field_1060);
-            return class_1269.field_21466;
+            show(context, "message.infwhat.replicator.copied", ChatFormatting.GREEN);
+            return InteractionResult.CONSUME;
         }
 
-        class_2487 root = card.method_7969();
-        if (root == null || !root.method_10545(TAG_CONFIGURATION)) {
-            show(context, "message.infwhat.replicator.empty", class_124.field_1061);
-            return class_1269.field_21466;
+        CompoundTag root = card.getTag();
+        if (root == null || !root.contains(TAG_CONFIGURATION)) {
+            show(context, "message.infwhat.replicator.empty", ChatFormatting.RED);
+            return InteractionResult.CONSUME;
         }
-        class_2487 config = root.method_10562(TAG_CONFIGURATION);
+        CompoundTag config = root.getCompound(TAG_CONFIGURATION);
         String expectedType = itemTarget ? "item" : "fluid";
-        if (!config.method_10558(KEY_TYPE).equals(expectedType)) {
-            show(context, "message.infwhat.replicator.type_mismatch", class_124.field_1061);
-            return class_1269.field_21466;
+        if (!config.getString(KEY_TYPE).equals(expectedType)) {
+            show(context, "message.infwhat.replicator.type_mismatch", ChatFormatting.RED);
+            return InteractionResult.CONSUME;
         }
 
-        boolean outputEnabled = config.method_10577(KEY_OUTPUT_ENABLED);
-        int sideMask = config.method_10550(KEY_OUTPUT_SIDES);
+        boolean outputEnabled = config.getBoolean(KEY_OUTPUT_ENABLED);
+        int sideMask = config.getInt(KEY_OUTPUT_SIDES);
         ReplicatorPasteMode pasteMode = getPasteMode(card);
         boolean applied;
         if (itemTarget) {
@@ -96,7 +98,7 @@ public class InfiniteSourceConfigureReplicatorItem extends class_1792 {
                     break;
                 case REDSTONE:
                     applied = generator.applyRedstoneConfiguration(
-                            RedstoneMode.byId(config.method_10550(KEY_REDSTONE_MODE)),
+                            RedstoneMode.byId(config.getInt(KEY_REDSTONE_MODE)),
                             readPulse(config, KEY_PULSE_ON), readPulse(config, KEY_PULSE_OFF));
                     break;
                 case BATCH:
@@ -105,7 +107,7 @@ public class InfiniteSourceConfigureReplicatorItem extends class_1792 {
                 case ALL:
                 default:
                     applied = generator.applyFullConfiguration(outputEnabled, sideMask,
-                            readItemRates(config), config.method_10577(KEY_INFINITE_MODE))
+                            readItemRates(config), config.getBoolean(KEY_INFINITE_MODE))
                             && generator.setBatchSize(readBatch(config));
                     break;
             }
@@ -120,7 +122,7 @@ public class InfiniteSourceConfigureReplicatorItem extends class_1792 {
                     break;
                 case REDSTONE:
                     applied = generator.applyRedstoneConfiguration(
-                            RedstoneMode.byId(config.method_10550(KEY_REDSTONE_MODE)),
+                            RedstoneMode.byId(config.getInt(KEY_REDSTONE_MODE)),
                             readPulse(config, KEY_PULSE_ON), readPulse(config, KEY_PULSE_OFF));
                     break;
                 case BATCH:
@@ -135,192 +137,192 @@ public class InfiniteSourceConfigureReplicatorItem extends class_1792 {
             }
         }
         if (!applied) {
-            show(context, "message.infwhat.replicator.rejected", class_124.field_1061);
-            return class_1269.field_21466;
+            show(context, "message.infwhat.replicator.rejected", ChatFormatting.RED);
+            return InteractionResult.CONSUME;
         }
-        show(context, "message.infwhat.replicator.pasted_mode", class_124.field_1060,
+        show(context, "message.infwhat.replicator.pasted_mode", ChatFormatting.GREEN,
                 modeName(pasteMode));
-        return class_1269.field_21466;
+        return InteractionResult.CONSUME;
     }
 
     @Override
-    public class_1271<class_1799> method_7836(class_1937 level, class_1657 player, class_1268 hand) {
-        class_1799 card = player.method_5998(hand);
-        if (!player.method_5715()) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack card = player.getItemInHand(hand);
+        if (!player.isShiftKeyDown()) {
             // Regular air use cycles the paste mode; sneak-air keeps its 2.2 clear action.
             // Ignore the fall-through use() that follows a normal block interaction.
             // A miss still returns a BlockHitResult, so the hit type must be checked instead.
-            if (method_7872(level, player, class_3959.class_242.field_1348).method_17783()
-                    != class_239.class_240.field_1333) {
-                return class_1271.method_22430(card);
+            if (getPlayerPOVHitResult(level, player, ClipContext.Fluid.NONE).getType()
+                    != HitResult.Type.MISS) {
+                return InteractionResultHolder.pass(card);
             }
-            if (level.field_9236) {
-                return class_1271.method_22427(card);
+            if (level.isClientSide) {
+                return InteractionResultHolder.success(card);
             }
             ReplicatorPasteMode mode = getPasteMode(card).next();
-            card.method_7948().method_10569(KEY_MODE, mode.ordinal());
-            show(player, "message.infwhat.replicator.mode", class_124.field_1075, modeName(mode));
-            return class_1271.method_22428(card);
+            card.getOrCreateTag().putInt(KEY_MODE, mode.ordinal());
+            show(player, "message.infwhat.replicator.mode", ChatFormatting.AQUA, modeName(mode));
+            return InteractionResultHolder.consume(card);
         }
-        if (level.field_9236) {
-            return class_1271.method_22427(card);
+        if (level.isClientSide) {
+            return InteractionResultHolder.success(card);
         }
-        class_2487 root = card.method_7969();
-        if (root == null || !root.method_10545(TAG_CONFIGURATION)) {
-            show(player, "message.infwhat.replicator.empty", class_124.field_1061);
-            return class_1271.method_22428(card);
+        CompoundTag root = card.getTag();
+        if (root == null || !root.contains(TAG_CONFIGURATION)) {
+            show(player, "message.infwhat.replicator.empty", ChatFormatting.RED);
+            return InteractionResultHolder.consume(card);
         }
-        root.method_10551(TAG_CONFIGURATION);
-        card.method_7980(root);
-        show(player, "message.infwhat.replicator.cleared", class_124.field_1060);
-        return class_1271.method_22428(card);
+        root.remove(TAG_CONFIGURATION);
+        card.setTag(root);
+        show(player, "message.infwhat.replicator.cleared", ChatFormatting.GREEN);
+        return InteractionResultHolder.consume(card);
     }
 
-    private static ReplicatorPasteMode getPasteMode(class_1799 card) {
-        class_2487 root = card.method_7969();
+    private static ReplicatorPasteMode getPasteMode(ItemStack card) {
+        CompoundTag root = card.getTag();
         return root == null ? ReplicatorPasteMode.ALL
-                : ReplicatorPasteMode.byId(root.method_10550(KEY_MODE));
+                : ReplicatorPasteMode.byId(root.getInt(KEY_MODE));
     }
 
-    private static class_2561 modeName(ReplicatorPasteMode mode) {
-        return new class_2588(
+    private static Component modeName(ReplicatorPasteMode mode) {
+        return new TranslatableComponent(
                 "item.infwhat.infinite_source_config_replicator.mode." + mode.key());
     }
 
-    private static int readPulse(class_2487 config, String key) {
-        if (!config.method_10545(key)) {
+    private static int readPulse(CompoundTag config, String key) {
+        if (!config.contains(key)) {
             return InfItemGeneratorBlockEntity.DEFAULT_PULSE_TICKS;
         }
         return Math.max(InfItemGeneratorBlockEntity.MIN_PULSE_TICKS,
-                Math.min(InfItemGeneratorBlockEntity.MAX_PULSE_TICKS, config.method_10550(key)));
+                Math.min(InfItemGeneratorBlockEntity.MAX_PULSE_TICKS, config.getInt(key)));
     }
 
-    private static int readBatch(class_2487 config) {
-        int size = config.method_10545(KEY_BATCH_SIZE)
-                ? config.method_10550(KEY_BATCH_SIZE) : InfItemGeneratorBlockEntity.DEFAULT_BATCH_SIZE;
+    private static int readBatch(CompoundTag config) {
+        int size = config.contains(KEY_BATCH_SIZE)
+                ? config.getInt(KEY_BATCH_SIZE) : InfItemGeneratorBlockEntity.DEFAULT_BATCH_SIZE;
         return Math.max(InfItemGeneratorBlockEntity.MIN_BATCH_SIZE,
                 Math.min(InfItemGeneratorBlockEntity.MAX_BATCH_SIZE, size));
     }
 
-    private static int[] readItemRates(class_2487 config) {
-        int[] rates = new int[class_2350.values().length];
-        boolean hasSideRates = config.method_10545(SIDE_RATE_KEYS[0]);
-        int legacyRate = Math.max(1, config.method_10545(KEY_OUTPUT_RATE)
-                ? config.method_10550(KEY_OUTPUT_RATE) : 1);
-        for (class_2350 direction : class_2350.values()) {
-            int index = direction.method_10146();
+    private static int[] readItemRates(CompoundTag config) {
+        int[] rates = new int[Direction.values().length];
+        boolean hasSideRates = config.contains(SIDE_RATE_KEYS[0]);
+        int legacyRate = Math.max(1, config.contains(KEY_OUTPUT_RATE)
+                ? config.getInt(KEY_OUTPUT_RATE) : 1);
+        for (Direction direction : Direction.values()) {
+            int index = direction.get3DDataValue();
             rates[index] = hasSideRates
-                    ? (config.method_10545(SIDE_RATE_KEYS[index])
-                            ? config.method_10550(SIDE_RATE_KEYS[index]) : legacyRate)
+                    ? (config.contains(SIDE_RATE_KEYS[index])
+                            ? config.getInt(SIDE_RATE_KEYS[index]) : legacyRate)
                     : legacyRate;
         }
         return rates;
     }
 
-    private static long[] readFluidRates(class_2487 config) {
-        long[] rates = new long[class_2350.values().length];
-        boolean hasSideRates = config.method_10545(SIDE_RATE_KEYS[0]);
-        long legacyRate = Math.max(1L, config.method_10545(KEY_OUTPUT_RATE)
-                ? config.method_10537(KEY_OUTPUT_RATE) : 1L);
-        for (class_2350 direction : class_2350.values()) {
-            int index = direction.method_10146();
+    private static long[] readFluidRates(CompoundTag config) {
+        long[] rates = new long[Direction.values().length];
+        boolean hasSideRates = config.contains(SIDE_RATE_KEYS[0]);
+        long legacyRate = Math.max(1L, config.contains(KEY_OUTPUT_RATE)
+                ? config.getLong(KEY_OUTPUT_RATE) : 1L);
+        for (Direction direction : Direction.values()) {
+            int index = direction.get3DDataValue();
             rates[index] = hasSideRates
-                    ? (config.method_10545(SIDE_RATE_KEYS[index])
-                            ? config.method_10537(SIDE_RATE_KEYS[index]) : legacyRate)
+                    ? (config.contains(SIDE_RATE_KEYS[index])
+                            ? config.getLong(SIDE_RATE_KEYS[index]) : legacyRate)
                     : legacyRate;
         }
         return rates;
     }
 
-    private static void copyConfiguration(class_1799 card, class_2586 target, boolean itemTarget) {
-        class_2487 config = new class_2487();
+    private static void copyConfiguration(ItemStack card, BlockEntity target, boolean itemTarget) {
+        CompoundTag config = new CompoundTag();
         if (itemTarget) {
             InfItemGeneratorBlockEntity generator = (InfItemGeneratorBlockEntity) target;
-            config.method_10582(KEY_TYPE, "item");
-            config.method_10556(KEY_OUTPUT_ENABLED, generator.isOutputEnabled());
-            config.method_10569(KEY_OUTPUT_SIDES, generator.getOutputSideMask());
-            config.method_10556(KEY_INFINITE_MODE, generator.isInfiniteModeEnabled());
-            config.method_10569(KEY_REDSTONE_MODE, generator.getRedstoneMode().ordinal());
-            config.method_10569(KEY_PULSE_ON, generator.getPulseOnTicks());
-            config.method_10569(KEY_PULSE_OFF, generator.getPulseOffTicks());
-            config.method_10569(KEY_BATCH_SIZE, generator.getBatchSize());
-            for (class_2350 direction : class_2350.values()) {
-                config.method_10569(SIDE_RATE_KEYS[direction.method_10146()],
+            config.putString(KEY_TYPE, "item");
+            config.putBoolean(KEY_OUTPUT_ENABLED, generator.isOutputEnabled());
+            config.putInt(KEY_OUTPUT_SIDES, generator.getOutputSideMask());
+            config.putBoolean(KEY_INFINITE_MODE, generator.isInfiniteModeEnabled());
+            config.putInt(KEY_REDSTONE_MODE, generator.getRedstoneMode().ordinal());
+            config.putInt(KEY_PULSE_ON, generator.getPulseOnTicks());
+            config.putInt(KEY_PULSE_OFF, generator.getPulseOffTicks());
+            config.putInt(KEY_BATCH_SIZE, generator.getBatchSize());
+            for (Direction direction : Direction.values()) {
+                config.putInt(SIDE_RATE_KEYS[direction.get3DDataValue()],
                         generator.getSideRate(direction));
             }
         } else {
             InfFluidGeneratorBlockEntity generator = (InfFluidGeneratorBlockEntity) target;
-            config.method_10582(KEY_TYPE, "fluid");
-            config.method_10556(KEY_OUTPUT_ENABLED, generator.isOutputEnabled());
-            config.method_10569(KEY_OUTPUT_SIDES, generator.getOutputSideMask());
-            config.method_10569(KEY_REDSTONE_MODE, generator.getRedstoneMode().ordinal());
-            config.method_10569(KEY_PULSE_ON, generator.getPulseOnTicks());
-            config.method_10569(KEY_PULSE_OFF, generator.getPulseOffTicks());
-            config.method_10569(KEY_BATCH_SIZE, generator.getBatchSize());
-            for (class_2350 direction : class_2350.values()) {
-                config.method_10544(SIDE_RATE_KEYS[direction.method_10146()],
+            config.putString(KEY_TYPE, "fluid");
+            config.putBoolean(KEY_OUTPUT_ENABLED, generator.isOutputEnabled());
+            config.putInt(KEY_OUTPUT_SIDES, generator.getOutputSideMask());
+            config.putInt(KEY_REDSTONE_MODE, generator.getRedstoneMode().ordinal());
+            config.putInt(KEY_PULSE_ON, generator.getPulseOnTicks());
+            config.putInt(KEY_PULSE_OFF, generator.getPulseOffTicks());
+            config.putInt(KEY_BATCH_SIZE, generator.getBatchSize());
+            for (Direction direction : Direction.values()) {
+                config.putLong(SIDE_RATE_KEYS[direction.get3DDataValue()],
                         generator.getSideRateMb(direction));
             }
         }
-        card.method_7948().method_10566(TAG_CONFIGURATION, config);
+        card.getOrCreateTag().put(TAG_CONFIGURATION, config);
     }
 
     private static String[] createSideRateKeys() {
-        class_2350[] directions = class_2350.values();
+        Direction[] directions = Direction.values();
         String[] keys = new String[directions.length];
-        for (class_2350 direction : directions) {
-            String name = direction.method_10151();
-            keys[direction.method_10146()] = "SideRate"
+        for (Direction direction : directions) {
+            String name = direction.getName();
+            keys[direction.get3DDataValue()] = "SideRate"
                     + Character.toUpperCase(name.charAt(0)) + name.substring(1);
         }
         return keys;
     }
 
-    private static void show(class_1838 context, String translationKey, class_124 color) {
-        context.method_8036().method_7353(
-                new class_2588(translationKey).method_27692(color), true);
+    private static void show(UseOnContext context, String translationKey, ChatFormatting color) {
+        context.getPlayer().displayClientMessage(
+                new TranslatableComponent(translationKey).withStyle(color), true);
     }
 
-    private static void show(class_1838 context, String translationKey, class_124 color,
-                             class_2561 argument) {
-        context.method_8036().method_7353(
-                new class_2588(translationKey, argument).method_27692(color), true);
+    private static void show(UseOnContext context, String translationKey, ChatFormatting color,
+                             Component argument) {
+        context.getPlayer().displayClientMessage(
+                new TranslatableComponent(translationKey, argument).withStyle(color), true);
     }
 
-    private static void show(class_1657 player, String translationKey, class_124 color) {
-        player.method_7353(
-                new class_2588(translationKey).method_27692(color), true);
+    private static void show(Player player, String translationKey, ChatFormatting color) {
+        player.displayClientMessage(
+                new TranslatableComponent(translationKey).withStyle(color), true);
     }
 
-    private static void show(class_1657 player, String translationKey, class_124 color,
-                             class_2561 argument) {
-        player.method_7353(
-                new class_2588(translationKey, argument).method_27692(color), true);
+    private static void show(Player player, String translationKey, ChatFormatting color,
+                             Component argument) {
+        player.displayClientMessage(
+                new TranslatableComponent(translationKey, argument).withStyle(color), true);
     }
 
     @Override
-    public void method_7851(class_1799 stack, class_1937 level,
-                                List<class_2561> tooltip, class_1836 flag) {
-        super.method_7851(stack, level, tooltip, flag);
-        class_2487 root = stack.method_7969();
-        if (root != null && root.method_10545(TAG_CONFIGURATION)) {
-            String type = root.method_10562(TAG_CONFIGURATION).method_10558(KEY_TYPE);
-            tooltip.add(new class_2588("item.infwhat.infinite_source_config_replicator.saved",
-                    new class_2588("item.infwhat.infinite_source_config_replicator.type." + type))
-                    .method_27692(class_124.field_1080));
+    public void appendHoverText(ItemStack stack, Level level,
+                                List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, level, tooltip, flag);
+        CompoundTag root = stack.getTag();
+        if (root != null && root.contains(TAG_CONFIGURATION)) {
+            String type = root.getCompound(TAG_CONFIGURATION).getString(KEY_TYPE);
+            tooltip.add(new TranslatableComponent("item.infwhat.infinite_source_config_replicator.saved",
+                    new TranslatableComponent("item.infwhat.infinite_source_config_replicator.type." + type))
+                    .withStyle(ChatFormatting.GRAY));
         } else {
-            tooltip.add(new class_2588("item.infwhat.infinite_source_config_replicator.empty")
-                    .method_27692(class_124.field_1080));
+            tooltip.add(new TranslatableComponent("item.infwhat.infinite_source_config_replicator.empty")
+                    .withStyle(ChatFormatting.GRAY));
         }
         ReplicatorPasteMode mode = getPasteMode(stack);
-        tooltip.add(new class_2588("item.infwhat.infinite_source_config_replicator.mode",
+        tooltip.add(new TranslatableComponent("item.infwhat.infinite_source_config_replicator.mode",
                         modeName(mode))
-                .method_27692(class_124.field_1075));
-        tooltip.add(new class_2588("item.infwhat.infinite_source_config_replicator.fields",
-                        new class_2588(
+                .withStyle(ChatFormatting.AQUA));
+        tooltip.add(new TranslatableComponent("item.infwhat.infinite_source_config_replicator.fields",
+                        new TranslatableComponent(
                                 "item.infwhat.infinite_source_config_replicator.fields." + mode.key()))
-                .method_27692(class_124.field_1063));
-        tooltip.add(new class_2588("item.infwhat.infinite_source_config_replicator.instructions")
-                .method_27692(class_124.field_1063));
+                .withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(new TranslatableComponent("item.infwhat.infinite_source_config_replicator.instructions")
+                .withStyle(ChatFormatting.DARK_GRAY));
     }
 }

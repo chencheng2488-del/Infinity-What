@@ -4,9 +4,10 @@ import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
-import net.minecraft.class_2338;
-import net.minecraft.class_2586;
-import net.minecraft.class_3218;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.entity.BlockEntity;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -23,15 +24,15 @@ public final class TransportFluidTransfer {
     private TransportFluidTransfer() {
     }
 
-    public static void tick(class_3218 level, TransportNodeBlockEntity first) {
-        class_2338 secondPos = first.linkPos();
-        if (secondPos == null || !level.method_8477(secondPos)) {
+    public static void tick(ServerLevel level, TransportNodeBlockEntity first) {
+        BlockPos secondPos = first.linkPos();
+        if (secondPos == null || !level.isLoaded(secondPos)) {
             return;
         }
-        if (!(level.method_8321(secondPos) instanceof TransportNodeBlockEntity)) {
+        if (!(level.getBlockEntity(secondPos) instanceof TransportNodeBlockEntity)) {
             return;
         }
-        TransportNodeBlockEntity second = (TransportNodeBlockEntity) level.method_8321(secondPos);
+        TransportNodeBlockEntity second = (TransportNodeBlockEntity) level.getBlockEntity(secondPos);
         if (!first.isMutuallyLinked(second)) {
             return;
         }
@@ -42,7 +43,7 @@ public final class TransportFluidTransfer {
         transfer(level, second, first);
     }
 
-    private static void transfer(class_3218 level, TransportNodeBlockEntity source,
+    private static void transfer(ServerLevel level, TransportNodeBlockEntity source,
                                  TransportNodeBlockEntity sink) {
         List<Container> sources = containers(level, source.fluidStates(), true);
         List<Container> sinks = containers(level, sink.fluidStates(), false);
@@ -110,18 +111,18 @@ public final class TransportFluidTransfer {
         }
     }
 
-    private static List<Container> containers(class_3218 level, Map<class_2338, NodeState> states,
+    private static List<Container> containers(ServerLevel level, Map<BlockPos, NodeState> states,
                                                boolean source) {
         List<Container> result = new ArrayList<>();
-        for (Map.Entry<class_2338, NodeState> entry : states.entrySet()) {
+        for (Map.Entry<BlockPos, NodeState> entry : states.entrySet()) {
             NodeState state = entry.getValue();
             boolean match = source
                     ? state == NodeState.INPUT || state == NodeState.MIXED
                     : state == NodeState.OUTPUT || state == NodeState.MIXED;
-            if (!match || !level.method_8477(entry.getKey())) {
+            if (!match || !level.isLoaded(entry.getKey())) {
                 continue;
             }
-            class_2586 be = level.method_8321(entry.getKey());
+            BlockEntity be = level.getBlockEntity(entry.getKey());
             if (be == null) {
                 continue;
             }
@@ -134,10 +135,10 @@ public final class TransportFluidTransfer {
     }
 
     private static final class Container {
-        final class_2338 pos;
+        final BlockPos pos;
         final Storage<FluidVariant> handler;
 
-        Container(class_2338 pos, Storage<FluidVariant> handler) {
+        Container(BlockPos pos, Storage<FluidVariant> handler) {
             this.pos = pos;
             this.handler = handler;
         }

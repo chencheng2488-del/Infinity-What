@@ -15,24 +15,29 @@ import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleSlotStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
-import net.minecraft.class_1657;
-import net.minecraft.class_1661;
-import net.minecraft.class_1703;
-import net.minecraft.class_2275;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_2378;
-import net.minecraft.class_2487;
-import net.minecraft.class_2540;
-import net.minecraft.class_2561;
-import net.minecraft.class_2586;
-import net.minecraft.class_2588;
-import net.minecraft.class_2680;
-import net.minecraft.class_2960;
-import net.minecraft.class_3000;
-import net.minecraft.class_3222;
-import net.minecraft.class_3611;
-import net.minecraft.class_3612;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Registry;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CauldronBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.TickableBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
+
 import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -40,13 +45,13 @@ import java.util.concurrent.atomic.AtomicInteger;
  * Stores a single fluid type. When the infinite source is enabled (config), inserting any
  * allowed fluid immediately turns it into an unlimited source.
  *
- * 1.16.5 has no vanilla {@code FluidStack}, so the tank stores the {@link class_3611} plus a
+ * 1.16.5 has no vanilla {@code FluidStack}, so the tank stores the {@link Fluid} plus a
  * millibucket amount directly. The tank is exposed through {@link FluidStorage#SIDED} so pipes
  * and neighbouring Infinity generators can insert/extract, and it is filled/drained through
  * the GUI with vanilla water/lava buckets.
  */
-public class InfFluidGeneratorBlockEntity extends class_2586
-        implements ExtendedScreenHandlerFactory, class_3000, BlockEntityClientSerializable {
+public class InfFluidGeneratorBlockEntity extends BlockEntity
+        implements ExtendedScreenHandlerFactory, TickableBlockEntity, BlockEntityClientSerializable {
     /** Server-side loaded block-entity count, used by {@code /infwhat stats}. */
     private static final AtomicInteger LOADED = new AtomicInteger();
 
@@ -77,7 +82,7 @@ public class InfFluidGeneratorBlockEntity extends class_2586
     private static final String KEY_LEGACY_OUTPUT_RATE_INDEX = "OutputRateIndex";
     private static final String KEY_DATA_VERSION = "InfDataVersion";
     private static final int DATA_VERSION = 2;
-    private static final int SIDE_COUNT = class_2350.values().length;
+    private static final int SIDE_COUNT = Direction.values().length;
     private static final int ALL_SIDES = (1 << SIDE_COUNT) - 1;
     private static final String[] SIDE_RATE_KEYS = createSideRateKeys();
     private static final long DEFAULT_OUTPUT_RATE_MB = 1_000L;
@@ -94,7 +99,7 @@ public class InfFluidGeneratorBlockEntity extends class_2586
     private boolean infiniteModeEnabled = false;
 
     /** Stored fluid. When {@link #infinite} is true the amount is only a placeholder (1 mB). */
-    private class_3611 tankFluid = class_3612.field_15906;
+    private Fluid tankFluid = Fluids.EMPTY;
     private long tankAmountMb;
     private boolean infinite = false;
     private boolean outputEnabled = false;
@@ -121,29 +126,29 @@ public class InfFluidGeneratorBlockEntity extends class_2586
     }
 
     private static String[] createSideRateKeys() {
-        class_2350[] directions = class_2350.values();
+        Direction[] directions = Direction.values();
         String[] keys = new String[directions.length];
-        for (class_2350 direction : directions) {
-            String name = direction.method_10151();
-            keys[direction.method_10146()] = "SideRate"
+        for (Direction direction : directions) {
+            String name = direction.getName();
+            keys[direction.get3DDataValue()] = "SideRate"
                     + Character.toUpperCase(name.charAt(0)) + name.substring(1);
         }
         return keys;
     }
 
-    private static int sideIndex(class_2350 direction) {
-        return direction.method_10146();
+    private static int sideIndex(Direction direction) {
+        return direction.get3DDataValue();
     }
 
-    private static boolean isFluidAllowed(class_3611 fluid) {
-        return InfinityWhatConfig.isFluidAllowed(class_2378.field_11154.method_10221(fluid));
+    private static boolean isFluidAllowed(Fluid fluid) {
+        return InfinityWhatConfig.isFluidAllowed(Registry.FLUID.getKey(fluid));
     }
 
     // ------------------------------------------------------------------
     // Tank access (GUI bucket interaction)
     // ------------------------------------------------------------------
 
-    public class_3611 getStoredFluid() {
+    public Fluid getStoredFluid() {
         return this.tankFluid;
     }
 
@@ -157,7 +162,7 @@ public class InfFluidGeneratorBlockEntity extends class_2586
      * already placed and converted to infinite sources.
      */
     private boolean effectivelyInfinite() {
-        return this.infinite && ServerGovernance.isInfiniteAllowed(this.field_11863);
+        return this.infinite && ServerGovernance.isInfiniteAllowed(this.level);
     }
 
     /** Display amount in millibuckets: Long.MAX_VALUE when infinite, otherwise the stored amount. */
@@ -171,17 +176,17 @@ public class InfFluidGeneratorBlockEntity extends class_2586
     }
 
     /** Inserts up to {@code amountMb}; returns the accepted amount. */
-    public long insertFluid(class_3611 fluid, long amountMb) {
-        if (fluid == null || fluid == class_3612.field_15906 || amountMb <= 0L || !isFluidAllowed(fluid)) {
+    public long insertFluid(Fluid fluid, long amountMb) {
+        if (fluid == null || fluid == Fluids.EMPTY || amountMb <= 0L || !isFluidAllowed(fluid)) {
             return 0L;
         }
         // fluid_type_limit = 1: only one fluid type may be stored at a time.
-        if (this.tankFluid != class_3612.field_15906 && !this.tankFluid.method_15780(fluid)) {
+        if (this.tankFluid != Fluids.EMPTY && !this.tankFluid.isSame(fluid)) {
             return 0L;
         }
         if (InfinityWhatConfig.infiniteEnabled()
-                && ServerGovernance.isInfiniteAllowed(this.field_11863)) {
-            if (!this.infinite || !this.tankFluid.method_15780(fluid) || this.tankAmountMb <= 0L) {
+                && ServerGovernance.isInfiniteAllowed(this.level)) {
+            if (!this.infinite || !this.tankFluid.isSame(fluid) || this.tankAmountMb <= 0L) {
                 this.tankFluid = fluid;
                 this.tankAmountMb = 1L;
                 this.infinite = true;
@@ -203,7 +208,7 @@ public class InfFluidGeneratorBlockEntity extends class_2586
 
     /** Drains up to {@code amountMb}; returns the drained amount. */
     public long extractFluid(long amountMb) {
-        if (this.tankFluid == class_3612.field_15906 || amountMb <= 0L) {
+        if (this.tankFluid == Fluids.EMPTY || amountMb <= 0L) {
             return 0L;
         }
         if (effectivelyInfinite()) {
@@ -215,7 +220,7 @@ public class InfFluidGeneratorBlockEntity extends class_2586
         }
         this.tankAmountMb -= drained;
         if (this.tankAmountMb <= 0L) {
-            this.tankFluid = class_3612.field_15906;
+            this.tankFluid = Fluids.EMPTY;
             this.tankAmountMb = 0L;
             this.infinite = false;
         }
@@ -224,10 +229,10 @@ public class InfFluidGeneratorBlockEntity extends class_2586
     }
 
     public void clearFluid() {
-        if (this.tankFluid == class_3612.field_15906 && !this.infinite) {
+        if (this.tankFluid == Fluids.EMPTY && !this.infinite) {
             return;
         }
-        this.tankFluid = class_3612.field_15906;
+        this.tankFluid = Fluids.EMPTY;
         this.tankAmountMb = 0L;
         this.infinite = false;
         markUpdated();
@@ -260,11 +265,11 @@ public class InfFluidGeneratorBlockEntity extends class_2586
         markUpdated();
     }
 
-    public boolean isOutputSideEnabled(class_2350 direction) {
-        return (this.outputSideMask & (1 << direction.method_10146())) != 0;
+    public boolean isOutputSideEnabled(Direction direction) {
+        return (this.outputSideMask & (1 << direction.get3DDataValue())) != 0;
     }
 
-    public void toggleOutputSide(class_2350 direction) {
+    public void toggleOutputSide(Direction direction) {
         int index = sideIndex(direction);
         boolean enabling = !isOutputSideEnabled(direction);
         long restoredRate = this.sideRates[index];
@@ -284,12 +289,12 @@ public class InfFluidGeneratorBlockEntity extends class_2586
     }
 
     /** Rate configured for one side, in mB/tick. 0 means the side produces nothing. */
-    public long getSideRateMb(class_2350 direction) {
+    public long getSideRateMb(Direction direction) {
         return this.sideRates[sideIndex(direction)];
     }
 
     /** Rate actually used for one side; a disabled side always reports 0. */
-    public long getEffectiveSideRateMb(class_2350 direction) {
+    public long getEffectiveSideRateMb(Direction direction) {
         return isOutputSideEnabled(direction) ? this.sideRates[sideIndex(direction)] : 0L;
     }
 
@@ -323,7 +328,7 @@ public class InfFluidGeneratorBlockEntity extends class_2586
      * Sets one side's rate. Returns false without changing anything when the value is outside
      * the server limits or would push the total above the configured cap.
      */
-    public boolean setSideRateMb(class_2350 direction, long millibuckets) {
+    public boolean setSideRateMb(Direction direction, long millibuckets) {
         if (millibuckets < 0L || millibuckets > InfinityWhatConfig.maxFluidRatePerSideMb()) {
             return false;
         }
@@ -398,18 +403,18 @@ public class InfFluidGeneratorBlockEntity extends class_2586
      * neighbouring generators do not all fire on the same tick.
      */
     public boolean isRedstoneAllowed() {
-        if (this.field_11863 == null) {
+        if (this.level == null) {
             return this.redstoneMode == RedstoneMode.ALWAYS;
         }
         switch (this.redstoneMode) {
             case HIGH:
-                return this.field_11863.method_8479(this.field_11867);
+                return this.level.hasNeighborSignal(this.worldPosition);
             case LOW:
-                return !this.field_11863.method_8479(this.field_11867);
+                return !this.level.hasNeighborSignal(this.worldPosition);
             case PULSE:
                 long period = (long) this.pulseOnTicks + this.pulseOffTicks;
                 long phase = Math.floorMod(
-                        this.field_11863.method_8510() + this.field_11867.method_10063(), period);
+                        this.level.getGameTime() + this.worldPosition.asLong(), period);
                 return phase < this.pulseOnTicks;
             case ALWAYS:
             default:
@@ -550,17 +555,17 @@ public class InfFluidGeneratorBlockEntity extends class_2586
     }
 
     @Override
-    public class_2561 method_5476() {
-        return new class_2588("container." + InfinityWhat.MOD_ID + ".inf_fluid_generator");
+    public Component getDisplayName() {
+        return new TranslatableComponent("container." + InfinityWhat.MOD_ID + ".inf_fluid_generator");
     }
 
     @Override
-    public void writeScreenOpeningData(class_3222 player, class_2540 buffer) {
-        buffer.method_10807(this.field_11867);
+    public void writeScreenOpeningData(ServerPlayer player, FriendlyByteBuf buffer) {
+        buffer.writeBlockPos(this.worldPosition);
     }
 
     @Override
-    public class_1703 createMenu(int containerId, class_1661 inventory, class_1657 player) {
+    public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
         return new InfFluidGeneratorMenu(containerId, inventory, this);
     }
 
@@ -569,86 +574,86 @@ public class InfFluidGeneratorBlockEntity extends class_2586
     // ------------------------------------------------------------------
 
     @Override
-    public class_2487 method_11007(class_2487 tag) {
-        super.method_11007(tag);
-        if (this.tankFluid != class_3612.field_15906 && this.tankAmountMb > 0L) {
-            class_2960 id = class_2378.field_11154.method_10221(this.tankFluid);
+    public CompoundTag save(CompoundTag tag) {
+        super.save(tag);
+        if (this.tankFluid != Fluids.EMPTY && this.tankAmountMb > 0L) {
+            ResourceLocation id = Registry.FLUID.getKey(this.tankFluid);
             if (id != null) {
-                tag.method_10582(KEY_FLUID, id.toString());
+                tag.putString(KEY_FLUID, id.toString());
             }
-            tag.method_10544(KEY_TANK_AMOUNT_MB, this.tankAmountMb);
+            tag.putLong(KEY_TANK_AMOUNT_MB, this.tankAmountMb);
         }
-        tag.method_10569(KEY_DATA_VERSION, DATA_VERSION);
-        tag.method_10556(KEY_INFINITE, this.infinite);
-        tag.method_10556(KEY_OUTPUT_ENABLED, this.outputEnabled);
-        tag.method_10569(KEY_OUTPUT_SIDES, this.outputSideMask);
-        tag.method_10569(KEY_REDSTONE_MODE, this.redstoneMode.ordinal());
-        tag.method_10569(KEY_PULSE_ON, this.pulseOnTicks);
-        tag.method_10569(KEY_PULSE_OFF, this.pulseOffTicks);
-        tag.method_10569(KEY_BATCH_SIZE, this.batchSize);
-        for (class_2350 direction : class_2350.values()) {
+        tag.putInt(KEY_DATA_VERSION, DATA_VERSION);
+        tag.putBoolean(KEY_INFINITE, this.infinite);
+        tag.putBoolean(KEY_OUTPUT_ENABLED, this.outputEnabled);
+        tag.putInt(KEY_OUTPUT_SIDES, this.outputSideMask);
+        tag.putInt(KEY_REDSTONE_MODE, this.redstoneMode.ordinal());
+        tag.putInt(KEY_PULSE_ON, this.pulseOnTicks);
+        tag.putInt(KEY_PULSE_OFF, this.pulseOffTicks);
+        tag.putInt(KEY_BATCH_SIZE, this.batchSize);
+        for (Direction direction : Direction.values()) {
             int index = sideIndex(direction);
-            tag.method_10544(SIDE_RATE_KEYS[index], this.sideRates[index]);
+            tag.putLong(SIDE_RATE_KEYS[index], this.sideRates[index]);
         }
         return tag;
     }
 
     @Override
-    public void method_11014(class_2680 state, class_2487 tag) {
-        super.method_11014(state, tag);
-        this.tankFluid = class_3612.field_15906;
+    public void load(BlockState state, CompoundTag tag) {
+        super.load(state, tag);
+        this.tankFluid = Fluids.EMPTY;
         this.tankAmountMb = 0L;
         this.infinite = false;
-        if (tag.method_10545(KEY_FLUID)) {
-            class_2960 id = class_2960.method_12829(tag.method_10558(KEY_FLUID));
-            class_3611 loaded = id == null ? class_3612.field_15906 : class_2378.field_11154.method_10223(id);
-            long loadedAmount = tag.method_10537(KEY_TANK_AMOUNT_MB);
-            if (loaded != class_3612.field_15906 && loadedAmount > 0L) {
+        if (tag.contains(KEY_FLUID)) {
+            ResourceLocation id = ResourceLocation.tryParse(tag.getString(KEY_FLUID));
+            Fluid loaded = id == null ? Fluids.EMPTY : Registry.FLUID.get(id);
+            long loadedAmount = tag.getLong(KEY_TANK_AMOUNT_MB);
+            if (loaded != Fluids.EMPTY && loadedAmount > 0L) {
                 this.tankFluid = loaded;
                 this.tankAmountMb = loadedAmount;
             }
         }
-        this.infinite = tag.method_10577(KEY_INFINITE) && this.tankFluid != class_3612.field_15906;
-        this.outputEnabled = tag.method_10577(KEY_OUTPUT_ENABLED);
-        this.redstoneMode = RedstoneMode.byId(tag.method_10550(KEY_REDSTONE_MODE));
+        this.infinite = tag.getBoolean(KEY_INFINITE) && this.tankFluid != Fluids.EMPTY;
+        this.outputEnabled = tag.getBoolean(KEY_OUTPUT_ENABLED);
+        this.redstoneMode = RedstoneMode.byId(tag.getInt(KEY_REDSTONE_MODE));
         this.pulseOnTicks = clampPulseTicks(tag, KEY_PULSE_ON);
         this.pulseOffTicks = clampPulseTicks(tag, KEY_PULSE_OFF);
         this.batchSize = Math.max(MIN_BATCH_SIZE,
-                Math.min(MAX_BATCH_SIZE, tag.method_10550(KEY_BATCH_SIZE)));
+                Math.min(MAX_BATCH_SIZE, tag.getInt(KEY_BATCH_SIZE)));
         this.batchCounter = 0;
         loadOutputRates(tag);
     }
 
-    private static int clampPulseTicks(class_2487 tag, String key) {
-        if (!tag.method_10545(key)) {
+    private static int clampPulseTicks(CompoundTag tag, String key) {
+        if (!tag.contains(key)) {
             return DEFAULT_PULSE_TICKS;
         }
-        return Math.max(MIN_PULSE_TICKS, Math.min(MAX_PULSE_TICKS, tag.method_10550(key)));
+        return Math.max(MIN_PULSE_TICKS, Math.min(MAX_PULSE_TICKS, tag.getInt(key)));
     }
 
     /**
      * Reads the six per-side rates, migrating 2.1.x saves that only stored one global rate.
      * This runs on the client as well (update tags reuse load), so it must stay side-effect free.
      */
-    private void loadOutputRates(class_2487 tag) {
-        int dataVersion = tag.method_10545(KEY_DATA_VERSION)
-                ? tag.method_10550(KEY_DATA_VERSION) : 1;
-        int legacyMask = (tag.method_10545(KEY_OUTPUT_SIDES)
-                ? tag.method_10550(KEY_OUTPUT_SIDES) : ALL_SIDES) & ALL_SIDES;
+    private void loadOutputRates(CompoundTag tag) {
+        int dataVersion = tag.contains(KEY_DATA_VERSION)
+                ? tag.getInt(KEY_DATA_VERSION) : 1;
+        int legacyMask = (tag.contains(KEY_OUTPUT_SIDES)
+                ? tag.getInt(KEY_OUTPUT_SIDES) : ALL_SIDES) & ALL_SIDES;
         long legacyRate = readLegacyRate(tag);
 
         long[] loaded = new long[this.sideRates.length];
-        for (class_2350 direction : class_2350.values()) {
+        for (Direction direction : Direction.values()) {
             int index = sideIndex(direction);
             loaded[index] = dataVersion >= DATA_VERSION
-                    ? (tag.method_10545(SIDE_RATE_KEYS[index])
-                            ? tag.method_10537(SIDE_RATE_KEYS[index]) : legacyRate)
+                    ? (tag.contains(SIDE_RATE_KEYS[index])
+                            ? tag.getLong(SIDE_RATE_KEYS[index]) : legacyRate)
                     : legacyRate;
         }
 
         this.outputSideMask = (dataVersion >= DATA_VERSION
-                ? (tag.method_10545(KEY_OUTPUT_SIDES)
-                        ? tag.method_10550(KEY_OUTPUT_SIDES) : ALL_SIDES)
+                ? (tag.contains(KEY_OUTPUT_SIDES)
+                        ? tag.getInt(KEY_OUTPUT_SIDES) : ALL_SIDES)
                 : legacyMask) & ALL_SIDES;
         long maxPerSide = InfinityWhatConfig.maxFluidRatePerSideMb();
         for (int i = 0; i < loaded.length; i++) {
@@ -662,16 +667,16 @@ public class InfFluidGeneratorBlockEntity extends class_2586
     }
 
     /** Reads the 2.1.x global rate, including the older preset-index format. */
-    private static long readLegacyRate(class_2487 tag) {
-        if (tag.method_10545(KEY_LEGACY_OUTPUT_RATE_MB)) {
+    private static long readLegacyRate(CompoundTag tag) {
+        if (tag.contains(KEY_LEGACY_OUTPUT_RATE_MB)) {
             return Math.max(1L, Math.min(MAX_OUTPUT_RATE_MB,
-                    tag.method_10537(KEY_LEGACY_OUTPUT_RATE_MB)));
+                    tag.getLong(KEY_LEGACY_OUTPUT_RATE_MB)));
         }
-        if (tag.method_10545(KEY_LEGACY_OUTPUT_RATE_INDEX)) {
+        if (tag.contains(KEY_LEGACY_OUTPUT_RATE_INDEX)) {
             int[] legacyRates = {1, 10, 100, 1_000, 10_000, 100_000, 1_000_000,
                     10_000_000, 100_000_000, 1_000_000_000};
             int index = Math.max(0, Math.min(legacyRates.length - 1,
-                    tag.method_10550(KEY_LEGACY_OUTPUT_RATE_INDEX)));
+                    tag.getInt(KEY_LEGACY_OUTPUT_RATE_INDEX)));
             return legacyRates[index];
         }
         return DEFAULT_OUTPUT_RATE_MB;
@@ -705,28 +710,28 @@ public class InfFluidGeneratorBlockEntity extends class_2586
     // ------------------------------------------------------------------
 
     @Override
-    public class_2487 method_16887() {
-        class_2487 tag = new class_2487();
-        method_11007(tag);
+    public CompoundTag getUpdateTag() {
+        CompoundTag tag = new CompoundTag();
+        save(tag);
         return tag;
     }
 
     // 1.14–1.16 的客户端只对原版方块实体处理 ClientboundBlockEntityDataPacket，自定义方块
     // 实体必须走 Fabric 的客户端可序列化接口，否则按钮/储罐状态永远收不到更新。
     @Override
-    public class_2487 toClientTag(class_2487 tag) {
-        return method_11007(tag);
+    public CompoundTag toClientTag(CompoundTag tag) {
+        return save(tag);
     }
 
     @Override
-    public void fromClientTag(class_2487 tag) {
-        method_11014(method_11010(), tag);
+    public void fromClientTag(CompoundTag tag) {
+        load(getBlockState(), tag);
     }
 
     private void markUpdated() {
-        method_5431();
-        if (this.field_11863 != null && !this.field_11863.field_9236) {
-            this.field_11863.method_8413(this.field_11867, method_11010(), method_11010(),
+        setChanged();
+        if (this.level != null && !this.level.isClientSide) {
+            this.level.sendBlockUpdated(this.worldPosition, getBlockState(), getBlockState(),
                     3 /* UPDATE_CLIENTS */);
         }
     }
@@ -736,12 +741,12 @@ public class InfFluidGeneratorBlockEntity extends class_2586
     // ------------------------------------------------------------------
 
     @Override
-    public void method_16896() {
-        if (this.field_11863 == null || this.field_11863.field_9236) {
+    public void tick() {
+        if (this.level == null || this.level.isClientSide) {
             return;
         }
         this.outputStatus.tick();
-        boolean active = this.outputEnabled && this.tankFluid != class_3612.field_15906
+        boolean active = this.outputEnabled && this.tankFluid != Fluids.EMPTY
                 && this.isRedstoneAllowed();
         if (!active) {
             this.wasOutputActive = false;
@@ -775,7 +780,7 @@ public class InfFluidGeneratorBlockEntity extends class_2586
         this.outputStatus.wake();
     }
 
-    private boolean isViewingMenu(class_1703 menu) {
+    private boolean isViewingMenu(AbstractContainerMenu menu) {
         return menu instanceof InfFluidGeneratorMenu
                 && ((InfFluidGeneratorMenu) menu).getBlockEntity() == this;
     }
@@ -785,25 +790,25 @@ public class InfFluidGeneratorBlockEntity extends class_2586
      * 退化为灌满相邻原版炼药锅（每次一级，仅水）。
      */
     private int pushToNeighbors() {
-        this.pushStartSide = (this.pushStartSide + 1) % class_2350.values().length;
-        if (this.field_11863 == null || this.field_11863.field_9236 || this.tankFluid.method_15780(class_3612.field_15906)) {
+        this.pushStartSide = (this.pushStartSide + 1) % Direction.values().length;
+        if (this.level == null || this.level.isClientSide || this.tankFluid.isSame(Fluids.EMPTY)) {
             return OutputStatus.NONE;
         }
-        class_2350[] directions = class_2350.values();
+        Direction[] directions = Direction.values();
         int result = OutputStatus.NONE;
         for (int i = 0; i < directions.length; i++) {
-            class_2350 direction = directions[(this.pushStartSide + i) % directions.length];
+            Direction direction = directions[(this.pushStartSide + i) % directions.length];
             if (!this.isOutputSideEnabled(direction)) {
                 continue;
             }
             long amount = Math.max(1L, this.getSideRateMb(direction));
-            class_2338 target = this.field_11867.method_10093(direction);
-            class_2586 neighbor = this.field_11863.method_8321(target);
+            BlockPos target = this.worldPosition.relative(direction);
+            BlockEntity neighbor = this.level.getBlockEntity(target);
             Storage<FluidVariant> storage;
             if (neighbor instanceof InfFluidGeneratorBlockEntity && neighbor != this) {
                 storage = ((InfFluidGeneratorBlockEntity) neighbor).getFluidStorage();
             } else {
-                storage = FluidStorage.SIDED.find(this.field_11863, target, direction.method_10153());
+                storage = FluidStorage.SIDED.find(this.level, target, direction.getOpposite());
             }
             if (storage != null) {
                 try (Transaction transaction = Transaction.openOuter()) {
@@ -817,19 +822,19 @@ public class InfFluidGeneratorBlockEntity extends class_2586
                 result = OutputStatus.merge(result, OutputStatus.FULL);
                 continue;
             }
-            if (!this.tankFluid.method_15780(class_3612.field_15910)) {
+            if (!this.tankFluid.isSame(Fluids.WATER)) {
                 continue;
             }
-            class_2680 state = this.field_11863.method_8320(target);
-            if (!(state.method_26204() instanceof class_2275)) {
+            BlockState state = this.level.getBlockState(target);
+            if (!(state.getBlock() instanceof CauldronBlock)) {
                 continue;
             }
-            int level = state.method_11654(class_2275.field_10745);
+            int level = state.getValue(CauldronBlock.LEVEL);
             if (level >= 3) {
                 result = OutputStatus.merge(result, OutputStatus.FULL);
                 continue;
             }
-            this.field_11863.method_8652(target, state.method_11657(class_2275.field_10745, level + 1), 3);
+            this.level.setBlock(target, state.setValue(CauldronBlock.LEVEL, level + 1), 3);
             this.extractFluid(1_000L);
             return OutputStatus.OK;
         }
@@ -846,17 +851,17 @@ public class InfFluidGeneratorBlockEntity extends class_2586
         @Override
         public long insert(FluidVariant resource, long maxAmount, TransactionContext transaction) {
             StoragePreconditions.notBlankNotNegative(resource, maxAmount);
-            class_3611 fluid = resource.getFluid();
-            if (maxAmount <= 0L || fluid == class_3612.field_15906 || !isFluidAllowed(fluid)) {
+            Fluid fluid = resource.getFluid();
+            if (maxAmount <= 0L || fluid == Fluids.EMPTY || !isFluidAllowed(fluid)) {
                 return 0L;
             }
             // fluid_type_limit = 1: only one fluid type may be stored at a time.
-            if (tankFluid != class_3612.field_15906 && !tankFluid.method_15780(fluid)) {
+            if (tankFluid != Fluids.EMPTY && !tankFluid.isSame(fluid)) {
                 return 0L;
             }
             if (InfinityWhatConfig.infiniteEnabled()
-                    && ServerGovernance.isInfiniteAllowed(InfFluidGeneratorBlockEntity.this.field_11863)) {
-                if (!infinite || !tankFluid.method_15780(fluid) || tankAmountMb <= 0L) {
+                    && ServerGovernance.isInfiniteAllowed(InfFluidGeneratorBlockEntity.this.level)) {
+                if (!infinite || !tankFluid.isSame(fluid) || tankAmountMb <= 0L) {
                     updateSnapshots(transaction);
                     tankFluid = fluid;
                     tankAmountMb = 1L;
@@ -878,8 +883,8 @@ public class InfFluidGeneratorBlockEntity extends class_2586
         @Override
         public long extract(FluidVariant resource, long maxAmount, TransactionContext transaction) {
             StoragePreconditions.notBlankNotNegative(resource, maxAmount);
-            if (maxAmount <= 0L || tankFluid == class_3612.field_15906
-                    || !resource.getFluid().method_15780(tankFluid)) {
+            if (maxAmount <= 0L || tankFluid == Fluids.EMPTY
+                    || !resource.getFluid().isSame(tankFluid)) {
                 return 0L;
             }
             if (effectivelyInfinite()) {
@@ -892,7 +897,7 @@ public class InfFluidGeneratorBlockEntity extends class_2586
             updateSnapshots(transaction);
             tankAmountMb -= drained;
             if (tankAmountMb <= 0L) {
-                tankFluid = class_3612.field_15906;
+                tankFluid = Fluids.EMPTY;
                 tankAmountMb = 0L;
                 infinite = false;
             }
@@ -901,17 +906,17 @@ public class InfFluidGeneratorBlockEntity extends class_2586
 
         @Override
         public boolean isResourceBlank() {
-            return tankFluid == class_3612.field_15906;
+            return tankFluid == Fluids.EMPTY;
         }
 
         @Override
         public FluidVariant getResource() {
-            return tankFluid == class_3612.field_15906 ? FluidVariant.blank() : FluidVariant.of(tankFluid);
+            return tankFluid == Fluids.EMPTY ? FluidVariant.blank() : FluidVariant.of(tankFluid);
         }
 
         @Override
         public long getAmount() {
-            if (tankFluid == class_3612.field_15906) {
+            if (tankFluid == Fluids.EMPTY) {
                 return 0L;
             }
             return effectivelyInfinite() ? INFINITE_AMOUNT_MB : tankAmountMb;
@@ -941,11 +946,11 @@ public class InfFluidGeneratorBlockEntity extends class_2586
     }
 
     private static final class FluidTankSnapshot {
-        private final class_3611 fluid;
+        private final Fluid fluid;
         private final long amountMb;
         private final boolean infinite;
 
-        private FluidTankSnapshot(class_3611 fluid, long amountMb, boolean infinite) {
+        private FluidTankSnapshot(Fluid fluid, long amountMb, boolean infinite) {
             this.fluid = fluid;
             this.amountMb = amountMb;
             this.infinite = infinite;

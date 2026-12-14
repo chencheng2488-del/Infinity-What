@@ -1,14 +1,14 @@
 package com.bandybus.infwhat;
 
-import com.bandybus.infwhat.network.LootStudioNetworking;
-import com.bandybus.infwhat.event.GovernanceEvents;
 import com.bandybus.infwhat.block.ModBlocks;
 import com.bandybus.infwhat.block.entity.ModBlockEntities;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.creative.ModCreativeTabs;
 import com.bandybus.infwhat.event.ConnectorEvents;
+import com.bandybus.infwhat.event.GovernanceEvents;
 import com.bandybus.infwhat.item.ModItems;
 import com.bandybus.infwhat.menu.ModMenuTypes;
+import com.bandybus.infwhat.network.LootStudioNetworking;
 import com.bandybus.infwhat.network.ModNetworking;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
@@ -20,7 +20,7 @@ import org.apache.logging.log4j.Logger;
  * fluid and turns it into an unlimited source, plus an Infinity Item Generator.
  *
  * 1.16.5 NOTE: vanilla has no {@code FluidStack}, so this branch stores the {@link
- * net.minecraft.class_3611} plus a millibucket amount and exposes it through
+ * net.minecraft.world.level.material.Fluid} plus a millibucket amount and exposes it through
  * the Fabric transfer API, which is what pipes and neighbouring generators use.
  *
  * NOTE ON NAMES: the requested registry id is {@code Infwhat}. Minecraft resource locations

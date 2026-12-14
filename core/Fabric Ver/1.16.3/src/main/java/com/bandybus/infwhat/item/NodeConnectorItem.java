@@ -4,23 +4,25 @@ import com.bandybus.infwhat.network.ModNetworking;
 import com.bandybus.infwhat.transport.ContainerAccess;
 import com.bandybus.infwhat.transport.TransportNodeBlockEntity;
 import com.bandybus.infwhat.transport.TransportNodeWarnings;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.BlockHitResult;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import net.minecraft.class_1268;
-import net.minecraft.class_1269;
-import net.minecraft.class_1271;
-import net.minecraft.class_1657;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1838;
-import net.minecraft.class_1937;
-import net.minecraft.class_2338;
-import net.minecraft.class_2586;
-import net.minecraft.class_2588;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3965;
 
 /**
  * Node Connector.
@@ -32,26 +34,26 @@ import net.minecraft.class_3965;
  * <p>Forge used {@code onItemUseFirst} to intercept clicks on supported containers before their
  * own GUI opened. Fabric has no item "use first" hook; the equivalent is the Fabric API
  * {@code UseBlockCallback}, registered in {@code ConnectorEvents}, which calls
- * {@link #beforeBlockUse}. Node clicks still flow through {@link #method_7884}.</p>
+ * {@link #beforeBlockUse}. Node clicks still flow through {@link #useOn}.</p>
  */
-public class NodeConnectorItem extends class_1792 {
+public class NodeConnectorItem extends Item {
 
-    private static final Map<UUID, class_2338> SELECTIONS = new HashMap<>();
+    private static final Map<UUID, BlockPos> SELECTIONS = new HashMap<>();
 
-    public NodeConnectorItem(class_1793 properties) {
+    public NodeConnectorItem(Properties properties) {
         super(properties);
     }
 
     @Override
-    public class_1271<class_1799> method_7836(class_1937 level, class_1657 player, class_1268 hand) {
-        if (!level.field_9236 && player instanceof class_3222) {
-            class_3222 serverPlayer = (class_3222) player;
-            boolean had = SELECTIONS.remove(player.method_5667()) != null;
-            serverPlayer.method_7353(new class_2588(had
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        if (!level.isClientSide && player instanceof ServerPlayer) {
+            ServerPlayer serverPlayer = (ServerPlayer) player;
+            boolean had = SELECTIONS.remove(player.getUUID()) != null;
+            serverPlayer.displayClientMessage(new TranslatableComponent(had
                     ? "message.infwhat.transport.selection_cancelled"
                     : "message.infwhat.transport.no_node_selected"), true);
         }
-        return class_1271.method_29237(player.method_5998(hand), level.field_9236);
+        return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
     }
 
     /**
@@ -59,113 +61,113 @@ public class NodeConnectorItem extends class_1792 {
      * {@code use()}. Returns PASS for nodes (their own use hook must run first) and for blocks
      * that are not supported containers; consumes the click for supported containers.
      */
-    public static class_1269 beforeBlockUse(class_1657 player, class_1937 level, class_1268 hand,
-                                                   class_3965 hit) {
-        if (player == null || player.method_5998(hand).method_7909() != ModItems.NODE_CONNECTOR) {
-            return class_1269.field_5811;
+    public static InteractionResult beforeBlockUse(Player player, Level level, InteractionHand hand,
+                                                   BlockHitResult hit) {
+        if (player == null || player.getItemInHand(hand).getItem() != ModItems.NODE_CONNECTOR) {
+            return InteractionResult.PASS;
         }
-        class_2338 clicked = hit.method_17777();
-        class_2586 be = level.method_8321(clicked);
+        BlockPos clicked = hit.getBlockPos();
+        BlockEntity be = level.getBlockEntity(clicked);
         if (be instanceof TransportNodeBlockEntity) {
-            return class_1269.field_5811;
+            return InteractionResult.PASS;
         }
         if (be == null || !isSupported(be)) {
-            return class_1269.field_5811;
+            return InteractionResult.PASS;
         }
         // A connector click on a supported block is a link action, not "open this block".
-        if (level.field_9236) {
-            return class_1269.field_5812;
+        if (level.isClientSide) {
+            return InteractionResult.SUCCESS;
         }
-        if (!(player instanceof class_3222) || !(level instanceof class_3218)) {
-            return class_1269.field_5811;
+        if (!(player instanceof ServerPlayer) || !(level instanceof ServerLevel)) {
+            return InteractionResult.PASS;
         }
-        class_3222 serverPlayer = (class_3222) player;
-        class_3218 serverLevel = (class_3218) level;
-        if (SELECTIONS.get(serverPlayer.method_5667()) == null) {
-            serverPlayer.method_7353(new class_2588(
+        ServerPlayer serverPlayer = (ServerPlayer) player;
+        ServerLevel serverLevel = (ServerLevel) level;
+        if (SELECTIONS.get(serverPlayer.getUUID()) == null) {
+            serverPlayer.displayClientMessage(new TranslatableComponent(
                     "message.infwhat.transport.select_node_first"), true);
-            return class_1269.field_5812;
+            return InteractionResult.SUCCESS;
         }
         return useOnBlock(serverPlayer, serverLevel, clicked);
     }
 
-    private static boolean isSupported(class_2586 be) {
+    private static boolean isSupported(BlockEntity be) {
         return ContainerAccess.hasItem(be)
                 || ContainerAccess.hasFluid(be)
                 || ContainerAccess.hasEnergy(be);
     }
 
     @Override
-    public class_1269 method_7884(class_1838 context) {
-        if (!(context.method_8045() instanceof class_3218)
-                || !(context.method_8036() instanceof class_3222)) {
-            return class_1269.field_5812;
+    public InteractionResult useOn(UseOnContext context) {
+        if (!(context.getLevel() instanceof ServerLevel)
+                || !(context.getPlayer() instanceof ServerPlayer)) {
+            return InteractionResult.SUCCESS;
         }
-        class_3218 level = (class_3218) context.method_8045();
-        class_3222 player = (class_3222) context.method_8036();
+        ServerLevel level = (ServerLevel) context.getLevel();
+        ServerPlayer player = (ServerPlayer) context.getPlayer();
 
-        class_2338 clicked = context.method_8037();
-        if (!(level.method_8321(clicked) instanceof TransportNodeBlockEntity)) {
-            class_2586 be = level.method_8321(clicked);
+        BlockPos clicked = context.getClickedPos();
+        if (!(level.getBlockEntity(clicked) instanceof TransportNodeBlockEntity)) {
+            BlockEntity be = level.getBlockEntity(clicked);
             if (be != null && isSupported(be)) {
                 // beforeBlockUse already handled this block click; do not process it twice.
-                return class_1269.field_5812;
+                return InteractionResult.SUCCESS;
             }
-            return class_1269.field_5811;
+            return InteractionResult.PASS;
         }
-        TransportNodeBlockEntity node = (TransportNodeBlockEntity) level.method_8321(clicked);
+        TransportNodeBlockEntity node = (TransportNodeBlockEntity) level.getBlockEntity(clicked);
 
-        UUID playerId = player.method_5667();
-        if (player.method_5715()) {
-            class_2338 selected = SELECTIONS.get(playerId);
+        UUID playerId = player.getUUID();
+        if (player.isShiftKeyDown()) {
+            BlockPos selected = SELECTIONS.get(playerId);
             if (clicked.equals(selected)) {
                 SELECTIONS.remove(playerId);
-                player.method_7353(new class_2588(
+                player.displayClientMessage(new TranslatableComponent(
                         "message.infwhat.transport.node_deselected"), true);
-                return class_1269.field_5812;
+                return InteractionResult.SUCCESS;
             }
-            SELECTIONS.put(playerId, clicked.method_10062());
+            SELECTIONS.put(playerId, clicked.immutable());
             ModNetworking.sendTransportSnapshot(player, node);
-            player.method_7353(new class_2588(node.isLinked()
+            player.displayClientMessage(new TranslatableComponent(node.isLinked()
                     ? "message.infwhat.transport.node_selected_linked"
                     : "message.infwhat.transport.node_selected_unlinked"), true);
-            return class_1269.field_5812;
+            return InteractionResult.SUCCESS;
         }
 
-        class_2338 first = SELECTIONS.get(playerId);
+        BlockPos first = SELECTIONS.get(playerId);
         if (first == null) {
             if (!node.isLinked()) {
-                player.method_7353(new class_2588(
+                player.displayClientMessage(new TranslatableComponent(
                         "message.infwhat.transport.node_not_linked"), true);
-                return class_1269.field_5814;
+                return InteractionResult.FAIL;
             }
             if (!canModify(player, node)) {
                 denied(player);
-                return class_1269.field_5814;
+                return InteractionResult.FAIL;
             }
             node.reverseAll();
             TransportNodeWarnings.afterMutation(player, node);
             ModNetworking.sendTransportSnapshot(player, node);
-            player.method_7353(new class_2588(
+            player.displayClientMessage(new TranslatableComponent(
                     "message.infwhat.transport.node_states_reversed"), true);
-            return class_1269.field_5812;
+            return InteractionResult.SUCCESS;
         }
 
         SELECTIONS.remove(playerId);
         if (first.equals(clicked)) {
-            player.method_7353(new class_2588(
+            player.displayClientMessage(new TranslatableComponent(
                     "message.infwhat.transport.cannot_link_self"), true);
-            return class_1269.field_5814;
+            return InteractionResult.FAIL;
         }
-        if (!(level.method_8321(first) instanceof TransportNodeBlockEntity)) {
-            player.method_7353(new class_2588(
+        if (!(level.getBlockEntity(first) instanceof TransportNodeBlockEntity)) {
+            player.displayClientMessage(new TranslatableComponent(
                     "message.infwhat.transport.first_node_gone"), true);
-            return class_1269.field_5814;
+            return InteractionResult.FAIL;
         }
-        TransportNodeBlockEntity firstNode = (TransportNodeBlockEntity) level.method_8321(first);
+        TransportNodeBlockEntity firstNode = (TransportNodeBlockEntity) level.getBlockEntity(first);
         if (!canModify(player, firstNode) || !canModify(player, node)) {
             denied(player);
-            return class_1269.field_5814;
+            return InteractionResult.FAIL;
         }
         boolean alreadyPaired = firstNode.isLinked() && clicked.equals(firstNode.linkPos())
                 && node.isLinked() && first.equals(node.linkPos());
@@ -173,14 +175,14 @@ public class NodeConnectorItem extends class_1792 {
             firstNode.unlink();
             ModNetworking.sendTransportSnapshot(player, firstNode);
             ModNetworking.sendTransportSnapshot(player, node);
-            player.method_7353(new class_2588(
+            player.displayClientMessage(new TranslatableComponent(
                     "message.infwhat.transport.nodes_unlinked"), true);
-            return class_1269.field_5812;
+            return InteractionResult.SUCCESS;
         }
         if (!firstNode.linkTo(level, clicked)) {
-            player.method_7353(new class_2588(
+            player.displayClientMessage(new TranslatableComponent(
                     "message.infwhat.transport.link_failed"), true);
-            return class_1269.field_5814;
+            return InteractionResult.FAIL;
         }
 
         firstNode.scanContainers(level);
@@ -190,81 +192,81 @@ public class NodeConnectorItem extends class_1792 {
         TransportNodeWarnings.afterMutation(player, node);
         ModNetworking.sendTransportSnapshot(player, firstNode);
         ModNetworking.sendTransportSnapshot(player, node);
-        player.method_7353(new class_2588(
+        player.displayClientMessage(new TranslatableComponent(
                 "message.infwhat.transport.nodes_linked"), true);
-        return class_1269.field_5812;
+        return InteractionResult.SUCCESS;
     }
 
-    private static class_1269 useOnBlock(class_3222 player, class_3218 level, class_2338 clicked) {
-        class_2338 selected = SELECTIONS.get(player.method_5667());
+    private static InteractionResult useOnBlock(ServerPlayer player, ServerLevel level, BlockPos clicked) {
+        BlockPos selected = SELECTIONS.get(player.getUUID());
         if (selected == null) {
-            player.method_7353(new class_2588(
+            player.displayClientMessage(new TranslatableComponent(
                     "message.infwhat.transport.select_node_first"), true);
-            return class_1269.field_5814;
+            return InteractionResult.FAIL;
         }
-        if (!(level.method_8321(selected) instanceof TransportNodeBlockEntity)) {
-            SELECTIONS.remove(player.method_5667());
-            player.method_7353(new class_2588(
+        if (!(level.getBlockEntity(selected) instanceof TransportNodeBlockEntity)) {
+            SELECTIONS.remove(player.getUUID());
+            player.displayClientMessage(new TranslatableComponent(
                     "message.infwhat.transport.selected_node_gone"), true);
-            return class_1269.field_5814;
+            return InteractionResult.FAIL;
         }
-        TransportNodeBlockEntity node = (TransportNodeBlockEntity) level.method_8321(selected);
+        TransportNodeBlockEntity node = (TransportNodeBlockEntity) level.getBlockEntity(selected);
         if (!canModify(player, node)) {
             denied(player);
-            return class_1269.field_5814;
+            return InteractionResult.FAIL;
         }
         if (!node.isWithinRange(clicked)) {
-            player.method_7353(new class_2588(
+            player.displayClientMessage(new TranslatableComponent(
                     "message.infwhat.transport.block_outside_radius"), true);
-            return class_1269.field_5814;
+            return InteractionResult.FAIL;
         }
-        class_2586 clickedBe = level.method_8321(clicked);
-        class_2338 controller = clickedBe == null
+        BlockEntity clickedBe = level.getBlockEntity(clicked);
+        BlockPos controller = clickedBe == null
                 ? null : TransportNodeBlockEntity.multiblockController(clickedBe);
-        if (player.method_5715()) {
-            class_2338 target = controller != null && node.isMultiblockConnected(level, controller)
+        if (player.isShiftKeyDown()) {
+            BlockPos target = controller != null && node.isMultiblockConnected(level, controller)
                     ? controller : clicked;
             if (!node.isBlockConnected(target)) {
-                player.method_7353(new class_2588(
+                player.displayClientMessage(new TranslatableComponent(
                         "message.infwhat.transport.block_not_connected"), true);
-                return class_1269.field_5812;
+                return InteractionResult.SUCCESS;
             }
             node.detachBlock(target);
             ModNetworking.sendTransportSnapshot(player, node);
-            player.method_7353(new class_2588(
+            player.displayClientMessage(new TranslatableComponent(
                     "message.infwhat.transport.block_disconnected"), true);
-            return class_1269.field_5812;
+            return InteractionResult.SUCCESS;
         }
         if (node.isBlockConnected(clicked)) {
             ModNetworking.sendTransportSnapshot(player, node);
-            player.method_7353(new class_2588(
+            player.displayClientMessage(new TranslatableComponent(
                     "message.infwhat.transport.block_already_connected"), true);
-            return class_1269.field_5812;
+            return InteractionResult.SUCCESS;
         }
         if (controller != null && node.isMultiblockConnected(level, controller)) {
             ModNetworking.sendTransportSnapshot(player, node);
-            player.method_7353(new class_2588(
+            player.displayClientMessage(new TranslatableComponent(
                     "message.infwhat.transport.multiblock_already_connected"), true);
-            return class_1269.field_5812;
+            return InteractionResult.SUCCESS;
         }
         if (!node.attachBlock(level, clicked)) {
-            player.method_7353(new class_2588(
+            player.displayClientMessage(new TranslatableComponent(
                     "message.infwhat.transport.block_attach_failed"), true);
-            return class_1269.field_5814;
+            return InteractionResult.FAIL;
         }
         ModNetworking.sendTransportSnapshot(player, node);
-        player.method_7353(new class_2588(
+        player.displayClientMessage(new TranslatableComponent(
                 "message.infwhat.transport.block_connected"), true);
-        return class_1269.field_5812;
+        return InteractionResult.SUCCESS;
     }
 
-    private static boolean canModify(class_3222 player, TransportNodeBlockEntity node) {
-        return node.owner() == null || node.owner().equals(player.method_5667())
-                || player.method_5687(2);
+    private static boolean canModify(ServerPlayer player, TransportNodeBlockEntity node) {
+        return node.owner() == null || node.owner().equals(player.getUUID())
+                || player.hasPermissions(2);
     }
 
-    private static void denied(class_3222 player) {
-        player.method_7353(new class_2588(
+    private static void denied(ServerPlayer player) {
+        player.displayClientMessage(new TranslatableComponent(
                 "message.infwhat.transport.no_permission"), true);
     }
 }

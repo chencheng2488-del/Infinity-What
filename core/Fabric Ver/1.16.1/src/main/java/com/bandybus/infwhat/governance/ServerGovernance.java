@@ -2,10 +2,11 @@ package com.bandybus.infwhat.governance;
 
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
-import net.minecraft.class_1657;
-import net.minecraft.class_1937;
-import net.minecraft.class_2960;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+
 import org.jetbrains.annotations.Nullable;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -35,8 +36,8 @@ public final class ServerGovernance {
     private ServerGovernance() {
     }
 
-    public static boolean canUse(class_1657 player) {
-        return !requireOp() || player == null || player.method_5687(2);
+    public static boolean canUse(Player player) {
+        return !requireOp() || player == null || player.hasPermissions(2);
     }
 
     public static boolean isForceOff() {
@@ -78,11 +79,11 @@ public final class ServerGovernance {
         return value != null ? value : InfinityWhatConfig.dimensionWhitelist();
     }
 
-    public static boolean isDimensionAllowed(class_1937 level) {
+    public static boolean isDimensionAllowed(Level level) {
         if (level == null) {
             return true;
         }
-        class_2960 id = level.method_27983().method_29177();
+        ResourceLocation id = level.dimension().location();
         String key = id.toString();
 
         List<? extends String> whitelist = dimensionWhitelist();
@@ -94,15 +95,15 @@ public final class ServerGovernance {
         return blacklist == null || !blacklist.contains(key);
     }
 
-    public static boolean isInfiniteAllowed(class_1937 level) {
+    public static boolean isInfiniteAllowed(Level level) {
         if (forceOff) {
             return false;
         }
         if (!InfinityWhatConfig.infiniteEnabled()) {
             return false;
         }
-        if (level != null && level.method_8503() != null
-                && level.method_8503().method_3816()
+        if (level != null && level.getServer() != null
+                && level.getServer().isDedicatedServer()
                 && !dedicatedServerInfinite()) {
             return false;
         }
@@ -117,7 +118,7 @@ public final class ServerGovernance {
         if (server == null) {
             return false;
         }
-        Path file = server.method_3831().toPath().resolve("config").resolve("infwhat.toml");
+        Path file = server.getServerDirectory().toPath().resolve("config").resolve("infwhat.toml");
         if (!Files.isRegularFile(file)) {
             return false;
         }

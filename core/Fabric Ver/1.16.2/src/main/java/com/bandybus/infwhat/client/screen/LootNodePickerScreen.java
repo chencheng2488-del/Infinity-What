@@ -1,17 +1,19 @@
 package com.bandybus.infwhat.client.screen;
 
-import static net.minecraft.class_332.method_25294;
+import net.minecraft.network.chat.TextComponent;
+import static net.minecraft.client.gui.GuiComponent.fill;
 import com.bandybus.infwhat.client.screen.json.JsonStructureNode;
+import net.minecraft.client.Minecraft;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.class_2585;
-import net.minecraft.class_310;
-import net.minecraft.class_4185;
-import net.minecraft.class_437;
-import net.minecraft.class_4587;
 
 /** Node picker for FORM, so narrow layouts do not need to switch to STRUCTURE. */
-public final class LootNodePickerScreen extends class_437 {
+public final class LootNodePickerScreen extends Screen {
     private static final int ROW_H = 12;
     private final LootStudioJsonEditorScreen parent;
     private final List<JsonStructureNode> nodes;
@@ -20,7 +22,7 @@ public final class LootNodePickerScreen extends class_437 {
     private int scroll;
 
     public LootNodePickerScreen(LootStudioJsonEditorScreen parent) {
-        super(new class_2585("选择节点"));
+        super(new TextComponent("选择节点"));
         this.parent = parent;
         this.nodes = parent.allNodes();
         for (JsonStructureNode node : nodes) {
@@ -52,19 +54,19 @@ public final class LootNodePickerScreen extends class_437 {
     }
 
     @Override
-    protected void method_25426() {
-        method_25411(new class_4185(field_22789 / 2 - 40, field_22790 - 26, 80, 20, new class_2585("关闭"), b -> back()));
+    protected void init() {
+        addButton(new Button(width / 2 - 40, height - 26, 80, 20, new TextComponent("关闭"), b -> back()));
     }
 
     private void back() {
-        class_310.method_1551().method_1507(parent);
+        Minecraft.getInstance().setScreen(parent);
     }
 
     @Override
-    public void method_25394(class_4587 graphics, int mouseX, int mouseY, float partialTick) {
-        method_25294(graphics, 0, 0, field_22789, field_22790, 0xFF1E1E1E);
-        field_22793.method_1720(graphics, "选择节点 · 点击跳转 · 滚轮翻页", 12, 10, 0xFFFFD700);
-        int rows = Math.max(1, (field_22790 - 60) / ROW_H);
+    public void render(PoseStack graphics, int mouseX, int mouseY, float partialTick) {
+        fill(graphics, 0, 0, width, height, 0xFF1E1E1E);
+        font.drawShadow(graphics, "选择节点 · 点击跳转 · 滚轮翻页", 12, 10, 0xFFFFD700);
+        int rows = Math.max(1, (height - 60) / ROW_H);
         int first = Math.min(scroll, Math.max(0, nodes.size() - rows));
         boolean[] ancestorLast = new boolean[32];
         for (int i = first; i < Math.min(nodes.size(), first + rows); i++) {
@@ -79,23 +81,23 @@ public final class LootNodePickerScreen extends class_437 {
                 guide.append(lastFlags.get(i) ? "└─ " : "├─ ");
             }
             if (node == parent.selectedNodeForPicker()) {
-                method_25294(graphics, 10, y - 2, field_22789 - 10, y + 10, 0xFF256B43);
+                fill(graphics, 10, y - 2, width - 10, y + 10, 0xFF256B43);
             }
-            field_22793.method_1720(graphics, guide.toString(), 14, y, 0xFF6A6A6A);
-            int x = 14 + field_22793.method_1727(guide.toString());
-            field_22793.method_1720(graphics, clip(node.label(), field_22789 - x - 20), x, y, 0xFFD4D4D4);
+            font.drawShadow(graphics, guide.toString(), 14, y, 0xFF6A6A6A);
+            int x = 14 + font.width(guide.toString());
+            font.drawShadow(graphics, clip(node.label(), width - x - 20), x, y, 0xFFD4D4D4);
             ancestorLast[depth] = lastFlags.get(i);
         }
-        super.method_25394(graphics, mouseX, mouseY, partialTick);
+        super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     private String clip(String text, int maxWidth) {
-        if (field_22793.method_1727(text) <= maxWidth) {
+        if (font.width(text) <= maxWidth) {
             return text;
         }
         StringBuilder out = new StringBuilder();
         for (int i = 0; i < text.length(); i++) {
-            if (field_22793.method_1727(out.toString() + text.charAt(i)) > maxWidth - field_22793.method_1727("...")) {
+            if (font.width(out.toString() + text.charAt(i)) > maxWidth - font.width("...")) {
                 break;
             }
             out.append(text.charAt(i));
@@ -104,37 +106,37 @@ public final class LootNodePickerScreen extends class_437 {
     }
 
     @Override
-    public boolean method_25402(double mouseX, double mouseY, int button) {
-        if (button == 0 && mouseY >= 28 && mouseY < field_22790 - 30) {
-            int rows = Math.max(1, (field_22790 - 60) / ROW_H);
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 && mouseY >= 28 && mouseY < height - 30) {
+            int rows = Math.max(1, (height - 60) / ROW_H);
             int first = Math.min(scroll, Math.max(0, nodes.size() - rows));
             int index = first + (int) ((mouseY - 30) / ROW_H);
             if (index >= 0 && index < nodes.size()) {
                 parent.selectNodeFromPicker(nodes.get(index));
-                class_310.method_1551().method_1507(parent);
+                Minecraft.getInstance().setScreen(parent);
                 return true;
             }
         }
-        return super.method_25402(mouseX, mouseY, button);
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
-    public boolean method_25401(double mouseX, double mouseY, double delta) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         scroll = Math.max(0, scroll + (delta < 0 ? 1 : -1));
         return true;
     }
 
     @Override
-    public boolean method_25404(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == 256 || keyCode == 257) {
             back();
             return true;
         }
-        return super.method_25404(keyCode, scanCode, modifiers);
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override
-    public boolean method_25421() {
+    public boolean isPauseScreen() {
         return false;
     }
 }

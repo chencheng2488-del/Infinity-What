@@ -1,6 +1,6 @@
 package com.bandybus.infwhat.network;
 
-import net.minecraft.class_2540;
+import net.minecraft.network.FriendlyByteBuf;
 
 /** Client -> server Loot Studio action ("read", "add", "set", "export", ...). */
 public final class LootStudioActionPacket {
@@ -58,20 +58,20 @@ public final class LootStudioActionPacket {
         return max;
     }
 
-    public static void encode(LootStudioActionPacket packet, class_2540 buffer) {
-        buffer.method_10788(packet.action, 32);
-        buffer.method_10788(packet.entity, 128);
-        buffer.method_10788(packet.item, 128);
-        buffer.method_10788(packet.name, 128);
-        buffer.method_10804(packet.index);
-        buffer.method_10804(packet.weight);
-        buffer.method_10804(packet.min);
-        buffer.method_10804(packet.max);
+    public static void encode(LootStudioActionPacket packet, FriendlyByteBuf buffer) {
+        buffer.writeUtf(packet.action, 32);
+        buffer.writeUtf(packet.entity, 128);
+        buffer.writeUtf(packet.item, 128);
+        buffer.writeUtf(packet.name, 128);
+        buffer.writeVarInt(packet.index);
+        buffer.writeVarInt(packet.weight);
+        buffer.writeVarInt(packet.min);
+        buffer.writeVarInt(packet.max);
     }
 
-    public static LootStudioActionPacket decode(class_2540 buffer) {
-        return new LootStudioActionPacket(buffer.method_10800(32), buffer.method_10800(128),
-                buffer.method_10800(128), buffer.method_10800(128), buffer.method_10816(),
-                buffer.method_10816(), buffer.method_10816(), buffer.method_10816());
+    public static LootStudioActionPacket decode(FriendlyByteBuf buffer) {
+        return new LootStudioActionPacket(buffer.readUtf(32), buffer.readUtf(128),
+                buffer.readUtf(128), buffer.readUtf(128), buffer.readVarInt(),
+                buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt());
     }
 }

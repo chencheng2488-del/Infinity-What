@@ -4,10 +4,11 @@ import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
-import net.minecraft.class_2338;
-import net.minecraft.class_2378;
-import net.minecraft.class_2586;
-import net.minecraft.class_3218;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.entity.BlockEntity;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -27,12 +28,12 @@ public final class TransportItemTransfer {
     private TransportItemTransfer() {
     }
 
-    public static void tick(class_3218 level, TransportNodeBlockEntity first) {
-        class_2338 secondPos = first.linkPos();
-        if (secondPos == null || !level.method_8477(secondPos)) {
+    public static void tick(ServerLevel level, TransportNodeBlockEntity first) {
+        BlockPos secondPos = first.linkPos();
+        if (secondPos == null || !level.isLoaded(secondPos)) {
             return;
         }
-        class_2586 secondEntity = level.method_8321(secondPos);
+        BlockEntity secondEntity = level.getBlockEntity(secondPos);
         if (!(secondEntity instanceof TransportNodeBlockEntity)) {
             return;
         }
@@ -44,7 +45,7 @@ public final class TransportItemTransfer {
         transferDirection(level, second, first);
     }
 
-    private static void transferDirection(class_3218 level, TransportNodeBlockEntity source,
+    private static void transferDirection(ServerLevel level, TransportNodeBlockEntity source,
                                           TransportNodeBlockEntity sink) {
         List<Container> sources = containers(level, source, true);
         List<Container> sinks = containers(level, sink, false);
@@ -67,7 +68,7 @@ public final class TransportItemTransfer {
                     continue;
                 }
                 if (!source.itemFilter().isEmpty()) {
-                    String id = class_2378.field_11142.method_10221(variant.getItem()).toString();
+                    String id = Registry.ITEM.getKey(variant.getItem()).toString();
                     if (!source.itemFilter().contains(id)) {
                         continue;
                     }
@@ -119,10 +120,10 @@ public final class TransportItemTransfer {
         }
     }
 
-    private static List<Container> containers(class_3218 level, TransportNodeBlockEntity node,
+    private static List<Container> containers(ServerLevel level, TransportNodeBlockEntity node,
                                                boolean source) {
         List<Container> result = new ArrayList<>();
-        for (Map.Entry<class_2338, NodeState> entry : node.states().entrySet()) {
+        for (Map.Entry<BlockPos, NodeState> entry : node.states().entrySet()) {
             NodeState state = entry.getValue();
             boolean match = source
                     ? state == NodeState.INPUT || state == NodeState.MIXED
@@ -130,11 +131,11 @@ public final class TransportItemTransfer {
             if (!match) {
                 continue;
             }
-            class_2338 pos = entry.getKey();
-            if (!level.method_8477(pos)) {
+            BlockPos pos = entry.getKey();
+            if (!level.isLoaded(pos)) {
                 continue;
             }
-            class_2586 be = level.method_8321(pos);
+            BlockEntity be = level.getBlockEntity(pos);
             if (be == null) {
                 continue;
             }
@@ -147,10 +148,10 @@ public final class TransportItemTransfer {
     }
 
     private static final class Container {
-        final class_2338 pos;
+        final BlockPos pos;
         final Storage<ItemVariant> handler;
 
-        Container(class_2338 pos, Storage<ItemVariant> handler) {
+        Container(BlockPos pos, Storage<ItemVariant> handler) {
             this.pos = pos;
             this.handler = handler;
         }

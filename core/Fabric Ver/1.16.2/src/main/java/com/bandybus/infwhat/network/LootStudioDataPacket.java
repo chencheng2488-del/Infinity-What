@@ -1,6 +1,6 @@
 package com.bandybus.infwhat.network;
 
-import net.minecraft.class_2540;
+import net.minecraft.network.FriendlyByteBuf;
 
 /** Server -> client loot table JSON for the open Loot Studio detail screen. */
 public final class LootStudioDataPacket {
@@ -21,12 +21,12 @@ public final class LootStudioDataPacket {
         return json;
     }
 
-    public static void encode(LootStudioDataPacket packet, class_2540 buffer) {
-        buffer.method_10788(packet.table, 256);
-        buffer.method_10788(packet.json, 2_000_000);
+    public static void encode(LootStudioDataPacket packet, FriendlyByteBuf buffer) {
+        buffer.writeUtf(packet.table, 256);
+        buffer.writeUtf(packet.json, 2_000_000);
     }
 
-    public static LootStudioDataPacket decode(class_2540 buffer) {
-        return new LootStudioDataPacket(buffer.method_10800(256), buffer.method_10800(2_000_000));
+    public static LootStudioDataPacket decode(FriendlyByteBuf buffer) {
+        return new LootStudioDataPacket(buffer.readUtf(256), buffer.readUtf(2_000_000));
     }
 }

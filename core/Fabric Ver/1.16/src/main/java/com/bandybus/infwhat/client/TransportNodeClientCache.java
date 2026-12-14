@@ -1,13 +1,13 @@
 package com.bandybus.infwhat.client;
 
 import com.bandybus.infwhat.network.TransportNodeSnapshotPacket;
-import net.minecraft.class_2338;
+import net.minecraft.core.BlockPos;
 
 /** Last Transport Node snapshot, used by the world-space range renderer. */
 public final class TransportNodeClientCache {
 
-    private static class_2338 nodePos;
-    private static class_2338 linkPos;
+    private static BlockPos nodePos;
+    private static BlockPos linkPos;
     private static int radius;
     private static boolean visualEnabled;
     private static boolean visualAllowed;
@@ -31,11 +31,11 @@ public final class TransportNodeClientCache {
         linkPos = null;
     }
 
-    public static class_2338 nodePos() {
+    public static BlockPos nodePos() {
         return nodePos;
     }
 
-    public static class_2338 linkPos() {
+    public static BlockPos linkPos() {
         return linkPos;
     }
 

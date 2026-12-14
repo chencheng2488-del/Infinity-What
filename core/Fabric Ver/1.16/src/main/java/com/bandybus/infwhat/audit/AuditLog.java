@@ -27,7 +27,7 @@ public final class AuditLog {
                 + "\",\"action\":\"" + escape(action)
                 + "\",\"detail\":\"" + escape(detail) + "\"}\n";
         try {
-            Path dir = server.method_3831().toPath().resolve("logs");
+            Path dir = server.getServerDirectory().toPath().resolve("logs");
             Files.createDirectories(dir);
             synchronized (LOCK) {
                 Files.write(dir.resolve("infwhat-audit.log"), line.getBytes(StandardCharsets.UTF_8),

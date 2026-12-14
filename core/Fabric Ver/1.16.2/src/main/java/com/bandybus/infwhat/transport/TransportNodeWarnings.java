@@ -1,11 +1,13 @@
 package com.bandybus.infwhat.transport;
 
-import net.minecraft.class_124;
-import net.minecraft.class_2586;
-import net.minecraft.class_2588;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.entity.BlockEntity;
+
 import java.util.UUID;
 
 /** Owner-facing red action-bar warnings for a blocked Transport Node pair. */
@@ -14,16 +16,16 @@ public final class TransportNodeWarnings {
     private TransportNodeWarnings() {
     }
 
-    public static void afterMutation(class_3222 actor, TransportNodeBlockEntity node) {
-        if (actor == null || !(actor.field_6002 instanceof class_3218) || !node.isLinked()) {
+    public static void afterMutation(ServerPlayer actor, TransportNodeBlockEntity node) {
+        if (actor == null || !(actor.level instanceof ServerLevel) || !node.isLinked()) {
             return;
         }
-        class_3218 level = (class_3218) actor.field_6002;
+        ServerLevel level = (ServerLevel) actor.level;
         UUID owner = node.owner();
         if (owner == null) {
             return;
         }
-        class_2586 targetEntity = level.method_8321(node.linkPos());
+        BlockEntity targetEntity = level.getBlockEntity(node.linkPos());
         if (!(targetEntity instanceof TransportNodeBlockEntity)) {
             return;
         }
@@ -34,19 +36,19 @@ public final class TransportNodeWarnings {
             return;
         }
 
-        MinecraftServer server = level.method_8503();
-        class_3222 ownerPlayer = server.method_3760().method_14602(owner);
+        MinecraftServer server = level.getServer();
+        ServerPlayer ownerPlayer = server.getPlayerList().getPlayer(owner);
         if (ownerPlayer == null) {
             return;
         }
 
-        if (owner.equals(actor.method_5667())) {
-            ownerPlayer.method_7353(new class_2588(
-                    "message.infwhat.transport.warning_self").method_27692(class_124.field_1061), true);
+        if (owner.equals(actor.getUUID())) {
+            ownerPlayer.displayClientMessage(new TranslatableComponent(
+                    "message.infwhat.transport.warning_self").withStyle(ChatFormatting.RED), true);
         } else {
-            ownerPlayer.method_7353(new class_2588(
-                    "message.infwhat.transport.warning_other", actor.method_7334().getName())
-                    .method_27692(class_124.field_1061), true);
+            ownerPlayer.displayClientMessage(new TranslatableComponent(
+                    "message.infwhat.transport.warning_other", actor.getGameProfile().getName())
+                    .withStyle(ChatFormatting.RED), true);
         }
     }
 }

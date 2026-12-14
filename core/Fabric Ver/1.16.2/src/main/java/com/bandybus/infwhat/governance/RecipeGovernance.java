@@ -1,9 +1,10 @@
 package com.bandybus.infwhat.governance;
 
 import com.bandybus.infwhat.InfinityWhat;
-import net.minecraft.class_1860;
-import net.minecraft.class_1863;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeManager;
+
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -22,15 +23,15 @@ public final class RecipeGovernance {
         if (server == null || !ServerGovernance.disableRecipes()) {
             return;
         }
-        class_1863 manager = server.method_3772();
-        List<String> ids = manager.method_8126().stream()
-                .map(recipe -> recipe.method_8114().toString())
+        RecipeManager manager = server.getRecipeManager();
+        List<String> ids = manager.getRecipes().stream()
+                .map(recipe -> recipe.getId().toString())
                 .collect(Collectors.toList());
         InfinityWhat.LOGGER.info("Infinity What: recipe ids before lock: {}", ids);
-        List<class_1860<?>> filtered = manager.method_8126().stream()
-                .filter(recipe -> !recipe.method_8114().method_12836().equals(InfinityWhat.MOD_ID))
+        List<Recipe<?>> filtered = manager.getRecipes().stream()
+                .filter(recipe -> !recipe.getId().getNamespace().equals(InfinityWhat.MOD_ID))
                 .collect(Collectors.toList());
-        manager.method_20702(filtered);
+        manager.replaceRecipes(filtered);
         InfinityWhat.LOGGER.info("Infinity What: governance removed {} recipes",
                 ids.size() - filtered.size());
     }

@@ -1,26 +1,28 @@
 package com.bandybus.infwhat.client.screen;
 
-import static net.minecraft.class_332.method_25294;
+import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.TextComponent;
+import static net.minecraft.client.gui.GuiComponent.fill;
 import com.bandybus.infwhat.loot.LootStudioService;
+import net.minecraft.client.Minecraft;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.core.Registry;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.class_1297;
-import net.minecraft.class_1299;
-import net.minecraft.class_1309;
-import net.minecraft.class_2378;
-import net.minecraft.class_2585;
-import net.minecraft.class_2588;
-import net.minecraft.class_2960;
-import net.minecraft.class_310;
-import net.minecraft.class_342;
-import net.minecraft.class_437;
-import net.minecraft.class_4587;
-import net.minecraft.class_490;
 
 /** Entity list; double-click a row to open the drop editor. */
-public class LootStudioScreen extends class_437 {
+public class LootStudioScreen extends Screen {
 
     private static final int ROW_H = 26;
     private static final int VISIBLE_ROWS = 4;
@@ -35,10 +37,10 @@ public class LootStudioScreen extends class_437 {
     private static final int TEXT_MUTED = 0xFF7A8A92;
     private static final int TEXT_ACCENT = 0xFF7FD08A;
 
-    private final List<class_1299<?>> entities = new ArrayList<>();
-    private final List<class_1299<?>> allEntities = new ArrayList<>();
-    private class_342 searchField;
-    private final Map<class_1299<?>, class_1309> previews = new HashMap<>();
+    private final List<EntityType<?>> entities = new ArrayList<>();
+    private final List<EntityType<?>> allEntities = new ArrayList<>();
+    private EditBox searchField;
+    private final Map<EntityType<?>, LivingEntity> previews = new HashMap<>();
     private int left;
     private int top;
     private int scroll;
@@ -47,39 +49,39 @@ public class LootStudioScreen extends class_437 {
     private long lastClickTime;
 
     public LootStudioScreen() {
-        super(new class_2588("screen.infwhat.mob_loot_editor"));
+        super(new TranslatableComponent("screen.infwhat.mob_loot_editor"));
     }
 
     @Override
-    protected void method_25426() {
+    protected void init() {
         entities.clear();
-        for (class_1299<?> type : class_2378.field_11145) {
+        for (EntityType<?> type : Registry.ENTITY_TYPE) {
             if (LootStudioService.defaultLootTable(type) != null && isBiological(type)) {
                 entities.add(type);
             }
         }
-        entities.sort((a, b) -> class_1299.method_5890(a).toString().compareTo(class_1299.method_5890(b).toString()));
+        entities.sort((a, b) -> EntityType.getKey(a).toString().compareTo(EntityType.getKey(b).toString()));
         allEntities.clear();
         allEntities.addAll(entities);
-        this.left = (this.field_22789 - PANEL_W) / 2;
-        this.top = (this.field_22790 - PANEL_H) / 2;
-        this.searchField = new class_342(this.field_22793, left + 6, top + PANEL_H + 4, PANEL_W - 12, 18,
-                new class_2585("搜索名称或 @ID"));
-        this.searchField.method_1880(64);
-        this.searchField.method_1863(value -> {
+        this.left = (this.width - PANEL_W) / 2;
+        this.top = (this.height - PANEL_H) / 2;
+        this.searchField = new EditBox(this.font, left + 6, top + PANEL_H + 4, PANEL_W - 12, 18,
+                new TextComponent("搜索名称或 @ID"));
+        this.searchField.setMaxLength(64);
+        this.searchField.setResponder(value -> {
             scroll = 0;
             selected = -1;
             applyFilter();
         });
-        method_25411(this.searchField);
+        addButton(this.searchField);
     }
 
     private void applyFilter() {
-        String query = searchField == null ? "" : searchField.method_1882().trim().toLowerCase();
+        String query = searchField == null ? "" : searchField.getValue().trim().toLowerCase();
         entities.clear();
-        for (class_1299<?> type : allEntities) {
-            class_2960 id = class_1299.method_5890(type);
-            String name = type.method_5897().getString().toLowerCase();
+        for (EntityType<?> type : allEntities) {
+            ResourceLocation id = EntityType.getKey(type);
+            String name = type.getDescription().getString().toLowerCase();
             if (query.startsWith("@")) {
                 if (id.toString().toLowerCase().contains(query.substring(1))) {
                     entities.add(type);
@@ -243,101 +245,101 @@ public class LootStudioScreen extends class_437 {
     }
 
     @Override
-    public void method_25394(class_4587 graphics, int mouseX, int mouseY, float partialTick) {
-        this.method_25420(graphics);
-        method_25294(graphics, left - 1, top - 1, left + PANEL_W + 1, top + PANEL_H + 1, PANEL_BORDER);
-        method_25294(graphics, left, top, left + PANEL_W, top + PANEL_H, PANEL_BG);
-        this.field_22793.method_30881(graphics, new class_2588("screen.infwhat.mob_loot_editor"), left + 8, top + 7, TEXT_ACCENT);
-        this.field_22793.method_30881(graphics, new class_2585("click a row to edit drops"), left + 8, top + 18, TEXT_MUTED);
+    public void render(PoseStack graphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(graphics);
+        fill(graphics, left - 1, top - 1, left + PANEL_W + 1, top + PANEL_H + 1, PANEL_BORDER);
+        fill(graphics, left, top, left + PANEL_W, top + PANEL_H, PANEL_BG);
+        this.font.drawShadow(graphics, new TranslatableComponent("screen.infwhat.mob_loot_editor"), left + 8, top + 7, TEXT_ACCENT);
+        this.font.drawShadow(graphics, new TextComponent("click a row to edit drops"), left + 8, top + 18, TEXT_MUTED);
 
         int first = Math.min(scroll, Math.max(0, entities.size() - VISIBLE_ROWS));
         int last = Math.min(entities.size(), first + VISIBLE_ROWS);
         for (int index = first; index < last; index++) {
-            class_1299<?> type = entities.get(index);
+            EntityType<?> type = entities.get(index);
             int rowY = top + 30 + (index - first) * ROW_H;
             boolean hovered = rowAt(mouseX, mouseY) == index;
             if (index == selected) {
-                method_25294(graphics, left + 6, rowY, left + PANEL_W - 6, rowY + ROW_H - 2, ROW_SELECTED);
+                fill(graphics, left + 6, rowY, left + PANEL_W - 6, rowY + ROW_H - 2, ROW_SELECTED);
             } else if (hovered) {
-                method_25294(graphics, left + 6, rowY, left + PANEL_W - 6, rowY + ROW_H - 2, ROW_HOVER);
+                fill(graphics, left + 6, rowY, left + PANEL_W - 6, rowY + ROW_H - 2, ROW_HOVER);
             }
 
-            class_1309 preview = unstablePreview(type) ? null
+            LivingEntity preview = unstablePreview(type) ? null
                     : previews.computeIfAbsent(type, this::createPreview);
             if (preview != null) {
                 stabilize(preview);
                 int modelScale = previewScale(preview, 12);
                 ;
                 try {
-                    class_490.method_2486(left + 18, rowY + ROW_H - 4, modelScale, (float) (left + 16) - (float) mouseX, (float) (rowY + ROW_H - 4) - (float) mouseY, preview);
+                    InventoryScreen.renderEntityInInventory(left + 18, rowY + ROW_H - 4, modelScale, (float) (left + 16) - (float) mouseX, (float) (rowY + ROW_H - 4) - (float) mouseY, preview);
                 } catch (RuntimeException ignored) {
                     // Skip renderers that need live block/entity data.
                 } finally {
                     ;
                 }
             }
-            String name = type.method_5897().getString();
-            class_2960 id = class_1299.method_5890(type);
-            this.field_22793.method_1720(graphics, name, left + 36, rowY + 4, TEXT);
-            this.field_22793.method_1720(graphics, id.toString(), left + 36, rowY + 15, TEXT_MUTED);
-            this.field_22793.method_1720(graphics, ">", left + PANEL_W - 12, rowY + 8, TEXT_MUTED);
+            String name = type.getDescription().getString();
+            ResourceLocation id = EntityType.getKey(type);
+            this.font.drawShadow(graphics, name, left + 36, rowY + 4, TEXT);
+            this.font.drawShadow(graphics, id.toString(), left + 36, rowY + 15, TEXT_MUTED);
+            this.font.drawShadow(graphics, ">", left + PANEL_W - 12, rowY + 8, TEXT_MUTED);
         }
 
         if (entities.size() > VISIBLE_ROWS) {
-            this.field_22793.method_1720(graphics, (first + 1) + "/" + entities.size(), left + PANEL_W - 48, top + 7, TEXT_MUTED);
+            this.font.drawShadow(graphics, (first + 1) + "/" + entities.size(), left + PANEL_W - 48, top + 7, TEXT_MUTED);
         }
-        super.method_25394(graphics, mouseX, mouseY, partialTick);
+        super.render(graphics, mouseX, mouseY, partialTick);
     }
 
-    private boolean isBiological(class_1299<?> type) {
+    private boolean isBiological(EntityType<?> type) {
         try {
-            class_1297 entity = type.method_5883(class_310.method_1551().field_1687);
-            return entity instanceof class_1309
-                    && !(entity instanceof net.minecraft.class_1531);
+            Entity entity = type.create(Minecraft.getInstance().level);
+            return entity instanceof LivingEntity
+                    && !(entity instanceof net.minecraft.world.entity.decoration.ArmorStand);
         } catch (RuntimeException ignored) {
             return false;
         }
     }
 
-    private boolean unstablePreview(class_1299<?> type) {
-        class_2960 id = class_1299.method_5890(type);
-        return id.method_12832().contains("animated");
+    private boolean unstablePreview(EntityType<?> type) {
+        ResourceLocation id = EntityType.getKey(type);
+        return id.getPath().contains("animated");
     }
 
-    private void stabilize(class_1309 entity) {
-        entity.field_6012 = 0;
-        entity.method_18800(0, 0, 0);
-        entity.field_6031 = 0;
-        entity.field_5965 = 0;
-        entity.field_6241 = 0;
-        entity.field_6283 = 0;
-        entity.field_6225 = 0.0F;
-        entity.field_6235 = 0;
+    private void stabilize(LivingEntity entity) {
+        entity.tickCount = 0;
+        entity.setDeltaMovement(0, 0, 0);
+        entity.yRot = 0;
+        entity.xRot = 0;
+        entity.yHeadRot = 0;
+        entity.yBodyRot = 0;
+        entity.animationSpeed = 0.0F;
+        entity.hurtTime = 0;
     }
 
-    private int previewScale(class_1309 entity, int base) {
-        float height = Math.max(0.5F, entity.method_17682());
+    private int previewScale(LivingEntity entity, int base) {
+        float height = Math.max(0.5F, entity.getBbHeight());
         float factor = Math.min(1.0F, 1.8F / height);
         return Math.max(2, Math.round(base * factor));
     }
 
-    private class_1309 createPreview(class_1299<?> type) {
+    private LivingEntity createPreview(EntityType<?> type) {
         try {
-            class_1297 entity = type.method_5883(class_310.method_1551().field_1687);
-            return entity instanceof class_1309 ? (class_1309) entity : null;
+            Entity entity = type.create(Minecraft.getInstance().level);
+            return entity instanceof LivingEntity ? (LivingEntity) entity : null;
         } catch (RuntimeException ignored) {
             return null;
         }
     }
 
     @Override
-    public boolean method_25402(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
             int index = rowAt(mouseX, mouseY);
             if (index >= 0) {
                 long now = System.currentTimeMillis();
                 if (index == lastClick && now - lastClickTime <= 500) {
-                    class_310.method_1551().method_1507(new LootStudioDetailScreen(entities.get(index)));
+                    Minecraft.getInstance().setScreen(new LootStudioDetailScreen(entities.get(index)));
                 } else {
                     selected = index;
                     lastClick = index;
@@ -346,21 +348,21 @@ public class LootStudioScreen extends class_437 {
                 return true;
             }
         }
-        return super.method_25402(mouseX, mouseY, button);
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
-    public boolean method_25401(double mouseX, double mouseY, double delta) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         if (entities.size() > VISIBLE_ROWS) {
             scroll = Math.max(0, Math.min(entities.size() - VISIBLE_ROWS,
                     scroll + (delta < 0 ? 1 : -1)));
             return true;
         }
-        return super.method_25401(mouseX, mouseY, delta);
+        return super.mouseScrolled(mouseX, mouseY, delta);
     }
 
     @Override
-    public boolean method_25421() {
+    public boolean isPauseScreen() {
         return false;
     }
 }

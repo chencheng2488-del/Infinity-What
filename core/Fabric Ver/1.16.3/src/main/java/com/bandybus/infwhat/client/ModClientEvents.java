@@ -53,7 +53,7 @@ public class ModClientEvents implements ClientModInitializer {
 
         ClientPlayNetworking.registerGlobalReceiver(ModNetworking.OUTPUT_RATE_RESULT,
                 (client, handler, buffer, responseSender) -> {
-                    int containerId = buffer.method_10816();
+                    int containerId = buffer.readVarInt();
                     boolean fluidGenerator = buffer.readBoolean();
                     int side = buffer.readByte();
                     boolean success = buffer.readBoolean();

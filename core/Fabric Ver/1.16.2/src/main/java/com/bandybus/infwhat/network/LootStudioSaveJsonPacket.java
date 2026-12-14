@@ -1,6 +1,6 @@
 package com.bandybus.infwhat.network;
 
-import net.minecraft.class_2540;
+import net.minecraft.network.FriendlyByteBuf;
 
 /** Client -> server raw JSON save from the Loot Studio JSON editor. */
 public final class LootStudioSaveJsonPacket {
@@ -21,12 +21,12 @@ public final class LootStudioSaveJsonPacket {
         return json;
     }
 
-    public static void encode(LootStudioSaveJsonPacket packet, class_2540 buffer) {
-        buffer.method_10788(packet.entity, 128);
-        buffer.method_10788(packet.json, 1_048_576);
+    public static void encode(LootStudioSaveJsonPacket packet, FriendlyByteBuf buffer) {
+        buffer.writeUtf(packet.entity, 128);
+        buffer.writeUtf(packet.json, 1_048_576);
     }
 
-    public static LootStudioSaveJsonPacket decode(class_2540 buffer) {
-        return new LootStudioSaveJsonPacket(buffer.method_10800(128), buffer.method_10800(1_048_576));
+    public static LootStudioSaveJsonPacket decode(FriendlyByteBuf buffer) {
+        return new LootStudioSaveJsonPacket(buffer.readUtf(128), buffer.readUtf(1_048_576));
     }
 }

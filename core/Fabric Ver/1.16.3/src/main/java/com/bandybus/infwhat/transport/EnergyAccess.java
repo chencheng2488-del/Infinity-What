@@ -1,6 +1,6 @@
 package com.bandybus.infwhat.transport;
 
-import net.minecraft.class_2586;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -21,7 +21,7 @@ public final class EnergyAccess {
     private EnergyAccess() {
     }
 
-    public static boolean hasEnergy(@Nullable class_2586 be) {
+    public static boolean hasEnergy(@Nullable BlockEntity be) {
         return false;
     }
 }

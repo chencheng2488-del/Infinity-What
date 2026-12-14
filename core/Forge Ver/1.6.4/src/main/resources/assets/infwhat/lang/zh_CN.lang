@@ -354,3 +354,5 @@ gui.infwhat.transport.card.channels=通道
 gui.infwhat.transport.item_always_on=ITEM 始终开启
 gui.infwhat.transport.footer=手持连接器可见配对光束
 gui.infwhat.transport.tooltip.pos=%s, %s, %s
+tile.infwhat.storage_controller.name=存储控制器
+tile.infwhat.transport_node.name=运输节点

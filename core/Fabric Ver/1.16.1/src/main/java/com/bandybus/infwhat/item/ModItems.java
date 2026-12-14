@@ -1,28 +1,28 @@
 package com.bandybus.infwhat.item;
 
 import com.bandybus.infwhat.InfinityWhat;
-import net.minecraft.class_1792;
-import net.minecraft.class_2378;
-import net.minecraft.class_2960;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 
 public class ModItems {
 
-    public static class_1792 INFINITE_SOURCE_CONFIG_REPLICATOR;
-    public static class_1792 LOOT_STUDIO;
-    public static class_1792 NODE_CONNECTOR;
+    public static Item INFINITE_SOURCE_CONFIG_REPLICATOR;
+    public static Item LOOT_STUDIO;
+    public static Item NODE_CONNECTOR;
 
     public static void register() {
-        INFINITE_SOURCE_CONFIG_REPLICATOR = class_2378.method_10230(class_2378.field_11142,
-                new class_2960(InfinityWhat.MOD_ID, "infinite_source_config_replicator"),
-                new InfiniteSourceConfigureReplicatorItem(new class_1792.class_1793().method_7889(1)));
+        INFINITE_SOURCE_CONFIG_REPLICATOR = Registry.register(Registry.ITEM,
+                new ResourceLocation(InfinityWhat.MOD_ID, "infinite_source_config_replicator"),
+                new InfiniteSourceConfigureReplicatorItem(new Item.Properties().stacksTo(1)));
 
-        LOOT_STUDIO = class_2378.method_10230(class_2378.field_11142,
-                new class_2960(InfinityWhat.MOD_ID, "mob_loot_editor"),
-                new LootStudioItem(new class_1792.class_1793().method_7889(1)));
+        LOOT_STUDIO = Registry.register(Registry.ITEM,
+                new ResourceLocation(InfinityWhat.MOD_ID, "mob_loot_editor"),
+                new LootStudioItem(new Item.Properties().stacksTo(1)));
 
-        NODE_CONNECTOR = class_2378.method_10230(class_2378.field_11142,
-                new class_2960(InfinityWhat.MOD_ID, "node_connector"),
-                new NodeConnectorItem(new class_1792.class_1793().method_7889(1)));
+        NODE_CONNECTOR = Registry.register(Registry.ITEM,
+                new ResourceLocation(InfinityWhat.MOD_ID, "node_connector"),
+                new NodeConnectorItem(new Item.Properties().stacksTo(1)));
     }
 
     private ModItems() {

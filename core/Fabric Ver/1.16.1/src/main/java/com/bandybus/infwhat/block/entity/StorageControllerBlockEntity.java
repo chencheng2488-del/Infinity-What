@@ -7,22 +7,23 @@ import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
-import net.minecraft.class_1657;
-import net.minecraft.class_1661;
-import net.minecraft.class_1703;
-import net.minecraft.class_1937;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_2487;
-import net.minecraft.class_2540;
-import net.minecraft.class_2561;
-import net.minecraft.class_2586;
-import net.minecraft.class_2588;
-import net.minecraft.class_2680;
-import net.minecraft.class_3000;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3913;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.TickableBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -43,8 +44,8 @@ import java.util.Set;
  * {@code FluidStorage.SIDED} (registered in {@link ModBlockEntities}), which is what AE2-like
  * readers, hoppers and pipes query on Fabric.</p>
  */
-public class StorageControllerBlockEntity extends class_2586
-        implements ExtendedScreenHandlerFactory, class_3000 {
+public class StorageControllerBlockEntity extends BlockEntity
+        implements ExtendedScreenHandlerFactory, TickableBlockEntity {
 
     private static final int MAX_SOURCES = 256;
     private static final int RESCAN_INTERVAL = 20;
@@ -61,9 +62,9 @@ public class StorageControllerBlockEntity extends class_2586
     private int itemCursor;
     private int fluidCursor;
 
-    private final class_3913 data = new class_3913() {
+    private final ContainerData data = new ContainerData() {
         @Override
-        public int method_17390(int index) {
+        public int get(int index) {
             if (index == 0) {
                 return itemSources.size();
             }
@@ -80,12 +81,12 @@ public class StorageControllerBlockEntity extends class_2586
         }
 
         @Override
-        public void method_17391(int index, int value) {
+        public void set(int index, int value) {
             // Read-only server data; the client menu owns a mutable copy.
         }
 
         @Override
-        public int method_17389() {
+        public int getCount() {
             return 5;
         }
     };
@@ -95,27 +96,27 @@ public class StorageControllerBlockEntity extends class_2586
     }
 
     @Override
-    public class_2561 method_5476() {
-        return new class_2588("block.infwhat.storage_controller");
+    public Component getDisplayName() {
+        return new TranslatableComponent("block.infwhat.storage_controller");
     }
 
     @Override
-    public void writeScreenOpeningData(class_3222 player, class_2540 buffer) {
-        buffer.method_10807(this.field_11867);
+    public void writeScreenOpeningData(ServerPlayer player, FriendlyByteBuf buffer) {
+        buffer.writeBlockPos(this.worldPosition);
     }
 
     @Override
-    public class_1703 createMenu(int id, class_1661 inventory, class_1657 player) {
+    public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
         ensureScan();
-        return new StorageControllerMenu(id, inventory, method_11016());
+        return new StorageControllerMenu(id, inventory, getBlockPos());
     }
 
     @Override
-    public void method_16896() {
-        if (this.field_11863 == null || this.field_11863.field_9236) {
+    public void tick() {
+        if (this.level == null || this.level.isClientSide) {
             return;
         }
-        serverTick(this.field_11863, this.field_11867, this.method_11010(), this);
+        serverTick(this.level, this.worldPosition, this.getBlockState(), this);
     }
 
     // ------------------------------------------------------------------
@@ -134,57 +135,57 @@ public class StorageControllerBlockEntity extends class_2586
 
     public void markDirty() {
         dirty = true;
-        method_5431();
+        setChanged();
     }
 
     public void requestRescan() {
         dirty = true;
         ensureScan();
-        method_5431();
+        setChanged();
     }
 
-    public class_3913 containerData() {
+    public ContainerData containerData() {
         return data;
     }
 
-    public static void serverTick(class_1937 level, class_2338 pos, class_2680 state,
+    public static void serverTick(Level level, BlockPos pos, BlockState state,
                                   StorageControllerBlockEntity controller) {
-        if (!(level instanceof class_3218)) {
+        if (!(level instanceof ServerLevel)) {
             return;
         }
-        class_3218 serverLevel = (class_3218) level;
-        long now = serverLevel.method_8510();
+        ServerLevel serverLevel = (ServerLevel) level;
+        long now = serverLevel.getGameTime();
         if (controller.dirty || now - controller.lastScanTick >= RESCAN_INTERVAL) {
             controller.rescan(serverLevel);
         }
     }
 
     private void ensureScan() {
-        if (field_11863 instanceof class_3218) {
-            class_3218 serverLevel = (class_3218) field_11863;
-            long now = serverLevel.method_8510();
+        if (level instanceof ServerLevel) {
+            ServerLevel serverLevel = (ServerLevel) level;
+            long now = serverLevel.getGameTime();
             if (dirty || now - lastScanTick >= RESCAN_INTERVAL) {
                 rescan(serverLevel);
             }
         }
     }
 
-    public void rescan(class_3218 level) {
+    public void rescan(ServerLevel level) {
         List<ItemSource> foundItems = new ArrayList<>();
         List<FluidSource> foundFluids = new ArrayList<>();
-        Set<class_2338> visited = new HashSet<>();
-        ArrayDeque<class_2338> queue = new ArrayDeque<>();
-        visited.add(method_11016());
-        for (class_2350 side : class_2350.values()) {
-            queue.add(method_11016().method_10093(side));
+        Set<BlockPos> visited = new HashSet<>();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        visited.add(getBlockPos());
+        for (Direction side : Direction.values()) {
+            queue.add(getBlockPos().relative(side));
         }
 
         while (!queue.isEmpty() && foundItems.size() + foundFluids.size() < MAX_SOURCES) {
-            class_2338 pos = queue.poll();
-            if (!visited.add(pos) || !level.method_8477(pos)) {
+            BlockPos pos = queue.poll();
+            if (!visited.add(pos) || !level.isLoaded(pos)) {
                 continue;
             }
-            class_2586 be = level.method_8321(pos);
+            BlockEntity be = level.getBlockEntity(pos);
             if (be instanceof StorageControllerBlockEntity) {
                 // Controllers are network relays: a source behind another controller must
                 // still be visible from this one (and from a storage reader on either controller).
@@ -203,7 +204,7 @@ public class StorageControllerBlockEntity extends class_2586
                     break;
                 }
                 if (!variant.isBlank() && amount > 0L) {
-                    foundItems.add(new ItemSource(pos.method_10062(), storage, variant, amount));
+                    foundItems.add(new ItemSource(pos.immutable(), storage, variant, amount));
                 }
                 enqueueNeighbors(queue, pos);
             } else if (be instanceof InfFluidGeneratorBlockEntity) {
@@ -220,7 +221,7 @@ public class StorageControllerBlockEntity extends class_2586
                     break;
                 }
                 if (!variant.isBlank() && amount > 0L) {
-                    foundFluids.add(new FluidSource(pos.method_10062(), storage, variant, amount));
+                    foundFluids.add(new FluidSource(pos.immutable(), storage, variant, amount));
                 }
                 enqueueNeighbors(queue, pos);
             }
@@ -232,15 +233,15 @@ public class StorageControllerBlockEntity extends class_2586
         fluidSources.clear();
         fluidSources.addAll(foundFluids);
         rebuildMergedViews();
-        lastScanTick = level.method_8510();
+        lastScanTick = level.getGameTime();
         dirty = false;
         scanVersion++;
-        method_5431();
+        setChanged();
     }
 
-    private static void enqueueNeighbors(ArrayDeque<class_2338> queue, class_2338 pos) {
-        for (class_2350 side : class_2350.values()) {
-            queue.add(pos.method_10093(side));
+    private static void enqueueNeighbors(ArrayDeque<BlockPos> queue, BlockPos pos) {
+        for (Direction side : Direction.values()) {
+            queue.add(pos.relative(side));
         }
     }
 
@@ -287,26 +288,26 @@ public class StorageControllerBlockEntity extends class_2586
     }
 
     @Override
-    public class_2487 method_11007(class_2487 tag) {
-        super.method_11007(tag);
-        tag.method_10569("ScanVersion", scanVersion);
+    public CompoundTag save(CompoundTag tag) {
+        super.save(tag);
+        tag.putInt("ScanVersion", scanVersion);
         return tag;
     }
 
     @Override
-    public void method_11014(class_2680 state, class_2487 tag) {
-        super.method_11014(state, tag);
-        scanVersion = tag.method_10550("ScanVersion");
+    public void load(BlockState state, CompoundTag tag) {
+        super.load(state, tag);
+        scanVersion = tag.getInt("ScanVersion");
         dirty = true;
     }
 
     private static final class ItemSource {
-        final class_2338 pos;
+        final BlockPos pos;
         final Storage<ItemVariant> storage;
         final ItemVariant variant;
         final long amount;
 
-        ItemSource(class_2338 pos, Storage<ItemVariant> storage,
+        ItemSource(BlockPos pos, Storage<ItemVariant> storage,
                    ItemVariant variant, long amount) {
             this.pos = pos;
             this.storage = storage;
@@ -316,12 +317,12 @@ public class StorageControllerBlockEntity extends class_2586
     }
 
     private static final class FluidSource {
-        final class_2338 pos;
+        final BlockPos pos;
         final Storage<FluidVariant> storage;
         final FluidVariant variant;
         final long amount;
 
-        FluidSource(class_2338 pos, Storage<FluidVariant> storage,
+        FluidSource(BlockPos pos, Storage<FluidVariant> storage,
                     FluidVariant variant, long amount) {
             this.pos = pos;
             this.storage = storage;

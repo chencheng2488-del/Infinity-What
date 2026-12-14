@@ -2,7 +2,8 @@ package com.bandybus.infwhat.config;
 
 import com.bandybus.infwhat.InfinityWhat;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.class_2960;
+import net.minecraft.resources.ResourceLocation;
+
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -189,18 +190,17 @@ public class InfinityWhatConfig {
         return disableRecipes;
     }
 
-
     /** Whether the given item id may be inserted into the item generator. */
-    public static boolean isItemAllowed(class_2960 itemId) {
+    public static boolean isItemAllowed(ResourceLocation itemId) {
         return isAllowed(itemFilterMode, itemFilterList, itemId);
     }
 
     /** Whether the given fluid id may be inserted into the fluid generator. */
-    public static boolean isFluidAllowed(class_2960 fluidId) {
+    public static boolean isFluidAllowed(ResourceLocation fluidId) {
         return isAllowed(fluidFilterMode, fluidFilterList, fluidId);
     }
 
-    private static boolean isAllowed(FilterMode mode, List<String> list, class_2960 id) {
+    private static boolean isAllowed(FilterMode mode, List<String> list, ResourceLocation id) {
         if (id == null) {
             return true;
         }

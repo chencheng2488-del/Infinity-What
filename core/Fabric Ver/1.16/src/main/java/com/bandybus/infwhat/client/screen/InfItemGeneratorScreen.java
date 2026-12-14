@@ -8,37 +8,37 @@ import com.bandybus.infwhat.menu.InfItemGeneratorMenu;
 import com.bandybus.infwhat.network.ModNetworking;
 import com.bandybus.infwhat.network.RateRejectReason;
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.class_1109;
-import net.minecraft.class_124;
-import net.minecraft.class_1661;
-import net.minecraft.class_1799;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_2378;
-import net.minecraft.class_2561;
-import net.minecraft.class_2585;
-import net.minecraft.class_2588;
-import net.minecraft.class_2680;
-import net.minecraft.class_2960;
-import net.minecraft.class_332;
-import net.minecraft.class_3417;
-import net.minecraft.class_342;
-import net.minecraft.class_4587;
-import net.minecraft.class_465;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Registry;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 import org.lwjgl.glfw.GLFW;
 
 /** Item generator main page and the shared active-output I/O pages. */
-public class InfItemGeneratorScreen extends class_465<InfItemGeneratorMenu> {
+public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGeneratorMenu> {
 
-    public static final class_2960 TEXTURE = new class_2960(
+    public static final ResourceLocation TEXTURE = new ResourceLocation(
             InfinityWhat.MOD_ID, "textures/gui/container/inf_item_generator.png");
-    public static final class_2960 IO_TEXTURE = new class_2960(
+    public static final ResourceLocation IO_TEXTURE = new ResourceLocation(
             InfinityWhat.MOD_ID, "textures/gui/container/inf_source_io.png");
-    public static final class_2960 FACE_TEXTURE = new class_2960(
+    public static final ResourceLocation FACE_TEXTURE = new ResourceLocation(
             InfinityWhat.MOD_ID, "textures/gui/container/inf_source_face.png");
-    public static final class_2960 REDSTONE_TEXTURE = new class_2960(
+    public static final ResourceLocation REDSTONE_TEXTURE = new ResourceLocation(
             InfinityWhat.MOD_ID, "textures/gui/container/inf_source_redstone.png");
-    public static final class_2960 BATCH_TEXTURE = new class_2960(
+    public static final ResourceLocation BATCH_TEXTURE = new ResourceLocation(
             InfinityWhat.MOD_ID, "textures/gui/container/inf_source_batch.png");
 
     private static final int GUI_WIDTH = 184;
@@ -84,12 +84,12 @@ public class InfItemGeneratorScreen extends class_465<InfItemGeneratorMenu> {
     private static final int IO_SIDE_WIDTH = 80;
     private static final int IO_SIDE_HEIGHT = 9;
     private static final int[] IO_SIDE_ROW_YS = {52, 63, 74};
-    private static final class_2350[][] IO_SIDE_LAYOUT = {
-            {class_2350.field_11033, class_2350.field_11036},
-            {class_2350.field_11043, class_2350.field_11035},
-            {class_2350.field_11039, class_2350.field_11034}
+    private static final Direction[][] IO_SIDE_LAYOUT = {
+            {Direction.DOWN, Direction.UP},
+            {Direction.NORTH, Direction.SOUTH},
+            {Direction.WEST, Direction.EAST}
     };
-    private static final class_2350[] IO_SIDE_ORDER = class_2350.values();
+    private static final Direction[] IO_SIDE_ORDER = Direction.values();
 
     private static final int DETAIL_BACK_X = 104;
     private static final int DETAIL_BACK_Y = 7;
@@ -145,108 +145,108 @@ public class InfItemGeneratorScreen extends class_465<InfItemGeneratorMenu> {
     private GeneratorPage page = GeneratorPage.MAIN;
     private boolean advancedMode;
     private int faceDetail = -1;
-    private class_342 outputRateField;
-    private final class_342[] sideRateFields = new class_342[IO_SIDE_ORDER.length];
-    private class_342 pulseOnField;
-    private class_342 pulseOffField;
-    private class_342 batchSizeField;
+    private EditBox outputRateField;
+    private final EditBox[] sideRateFields = new EditBox[IO_SIDE_ORDER.length];
+    private EditBox pulseOnField;
+    private EditBox pulseOffField;
+    private EditBox batchSizeField;
     /** Field the player is currently typing in; protected from any server-driven refresh. */
-    private class_342 editingField;
+    private EditBox editingField;
     private int refreshCooldown;
     private RateUnit rateUnit = RateUnit.PER_TICK;
 
-    public InfItemGeneratorScreen(InfItemGeneratorMenu menu, class_1661 inventory, class_2561 title) {
+    public InfItemGeneratorScreen(InfItemGeneratorMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        this.field_2792 = GUI_WIDTH;
-        this.field_2779 = GUI_HEIGHT;
-        this.field_25269 = 12;
-        this.field_25270 = 86;
-        this.field_25267 = 12;
-        this.field_25268 = 8;
+        this.imageWidth = GUI_WIDTH;
+        this.imageHeight = GUI_HEIGHT;
+        this.inventoryLabelX = 12;
+        this.inventoryLabelY = 86;
+        this.titleLabelX = 12;
+        this.titleLabelY = 8;
     }
 
     @Override
-    protected void method_25426() {
-        super.method_25426();
-        this.outputRateField = new class_342(this.field_22793,
-                this.field_2776 + IO_RATE_FIELD_X, this.field_2800 + IO_RATE_FIELD_Y,
+    protected void init() {
+        super.init();
+        this.outputRateField = new EditBox(this.font,
+                this.leftPos + IO_RATE_FIELD_X, this.topPos + IO_RATE_FIELD_Y,
                 IO_RATE_FIELD_RIGHT - IO_RATE_FIELD_X, IO_RATE_FIELD_HEIGHT,
-                new class_2588("gui." + InfinityWhat.MOD_ID + ".io.rate.input"));
-        this.outputRateField.method_1880(16);
-        this.outputRateField.method_1868(BUTTON_TEXT);
-        this.outputRateField.method_1858(false);
-        this.outputRateField.method_1862(isIoPage());
-        this.method_25429(this.outputRateField);
+                new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".io.rate.input"));
+        this.outputRateField.setMaxLength(16);
+        this.outputRateField.setTextColor(BUTTON_TEXT);
+        this.outputRateField.setBordered(false);
+        this.outputRateField.setVisible(isIoPage());
+        this.addWidget(this.outputRateField);
 
         for (int i = 0; i < this.sideRateFields.length; i++) {
-            class_342 field = new class_342(this.field_22793,
-                    this.field_2776 + DETAIL_RATE_X, this.field_2800 + DETAIL_RATE_Y,
+            EditBox field = new EditBox(this.font,
+                    this.leftPos + DETAIL_RATE_X, this.topPos + DETAIL_RATE_Y,
                     IO_RATE_FIELD_RIGHT - DETAIL_RATE_X, DETAIL_RATE_HEIGHT,
-                    new class_2588("gui." + InfinityWhat.MOD_ID + ".io.side.rate.input"));
-            field.method_1880(16);
-            field.method_1868(BUTTON_TEXT);
-            field.method_1858(false);
-            field.method_1862(false);
+                    new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".io.side.rate.input"));
+            field.setMaxLength(16);
+            field.setTextColor(BUTTON_TEXT);
+            field.setBordered(false);
+            field.setVisible(false);
             this.sideRateFields[i] = field;
-            this.method_25429(field);
+            this.addWidget(field);
         }
         this.pulseOnField = createPulseField(
                 RS_PULSE_ON_FIELD_X, RS_PULSE_ON_FIELD_RIGHT, RS_PULSE_ON_LABEL_Y);
         this.pulseOffField = createPulseField(
                 RS_PULSE_OFF_FIELD_X, RS_PULSE_OFF_FIELD_RIGHT, RS_PULSE_OFF_LABEL_Y);
-        this.batchSizeField = new class_342(this.field_22793,
-                this.field_2776 + BATCH_FIELD_X, this.field_2800 + BATCH_LABEL_Y,
+        this.batchSizeField = new EditBox(this.font,
+                this.leftPos + BATCH_FIELD_X, this.topPos + BATCH_LABEL_Y,
                 BATCH_FIELD_RIGHT - BATCH_FIELD_X, RS_PULSE_FIELD_HEIGHT,
-                new class_2588("gui." + InfinityWhat.MOD_ID + ".batch.input"));
-        this.batchSizeField.method_1880(2);
-        this.batchSizeField.method_1868(BUTTON_TEXT);
-        this.batchSizeField.method_1858(false);
-        this.batchSizeField.method_1862(false);
-        this.method_25429(this.batchSizeField);
+                new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".batch.input"));
+        this.batchSizeField.setMaxLength(2);
+        this.batchSizeField.setTextColor(BUTTON_TEXT);
+        this.batchSizeField.setBordered(false);
+        this.batchSizeField.setVisible(false);
+        this.addWidget(this.batchSizeField);
         setPage(GeneratorPage.MAIN, -1);
     }
 
-    private class_342 createPulseField(int x, int right, int y) {
-        class_342 field = new class_342(this.field_22793,
-                this.field_2776 + x, this.field_2800 + y,
+    private EditBox createPulseField(int x, int right, int y) {
+        EditBox field = new EditBox(this.font,
+                this.leftPos + x, this.topPos + y,
                 right - x, RS_PULSE_FIELD_HEIGHT,
-                new class_2588("gui." + InfinityWhat.MOD_ID + ".redstone.pulse.input"));
-        field.method_1880(5);
-        field.method_1868(BUTTON_TEXT);
-        field.method_1858(false);
-        field.method_1862(false);
-        this.method_25429(field);
+                new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".redstone.pulse.input"));
+        field.setMaxLength(5);
+        field.setTextColor(BUTTON_TEXT);
+        field.setBordered(false);
+        field.setVisible(false);
+        this.addWidget(field);
         return field;
     }
 
     private void refreshOutputRateFields() {
-        boolean mixed = this.field_2797.hasMixedSideRates();
-        if (!this.outputRateField.method_25370() && this.outputRateField != this.editingField) {
-            this.outputRateField.method_1852(mixed ? "" : formatUnitRate(this.field_2797.getUniformSideRate()));
-            this.outputRateField.method_1887(mixed
-                    ? new class_2588("gui." + InfinityWhat.MOD_ID + ".io.rate.mixed")
+        boolean mixed = this.menu.hasMixedSideRates();
+        if (!this.outputRateField.isFocused() && this.outputRateField != this.editingField) {
+            this.outputRateField.setValue(mixed ? "" : formatUnitRate(this.menu.getUniformSideRate()));
+            this.outputRateField.setSuggestion(mixed
+                    ? new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".io.rate.mixed")
                             .getString()
                     : "");
         }
         for (int i = 0; i < this.sideRateFields.length; i++) {
-            class_342 field = this.sideRateFields[i];
-            if (!field.method_25370() && field != this.editingField) {
-                field.method_1852(formatUnitRate(this.field_2797.getSideRate(IO_SIDE_ORDER[i])));
+            EditBox field = this.sideRateFields[i];
+            if (!field.isFocused() && field != this.editingField) {
+                field.setValue(formatUnitRate(this.menu.getSideRate(IO_SIDE_ORDER[i])));
             }
         }
-        if (!this.pulseOnField.method_25370() && this.pulseOnField != this.editingField) {
-            this.pulseOnField.method_1852(Integer.toString(this.field_2797.getPulseOnTicks()));
+        if (!this.pulseOnField.isFocused() && this.pulseOnField != this.editingField) {
+            this.pulseOnField.setValue(Integer.toString(this.menu.getPulseOnTicks()));
         }
-        if (!this.pulseOffField.method_25370() && this.pulseOffField != this.editingField) {
-            this.pulseOffField.method_1852(Integer.toString(this.field_2797.getPulseOffTicks()));
+        if (!this.pulseOffField.isFocused() && this.pulseOffField != this.editingField) {
+            this.pulseOffField.setValue(Integer.toString(this.menu.getPulseOffTicks()));
         }
-        if (!this.batchSizeField.method_25370() && this.batchSizeField != this.editingField) {
-            this.batchSizeField.method_1852(Integer.toString(this.field_2797.getBatchSize()));
+        if (!this.batchSizeField.isFocused() && this.batchSizeField != this.editingField) {
+            this.batchSizeField.setValue(Integer.toString(this.menu.getBatchSize()));
         }
     }
 
     private String rateLabelText() {
-        return new class_2588("gui." + InfinityWhat.MOD_ID + ".io.rate.label").getString()
+        return new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".io.rate.label").getString()
                 + this.rateUnit.suffix();
     }
 
@@ -257,20 +257,20 @@ public class InfItemGeneratorScreen extends class_465<InfItemGeneratorMenu> {
     private boolean isInsideRateLabel(int x, int y, boolean detailPage) {
         if (detailPage) {
             return isInside(x, y, DETAIL_RATE_LABEL_X, DETAIL_RATE_Y - 1,
-                    this.field_22793.method_1727(rateLabelText()), 10);
+                    this.font.width(rateLabelText()), 10);
         }
         return isInside(x, y, IO_RATE_LABEL_BOX_LEFT, IO_RATE_LABEL_Y - 1,
                 IO_RATE_LABEL_BOX_RIGHT - IO_RATE_LABEL_BOX_LEFT, 10);
     }
 
     private boolean isHoveringRateLabel(int mouseX, int mouseY, boolean detailPage) {
-        return isInsideRateLabel(mouseX - this.field_2776, mouseY - this.field_2800, detailPage);
+        return isInsideRateLabel(mouseX - this.leftPos, mouseY - this.topPos, detailPage);
     }
 
     private void cycleRateUnit() {
-        this.outputRateField.method_1876(false);
-        for (class_342 field : this.sideRateFields) {
-            field.method_1876(false);
+        this.outputRateField.setFocus(false);
+        for (EditBox field : this.sideRateFields) {
+            field.setFocus(false);
         }
         this.editingField = null;
         this.rateUnit = this.rateUnit.next();
@@ -281,10 +281,10 @@ public class InfItemGeneratorScreen extends class_465<InfItemGeneratorMenu> {
         clearEditingField();
         this.page = page;
         this.faceDetail = page == GeneratorPage.FACE_DETAIL ? faceDetail : -1;
-        this.field_2797.setPlayerSlotsVisible(page.showsInventory());
-        this.field_2797.setGeneratorSlotVisible(page == GeneratorPage.MAIN);
+        this.menu.setPlayerSlotsVisible(page.showsInventory());
+        this.menu.setGeneratorSlotVisible(page == GeneratorPage.MAIN);
         if (page == GeneratorPage.MAIN) {
-            this.outputRateField.method_1876(false);
+            this.outputRateField.setFocus(false);
         }
         refreshOutputRateFields();
         updateFieldVisibility();
@@ -302,41 +302,41 @@ public class InfItemGeneratorScreen extends class_465<InfItemGeneratorMenu> {
         boolean ioList = this.page == GeneratorPage.IO_LIST;
         boolean redstone = this.page.isRedstone();
         boolean batch = this.page.isBatch();
-        this.outputRateField.method_1862(ioList);
+        this.outputRateField.setVisible(ioList);
         if (!ioList) {
-            this.outputRateField.method_1876(false);
+            this.outputRateField.setFocus(false);
         }
-        this.pulseOnField.method_1862(redstone);
-        this.pulseOffField.method_1862(redstone);
+        this.pulseOnField.setVisible(redstone);
+        this.pulseOffField.setVisible(redstone);
         if (!redstone) {
-            this.pulseOnField.method_1876(false);
-            this.pulseOffField.method_1876(false);
+            this.pulseOnField.setFocus(false);
+            this.pulseOffField.setFocus(false);
         }
-        this.batchSizeField.method_1862(batch);
+        this.batchSizeField.setVisible(batch);
         if (!batch) {
-            this.batchSizeField.method_1876(false);
+            this.batchSizeField.setFocus(false);
         }
         updateSideFieldVisibility();
     }
 
     private void updateSideFieldVisibility() {
         for (int i = 0; i < this.sideRateFields.length; i++) {
-            class_342 field = this.sideRateFields[i];
+            EditBox field = this.sideRateFields[i];
             boolean show = isFaceDetailPage() && this.faceDetail == i;
             if (show) {
-                field.method_16872(this.field_2776 + DETAIL_RATE_X);
-                field.field_22761 = this.field_2800 + DETAIL_RATE_Y;
-                field.method_25358(IO_RATE_FIELD_RIGHT - DETAIL_RATE_X);
+                field.setX(this.leftPos + DETAIL_RATE_X);
+                field.y = this.topPos + DETAIL_RATE_Y;
+                field.setWidth(IO_RATE_FIELD_RIGHT - DETAIL_RATE_X);
             }
-            field.method_1862(show);
+            field.setVisible(show);
             if (!show) {
-                field.method_1876(false);
+                field.setFocus(false);
             }
         }
     }
 
     /** The visible input field under the given GUI-relative point, or null. */
-    private class_342 inputFieldAt(int x, int y) {
+    private EditBox inputFieldAt(int x, int y) {
         if (this.page == GeneratorPage.IO_LIST
                 && isInside(x, y, IO_RATE_FIELD_X, IO_RATE_FIELD_Y,
                         IO_RATE_FIELD_RIGHT - IO_RATE_FIELD_X, IO_RATE_FIELD_HEIGHT)) {
@@ -367,47 +367,47 @@ public class InfItemGeneratorScreen extends class_465<InfItemGeneratorMenu> {
 
     private void clearEditingField() {
         if (this.editingField != null) {
-            this.editingField.method_1876(false);
+            this.editingField.setFocus(false);
             this.editingField = null;
             this.refreshCooldown = 10;
         }
     }
 
     @Override
-    protected void method_2389(class_4587 pose, float partialTick, int mouseX, int mouseY) {
+    protected void renderBg(PoseStack pose, float partialTick, int mouseX, int mouseY) {
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         if (this.page.isSecondary()) {
-            class_2960 texture = isFaceDetailPage() ? FACE_TEXTURE
+            ResourceLocation texture = isFaceDetailPage() ? FACE_TEXTURE
                     : this.page.isRedstone() ? REDSTONE_TEXTURE
                     : this.page.isBatch() ? BATCH_TEXTURE : IO_TEXTURE;
-            this.field_22787.method_1531().method_22813(texture);
-            class_332.method_25290(pose, this.field_2776, this.field_2800, 0.0F, 0.0F,
+            this.minecraft.getTextureManager().bind(texture);
+            GuiComponent.blit(pose, this.leftPos, this.topPos, 0.0F, 0.0F,
                     GUI_WIDTH, GUI_HEIGHT, GUI_WIDTH, GUI_HEIGHT);
         } else {
-            this.field_22787.method_1531().method_22813(TEXTURE);
-            class_332.method_25290(pose, this.field_2776, this.field_2800, 0.0F, 0.0F,
+            this.minecraft.getTextureManager().bind(TEXTURE);
+            GuiComponent.blit(pose, this.leftPos, this.topPos, 0.0F, 0.0F,
                     GUI_WIDTH, GUI_HEIGHT, MAIN_TEXTURE_WIDTH, GUI_HEIGHT);
         }
     }
 
     @Override
-    protected void method_2388(class_4587 pose, int mouseX, int mouseY) {
+    protected void renderLabels(PoseStack pose, int mouseX, int mouseY) {
         if (this.page == GeneratorPage.MAIN) {
-            this.field_22793.method_27528(pose, this.field_22785, this.field_25267, this.field_25268, 0xFFE9F1F4);
-            this.field_22793.method_27528(pose, this.field_17410.method_5476(),
-                    this.field_25269, this.field_25270, 0xFFE9F1F4);
+            this.font.draw(pose, this.title, this.titleLabelX, this.titleLabelY, 0xFFE9F1F4);
+            this.font.draw(pose, this.inventory.getDisplayName(),
+                    this.inventoryLabelX, this.inventoryLabelY, 0xFFE9F1F4);
         }
     }
 
     @Override
-    public void method_25394(class_4587 pose, int mouseX, int mouseY, float partialTick) {
-        if (this.editingField != null && this.editingField.method_1885()
-                && !this.editingField.method_25370()) {
-            this.editingField.method_1876(true);
+    public void render(PoseStack pose, int mouseX, int mouseY, float partialTick) {
+        if (this.editingField != null && this.editingField.isVisible()
+                && !this.editingField.isFocused()) {
+            this.editingField.setFocus(true);
         }
-        this.method_25420(pose);
+        this.renderBackground(pose);
         // Keep JEI, FTB and other third-party controls in their original screen coordinates.
-        super.method_25394(pose, mouseX, mouseY, partialTick);
+        super.render(pose, mouseX, mouseY, partialTick);
         if (this.page.isSecondary()) {
             if (this.refreshCooldown > 0) {
                 this.refreshCooldown--;
@@ -417,27 +417,27 @@ public class InfItemGeneratorScreen extends class_465<InfItemGeneratorMenu> {
         }
         if (isIoPage()) {
             renderIoPage(pose, mouseX, mouseY);
-            this.outputRateField.method_25394(pose, mouseX, mouseY, partialTick);
-            for (class_342 field : this.sideRateFields) {
-                field.method_25394(pose, mouseX, mouseY, partialTick);
+            this.outputRateField.render(pose, mouseX, mouseY, partialTick);
+            for (EditBox field : this.sideRateFields) {
+                field.render(pose, mouseX, mouseY, partialTick);
             }
         } else if (this.page.isRedstone()) {
             renderRedstonePage(pose, mouseX, mouseY);
-            this.pulseOnField.method_25394(pose, mouseX, mouseY, partialTick);
-            this.pulseOffField.method_25394(pose, mouseX, mouseY, partialTick);
+            this.pulseOnField.render(pose, mouseX, mouseY, partialTick);
+            this.pulseOffField.render(pose, mouseX, mouseY, partialTick);
         } else if (this.page.isBatch()) {
             renderBatchPage(pose, mouseX, mouseY);
-            this.batchSizeField.method_25394(pose, mouseX, mouseY, partialTick);
+            this.batchSizeField.render(pose, mouseX, mouseY, partialTick);
         } else {
             renderStoredInfo(pose);
             renderMainButtons(pose, mouseX, mouseY);
         }
         renderTabs(pose, mouseX, mouseY);
-        this.method_2380(pose, mouseX, mouseY);
+        this.renderTooltip(pose, mouseX, mouseY);
         renderControlTooltip(pose, mouseX, mouseY);
     }
 
-    private void renderTabs(class_4587 pose, int mouseX, int mouseY) {
+    private void renderTabs(PoseStack pose, int mouseX, int mouseY) {
         drawTab(pose, TAB_START_X, mainTabWidth(), mainTabLabel(),
                 this.page == GeneratorPage.MAIN, mouseX, mouseY);
         drawTab(pose, ioTabX(), tabWidth(ioTabLabel()), ioTabLabel(),
@@ -448,20 +448,20 @@ public class InfItemGeneratorScreen extends class_465<InfItemGeneratorMenu> {
                 this.page.isBatch(), mouseX, mouseY);
     }
 
-    private class_2561 mainTabLabel() {
-        return new class_2588("gui." + InfinityWhat.MOD_ID + ".page.main");
+    private Component mainTabLabel() {
+        return new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".page.main");
     }
 
-    private class_2561 ioTabLabel() {
-        return new class_2588("gui." + InfinityWhat.MOD_ID + ".page.io");
+    private Component ioTabLabel() {
+        return new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".page.io");
     }
 
-    private class_2561 redstoneTabLabel() {
-        return new class_2588("gui." + InfinityWhat.MOD_ID + ".page.redstone");
+    private Component redstoneTabLabel() {
+        return new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".page.redstone");
     }
 
-    private class_2561 batchTabLabel() {
-        return new class_2588("gui." + InfinityWhat.MOD_ID + ".page.batch");
+    private Component batchTabLabel() {
+        return new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".page.batch");
     }
 
     private int mainTabWidth() {
@@ -480,37 +480,37 @@ public class InfItemGeneratorScreen extends class_465<InfItemGeneratorMenu> {
         return redstoneTabX() + tabWidth(redstoneTabLabel()) + TAB_GAP;
     }
 
-    private int tabWidth(class_2561 label) {
-        return this.field_22793.method_27525(label) + TAB_PADDING * 2;
+    private int tabWidth(Component label) {
+        return this.font.width(label) + TAB_PADDING * 2;
     }
 
-    private void drawTab(class_4587 pose, int x, int width, class_2561 label,
+    private void drawTab(PoseStack pose, int x, int width, Component label,
                          boolean active, int mouseX, int mouseY) {
-        int absoluteX = this.field_2776 + x;
-        int absoluteY = this.field_2800 + TAB_TOP_Y;
+        int absoluteX = this.leftPos + x;
+        int absoluteY = this.topPos + TAB_TOP_Y;
         boolean hovered = isHovering(x, TAB_TOP_Y, width, TAB_HEIGHT, mouseX, mouseY);
-        class_332.method_25294(pose, absoluteX - 1, absoluteY - 1, absoluteX + width + 1,
+        GuiComponent.fill(pose, absoluteX - 1, absoluteY - 1, absoluteX + width + 1,
                 absoluteY + TAB_HEIGHT, BUTTON_BORDER);
         int fill = hovered ? BUTTON_HOVER : (active ? BUTTON_ON : BUTTON_OFF);
-        class_332.method_25294(pose, absoluteX, absoluteY, absoluteX + width,
+        GuiComponent.fill(pose, absoluteX, absoluteY, absoluteX + width,
                 absoluteY + TAB_HEIGHT, fill);
-        this.method_27534(pose, this.field_22793, label,
+        this.drawCenteredString(pose, this.font, label,
                 absoluteX + width / 2, absoluteY + (TAB_HEIGHT - 8) / 2, BUTTON_TEXT);
     }
 
-    private void renderMainButtons(class_4587 pose, int mouseX, int mouseY) {
+    private void renderMainButtons(PoseStack pose, int mouseX, int mouseY) {
         drawButton(pose, MAIN_INFINITE_X, MAIN_INFINITE_Y,
                 MAIN_INFINITE_WIDTH, MAIN_INFINITE_HEIGHT,
-                new class_2588("gui." + InfinityWhat.MOD_ID + ".items.infinite_mode."
-                        + (this.field_2797.isInfiniteModeEnabled() ? "on" : "off")),
-                this.field_2797.isInfiniteModeEnabled(), isHovering(MAIN_INFINITE_X, MAIN_INFINITE_Y,
+                new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".items.infinite_mode."
+                        + (this.menu.isInfiniteModeEnabled() ? "on" : "off")),
+                this.menu.isInfiniteModeEnabled(), isHovering(MAIN_INFINITE_X, MAIN_INFINITE_Y,
                         MAIN_INFINITE_WIDTH, MAIN_INFINITE_HEIGHT, mouseX, mouseY));
         drawButton(pose, MAIN_IO_X, MAIN_IO_Y, MAIN_IO_WIDTH, MAIN_IO_HEIGHT,
-                new class_2588("gui." + InfinityWhat.MOD_ID + ".items.io.open"), false,
+                new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".items.io.open"), false,
                 isHovering(MAIN_IO_X, MAIN_IO_Y, MAIN_IO_WIDTH, MAIN_IO_HEIGHT, mouseX, mouseY));
     }
 
-    private void renderIoPage(class_4587 pose, int mouseX, int mouseY) {
+    private void renderIoPage(PoseStack pose, int mouseX, int mouseY) {
         if (isFaceDetailPage()) {
             renderFaceDetail(pose, mouseX, mouseY);
         } else {
@@ -518,369 +518,369 @@ public class InfItemGeneratorScreen extends class_465<InfItemGeneratorMenu> {
         }
     }
 
-    private void renderIoList(class_4587 pose, int mouseX, int mouseY) {
-        String title = new class_2588("gui." + InfinityWhat.MOD_ID + ".io.title_total",
-                formatUnitRate(this.field_2797.getTotalEffectiveRate()) + this.rateUnit.suffix()).getString();
-        this.field_22793.method_1729(pose, truncate(title, IO_MODE_X - 16),
-                this.field_2776 + 12, this.field_2800 + 8, BUTTON_TEXT);
+    private void renderIoList(PoseStack pose, int mouseX, int mouseY) {
+        String title = new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".io.title_total",
+                formatUnitRate(this.menu.getTotalEffectiveRate()) + this.rateUnit.suffix()).getString();
+        this.font.draw(pose, truncate(title, IO_MODE_X - 16),
+                this.leftPos + 12, this.topPos + 8, BUTTON_TEXT);
         drawButton(pose, IO_MODE_X, IO_MODE_Y, IO_MODE_WIDTH, IO_MODE_HEIGHT,
-                new class_2588("gui." + InfinityWhat.MOD_ID + ".io.mode."
+                new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".io.mode."
                         + (this.advancedMode ? "simple" : "advanced")), false,
                 isHovering(IO_MODE_X, IO_MODE_Y, IO_MODE_WIDTH, IO_MODE_HEIGHT, mouseX, mouseY));
         drawButton(pose, IO_CLOSE_X, IO_CLOSE_Y, IO_CLOSE_WIDTH, IO_CLOSE_HEIGHT,
-                new class_2585("×"), false,
+                new TextComponent("×"), false,
                 isHovering(IO_CLOSE_X, IO_CLOSE_Y, IO_CLOSE_WIDTH, IO_CLOSE_HEIGHT, mouseX, mouseY));
         drawButton(pose, IO_OUTPUT_X, IO_OUTPUT_Y, IO_OUTPUT_WIDTH, IO_OUTPUT_HEIGHT,
-                new class_2588("gui." + InfinityWhat.MOD_ID + ".items.io.output."
-                        + (this.field_2797.isOutputEnabled() ? "on" : "off")),
-                this.field_2797.isOutputEnabled(), isHovering(IO_OUTPUT_X, IO_OUTPUT_Y,
+                new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".items.io.output."
+                        + (this.menu.isOutputEnabled() ? "on" : "off")),
+                this.menu.isOutputEnabled(), isHovering(IO_OUTPUT_X, IO_OUTPUT_Y,
                         IO_OUTPUT_WIDTH, IO_OUTPUT_HEIGHT, mouseX, mouseY));
         String rateLabel = rateLabelText();
         int rateLabelX = IO_RATE_LABEL_BOX_LEFT + (IO_RATE_LABEL_BOX_RIGHT - IO_RATE_LABEL_BOX_LEFT
-                - this.field_22793.method_1727(rateLabel)) / 2;
-        this.field_22793.method_1729(pose, rateLabel,
-                this.field_2776 + rateLabelX, this.field_2800 + IO_RATE_LABEL_Y,
+                - this.font.width(rateLabel)) / 2;
+        this.font.draw(pose, rateLabel,
+                this.leftPos + rateLabelX, this.topPos + IO_RATE_LABEL_Y,
                 isHoveringRateLabel(mouseX, mouseY, false) ? 0xFFFFD27F : BUTTON_TEXT);
         drawButton(pose, IO_RATE_APPLY_X, IO_RATE_APPLY_Y,
                 IO_RATE_APPLY_WIDTH, IO_RATE_APPLY_HEIGHT,
-                new class_2585("✓"), false, isHovering(IO_RATE_APPLY_X, IO_RATE_APPLY_Y,
+                new TextComponent("✓"), false, isHovering(IO_RATE_APPLY_X, IO_RATE_APPLY_Y,
                         IO_RATE_APPLY_WIDTH, IO_RATE_APPLY_HEIGHT, mouseX, mouseY));
 
         for (int row = 0; row < IO_SIDE_LAYOUT.length; row++) {
             for (int column = 0; column < IO_SIDE_LAYOUT[row].length; column++) {
-                class_2350 direction = IO_SIDE_LAYOUT[row][column];
+                Direction direction = IO_SIDE_LAYOUT[row][column];
                 int x = column == 0 ? IO_SIDE_LEFT_X : IO_SIDE_RIGHT_X;
                 int y = IO_SIDE_ROW_YS[row];
-                boolean enabled = this.field_2797.isOutputSideEnabled(direction);
+                boolean enabled = this.menu.isOutputSideEnabled(direction);
                 boolean hovered = isHovering(x, y, IO_SIDE_WIDTH, IO_SIDE_HEIGHT, mouseX, mouseY);
                 if (this.advancedMode) {
                     drawFaceButton(pose, x, y, IO_SIDE_WIDTH, IO_SIDE_HEIGHT,
                             direction, enabled, hovered);
                 } else {
                     drawButton(pose, x, y, IO_SIDE_WIDTH, IO_SIDE_HEIGHT,
-                            new class_2588("gui." + InfinityWhat.MOD_ID + ".items.io.side."
-                                    + direction.method_10151() + (enabled ? ".on" : ".off")),
+                            new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".items.io.side."
+                                    + direction.getName() + (enabled ? ".on" : ".off")),
                             enabled, hovered);
                 }
             }
         }
     }
 
-    private void renderFaceDetail(class_4587 pose, int mouseX, int mouseY) {
-        class_2350 direction = IO_SIDE_ORDER[this.faceDetail];
-        String title = new class_2588("gui." + InfinityWhat.MOD_ID + ".io.detail.title",
-                new class_2588("gui." + InfinityWhat.MOD_ID + ".io.side.short."
-                        + direction.method_10151())).getString();
-        this.field_22793.method_1729(pose, truncate(title, DETAIL_BACK_X - 16),
-                this.field_2776 + 12, this.field_2800 + 8, BUTTON_TEXT);
+    private void renderFaceDetail(PoseStack pose, int mouseX, int mouseY) {
+        Direction direction = IO_SIDE_ORDER[this.faceDetail];
+        String title = new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".io.detail.title",
+                new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".io.side.short."
+                        + direction.getName())).getString();
+        this.font.draw(pose, truncate(title, DETAIL_BACK_X - 16),
+                this.leftPos + 12, this.topPos + 8, BUTTON_TEXT);
         drawButton(pose, DETAIL_BACK_X, DETAIL_BACK_Y, DETAIL_BACK_WIDTH, DETAIL_BACK_HEIGHT,
-                new class_2588("gui." + InfinityWhat.MOD_ID + ".io.detail.back"), false,
+                new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".io.detail.back"), false,
                 isHovering(DETAIL_BACK_X, DETAIL_BACK_Y, DETAIL_BACK_WIDTH, DETAIL_BACK_HEIGHT,
                         mouseX, mouseY));
         drawButton(pose, IO_CLOSE_X, IO_CLOSE_Y, IO_CLOSE_WIDTH, IO_CLOSE_HEIGHT,
-                new class_2585("×"), false,
+                new TextComponent("×"), false,
                 isHovering(IO_CLOSE_X, IO_CLOSE_Y, IO_CLOSE_WIDTH, IO_CLOSE_HEIGHT, mouseX, mouseY));
         drawButton(pose, IO_OUTPUT_X, IO_OUTPUT_Y, IO_OUTPUT_WIDTH, IO_OUTPUT_HEIGHT,
-                new class_2588("gui." + InfinityWhat.MOD_ID + ".io.detail.output."
-                        + (this.field_2797.isOutputSideEnabled(direction) ? "on" : "off")),
-                this.field_2797.isOutputSideEnabled(direction), isHovering(IO_OUTPUT_X, IO_OUTPUT_Y,
+                new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".io.detail.output."
+                        + (this.menu.isOutputSideEnabled(direction) ? "on" : "off")),
+                this.menu.isOutputSideEnabled(direction), isHovering(IO_OUTPUT_X, IO_OUTPUT_Y,
                         IO_OUTPUT_WIDTH, IO_OUTPUT_HEIGHT, mouseX, mouseY));
-        this.field_22793.method_1729(pose, rateLabelText(),
-                this.field_2776 + DETAIL_RATE_LABEL_X, this.field_2800 + DETAIL_RATE_Y,
+        this.font.draw(pose, rateLabelText(),
+                this.leftPos + DETAIL_RATE_LABEL_X, this.topPos + DETAIL_RATE_Y,
                 isHoveringRateLabel(mouseX, mouseY, true) ? 0xFFFFD27F : BUTTON_TEXT);
         drawButton(pose, IO_RATE_APPLY_X, IO_RATE_APPLY_Y,
                 IO_RATE_APPLY_WIDTH, IO_RATE_APPLY_HEIGHT,
-                new class_2585("✓"), false, isHovering(IO_RATE_APPLY_X, IO_RATE_APPLY_Y,
+                new TextComponent("✓"), false, isHovering(IO_RATE_APPLY_X, IO_RATE_APPLY_Y,
                         IO_RATE_APPLY_WIDTH, IO_RATE_APPLY_HEIGHT, mouseX, mouseY));
 
-        class_2338 pos = this.field_2797.getBlockEntity().method_11016().method_10093(direction);
-        this.field_22793.method_1729(pose, truncate(new class_2588(
+        BlockPos pos = this.menu.getBlockEntity().getBlockPos().relative(direction);
+        this.font.draw(pose, truncate(new TranslatableComponent(
                         "gui." + InfinityWhat.MOD_ID + ".io.detail.facing", getNeighborName(direction)).getString(),
-                        GUI_WIDTH - 24), this.field_2776 + 12, this.field_2800 + 56, BUTTON_TEXT);
-        this.field_22793.method_1729(pose, truncate(new class_2588(
+                        GUI_WIDTH - 24), this.leftPos + 12, this.topPos + 56, BUTTON_TEXT);
+        this.font.draw(pose, truncate(new TranslatableComponent(
                         "gui." + InfinityWhat.MOD_ID + ".io.detail.id", getNeighborId(direction)).getString(),
-                        GUI_WIDTH - 24), this.field_2776 + 12, this.field_2800 + 70, 0xFF9FB8C2);
-        this.field_22793.method_1729(pose, new class_2588("gui." + InfinityWhat.MOD_ID + ".io.detail.pos",
-                        pos.method_10263(), pos.method_10264(), pos.method_10260()).getString(),
-                this.field_2776 + 12, this.field_2800 + 84, 0xFF9FB8C2);
-        this.field_22793.method_27528(pose,
-                new class_2588("gui." + InfinityWhat.MOD_ID + ".io.detail.hint"),
-                this.field_2776 + 12, this.field_2800 + 137, 0xFF9FB8C2);
+                        GUI_WIDTH - 24), this.leftPos + 12, this.topPos + 70, 0xFF9FB8C2);
+        this.font.draw(pose, new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".io.detail.pos",
+                        pos.getX(), pos.getY(), pos.getZ()).getString(),
+                this.leftPos + 12, this.topPos + 84, 0xFF9FB8C2);
+        this.font.draw(pose,
+                new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".io.detail.hint"),
+                this.leftPos + 12, this.topPos + 137, 0xFF9FB8C2);
     }
 
-    private void renderRedstonePage(class_4587 pose, int mouseX, int mouseY) {
-        this.field_22793.method_1729(pose,
-                truncate(new class_2588(
+    private void renderRedstonePage(PoseStack pose, int mouseX, int mouseY) {
+        this.font.draw(pose,
+                truncate(new TranslatableComponent(
                         "gui." + InfinityWhat.MOD_ID + ".redstone.title").getString(),
                         IO_MODE_X - 16),
-                this.field_2776 + 12, this.field_2800 + 8, BUTTON_TEXT);
-        RedstoneMode mode = this.field_2797.getRedstoneMode();
+                this.leftPos + 12, this.topPos + 8, BUTTON_TEXT);
+        RedstoneMode mode = this.menu.getRedstoneMode();
         RedstoneMode[] modes = RedstoneMode.values();
         for (int i = 0; i < modes.length && i < RS_MODE_X.length; i++) {
-            drawModeButton(pose, i, new class_2588("gui." + InfinityWhat.MOD_ID
+            drawModeButton(pose, i, new TranslatableComponent("gui." + InfinityWhat.MOD_ID
                     + ".redstone.mode." + modes[i].key()), mode == modes[i], mouseX, mouseY);
         }
         drawCenteredInBox(pose,
-                new class_2588("gui." + InfinityWhat.MOD_ID + ".redstone.pulse.on"),
+                new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".redstone.pulse.on"),
                 12, 40, RS_PULSE_ON_LABEL_Y);
         drawCenteredInBox(pose,
-                new class_2588("gui." + InfinityWhat.MOD_ID + ".redstone.pulse.off"),
+                new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".redstone.pulse.off"),
                 10, 80, RS_PULSE_OFF_LABEL_Y);
         drawButton(pose, IO_RATE_APPLY_X, IO_RATE_APPLY_Y,
                 IO_RATE_APPLY_WIDTH, IO_RATE_APPLY_HEIGHT,
-                new class_2585("✓"), false, isHovering(IO_RATE_APPLY_X, IO_RATE_APPLY_Y,
+                new TextComponent("✓"), false, isHovering(IO_RATE_APPLY_X, IO_RATE_APPLY_Y,
                         IO_RATE_APPLY_WIDTH, IO_RATE_APPLY_HEIGHT, mouseX, mouseY));
-        this.field_22793.method_1729(pose, truncate(redstoneStatus().getString(), 74),
-                this.field_2776 + 14, this.field_2800 + RS_STATUS_Y, redstoneStatusColor());
-        this.field_22793.method_1729(pose, truncate(new class_2588("gui." + InfinityWhat.MOD_ID
+        this.font.draw(pose, truncate(redstoneStatus().getString(), 74),
+                this.leftPos + 14, this.topPos + RS_STATUS_Y, redstoneStatusColor());
+        this.font.draw(pose, truncate(new TranslatableComponent("gui." + InfinityWhat.MOD_ID
                         + ".redstone.comparator",
-                        this.field_2797.getBlockEntity().getComparatorOutput()).getString(), 74),
-                this.field_2776 + 98, this.field_2800 + RS_STATUS_Y, 0xFF9FB8C2);
-        this.field_22793.method_1729(pose, truncate(new class_2588("gui." + InfinityWhat.MOD_ID
+                        this.menu.getBlockEntity().getComparatorOutput()).getString(), 74),
+                this.leftPos + 98, this.topPos + RS_STATUS_Y, 0xFF9FB8C2);
+        this.font.draw(pose, truncate(new TranslatableComponent("gui." + InfinityWhat.MOD_ID
                         + ".redstone.pulse.note").getString(), 74),
-                this.field_2776 + 14, this.field_2800 + RS_NOTE_Y, 0xFF9FB8C2);
-        this.field_22793.method_1729(pose, truncate(new class_2588("gui." + InfinityWhat.MOD_ID
+                this.leftPos + 14, this.topPos + RS_NOTE_Y, 0xFF9FB8C2);
+        this.font.draw(pose, truncate(new TranslatableComponent("gui." + InfinityWhat.MOD_ID
                         + ".redstone.pulse.range").getString(), 74),
-                this.field_2776 + 98, this.field_2800 + RS_NOTE_Y, 0xFF9FB8C2);
+                this.leftPos + 98, this.topPos + RS_NOTE_Y, 0xFF9FB8C2);
         drawButton(pose, IO_CLOSE_X, IO_CLOSE_Y, IO_CLOSE_WIDTH, IO_CLOSE_HEIGHT,
-                new class_2585("×"), false, isHovering(IO_CLOSE_X, IO_CLOSE_Y,
+                new TextComponent("×"), false, isHovering(IO_CLOSE_X, IO_CLOSE_Y,
                         IO_CLOSE_WIDTH, IO_CLOSE_HEIGHT, mouseX, mouseY));
         for (int i = 0; i < 6; i++) {
-            this.field_22793.method_1729(pose, truncate(new class_2588("gui." + InfinityWhat.MOD_ID
+            this.font.draw(pose, truncate(new TranslatableComponent("gui." + InfinityWhat.MOD_ID
                             + ".redstone.help." + (i + 1)).getString(), 158),
-                    this.field_2776 + 14, this.field_2800 + RS_HELP_Y + i * RS_HELP_LINE,
+                    this.leftPos + 14, this.topPos + RS_HELP_Y + i * RS_HELP_LINE,
                     0xFF9FB8C2);
         }
     }
 
-    private void renderBatchPage(class_4587 pose, int mouseX, int mouseY) {
-        this.field_22793.method_1729(pose,
-                truncate(new class_2588(
+    private void renderBatchPage(PoseStack pose, int mouseX, int mouseY) {
+        this.font.draw(pose,
+                truncate(new TranslatableComponent(
                         "gui." + InfinityWhat.MOD_ID + ".batch.title").getString(),
                         IO_MODE_X - 16),
-                this.field_2776 + 12, this.field_2800 + 8, BUTTON_TEXT);
+                this.leftPos + 12, this.topPos + 8, BUTTON_TEXT);
         drawCenteredInBox(pose,
-                new class_2588("gui." + InfinityWhat.MOD_ID + ".batch.label"),
+                new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".batch.label"),
                 BATCH_LABEL_BOX_LEFT, BATCH_LABEL_BOX_WIDTH, BATCH_LABEL_Y);
         drawButton(pose, IO_RATE_APPLY_X, IO_RATE_APPLY_Y,
                 IO_RATE_APPLY_WIDTH, IO_RATE_APPLY_HEIGHT,
-                new class_2585("✓"), false, isHovering(IO_RATE_APPLY_X, IO_RATE_APPLY_Y,
+                new TextComponent("✓"), false, isHovering(IO_RATE_APPLY_X, IO_RATE_APPLY_Y,
                         IO_RATE_APPLY_WIDTH, IO_RATE_APPLY_HEIGHT, mouseX, mouseY));
-        this.field_22793.method_1729(pose, truncate(new class_2588("gui." + InfinityWhat.MOD_ID
-                        + ".batch.info.period", this.field_2797.getBatchSize()).getString(), 77),
-                this.field_2776 + 12, this.field_2800 + BATCH_INFO_Y, BUTTON_TEXT);
-        this.field_22793.method_1729(pose, truncate(new class_2588("gui." + InfinityWhat.MOD_ID
+        this.font.draw(pose, truncate(new TranslatableComponent("gui." + InfinityWhat.MOD_ID
+                        + ".batch.info.period", this.menu.getBatchSize()).getString(), 77),
+                this.leftPos + 12, this.topPos + BATCH_INFO_Y, BUTTON_TEXT);
+        this.font.draw(pose, truncate(new TranslatableComponent("gui." + InfinityWhat.MOD_ID
                         + ".batch.info.burst", Long.toString(
-                                (long) this.field_2797.getBatchSize() * this.field_2797.getTotalEffectiveRate())).getString(), 77),
-                this.field_2776 + 96, this.field_2800 + BATCH_INFO_Y, BUTTON_TEXT);
-        this.field_22793.method_1729(pose, truncate(new class_2588("gui." + InfinityWhat.MOD_ID
+                                (long) this.menu.getBatchSize() * this.menu.getTotalEffectiveRate())).getString(), 77),
+                this.leftPos + 96, this.topPos + BATCH_INFO_Y, BUTTON_TEXT);
+        this.font.draw(pose, truncate(new TranslatableComponent("gui." + InfinityWhat.MOD_ID
                         + ".batch.note.once").getString(), 77),
-                this.field_2776 + 12, this.field_2800 + BATCH_NOTE_Y, 0xFF9FB8C2);
-        this.field_22793.method_1729(pose, truncate(new class_2588("gui." + InfinityWhat.MOD_ID
+                this.leftPos + 12, this.topPos + BATCH_NOTE_Y, 0xFF9FB8C2);
+        this.font.draw(pose, truncate(new TranslatableComponent("gui." + InfinityWhat.MOD_ID
                         + ".batch.note.gated").getString(), 77),
-                this.field_2776 + 96, this.field_2800 + BATCH_NOTE_Y, 0xFF9FB8C2);
+                this.leftPos + 96, this.topPos + BATCH_NOTE_Y, 0xFF9FB8C2);
         drawButton(pose, IO_CLOSE_X, IO_CLOSE_Y, IO_CLOSE_WIDTH, IO_CLOSE_HEIGHT,
-                new class_2585("×"), false, isHovering(IO_CLOSE_X, IO_CLOSE_Y,
+                new TextComponent("×"), false, isHovering(IO_CLOSE_X, IO_CLOSE_Y,
                         IO_CLOSE_WIDTH, IO_CLOSE_HEIGHT, mouseX, mouseY));
         for (int i = 0; i < 6; i++) {
-            this.field_22793.method_1729(pose, truncate(new class_2588("gui." + InfinityWhat.MOD_ID
+            this.font.draw(pose, truncate(new TranslatableComponent("gui." + InfinityWhat.MOD_ID
                             + ".batch.help." + (i + 1)).getString(), 158),
-                    this.field_2776 + 14, this.field_2800 + BATCH_HELP_Y + i * BATCH_HELP_LINE,
+                    this.leftPos + 14, this.topPos + BATCH_HELP_Y + i * BATCH_HELP_LINE,
                     0xFF9FB8C2);
         }
     }
 
-    private void drawModeButton(class_4587 pose, int index, class_2561 label,
+    private void drawModeButton(PoseStack pose, int index, Component label,
                                 boolean active, int mouseX, int mouseY) {
         int x = RS_MODE_X[index];
-        int absoluteX = this.field_2776 + x;
-        int absoluteY = this.field_2800 + RS_MODE_Y;
+        int absoluteX = this.leftPos + x;
+        int absoluteY = this.topPos + RS_MODE_Y;
         boolean hovered = isHovering(x, RS_MODE_Y, RS_MODE_WIDTH, RS_MODE_HEIGHT, mouseX, mouseY);
         if (active || hovered) {
-            class_332.method_25294(pose, absoluteX + 2, absoluteY + 2,
+            GuiComponent.fill(pose, absoluteX + 2, absoluteY + 2,
                     absoluteX + RS_MODE_WIDTH - 1, absoluteY + RS_MODE_HEIGHT - 1,
                     hovered ? BUTTON_HOVER : BUTTON_ON);
         }
         if (index > 0) {
-            class_332.method_25294(pose, absoluteX, absoluteY, absoluteX + 1,
+            GuiComponent.fill(pose, absoluteX, absoluteY, absoluteX + 1,
                     absoluteY + RS_MODE_HEIGHT, BUTTON_BORDER);
         }
-        this.method_27534(pose, this.field_22793, label,
+        this.drawCenteredString(pose, this.font, label,
                 absoluteX + RS_MODE_WIDTH / 2, absoluteY + (RS_MODE_HEIGHT - 8) / 2, BUTTON_TEXT);
     }
 
-    private void drawCenteredInBox(class_4587 pose, class_2561 label,
+    private void drawCenteredInBox(PoseStack pose, Component label,
                                    int boxX, int boxWidth, int y) {
-        int x = boxX + (boxWidth - this.field_22793.method_27525(label)) / 2;
-        this.field_22793.method_1729(pose, label.getString(), this.field_2776 + x, this.field_2800 + y, BUTTON_TEXT);
+        int x = boxX + (boxWidth - this.font.width(label)) / 2;
+        this.font.draw(pose, label.getString(), this.leftPos + x, this.topPos + y, BUTTON_TEXT);
     }
 
     private int redstoneStatusColor() {
-        if (!this.field_2797.isOutputEnabled() || this.field_2797.getTotalEffectiveRate() <= 0L) {
+        if (!this.menu.isOutputEnabled() || this.menu.getTotalEffectiveRate() <= 0L) {
             return 0xFF9FB8C2;
         }
-        return this.field_2797.getBlockEntity().isRedstoneAllowed() ? 0xFF7CE38B : 0xFFFFC66D;
+        return this.menu.getBlockEntity().isRedstoneAllowed() ? 0xFF7CE38B : 0xFFFFC66D;
     }
 
-    private class_2561 redstoneStatus() {
-        if (!this.field_2797.isOutputEnabled()) {
-            return new class_2588(
+    private Component redstoneStatus() {
+        if (!this.menu.isOutputEnabled()) {
+            return new TranslatableComponent(
                     "gui." + InfinityWhat.MOD_ID + ".redstone.status.output_off");
         }
-        if (this.field_2797.getTotalEffectiveRate() <= 0L) {
-            return new class_2588(
+        if (this.menu.getTotalEffectiveRate() <= 0L) {
+            return new TranslatableComponent(
                     "gui." + InfinityWhat.MOD_ID + ".redstone.status.no_sides");
         }
-        if (!this.field_2797.getBlockEntity().isRedstoneAllowed()) {
-            switch (this.field_2797.getRedstoneMode()) {
+        if (!this.menu.getBlockEntity().isRedstoneAllowed()) {
+            switch (this.menu.getRedstoneMode()) {
                 case HIGH:
-                    return new class_2588(
+                    return new TranslatableComponent(
                             "gui." + InfinityWhat.MOD_ID + ".redstone.status.waiting_signal");
                 case LOW:
-                    return new class_2588(
+                    return new TranslatableComponent(
                             "gui." + InfinityWhat.MOD_ID + ".redstone.status.waiting_low");
                 case PULSE:
-                    return new class_2588(
+                    return new TranslatableComponent(
                             "gui." + InfinityWhat.MOD_ID + ".redstone.status.pulse_off");
                 default:
-                    return new class_2588(
+                    return new TranslatableComponent(
                             "gui." + InfinityWhat.MOD_ID + ".redstone.status.running");
             }
         }
-        return new class_2588(
+        return new TranslatableComponent(
                 "gui." + InfinityWhat.MOD_ID + ".redstone.status.running");
     }
 
     private void submitPulse() {
         try {
-            int onTicks = Integer.parseInt(this.pulseOnField.method_1882().trim());
-            int offTicks = Integer.parseInt(this.pulseOffField.method_1882().trim());
+            int onTicks = Integer.parseInt(this.pulseOnField.getValue().trim());
+            int offTicks = Integer.parseInt(this.pulseOffField.getValue().trim());
             if (onTicks < InfItemGeneratorBlockEntity.MIN_PULSE_TICKS
                     || onTicks > InfItemGeneratorBlockEntity.MAX_PULSE_TICKS
                     || offTicks < InfItemGeneratorBlockEntity.MIN_PULSE_TICKS
                     || offTicks > InfItemGeneratorBlockEntity.MAX_PULSE_TICKS) {
                 throw new NumberFormatException();
             }
-            ModNetworking.sendRedstone(this.field_2797.field_7763, false,
-                    this.field_2797.getRedstoneMode().ordinal(), onTicks, offTicks);
-            this.pulseOnField.method_1852(Integer.toString(onTicks));
-            this.pulseOffField.method_1852(Integer.toString(offTicks));
+            ModNetworking.sendRedstone(this.menu.containerId, false,
+                    this.menu.getRedstoneMode().ordinal(), onTicks, offTicks);
+            this.pulseOnField.setValue(Integer.toString(onTicks));
+            this.pulseOffField.setValue(Integer.toString(offTicks));
         } catch (NumberFormatException exception) {
             showInvalidPulse();
         }
     }
 
     private void showInvalidPulse() {
-        this.field_22787.field_1724.method_7353(new class_2588(
+        this.minecraft.player.displayClientMessage(new TranslatableComponent(
                 "gui." + InfinityWhat.MOD_ID + ".redstone.pulse.invalid")
-                .method_27692(class_124.field_1061), true);
+                .withStyle(ChatFormatting.RED), true);
     }
 
     private void submitBatch() {
         try {
-            int size = Integer.parseInt(this.batchSizeField.method_1882().trim());
+            int size = Integer.parseInt(this.batchSizeField.getValue().trim());
             if (size < InfItemGeneratorBlockEntity.MIN_BATCH_SIZE
                     || size > InfItemGeneratorBlockEntity.MAX_BATCH_SIZE) {
                 throw new NumberFormatException();
             }
-            ModNetworking.sendBatch(this.field_2797.field_7763, false, size);
-            this.batchSizeField.method_1852(Integer.toString(size));
+            ModNetworking.sendBatch(this.menu.containerId, false, size);
+            this.batchSizeField.setValue(Integer.toString(size));
         } catch (NumberFormatException exception) {
             showInvalidBatch();
         }
     }
 
     private void showInvalidBatch() {
-        this.field_22787.field_1724.method_7353(new class_2588(
+        this.minecraft.player.displayClientMessage(new TranslatableComponent(
                 "gui." + InfinityWhat.MOD_ID + ".batch.invalid")
-                .method_27692(class_124.field_1061), true);
+                .withStyle(ChatFormatting.RED), true);
     }
 
-    private String getNeighborName(class_2350 direction) {
-        if (this.field_22787.field_1687 == null) {
+    private String getNeighborName(Direction direction) {
+        if (this.minecraft.level == null) {
             return "-";
         }
-        class_2338 pos = this.field_2797.getBlockEntity().method_11016().method_10093(direction);
-        if (!this.field_22787.field_1687.method_8477(pos)) {
+        BlockPos pos = this.menu.getBlockEntity().getBlockPos().relative(direction);
+        if (!this.minecraft.level.isLoaded(pos)) {
             return "-";
         }
-        class_2680 state = this.field_22787.field_1687.method_8320(pos);
-        return state.method_26215() ? "-" : state.method_26204().method_9518().getString();
+        BlockState state = this.minecraft.level.getBlockState(pos);
+        return state.isAir() ? "-" : state.getBlock().getName().getString();
     }
 
-    private String getNeighborId(class_2350 direction) {
-        if (this.field_22787.field_1687 == null) {
+    private String getNeighborId(Direction direction) {
+        if (this.minecraft.level == null) {
             return "-";
         }
-        class_2338 pos = this.field_2797.getBlockEntity().method_11016().method_10093(direction);
-        if (!this.field_22787.field_1687.method_8477(pos)) {
+        BlockPos pos = this.menu.getBlockEntity().getBlockPos().relative(direction);
+        if (!this.minecraft.level.isLoaded(pos)) {
             return "-";
         }
-        class_2680 state = this.field_22787.field_1687.method_8320(pos);
-        return state.method_26215() ? "-" : class_2378.field_11146.method_10221(state.method_26204()).toString();
+        BlockState state = this.minecraft.level.getBlockState(pos);
+        return state.isAir() ? "-" : Registry.BLOCK.getKey(state.getBlock()).toString();
     }
 
-    private void drawButton(class_4587 pose, int x, int y, int width, int height,
-                            class_2561 label, boolean enabled, boolean hovered) {
-        int absoluteX = this.field_2776 + x;
-        int absoluteY = this.field_2800 + y;
-        class_332.method_25294(pose, absoluteX - 1, absoluteY - 1, absoluteX + width + 1,
+    private void drawButton(PoseStack pose, int x, int y, int width, int height,
+                            Component label, boolean enabled, boolean hovered) {
+        int absoluteX = this.leftPos + x;
+        int absoluteY = this.topPos + y;
+        GuiComponent.fill(pose, absoluteX - 1, absoluteY - 1, absoluteX + width + 1,
                 absoluteY + height + 1, BUTTON_BORDER);
         int fill = hovered ? BUTTON_HOVER : (enabled ? BUTTON_ON : BUTTON_OFF);
-        class_332.method_25294(pose, absoluteX, absoluteY, absoluteX + width, absoluteY + height, fill);
-        this.method_27534(pose, this.field_22793, label,
+        GuiComponent.fill(pose, absoluteX, absoluteY, absoluteX + width, absoluteY + height, fill);
+        this.drawCenteredString(pose, this.font, label,
                 absoluteX + width / 2, absoluteY + (height - 8) / 2, BUTTON_TEXT);
     }
 
     /** Advanced-mode face button: color carries the on/off state, so no explicit switch text. */
-    private void drawFaceButton(class_4587 pose, int x, int y, int width, int height,
-                                class_2350 direction, boolean enabled, boolean hovered) {
-        int absoluteX = this.field_2776 + x;
-        int absoluteY = this.field_2800 + y;
-        class_332.method_25294(pose, absoluteX - 1, absoluteY - 1, absoluteX + width + 1,
+    private void drawFaceButton(PoseStack pose, int x, int y, int width, int height,
+                                Direction direction, boolean enabled, boolean hovered) {
+        int absoluteX = this.leftPos + x;
+        int absoluteY = this.topPos + y;
+        GuiComponent.fill(pose, absoluteX - 1, absoluteY - 1, absoluteX + width + 1,
                 absoluteY + height + 1, BUTTON_BORDER);
         int fill = enabled ? (hovered ? FACE_ON_HOVER : BUTTON_ON)
                 : (hovered ? FACE_OFF_HOVER : BUTTON_OFF);
-        class_332.method_25294(pose, absoluteX, absoluteY, absoluteX + width, absoluteY + height, fill);
-        class_2561 label = new class_2588("gui." + InfinityWhat.MOD_ID + ".items.io.side."
-                + direction.method_10151());
-        this.method_27534(pose, this.field_22793, label, absoluteX + width / 2,
+        GuiComponent.fill(pose, absoluteX, absoluteY, absoluteX + width, absoluteY + height, fill);
+        Component label = new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".items.io.side."
+                + direction.getName());
+        this.drawCenteredString(pose, this.font, label, absoluteX + width / 2,
                 absoluteY + (height - 8) / 2, BUTTON_TEXT);
     }
 
-    private void renderStoredInfo(class_4587 pose) {
-        class_1799 stored = this.field_2797.getStoredItem();
-        if (stored.method_7960()) return;
+    private void renderStoredInfo(PoseStack pose) {
+        ItemStack stored = this.menu.getStoredItem();
+        if (stored.isEmpty()) return;
         int maxWidth = GUI_WIDTH - 24;
-        String name = truncate(stored.method_7964().getString(), maxWidth);
-        class_2960 key = class_2378.field_11142.method_10221(stored.method_7909());
+        String name = truncate(stored.getHoverName().getString(), maxWidth);
+        ResourceLocation key = Registry.ITEM.getKey(stored.getItem());
         String id = truncate(key.toString(), maxWidth);
-        this.method_25300(pose, this.field_22793, name, this.field_2776 + GUI_WIDTH / 2,
-                this.field_2800 + 24, 0xFFE9F1F4);
-        this.method_25300(pose, this.field_22793, id, this.field_2776 + GUI_WIDTH / 2,
-                this.field_2800 + 35, 0xFF9FB8C2);
+        this.drawCenteredString(pose, this.font, name, this.leftPos + GUI_WIDTH / 2,
+                this.topPos + 24, 0xFFE9F1F4);
+        this.drawCenteredString(pose, this.font, id, this.leftPos + GUI_WIDTH / 2,
+                this.topPos + 35, 0xFF9FB8C2);
     }
 
     private String truncate(String value, int maxWidth) {
-        if (this.field_22793.method_1727(value) > maxWidth) {
-            return this.field_22793.method_27523(value, maxWidth - this.field_22793.method_1727("...")) + "...";
+        if (this.font.width(value) > maxWidth) {
+            return this.font.plainSubstrByWidth(value, maxWidth - this.font.width("...")) + "...";
         }
         return value;
     }
 
     @Override
-    public boolean method_25402(double mouseX, double mouseY, int button) {
-        int x = (int) mouseX - this.field_2776;
-        int y = (int) mouseY - this.field_2800;
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        int x = (int) mouseX - this.leftPos;
+        int y = (int) mouseY - this.topPos;
         if (button == 0) {
-            class_342 field = inputFieldAt(x, y);
+            EditBox field = inputFieldAt(x, y);
             if (field != null) {
                 clearEditingField();
                 this.editingField = field;
-                field.method_1876(true);
+                field.setFocus(true);
                 // Still dispatch through the vanilla screen so its focused listener is updated;
                 // character input is routed through Screen.getFocused(), not the widget flag.
-                return super.method_25402(mouseX, mouseY, button);
+                return super.mouseClicked(mouseX, mouseY, button);
             }
             clearEditingField();
             if (isInside(x, y, TAB_START_X, TAB_TOP_Y, mainTabWidth(), TAB_HEIGHT)) {
@@ -915,8 +915,8 @@ public class InfItemGeneratorScreen extends class_465<InfItemGeneratorMenu> {
                 if (isInside(x, y, MAIN_INFINITE_X, MAIN_INFINITE_Y,
                         MAIN_INFINITE_WIDTH, MAIN_INFINITE_HEIGHT)) {
                     playButtonSound();
-                    this.field_22787.field_1761.method_2900(
-                            this.field_2797.field_7763, InfItemGeneratorMenu.BUTTON_TOGGLE_INFINITE);
+                    this.minecraft.gameMode.handleInventoryButtonClick(
+                            this.menu.containerId, InfItemGeneratorMenu.BUTTON_TOGGLE_INFINITE);
                     return true;
                 }
                 if (isInside(x, y, MAIN_IO_X, MAIN_IO_Y, MAIN_IO_WIDTH, MAIN_IO_HEIGHT)) {
@@ -929,7 +929,7 @@ public class InfItemGeneratorScreen extends class_465<InfItemGeneratorMenu> {
                 for (int i = 0; i < modes.length && i < RS_MODE_X.length; i++) {
                     if (isInside(x, y, RS_MODE_X[i], RS_MODE_Y, RS_MODE_WIDTH, RS_MODE_HEIGHT)) {
                         playButtonSound();
-                        this.field_22787.field_1761.method_2900(this.field_2797.field_7763,
+                        this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId,
                                 InfItemGeneratorMenu.BUTTON_REDSTONE_MODE_BASE + i);
                         return true;
                     }
@@ -958,7 +958,7 @@ public class InfItemGeneratorScreen extends class_465<InfItemGeneratorMenu> {
                     return true;
                 }
             } else if (isFaceDetailPage()) {
-                class_2350 direction = IO_SIDE_ORDER[this.faceDetail];
+                Direction direction = IO_SIDE_ORDER[this.faceDetail];
                 if (isInsideRateLabel(x, y, true)) {
                     playButtonSound();
                     cycleRateUnit();
@@ -978,8 +978,8 @@ public class InfItemGeneratorScreen extends class_465<InfItemGeneratorMenu> {
                 if (isInside(x, y, IO_OUTPUT_X, IO_OUTPUT_Y, IO_OUTPUT_WIDTH, IO_OUTPUT_HEIGHT)) {
                     playButtonSound();
                     int buttonId = InfItemGeneratorMenu.BUTTON_TOGGLE_SIDE_BASE
-                            + direction.method_10146();
-                    this.field_22787.field_1761.method_2900(this.field_2797.field_7763, buttonId);
+                            + direction.get3DDataValue();
+                    this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, buttonId);
                     return true;
                 }
                 if (isInside(x, y, IO_RATE_APPLY_X, IO_RATE_APPLY_Y,
@@ -1007,8 +1007,8 @@ public class InfItemGeneratorScreen extends class_465<InfItemGeneratorMenu> {
                 }
                 if (isInside(x, y, IO_OUTPUT_X, IO_OUTPUT_Y, IO_OUTPUT_WIDTH, IO_OUTPUT_HEIGHT)) {
                     playButtonSound();
-                    this.field_22787.field_1761.method_2900(
-                            this.field_2797.field_7763, InfItemGeneratorMenu.BUTTON_TOGGLE_OUTPUT);
+                    this.minecraft.gameMode.handleInventoryButtonClick(
+                            this.menu.containerId, InfItemGeneratorMenu.BUTTON_TOGGLE_OUTPUT);
                     return true;
                 }
                 if (isInside(x, y, IO_RATE_APPLY_X, IO_RATE_APPLY_Y,
@@ -1023,14 +1023,14 @@ public class InfItemGeneratorScreen extends class_465<InfItemGeneratorMenu> {
                         int sideY = IO_SIDE_ROW_YS[row];
                         if (isInside(x, y, sideX, sideY, IO_SIDE_WIDTH, IO_SIDE_HEIGHT)) {
                             playButtonSound();
-                            class_2350 direction = IO_SIDE_LAYOUT[row][column];
+                            Direction direction = IO_SIDE_LAYOUT[row][column];
                             if (this.advancedMode) {
-                                setPage(GeneratorPage.FACE_DETAIL, direction.method_10146());
+                                setPage(GeneratorPage.FACE_DETAIL, direction.get3DDataValue());
                             } else {
                                 int buttonId = InfItemGeneratorMenu.BUTTON_TOGGLE_SIDE_BASE
-                                        + direction.method_10146();
-                                this.field_22787.field_1761.method_2900(
-                                        this.field_2797.field_7763, buttonId);
+                                        + direction.get3DDataValue();
+                                this.minecraft.gameMode.handleInventoryButtonClick(
+                                        this.menu.containerId, buttonId);
                             }
                             return true;
                         }
@@ -1038,7 +1038,7 @@ public class InfItemGeneratorScreen extends class_465<InfItemGeneratorMenu> {
                 }
             }
         }
-        return super.method_25402(mouseX, mouseY, button);
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     private void submitOutputRate() {
@@ -1049,94 +1049,94 @@ public class InfItemGeneratorScreen extends class_465<InfItemGeneratorMenu> {
         submitRate(this.sideRateFields[side], side);
     }
 
-    private void submitRate(class_342 field, int side) {
+    private void submitRate(EditBox field, int side) {
         try {
-            long value = Long.parseLong(field.method_1882().trim());
+            long value = Long.parseLong(field.getValue().trim());
             if (value < 0) throw new NumberFormatException();
             if (!this.rateUnit.isExact(value)) {
-                field.method_1852("");
-                this.field_22787.field_1724.method_7353(new class_2588(
+                field.setValue("");
+                this.minecraft.player.displayClientMessage(new TranslatableComponent(
                         "gui." + InfinityWhat.MOD_ID + ".io.rate.inexact",
                         Long.toString(this.rateUnit.ticksPerUnit()))
-                        .method_27692(class_124.field_1061), true);
+                        .withStyle(ChatFormatting.RED), true);
                 return;
             }
             long perTick = this.rateUnit.toPerTick(value);
             if (perTick > Integer.MAX_VALUE) throw new NumberFormatException();
-            ModNetworking.sendOutputRate(this.field_2797.field_7763, false, side, perTick);
+            ModNetworking.sendOutputRate(this.menu.containerId, false, side, perTick);
         } catch (NumberFormatException exception) {
-            field.method_1852("");
+            field.setValue("");
             showInvalidItemRate();
         }
     }
 
     private void showInvalidItemRate() {
-        this.field_22787.field_1724.method_7353(new class_2588(
+        this.minecraft.player.displayClientMessage(new TranslatableComponent(
                 "gui." + InfinityWhat.MOD_ID + ".io.rate.invalid_item")
-                .method_27692(class_124.field_1061), true);
+                .withStyle(ChatFormatting.RED), true);
     }
 
     private void playButtonSound() {
-        this.field_22787.method_1483().method_4873(
-                class_1109.method_4758(class_3417.field_15015, 1.0F));
+        this.minecraft.getSoundManager().play(
+                SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
     }
 
     public int getContainerId() {
-        return this.field_2797.field_7763;
+        return this.menu.containerId;
     }
 
     public void onOutputRateResult(int side, boolean success, long amount, RateRejectReason reason) {
         this.refreshCooldown = 10;
         if (side >= 0 && side < this.sideRateFields.length) {
-            class_342 field = this.sideRateFields[side];
+            EditBox field = this.sideRateFields[side];
             if (field != this.editingField) {
-                field.method_1852(success ? formatUnitRate(amount) : "");
+                field.setValue(success ? formatUnitRate(amount) : "");
             }
         } else {
             if (this.outputRateField != this.editingField) {
-                this.outputRateField.method_1852(success ? formatUnitRate(amount) : "");
+                this.outputRateField.setValue(success ? formatUnitRate(amount) : "");
             }
             if (success) {
-                for (class_342 field : this.sideRateFields) {
+                for (EditBox field : this.sideRateFields) {
                     if (field != this.editingField) {
-                        field.method_1852(formatUnitRate(amount));
+                        field.setValue(formatUnitRate(amount));
                     }
                 }
             }
         }
         if (success) {
-            this.field_22787.field_1724.method_7353(new class_2588(
+            this.minecraft.player.displayClientMessage(new TranslatableComponent(
                     "gui." + InfinityWhat.MOD_ID + ".io.rate.saved")
-                    .method_27692(class_124.field_1060), true);
+                    .withStyle(ChatFormatting.GREEN), true);
         } else {
-            this.field_22787.field_1724.method_7353(itemRateRejectMessage(reason)
-                    .method_27661().method_27692(class_124.field_1061), true);
+            this.minecraft.player.displayClientMessage(itemRateRejectMessage(reason)
+                    .copy().withStyle(ChatFormatting.RED), true);
         }
     }
 
-    private class_2561 itemRateRejectMessage(RateRejectReason reason) {
+    private Component itemRateRejectMessage(RateRejectReason reason) {
         switch (reason) {
             case LIMIT_SIDE:
-                return new class_2588(
+                return new TranslatableComponent(
                         "gui." + InfinityWhat.MOD_ID + ".io.rate.limit_side",
                         formatUnitRate(InfinityWhatConfig.maxItemRatePerSide())
                                 + this.rateUnit.suffix());
             case LIMIT_TOTAL:
-                return new class_2588(
+                return new TranslatableComponent(
                         "gui." + InfinityWhat.MOD_ID + ".io.rate.limit_total",
                         formatUnitRate(InfinityWhatConfig.maxItemTotalRate())
                                 + this.rateUnit.suffix());
             case INVALID:
-                return new class_2588(
+                return new TranslatableComponent(
                         "gui." + InfinityWhat.MOD_ID + ".io.rate.invalid_item");
             default:
-                return new class_2588(
+                return new TranslatableComponent(
                         "gui." + InfinityWhat.MOD_ID + ".io.rate.rejected");
         }
     }
 
     @Override
-    public boolean method_25404(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (this.page.isSecondary() && keyCode == GLFW.GLFW_KEY_ESCAPE) {
             if (this.page.isFaceDetail()) {
                 setPage(GeneratorPage.IO_LIST, -1);
@@ -1169,40 +1169,40 @@ public class InfItemGeneratorScreen extends class_465<InfItemGeneratorMenu> {
             submitBatch();
             return true;
         }
-        class_342 focusedField = focusedInputField();
+        EditBox focusedField = focusedInputField();
         if (focusedField != null) {
             // While an input field is focused, swallow every other key so the inventory
             // key (E) and hotbar keys never close the GUI or swap items mid-typing.
-            focusedField.method_25404(keyCode, scanCode, modifiers);
+            focusedField.keyPressed(keyCode, scanCode, modifiers);
             return true;
         }
-        return super.method_25404(keyCode, scanCode, modifiers);
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
-    private class_342 focusedInputField() {
-        if (this.editingField != null && this.editingField.method_1885()) {
-            this.editingField.method_1876(true);
+    private EditBox focusedInputField() {
+        if (this.editingField != null && this.editingField.isVisible()) {
+            this.editingField.setFocus(true);
             return this.editingField;
         }
-        if (this.outputRateField != null && this.outputRateField.method_1885()
-                && this.outputRateField.method_25370()) {
+        if (this.outputRateField != null && this.outputRateField.isVisible()
+                && this.outputRateField.isFocused()) {
             return this.outputRateField;
         }
-        for (class_342 field : this.sideRateFields) {
-            if (field.method_1885() && field.method_25370()) {
+        for (EditBox field : this.sideRateFields) {
+            if (field.isVisible() && field.isFocused()) {
                 return field;
             }
         }
-        if (this.pulseOnField != null && this.pulseOnField.method_1885()
-                && this.pulseOnField.method_25370()) {
+        if (this.pulseOnField != null && this.pulseOnField.isVisible()
+                && this.pulseOnField.isFocused()) {
             return this.pulseOnField;
         }
-        if (this.pulseOffField != null && this.pulseOffField.method_1885()
-                && this.pulseOffField.method_25370()) {
+        if (this.pulseOffField != null && this.pulseOffField.isVisible()
+                && this.pulseOffField.isFocused()) {
             return this.pulseOffField;
         }
-        if (this.batchSizeField != null && this.batchSizeField.method_1885()
-                && this.batchSizeField.method_25370()) {
+        if (this.batchSizeField != null && this.batchSizeField.isVisible()
+                && this.batchSizeField.isFocused()) {
             return this.batchSizeField;
         }
         return null;
@@ -1212,54 +1212,54 @@ public class InfItemGeneratorScreen extends class_465<InfItemGeneratorMenu> {
         setPage(GeneratorPage.MAIN, -1);
     }
 
-    private void renderControlTooltip(class_4587 pose, int mouseX, int mouseY) {
-        int x = mouseX - this.field_2776;
-        int y = mouseY - this.field_2800;
-        class_2561 tooltip = null;
+    private void renderControlTooltip(PoseStack pose, int mouseX, int mouseY) {
+        int x = mouseX - this.leftPos;
+        int y = mouseY - this.topPos;
+        Component tooltip = null;
         if (this.page == GeneratorPage.MAIN && isInside(x, y, MAIN_INFINITE_X, MAIN_INFINITE_Y,
                 MAIN_INFINITE_WIDTH, MAIN_INFINITE_HEIGHT)) {
-            tooltip = new class_2588("gui." + InfinityWhat.MOD_ID + ".items.infinite_mode.tooltip");
+            tooltip = new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".items.infinite_mode.tooltip");
         } else if (this.page == GeneratorPage.MAIN && isInside(x, y, MAIN_IO_X, MAIN_IO_Y,
                 MAIN_IO_WIDTH, MAIN_IO_HEIGHT)) {
-            tooltip = new class_2588("gui." + InfinityWhat.MOD_ID + ".items.io.tooltip");
+            tooltip = new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".items.io.tooltip");
         } else if (this.page.isRedstone() && isInside(x, y, RS_MODE_X[0], RS_MODE_Y,
                 RS_MODE_X[RS_MODE_X.length - 1] + RS_MODE_WIDTH - RS_MODE_X[0], RS_MODE_HEIGHT)) {
-            tooltip = new class_2588("gui." + InfinityWhat.MOD_ID + ".redstone.mode.tooltip");
+            tooltip = new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".redstone.mode.tooltip");
         } else if (this.page.isRedstone()
                 && (isInside(x, y, RS_PULSE_ON_FIELD_X, RS_PULSE_ON_LABEL_Y,
                         RS_PULSE_ON_FIELD_RIGHT - RS_PULSE_ON_FIELD_X, RS_PULSE_FIELD_HEIGHT)
                     || isInside(x, y, RS_PULSE_OFF_FIELD_X, RS_PULSE_OFF_LABEL_Y,
                         RS_PULSE_OFF_FIELD_RIGHT - RS_PULSE_OFF_FIELD_X, RS_PULSE_FIELD_HEIGHT))) {
-            tooltip = new class_2588("gui." + InfinityWhat.MOD_ID + ".redstone.pulse.tooltip");
+            tooltip = new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".redstone.pulse.tooltip");
         } else if (this.page.isBatch() && isInside(x, y, BATCH_FIELD_X, BATCH_LABEL_Y,
                 BATCH_FIELD_RIGHT - BATCH_FIELD_X, RS_PULSE_FIELD_HEIGHT)) {
-            tooltip = new class_2588("gui." + InfinityWhat.MOD_ID + ".batch.tooltip");
+            tooltip = new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".batch.tooltip");
         } else if (isIoPage() && isInside(x, y, IO_OUTPUT_X, IO_OUTPUT_Y,
                 IO_OUTPUT_WIDTH, IO_OUTPUT_HEIGHT)) {
-            tooltip = new class_2588("gui." + InfinityWhat.MOD_ID + ".items.io.output.tooltip");
+            tooltip = new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".items.io.output.tooltip");
         } else if (isIoPage() && isFaceDetailPage() && isInsideRateLabel(x, y, true)) {
-            tooltip = new class_2588("gui." + InfinityWhat.MOD_ID + ".io.rate.unit.tooltip",
+            tooltip = new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".io.rate.unit.tooltip",
                     this.rateUnit.suffix());
         } else if (isIoPage() && !isFaceDetailPage() && isInsideRateLabel(x, y, false)) {
-            tooltip = new class_2588("gui." + InfinityWhat.MOD_ID + ".io.rate.unit.tooltip",
+            tooltip = new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".io.rate.unit.tooltip",
                     this.rateUnit.suffix());
         } else if (isIoPage() && !isFaceDetailPage() && isInside(x, y, IO_RATE_FIELD_X,
                 IO_RATE_FIELD_Y, IO_RATE_FIELD_RIGHT - IO_RATE_FIELD_X, IO_RATE_FIELD_HEIGHT)) {
-            tooltip = new class_2588("gui." + InfinityWhat.MOD_ID + ".io.rate.item.tooltip");
+            tooltip = new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".io.rate.item.tooltip");
         } else if (isIoPage() && !isFaceDetailPage()
                 && isInside(x, y, IO_MODE_X, IO_MODE_Y, IO_MODE_WIDTH, IO_MODE_HEIGHT)) {
-            tooltip = new class_2588("gui." + InfinityWhat.MOD_ID + ".io.mode.tooltip");
+            tooltip = new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".io.mode.tooltip");
         } else if (isIoPage() && !isFaceDetailPage() && this.advancedMode) {
-            class_2350 direction = getHoveredFace(x, y);
+            Direction direction = getHoveredFace(x, y);
             if (direction != null) {
-                tooltip = new class_2588("gui." + InfinityWhat.MOD_ID + ".io.neighbor.tooltip",
+                tooltip = new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".io.neighbor.tooltip",
                         getNeighborName(direction), getNeighborId(direction));
             }
         }
-        if (tooltip != null) this.method_25424(pose, tooltip, mouseX, mouseY);
+        if (tooltip != null) this.renderTooltip(pose, tooltip, mouseX, mouseY);
     }
 
-    private class_2350 getHoveredFace(int x, int y) {
+    private Direction getHoveredFace(int x, int y) {
         for (int row = 0; row < IO_SIDE_LAYOUT.length; row++) {
             for (int column = 0; column < IO_SIDE_LAYOUT[row].length; column++) {
                 int sideX = column == 0 ? IO_SIDE_LEFT_X : IO_SIDE_RIGHT_X;
@@ -1272,7 +1272,7 @@ public class InfItemGeneratorScreen extends class_465<InfItemGeneratorMenu> {
     }
 
     private boolean isHovering(int x, int y, int width, int height, int mouseX, int mouseY) {
-        return isInside(mouseX - this.field_2776, mouseY - this.field_2800, x, y, width, height);
+        return isInside(mouseX - this.leftPos, mouseY - this.topPos, x, y, width, height);
     }
 
     private static boolean isInside(int x, int y, int left, int top, int width, int height) {

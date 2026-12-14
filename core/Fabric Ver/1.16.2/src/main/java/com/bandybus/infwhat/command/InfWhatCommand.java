@@ -1,5 +1,7 @@
 package com.bandybus.infwhat.command;
 
+import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.TextComponent;
 import com.bandybus.infwhat.audit.AuditLog;
 import com.bandybus.infwhat.block.entity.InfFluidGeneratorBlockEntity;
 import com.bandybus.infwhat.block.entity.InfItemGeneratorBlockEntity;
@@ -12,22 +14,21 @@ import com.bandybus.infwhat.transport.NodeState;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
-import net.minecraft.class_1657;
-import net.minecraft.class_1661;
-import net.minecraft.class_1703;
-import net.minecraft.class_2168;
-import net.minecraft.class_2170;
-import net.minecraft.class_2186;
-import net.minecraft.class_2262;
-import net.minecraft.class_2338;
-import net.minecraft.class_2540;
-import net.minecraft.class_2561;
-import net.minecraft.class_2585;
-import net.minecraft.class_2586;
-import net.minecraft.class_2588;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.level.block.entity.BlockEntity;
+
 import java.util.List;
 
 /** `/infwhat` administrative commands. Permission level 2 (OP). */
@@ -37,53 +38,53 @@ public final class InfWhatCommand {
     }
 
     /** Fabric: registered from {@code CommandRegistrationCallback} in {@code GovernanceEvents}. */
-    public static void register(CommandDispatcher<class_2168> dispatcher) {
-        dispatcher.register(class_2170.method_9247("infwhat")
-                .requires(source -> source.method_9259(2))
-                .then(class_2170.method_9247("stats").executes(InfWhatCommand::stats))
-                .then(class_2170.method_9247("inspect")
-                        .then(class_2170.method_9244("pos", class_2262.method_9698())
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal("infwhat")
+                .requires(source -> source.hasPermission(2))
+                .then(Commands.literal("stats").executes(InfWhatCommand::stats))
+                .then(Commands.literal("inspect")
+                        .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                 .executes(InfWhatCommand::inspect)))
-                .then(class_2170.method_9247("transport")
-                        .then(class_2170.method_9247("scan")
-                                .then(class_2170.method_9244("pos", class_2262.method_9698())
+                .then(Commands.literal("transport")
+                        .then(Commands.literal("scan")
+                                .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                         .executes(InfWhatCommand::transportScan)))
-                        .then(class_2170.method_9247("info")
-                                .then(class_2170.method_9244("pos", class_2262.method_9698())
+                        .then(Commands.literal("info")
+                                .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                         .executes(InfWhatCommand::transportInfo)))
-                        .then(class_2170.method_9247("link")
-                                .then(class_2170.method_9244("first", class_2262.method_9698())
-                                        .then(class_2170.method_9244("second", class_2262.method_9698())
+                        .then(Commands.literal("link")
+                                .then(Commands.argument("first", BlockPosArgument.blockPos())
+                                        .then(Commands.argument("second", BlockPosArgument.blockPos())
                                                 .executes(InfWhatCommand::transportLink))))
-                        .then(class_2170.method_9247("unlink")
-                                .then(class_2170.method_9244("pos", class_2262.method_9698())
+                        .then(Commands.literal("unlink")
+                                .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                         .executes(InfWhatCommand::transportUnlink)))
-                        .then(class_2170.method_9247("reverse")
-                                .then(class_2170.method_9244("pos", class_2262.method_9698())
+                        .then(Commands.literal("reverse")
+                                .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                         .executes(InfWhatCommand::transportReverse)))
-                        .then(class_2170.method_9247("state")
-                                .then(class_2170.method_9244("node", class_2262.method_9698())
-                                        .then(class_2170.method_9244("block", class_2262.method_9698())
-                                                .then(class_2170.method_9247("neutral")
+                        .then(Commands.literal("state")
+                                .then(Commands.argument("node", BlockPosArgument.blockPos())
+                                        .then(Commands.argument("block", BlockPosArgument.blockPos())
+                                                .then(Commands.literal("neutral")
                                                         .executes(ctx -> transportState(ctx, NodeState.NEUTRAL)))
-                                                .then(class_2170.method_9247("input")
+                                                .then(Commands.literal("input")
                                                         .executes(ctx -> transportState(ctx, NodeState.INPUT)))
-                                                .then(class_2170.method_9247("output")
+                                                .then(Commands.literal("output")
                                                         .executes(ctx -> transportState(ctx, NodeState.OUTPUT)))
-                                                .then(class_2170.method_9247("mixed")
+                                                .then(Commands.literal("mixed")
                                                         .executes(ctx -> transportState(ctx, NodeState.MIXED)))))))
-                        .then(class_2170.method_9247("open")
-                                .then(class_2170.method_9244("player", class_2186.method_9305())
-                                        .then(class_2170.method_9244("pos", class_2262.method_9698())
+                        .then(Commands.literal("open")
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                                 .executes(InfWhatCommand::transportOpen))))
-                .then(class_2170.method_9247("forceoff").executes(InfWhatCommand::forceOff))
-                .then(class_2170.method_9247("reload").executes(InfWhatCommand::reload))
+                .then(Commands.literal("forceoff").executes(InfWhatCommand::forceOff))
+                .then(Commands.literal("reload").executes(InfWhatCommand::reload))
                 .then(LootStudioCommand.build()));
     }
 
-    private static int stats(CommandContext<class_2168> context) {
-        class_2168 source = context.getSource();
-        MinecraftServer server = source.method_9211();
+    private static int stats(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        MinecraftServer server = source.getServer();
         StringBuilder builder = new StringBuilder("[infwhat] governance=")
                 .append(ServerGovernance.requireOp() ? "op-only" : "everyone")
                 .append(" forceOff=").append(ServerGovernance.isForceOff())
@@ -92,17 +93,17 @@ public final class InfWhatCommand {
                 .append(" fluidMachines=").append(InfFluidGeneratorBlockEntity.loadedCount())
                 .append(" dimensions={blacklist=").append(ServerGovernance.dimensionBlacklist())
                 .append(", whitelist=").append(ServerGovernance.dimensionWhitelist()).append('}');
-        source.method_9226(new class_2585(builder.toString()), false);
+        source.sendSuccess(new TextComponent(builder.toString()), false);
         return 1;
     }
 
-    private static int inspect(CommandContext<class_2168> context)  throws com.mojang.brigadier.exceptions.CommandSyntaxException {
-        class_2168 source = context.getSource();
-        class_2338 pos = class_2262.method_9696(context, "pos");
-        class_3218 level = source.method_9225();
-        class_2586 blockEntity = level.method_8321(pos);
+    private static int inspect(CommandContext<CommandSourceStack> context)  throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        BlockPos pos = BlockPosArgument.getLoadedBlockPos(context, "pos");
+        ServerLevel level = source.getLevel();
+        BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity == null) {
-            source.method_9213(new class_2585("[infwhat] no block entity at " + pos));
+            source.sendFailure(new TextComponent("[infwhat] no block entity at " + pos));
             return 0;
         }
         String detail;
@@ -113,184 +114,184 @@ public final class InfWhatCommand {
             InfFluidGeneratorBlockEntity fluid = (InfFluidGeneratorBlockEntity) blockEntity;
             detail = "fluid infinite=" + fluid.isInfinite() + " rateMb=" + fluid.getTotalEffectiveRateMb();
         } else {
-            source.method_9213(new class_2585("[infwhat] not an Infinity What generator: " + pos));
+            source.sendFailure(new TextComponent("[infwhat] not an Infinity What generator: " + pos));
             return 0;
         }
-        String result = "[infwhat] " + level.method_27983().method_29177() + " " + pos + " " + detail
+        String result = "[infwhat] " + level.dimension().location() + " " + pos + " " + detail
                 + " dimensionAllowed=" + ServerGovernance.isDimensionAllowed(level);
-        source.method_9226(new class_2585(result), false);
+        source.sendSuccess(new TextComponent(result), false);
         return 1;
     }
 
-    private static int transportScan(CommandContext<class_2168> context)  throws com.mojang.brigadier.exceptions.CommandSyntaxException {
-        class_2168 source = context.getSource();
-        class_2338 pos = class_2262.method_9696(context, "pos");
-        class_3218 level = source.method_9225();
-        if (!(level.method_8321(pos) instanceof TransportNodeBlockEntity)) {
-            source.method_9213(new class_2585("[infwhat] not a transport node at " + pos));
+    private static int transportScan(CommandContext<CommandSourceStack> context)  throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        BlockPos pos = BlockPosArgument.getLoadedBlockPos(context, "pos");
+        ServerLevel level = source.getLevel();
+        if (!(level.getBlockEntity(pos) instanceof TransportNodeBlockEntity)) {
+            source.sendFailure(new TextComponent("[infwhat] not a transport node at " + pos));
             return 0;
         }
-        TransportNodeBlockEntity node = (TransportNodeBlockEntity) level.method_8321(pos);
+        TransportNodeBlockEntity node = (TransportNodeBlockEntity) level.getBlockEntity(pos);
         int before = node.states().size();
         node.scanContainers(level);
-        source.method_9226(new class_2585("[infwhat] transport scan " + pos
+        source.sendSuccess(new TextComponent("[infwhat] transport scan " + pos
                 + " before=" + before + " after=" + node.states().size()
                 + " radius=" + node.radius()), false);
         return 1;
     }
 
-    private static int transportInfo(CommandContext<class_2168> context)  throws com.mojang.brigadier.exceptions.CommandSyntaxException {
-        class_2168 source = context.getSource();
-        class_2338 pos = class_2262.method_9696(context, "pos");
-        class_3218 level = source.method_9225();
-        if (!(level.method_8321(pos) instanceof TransportNodeBlockEntity)) {
-            source.method_9213(new class_2585("[infwhat] not a transport node at " + pos));
+    private static int transportInfo(CommandContext<CommandSourceStack> context)  throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        BlockPos pos = BlockPosArgument.getLoadedBlockPos(context, "pos");
+        ServerLevel level = source.getLevel();
+        if (!(level.getBlockEntity(pos) instanceof TransportNodeBlockEntity)) {
+            source.sendFailure(new TextComponent("[infwhat] not a transport node at " + pos));
             return 0;
         }
-        TransportNodeBlockEntity node = (TransportNodeBlockEntity) level.method_8321(pos);
+        TransportNodeBlockEntity node = (TransportNodeBlockEntity) level.getBlockEntity(pos);
         String states = node.states().entrySet().stream()
                 .limit(8)
-                .<String>map(entry -> entry.getKey().method_23854() + "=" + entry.getValue())
+                .<String>map(entry -> entry.getKey().toShortString() + "=" + entry.getValue())
                 .reduce((a, b) -> a + ", " + b)
                 .orElse("-");
         String result = "[infwhat] transport " + pos
                 + " linked=" + node.isLinked()
-                + " link=" + (node.linkPos() == null ? "-" : node.linkPos().method_23854())
+                + " link=" + (node.linkPos() == null ? "-" : node.linkPos().toShortString())
                 + " states=" + node.states().size()
                 + " [" + states + "]";
-        source.method_9226(new class_2585(result), false);
+        source.sendSuccess(new TextComponent(result), false);
         return 1;
     }
 
-    private static int transportLink(CommandContext<class_2168> context)  throws com.mojang.brigadier.exceptions.CommandSyntaxException {
-        class_2168 source = context.getSource();
-        class_2338 firstPos = class_2262.method_9696(context, "first");
-        class_2338 secondPos = class_2262.method_9696(context, "second");
-        class_3218 level = source.method_9225();
-        if (!(level.method_8321(firstPos) instanceof TransportNodeBlockEntity)
-                || !(level.method_8321(secondPos) instanceof TransportNodeBlockEntity)) {
-            source.method_9213(new class_2585("[infwhat] both positions must be transport nodes"));
+    private static int transportLink(CommandContext<CommandSourceStack> context)  throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        BlockPos firstPos = BlockPosArgument.getLoadedBlockPos(context, "first");
+        BlockPos secondPos = BlockPosArgument.getLoadedBlockPos(context, "second");
+        ServerLevel level = source.getLevel();
+        if (!(level.getBlockEntity(firstPos) instanceof TransportNodeBlockEntity)
+                || !(level.getBlockEntity(secondPos) instanceof TransportNodeBlockEntity)) {
+            source.sendFailure(new TextComponent("[infwhat] both positions must be transport nodes"));
             return 0;
         }
-        TransportNodeBlockEntity first = (TransportNodeBlockEntity) level.method_8321(firstPos);
-        TransportNodeBlockEntity second = (TransportNodeBlockEntity) level.method_8321(secondPos);
+        TransportNodeBlockEntity first = (TransportNodeBlockEntity) level.getBlockEntity(firstPos);
+        TransportNodeBlockEntity second = (TransportNodeBlockEntity) level.getBlockEntity(secondPos);
         first.scanContainers(level);
         second.scanContainers(level);
         if (!first.linkTo(level, secondPos)) {
-            source.method_9213(new class_2585("[infwhat] link failed (already linked or invalid)"));
+            source.sendFailure(new TextComponent("[infwhat] link failed (already linked or invalid)"));
             return 0;
         }
         first.autoAssignIfBlocked(second);
-        source.method_9226(new class_2585("[infwhat] linked " + firstPos.method_23854()
-                + " <-> " + secondPos.method_23854()
+        source.sendSuccess(new TextComponent("[infwhat] linked " + firstPos.toShortString()
+                + " <-> " + secondPos.toShortString()
                 + " firstStates=" + first.states().size()
                 + " secondStates=" + second.states().size()), false);
         return 1;
     }
 
-    private static int transportUnlink(CommandContext<class_2168> context)  throws com.mojang.brigadier.exceptions.CommandSyntaxException {
-        class_2168 source = context.getSource();
-        class_2338 pos = class_2262.method_9696(context, "pos");
-        class_3218 level = source.method_9225();
-        if (!(level.method_8321(pos) instanceof TransportNodeBlockEntity)) {
-            source.method_9213(new class_2585("[infwhat] not a transport node at " + pos));
+    private static int transportUnlink(CommandContext<CommandSourceStack> context)  throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        BlockPos pos = BlockPosArgument.getLoadedBlockPos(context, "pos");
+        ServerLevel level = source.getLevel();
+        if (!(level.getBlockEntity(pos) instanceof TransportNodeBlockEntity)) {
+            source.sendFailure(new TextComponent("[infwhat] not a transport node at " + pos));
             return 0;
         }
-        TransportNodeBlockEntity node = (TransportNodeBlockEntity) level.method_8321(pos);
+        TransportNodeBlockEntity node = (TransportNodeBlockEntity) level.getBlockEntity(pos);
         node.unlink();
-        source.method_9226(new class_2585("[infwhat] unlinked " + pos.method_23854()), false);
+        source.sendSuccess(new TextComponent("[infwhat] unlinked " + pos.toShortString()), false);
         return 1;
     }
 
-    private static int transportReverse(CommandContext<class_2168> context)  throws com.mojang.brigadier.exceptions.CommandSyntaxException {
-        class_2168 source = context.getSource();
-        class_2338 pos = class_2262.method_9696(context, "pos");
-        class_3218 level = source.method_9225();
-        if (!(level.method_8321(pos) instanceof TransportNodeBlockEntity)) {
-            source.method_9213(new class_2585("[infwhat] not a transport node at " + pos));
+    private static int transportReverse(CommandContext<CommandSourceStack> context)  throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        BlockPos pos = BlockPosArgument.getLoadedBlockPos(context, "pos");
+        ServerLevel level = source.getLevel();
+        if (!(level.getBlockEntity(pos) instanceof TransportNodeBlockEntity)) {
+            source.sendFailure(new TextComponent("[infwhat] not a transport node at " + pos));
             return 0;
         }
-        TransportNodeBlockEntity node = (TransportNodeBlockEntity) level.method_8321(pos);
+        TransportNodeBlockEntity node = (TransportNodeBlockEntity) level.getBlockEntity(pos);
         node.reverseAll();
-        source.method_9226(new class_2585("[infwhat] reversed states at " + pos.method_23854()), false);
+        source.sendSuccess(new TextComponent("[infwhat] reversed states at " + pos.toShortString()), false);
         return 1;
     }
 
-    private static int transportState(CommandContext<class_2168> context, NodeState state)  throws com.mojang.brigadier.exceptions.CommandSyntaxException {
-        class_2168 source = context.getSource();
-        class_2338 nodePos = class_2262.method_9696(context, "node");
-        class_2338 blockPos = class_2262.method_9696(context, "block");
-        class_3218 level = source.method_9225();
-        if (!(level.method_8321(nodePos) instanceof TransportNodeBlockEntity)) {
-            source.method_9213(new class_2585("[infwhat] not a transport node at " + nodePos));
+    private static int transportState(CommandContext<CommandSourceStack> context, NodeState state)  throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        BlockPos nodePos = BlockPosArgument.getLoadedBlockPos(context, "node");
+        BlockPos blockPos = BlockPosArgument.getLoadedBlockPos(context, "block");
+        ServerLevel level = source.getLevel();
+        if (!(level.getBlockEntity(nodePos) instanceof TransportNodeBlockEntity)) {
+            source.sendFailure(new TextComponent("[infwhat] not a transport node at " + nodePos));
             return 0;
         }
-        TransportNodeBlockEntity node = (TransportNodeBlockEntity) level.method_8321(nodePos);
+        TransportNodeBlockEntity node = (TransportNodeBlockEntity) level.getBlockEntity(nodePos);
         if (!node.states().containsKey(blockPos)) {
-            source.method_9213(new class_2585("[infwhat] block is not connected to this node: " + blockPos));
+            source.sendFailure(new TextComponent("[infwhat] block is not connected to this node: " + blockPos));
             return 0;
         }
         node.setState(blockPos, state);
-        source.method_9226(new class_2585("[infwhat] " + blockPos.method_23854()
+        source.sendSuccess(new TextComponent("[infwhat] " + blockPos.toShortString()
                 + " -> " + state.name()), false);
         return 1;
     }
 
-    private static int transportOpen(CommandContext<class_2168> context)  throws com.mojang.brigadier.exceptions.CommandSyntaxException {
-        class_2168 source = context.getSource();
-        final class_2338 pos = class_2262.method_9696(context, "pos");
-        class_3218 level = source.method_9225();
-        if (!(level.method_8321(pos) instanceof TransportNodeBlockEntity)) {
-            source.method_9213(new class_2585("[infwhat] not a transport node at " + pos));
+    private static int transportOpen(CommandContext<CommandSourceStack> context)  throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        final BlockPos pos = BlockPosArgument.getLoadedBlockPos(context, "pos");
+        ServerLevel level = source.getLevel();
+        if (!(level.getBlockEntity(pos) instanceof TransportNodeBlockEntity)) {
+            source.sendFailure(new TextComponent("[infwhat] not a transport node at " + pos));
             return 0;
         }
-        class_3222 target;
+        ServerPlayer target;
         try {
-            target = class_2186.method_9315(context, "player");
+            target = EntityArgument.getPlayer(context, "player");
         } catch (com.mojang.brigadier.exceptions.CommandSyntaxException exception) {
-            source.method_9213(new class_2585("[infwhat] player not found"));
+            source.sendFailure(new TextComponent("[infwhat] player not found"));
             return 0;
         }
         // Fabric replacement for NetworkHooks.openScreen(provider, pos): the factory writes the
         // target position into the open-screen payload itself.
-        target.method_17355(new ExtendedScreenHandlerFactory() {
+        target.openMenu(new ExtendedScreenHandlerFactory() {
             @Override
-            public class_2561 method_5476() {
-                return new class_2588("screen.infwhat.transport_node");
+            public Component getDisplayName() {
+                return new TranslatableComponent("screen.infwhat.transport_node");
             }
 
             @Override
-            public class_1703 createMenu(int id, class_1661 inventory, class_1657 player) {
+            public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
                 return new com.bandybus.infwhat.menu.TransportNodeMenu(id, inventory, pos);
             }
 
             @Override
-            public void writeScreenOpeningData(class_3222 player, class_2540 buffer) {
-                buffer.method_10807(pos);
+            public void writeScreenOpeningData(ServerPlayer player, FriendlyByteBuf buffer) {
+                buffer.writeBlockPos(pos);
             }
         });
-        source.method_9226(new class_2585("[infwhat] opened transport node GUI for "
-                + target.method_7334().getName() + " at " + pos.method_23854()), false);
+        source.sendSuccess(new TextComponent("[infwhat] opened transport node GUI for "
+                + target.getGameProfile().getName() + " at " + pos.toShortString()), false);
         return 1;
     }
 
-    private static int reload(CommandContext<class_2168> context) {
-        class_2168 source = context.getSource();
-        boolean ok = ServerGovernance.reload(source.method_9211());
+    private static int reload(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        boolean ok = ServerGovernance.reload(source.getServer());
         if (ok) {
-            RecipeGovernance.apply(source.method_9211());
+            RecipeGovernance.apply(source.getServer());
         }
-        AuditLog.write(source.method_9211(), source.method_9214(), "reload", "ok=" + ok);
-        source.method_9226(new class_2585("[infwhat] reload " + (ok ? "ok" : "failed")), true);
+        AuditLog.write(source.getServer(), source.getTextName(), "reload", "ok=" + ok);
+        source.sendSuccess(new TextComponent("[infwhat] reload " + (ok ? "ok" : "failed")), true);
         return ok ? 1 : 0;
     }
 
-    private static int forceOff(CommandContext<class_2168> context) {
-        class_2168 source = context.getSource();
+    private static int forceOff(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
         boolean state = ServerGovernance.toggleForceOff();
-        String actor = source.method_9214();
-        AuditLog.write(source.method_9211(), actor, "forceoff", "state=" + state);
-        source.method_9226(new class_2585("[infwhat] forceOff=" + state), true);
+        String actor = source.getTextName();
+        AuditLog.write(source.getServer(), actor, "forceoff", "state=" + state);
+        source.sendSuccess(new TextComponent("[infwhat] forceOff=" + state), true);
         return 1;
     }
 }

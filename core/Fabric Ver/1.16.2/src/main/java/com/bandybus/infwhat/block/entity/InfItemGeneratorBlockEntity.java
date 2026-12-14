@@ -15,21 +15,26 @@ import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleSlotStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
-import net.minecraft.class_1657;
-import net.minecraft.class_1661;
-import net.minecraft.class_1703;
-import net.minecraft.class_1799;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_2378;
-import net.minecraft.class_2487;
-import net.minecraft.class_2540;
-import net.minecraft.class_2561;
-import net.minecraft.class_2586;
-import net.minecraft.class_2588;
-import net.minecraft.class_2680;
-import net.minecraft.class_3000;
-import net.minecraft.class_3222;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Registry;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.TickableBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+
 import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -39,8 +44,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  * template slot is exposed through {@link ItemStorage#SIDED} for pipes and neighbouring
  * generators.
  */
-public class InfItemGeneratorBlockEntity extends class_2586
-        implements ExtendedScreenHandlerFactory, class_3000, BlockEntityClientSerializable {
+public class InfItemGeneratorBlockEntity extends BlockEntity
+        implements ExtendedScreenHandlerFactory, TickableBlockEntity, BlockEntityClientSerializable {
     /** Server-side loaded block-entity count, used by {@code /infwhat stats}. */
     private static final AtomicInteger LOADED = new AtomicInteger();
 
@@ -69,7 +74,7 @@ public class InfItemGeneratorBlockEntity extends class_2586
     private static final String KEY_LEGACY_OUTPUT_RATE = "OutputRate";
     private static final String KEY_DATA_VERSION = "InfDataVersion";
     private static final int DATA_VERSION = 2;
-    private static final int SIDE_COUNT = class_2350.values().length;
+    private static final int SIDE_COUNT = Direction.values().length;
     private static final int ALL_SIDES = (1 << SIDE_COUNT) - 1;
     private static final String[] SIDE_RATE_KEYS = createSideRateKeys();
 
@@ -100,7 +105,7 @@ public class InfItemGeneratorBlockEntity extends class_2586
     private final int[] lastNonZeroRates = new int[SIDE_COUNT];
 
     /** The stored item, always a single unit internally. */
-    private class_1799 storedItem = class_1799.field_8037;
+    private ItemStack storedItem = ItemStack.EMPTY;
     /** Sided view exposed through {@link ItemStorage#SIDED}. */
     private final SingleSlotStorage<ItemVariant> itemStorage = new ItemStorageView();
 
@@ -111,22 +116,22 @@ public class InfItemGeneratorBlockEntity extends class_2586
     }
 
     private static String[] createSideRateKeys() {
-        class_2350[] directions = class_2350.values();
+        Direction[] directions = Direction.values();
         String[] keys = new String[directions.length];
-        for (class_2350 direction : directions) {
-            String name = direction.method_10151();
-            keys[direction.method_10146()] = "SideRate"
+        for (Direction direction : directions) {
+            String name = direction.getName();
+            keys[direction.get3DDataValue()] = "SideRate"
                     + Character.toUpperCase(name.charAt(0)) + name.substring(1);
         }
         return keys;
     }
 
-    private static int sideIndex(class_2350 direction) {
-        return direction.method_10146();
+    private static int sideIndex(Direction direction) {
+        return direction.get3DDataValue();
     }
 
     /** The stored item, always a single unit internally. */
-    public class_1799 getStoredItem() {
+    public ItemStack getStoredItem() {
         return this.storedItem;
     }
 
@@ -136,13 +141,13 @@ public class InfItemGeneratorBlockEntity extends class_2586
     }
 
     /** Replaces the template item; the slot always keeps exactly one unit. */
-    public void setStoredItem(class_1799 stack) {
-        class_1799 next = class_1799.field_8037;
-        if (!stack.method_7960()) {
-            next = stack.method_7972();
-            next.method_7939(1);
+    public void setStoredItem(ItemStack stack) {
+        ItemStack next = ItemStack.EMPTY;
+        if (!stack.isEmpty()) {
+            next = stack.copy();
+            next.setCount(1);
         }
-        if (class_1799.method_7973(this.storedItem, next)) {
+        if (ItemStack.matches(this.storedItem, next)) {
             return;
         }
         this.storedItem = next;
@@ -150,13 +155,13 @@ public class InfItemGeneratorBlockEntity extends class_2586
     }
 
     public void removeStored(int amount) {
-        if (this.storedItem.method_7960() || amount <= 0) {
+        if (this.storedItem.isEmpty() || amount <= 0) {
             return;
         }
-        if (amount >= this.storedItem.method_7947()) {
-            this.storedItem = class_1799.field_8037;
+        if (amount >= this.storedItem.getCount()) {
+            this.storedItem = ItemStack.EMPTY;
         } else {
-            this.storedItem.method_7934(amount);
+            this.storedItem.shrink(amount);
         }
         markUpdated();
     }
@@ -165,27 +170,27 @@ public class InfItemGeneratorBlockEntity extends class_2586
      * Manual retrieval used by the GUI. While infinite the source is never depleted; otherwise
      * the stored template item is consumed.
      */
-    public class_1799 extractStored(int amount) {
-        if (this.storedItem.method_7960() || amount <= 0) {
-            return class_1799.field_8037;
+    public ItemStack extractStored(int amount) {
+        if (this.storedItem.isEmpty() || amount <= 0) {
+            return ItemStack.EMPTY;
         }
         if (effectivelyInfinite()) {
-            class_1799 unlimited = this.storedItem.method_7972();
-            unlimited.method_7939(Math.min(amount, this.storedItem.method_7914()));
+            ItemStack unlimited = this.storedItem.copy();
+            unlimited.setCount(Math.min(amount, this.storedItem.getMaxStackSize()));
             return unlimited;
         }
-        class_1799 result = this.storedItem.method_7972();
-        result.method_7939(Math.min(amount, this.storedItem.method_7947()));
-        removeStored(result.method_7947());
+        ItemStack result = this.storedItem.copy();
+        result.setCount(Math.min(amount, this.storedItem.getCount()));
+        removeStored(result.getCount());
         return result;
     }
 
     /** Whether the GUI slot may accept the given stack. */
-    public boolean canInsertItem(class_1799 stack) {
-        return !stack.method_7960()
+    public boolean canInsertItem(ItemStack stack) {
+        return !stack.isEmpty()
                 && !effectivelyInfinite()
-                && this.storedItem.method_7960()
-                && InfinityWhatConfig.isItemAllowed(class_2378.field_11142.method_10221(stack.method_7909()));
+                && this.storedItem.isEmpty()
+                && InfinityWhatConfig.isItemAllowed(Registry.ITEM.getKey(stack.getItem()));
     }
 
     public boolean isInfinite() {
@@ -216,11 +221,11 @@ public class InfItemGeneratorBlockEntity extends class_2586
         markUpdated();
     }
 
-    public boolean isOutputSideEnabled(class_2350 direction) {
-        return (this.outputSideMask & (1 << direction.method_10146())) != 0;
+    public boolean isOutputSideEnabled(Direction direction) {
+        return (this.outputSideMask & (1 << direction.get3DDataValue())) != 0;
     }
 
-    public void toggleOutputSide(class_2350 direction) {
+    public void toggleOutputSide(Direction direction) {
         int index = sideIndex(direction);
         boolean enabling = !isOutputSideEnabled(direction);
         int restoredRate = this.sideRates[index];
@@ -240,12 +245,12 @@ public class InfItemGeneratorBlockEntity extends class_2586
     }
 
     /** Rate configured for one side, in items/tick. 0 means the side produces nothing. */
-    public int getSideRate(class_2350 direction) {
+    public int getSideRate(Direction direction) {
         return this.sideRates[sideIndex(direction)];
     }
 
     /** Rate actually used for one side; a disabled side always reports 0. */
-    public int getEffectiveSideRate(class_2350 direction) {
+    public int getEffectiveSideRate(Direction direction) {
         return isOutputSideEnabled(direction) ? this.sideRates[sideIndex(direction)] : 0;
     }
 
@@ -279,7 +284,7 @@ public class InfItemGeneratorBlockEntity extends class_2586
      * Sets one side's rate. Returns false without changing anything when the value is outside
      * the server limits or would push the total above the configured cap.
      */
-    public boolean setSideRate(class_2350 direction, int amount) {
+    public boolean setSideRate(Direction direction, int amount) {
         if (amount < 0 || amount > InfinityWhatConfig.maxItemRatePerSide()) {
             return false;
         }
@@ -355,18 +360,18 @@ public class InfItemGeneratorBlockEntity extends class_2586
      * neighbouring generators do not all fire on the same tick.
      */
     public boolean isRedstoneAllowed() {
-        if (this.field_11863 == null) {
+        if (this.level == null) {
             return this.redstoneMode == RedstoneMode.ALWAYS;
         }
         switch (this.redstoneMode) {
             case HIGH:
-                return this.field_11863.method_8479(this.field_11867);
+                return this.level.hasNeighborSignal(this.worldPosition);
             case LOW:
-                return !this.field_11863.method_8479(this.field_11867);
+                return !this.level.hasNeighborSignal(this.worldPosition);
             case PULSE:
                 long period = (long) this.pulseOnTicks + this.pulseOffTicks;
                 long phase = Math.floorMod(
-                        this.field_11863.method_8510() + this.field_11867.method_10063(), period);
+                        this.level.getGameTime() + this.worldPosition.asLong(), period);
                 return phase < this.pulseOnTicks;
             case ALWAYS:
             default:
@@ -514,22 +519,22 @@ public class InfItemGeneratorBlockEntity extends class_2586
      */
     private boolean effectivelyInfinite() {
         return this.infiniteModeEnabled
-                && !this.storedItem.method_7960()
-                && ServerGovernance.isInfiniteAllowed(this.field_11863);
+                && !this.storedItem.isEmpty()
+                && ServerGovernance.isInfiniteAllowed(this.level);
     }
 
     @Override
-    public class_2561 method_5476() {
-        return new class_2588("container." + InfinityWhat.MOD_ID + ".inf_item_generator");
+    public Component getDisplayName() {
+        return new TranslatableComponent("container." + InfinityWhat.MOD_ID + ".inf_item_generator");
     }
 
     @Override
-    public void writeScreenOpeningData(class_3222 player, class_2540 buffer) {
-        buffer.method_10807(this.field_11867);
+    public void writeScreenOpeningData(ServerPlayer player, FriendlyByteBuf buffer) {
+        buffer.writeBlockPos(this.worldPosition);
     }
 
     @Override
-    public class_1703 createMenu(int containerId, class_1661 inventory, class_1657 player) {
+    public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
         return new InfItemGeneratorMenu(containerId, inventory, this);
     }
 
@@ -538,8 +543,8 @@ public class InfItemGeneratorBlockEntity extends class_2586
     // ------------------------------------------------------------------
 
     @Override
-    public void method_16896() {
-        if (this.field_11863 == null || this.field_11863.field_9236) {
+    public void tick() {
+        if (this.level == null || this.level.isClientSide) {
             return;
         }
         this.outputStatus.tick();
@@ -577,7 +582,7 @@ public class InfItemGeneratorBlockEntity extends class_2586
         this.outputStatus.wake();
     }
 
-    private boolean isViewingMenu(class_1703 menu) {
+    private boolean isViewingMenu(AbstractContainerMenu menu) {
         return menu instanceof InfItemGeneratorMenu
                 && ((InfItemGeneratorMenu) menu).getBlockEntity() == this;
     }
@@ -590,30 +595,30 @@ public class InfItemGeneratorBlockEntity extends class_2586
      * @return {@link OutputStatus#OK} if anything was accepted, otherwise full/none.
      */
     private int pushToNeighbors() {
-        class_1799 stored = this.storedItem;
-        if (stored.method_7960() || this.field_11863 == null) {
+        ItemStack stored = this.storedItem;
+        if (stored.isEmpty() || this.level == null) {
             return OutputStatus.NONE;
         }
         ItemVariant resource = ItemVariant.of(stored);
         int result = OutputStatus.NONE;
-        class_2350[] directions = class_2350.values();
+        Direction[] directions = Direction.values();
         for (int offset = 0; offset < directions.length; offset++) {
-            class_2350 direction = directions[(this.pushStartSide + offset) % directions.length];
+            Direction direction = directions[(this.pushStartSide + offset) % directions.length];
             int count = getEffectiveSideRate(direction);
             if (count <= 0) {
                 continue;
             }
-            class_2338 neighborPos = this.field_11867.method_10093(direction);
-            if (!this.field_11863.method_8477(neighborPos)) {
+            BlockPos neighborPos = this.worldPosition.relative(direction);
+            if (!this.level.isLoaded(neighborPos)) {
                 continue;
             }
-            class_2586 neighbor = this.field_11863.method_8321(neighborPos);
+            BlockEntity neighbor = this.level.getBlockEntity(neighborPos);
             Storage<ItemVariant> target;
             if (neighbor instanceof InfItemGeneratorBlockEntity && neighbor != this) {
                 target = ((InfItemGeneratorBlockEntity) neighbor).getItemStorage();
             } else {
                 target = ItemStorage.SIDED.find(
-                        this.field_11863, neighborPos, direction.method_10153());
+                        this.level, neighborPos, direction.getOpposite());
             }
             if (target == null) {
                 continue;
@@ -641,75 +646,75 @@ public class InfItemGeneratorBlockEntity extends class_2586
     // ------------------------------------------------------------------
 
     @Override
-    public class_2487 method_11007(class_2487 tag) {
-        super.method_11007(tag);
-        if (!this.storedItem.method_7960()) {
-            tag.method_10566(KEY_ITEM, this.storedItem.method_7953(new class_2487()));
+    public CompoundTag save(CompoundTag tag) {
+        super.save(tag);
+        if (!this.storedItem.isEmpty()) {
+            tag.put(KEY_ITEM, this.storedItem.save(new CompoundTag()));
         }
-        tag.method_10569(KEY_DATA_VERSION, DATA_VERSION);
-        tag.method_10556(KEY_INFINITE_MODE, this.infiniteModeEnabled);
-        tag.method_10556(KEY_OUTPUT_ENABLED, this.outputEnabled);
-        tag.method_10569(KEY_OUTPUT_SIDES, this.outputSideMask);
-        tag.method_10569(KEY_REDSTONE_MODE, this.redstoneMode.ordinal());
-        tag.method_10569(KEY_PULSE_ON, this.pulseOnTicks);
-        tag.method_10569(KEY_PULSE_OFF, this.pulseOffTicks);
-        tag.method_10569(KEY_BATCH_SIZE, this.batchSize);
-        for (class_2350 direction : class_2350.values()) {
+        tag.putInt(KEY_DATA_VERSION, DATA_VERSION);
+        tag.putBoolean(KEY_INFINITE_MODE, this.infiniteModeEnabled);
+        tag.putBoolean(KEY_OUTPUT_ENABLED, this.outputEnabled);
+        tag.putInt(KEY_OUTPUT_SIDES, this.outputSideMask);
+        tag.putInt(KEY_REDSTONE_MODE, this.redstoneMode.ordinal());
+        tag.putInt(KEY_PULSE_ON, this.pulseOnTicks);
+        tag.putInt(KEY_PULSE_OFF, this.pulseOffTicks);
+        tag.putInt(KEY_BATCH_SIZE, this.batchSize);
+        for (Direction direction : Direction.values()) {
             int index = sideIndex(direction);
-            tag.method_10569(SIDE_RATE_KEYS[index], this.sideRates[index]);
+            tag.putInt(SIDE_RATE_KEYS[index], this.sideRates[index]);
         }
         return tag;
     }
 
     @Override
-    public void method_11014(class_2680 state, class_2487 tag) {
-        super.method_11014(state, tag);
-        this.storedItem = class_1799.field_8037;
-        if (tag.method_10545(KEY_ITEM)) {
-            class_1799 loaded = class_1799.method_7915(tag.method_10562(KEY_ITEM));
-            if (!loaded.method_7960()) {
+    public void load(BlockState state, CompoundTag tag) {
+        super.load(state, tag);
+        this.storedItem = ItemStack.EMPTY;
+        if (tag.contains(KEY_ITEM)) {
+            ItemStack loaded = ItemStack.of(tag.getCompound(KEY_ITEM));
+            if (!loaded.isEmpty()) {
                 // The slot always holds exactly one template item.
-                this.storedItem = loaded.method_7972();
-                this.storedItem.method_7939(1);
+                this.storedItem = loaded.copy();
+                this.storedItem.setCount(1);
             }
         }
-        this.infiniteModeEnabled = tag.method_10577(KEY_INFINITE_MODE);
-        this.outputEnabled = tag.method_10577(KEY_OUTPUT_ENABLED);
-        this.redstoneMode = RedstoneMode.byId(tag.method_10550(KEY_REDSTONE_MODE));
+        this.infiniteModeEnabled = tag.getBoolean(KEY_INFINITE_MODE);
+        this.outputEnabled = tag.getBoolean(KEY_OUTPUT_ENABLED);
+        this.redstoneMode = RedstoneMode.byId(tag.getInt(KEY_REDSTONE_MODE));
         this.pulseOnTicks = clampPulseTicks(tag, KEY_PULSE_ON);
         this.pulseOffTicks = clampPulseTicks(tag, KEY_PULSE_OFF);
         this.batchSize = Math.max(MIN_BATCH_SIZE,
-                Math.min(MAX_BATCH_SIZE, tag.method_10550(KEY_BATCH_SIZE)));
+                Math.min(MAX_BATCH_SIZE, tag.getInt(KEY_BATCH_SIZE)));
         this.batchCounter = 0;
         loadOutputRates(tag);
     }
 
-    private static int clampPulseTicks(class_2487 tag, String key) {
-        if (!tag.method_10545(key)) {
+    private static int clampPulseTicks(CompoundTag tag, String key) {
+        if (!tag.contains(key)) {
             return DEFAULT_PULSE_TICKS;
         }
-        return Math.max(MIN_PULSE_TICKS, Math.min(MAX_PULSE_TICKS, tag.method_10550(key)));
+        return Math.max(MIN_PULSE_TICKS, Math.min(MAX_PULSE_TICKS, tag.getInt(key)));
     }
 
     /**
      * Reads the six per-side rates, migrating 2.1.x saves that only stored one global rate.
      * This runs on the client as well (update tags reuse load), so it must stay side-effect free.
      */
-    private void loadOutputRates(class_2487 tag) {
-        int dataVersion = tag.method_10545(KEY_DATA_VERSION)
-                ? tag.method_10550(KEY_DATA_VERSION) : 1;
-        int legacyMask = (tag.method_10545(KEY_OUTPUT_SIDES)
-                ? tag.method_10550(KEY_OUTPUT_SIDES) : ALL_SIDES) & ALL_SIDES;
-        boolean hasLegacyRate = tag.method_10545(KEY_LEGACY_OUTPUT_RATE);
+    private void loadOutputRates(CompoundTag tag) {
+        int dataVersion = tag.contains(KEY_DATA_VERSION)
+                ? tag.getInt(KEY_DATA_VERSION) : 1;
+        int legacyMask = (tag.contains(KEY_OUTPUT_SIDES)
+                ? tag.getInt(KEY_OUTPUT_SIDES) : ALL_SIDES) & ALL_SIDES;
+        boolean hasLegacyRate = tag.contains(KEY_LEGACY_OUTPUT_RATE);
         int legacyRate = Math.max(1, hasLegacyRate
-                ? tag.method_10550(KEY_LEGACY_OUTPUT_RATE) : DEFAULT_OUTPUT_RATE);
+                ? tag.getInt(KEY_LEGACY_OUTPUT_RATE) : DEFAULT_OUTPUT_RATE);
 
         int[] loaded = new int[this.sideRates.length];
-        for (class_2350 direction : class_2350.values()) {
+        for (Direction direction : Direction.values()) {
             int index = sideIndex(direction);
             if (dataVersion >= DATA_VERSION) {
-                loaded[index] = tag.method_10545(SIDE_RATE_KEYS[index])
-                        ? tag.method_10550(SIDE_RATE_KEYS[index])
+                loaded[index] = tag.contains(SIDE_RATE_KEYS[index])
+                        ? tag.getInt(SIDE_RATE_KEYS[index])
                         : (hasLegacyRate ? legacyRate : DEFAULT_OUTPUT_RATE);
             } else {
                 loaded[index] = legacyRate;
@@ -717,8 +722,8 @@ public class InfItemGeneratorBlockEntity extends class_2586
         }
 
         this.outputSideMask = (dataVersion >= DATA_VERSION
-                ? (tag.method_10545(KEY_OUTPUT_SIDES)
-                        ? tag.method_10550(KEY_OUTPUT_SIDES) : ALL_SIDES)
+                ? (tag.contains(KEY_OUTPUT_SIDES)
+                        ? tag.getInt(KEY_OUTPUT_SIDES) : ALL_SIDES)
                 : legacyMask) & ALL_SIDES;
         int maxPerSide = (int) Math.min(Integer.MAX_VALUE, InfinityWhatConfig.maxItemRatePerSide());
         for (int i = 0; i < loaded.length; i++) {
@@ -759,28 +764,28 @@ public class InfItemGeneratorBlockEntity extends class_2586
     // ------------------------------------------------------------------
 
     @Override
-    public class_2487 method_16887() {
-        class_2487 tag = new class_2487();
-        method_11007(tag);
+    public CompoundTag getUpdateTag() {
+        CompoundTag tag = new CompoundTag();
+        save(tag);
         return tag;
     }
 
     // 1.14–1.16 的客户端只对原版方块实体处理 ClientboundBlockEntityDataPacket，自定义方块
     // 实体必须走 Fabric 的客户端可序列化接口，否则按钮/储罐状态永远收不到更新。
     @Override
-    public class_2487 toClientTag(class_2487 tag) {
-        return method_11007(tag);
+    public CompoundTag toClientTag(CompoundTag tag) {
+        return save(tag);
     }
 
     @Override
-    public void fromClientTag(class_2487 tag) {
-        method_11014(method_11010(), tag);
+    public void fromClientTag(CompoundTag tag) {
+        load(getBlockState(), tag);
     }
 
     private void markUpdated() {
-        method_5431();
-        if (this.field_11863 != null && !this.field_11863.field_9236) {
-            this.field_11863.method_8413(this.field_11867, method_11010(), method_11010(),
+        setChanged();
+        if (this.level != null && !this.level.isClientSide) {
+            this.level.sendBlockUpdated(this.worldPosition, getBlockState(), getBlockState(),
                     3 /* UPDATE_CLIENTS */);
         }
     }
@@ -790,16 +795,16 @@ public class InfItemGeneratorBlockEntity extends class_2586
      * while empty and not infinite, and hands out items without depleting the source while the
      * infinite switch is on.
      */
-    private final class ItemStorageView extends SnapshotParticipant<class_1799>
+    private final class ItemStorageView extends SnapshotParticipant<ItemStack>
             implements SingleSlotStorage<ItemVariant> {
 
         @Override
         public long insert(ItemVariant resource, long maxAmount, TransactionContext transaction) {
             StoragePreconditions.notBlankNotNegative(resource, maxAmount);
-            if (maxAmount <= 0L || effectivelyInfinite() || !storedItem.method_7960()) {
+            if (maxAmount <= 0L || effectivelyInfinite() || !storedItem.isEmpty()) {
                 return 0L;
             }
-            if (!InfinityWhatConfig.isItemAllowed(class_2378.field_11142.method_10221(resource.getItem()))) {
+            if (!InfinityWhatConfig.isItemAllowed(Registry.ITEM.getKey(resource.getItem()))) {
                 return 0L;
             }
             updateSnapshots(transaction);
@@ -810,30 +815,30 @@ public class InfItemGeneratorBlockEntity extends class_2586
         @Override
         public long extract(ItemVariant resource, long maxAmount, TransactionContext transaction) {
             StoragePreconditions.notBlankNotNegative(resource, maxAmount);
-            if (maxAmount <= 0L || storedItem.method_7960() || !resource.matches(storedItem)) {
+            if (maxAmount <= 0L || storedItem.isEmpty() || !resource.matches(storedItem)) {
                 return 0L;
             }
             if (effectivelyInfinite()) {
-                return Math.min(maxAmount, storedItem.method_7914());
+                return Math.min(maxAmount, storedItem.getMaxStackSize());
             }
             updateSnapshots(transaction);
-            storedItem = class_1799.field_8037;
+            storedItem = ItemStack.EMPTY;
             return 1L;
         }
 
         @Override
         public boolean isResourceBlank() {
-            return storedItem.method_7960();
+            return storedItem.isEmpty();
         }
 
         @Override
         public ItemVariant getResource() {
-            return storedItem.method_7960() ? ItemVariant.blank() : ItemVariant.of(storedItem);
+            return storedItem.isEmpty() ? ItemVariant.blank() : ItemVariant.of(storedItem);
         }
 
         @Override
         public long getAmount() {
-            if (storedItem.method_7960()) {
+            if (storedItem.isEmpty()) {
                 return 0L;
             }
             return effectivelyInfinite() ? INFINITE_ITEMS : 1L;
@@ -845,13 +850,13 @@ public class InfItemGeneratorBlockEntity extends class_2586
         }
 
         @Override
-        protected class_1799 createSnapshot() {
-            return storedItem.method_7972();
+        protected ItemStack createSnapshot() {
+            return storedItem.copy();
         }
 
         @Override
-        protected void readSnapshot(class_1799 snapshot) {
-            storedItem = snapshot.method_7972();
+        protected void readSnapshot(ItemStack snapshot) {
+            storedItem = snapshot.copy();
         }
 
         @Override

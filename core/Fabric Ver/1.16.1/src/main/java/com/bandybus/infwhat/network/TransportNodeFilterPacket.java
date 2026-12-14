@@ -1,23 +1,24 @@
 package com.bandybus.infwhat.network;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.FriendlyByteBuf;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import net.minecraft.class_2338;
-import net.minecraft.class_2540;
 
 /** Client -> server item filter update for a Transport Node. */
 public final class TransportNodeFilterPacket {
 
-    private final class_2338 nodePos;
+    private final BlockPos nodePos;
     private final List<String> filter;
 
-    public TransportNodeFilterPacket(class_2338 nodePos, List<String> filter) {
+    public TransportNodeFilterPacket(BlockPos nodePos, List<String> filter) {
         this.nodePos = nodePos;
         this.filter = Collections.unmodifiableList(new ArrayList<>(filter));
     }
 
-    public class_2338 nodePos() {
+    public BlockPos nodePos() {
         return nodePos;
     }
 
@@ -25,23 +26,23 @@ public final class TransportNodeFilterPacket {
         return filter;
     }
 
-    public static void encode(TransportNodeFilterPacket packet, class_2540 buffer) {
-        buffer.method_10807(packet.nodePos);
-        buffer.method_10804(packet.filter.size());
+    public static void encode(TransportNodeFilterPacket packet, FriendlyByteBuf buffer) {
+        buffer.writeBlockPos(packet.nodePos);
+        buffer.writeVarInt(packet.filter.size());
         for (String id : packet.filter) {
-            buffer.method_10814(id);
+            buffer.writeUtf(id);
         }
     }
 
-    public static TransportNodeFilterPacket decode(class_2540 buffer) {
-        class_2338 pos = buffer.method_10811();
-        int count = buffer.method_10816();
+    public static TransportNodeFilterPacket decode(FriendlyByteBuf buffer) {
+        BlockPos pos = buffer.readBlockPos();
+        int count = buffer.readVarInt();
         if (count < 0 || count > 64 || count > buffer.readableBytes()) {
             throw new IllegalArgumentException("invalid filter count");
         }
         List<String> filter = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
-            filter.add(buffer.method_10800(128));
+            filter.add(buffer.readUtf(128));
         }
         return new TransportNodeFilterPacket(pos, filter);
     }

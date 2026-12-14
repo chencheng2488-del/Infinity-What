@@ -3,7 +3,7 @@ package com.bandybus.infwhat.client.network;
 import com.bandybus.infwhat.client.screen.InfFluidGeneratorScreen;
 import com.bandybus.infwhat.client.screen.InfItemGeneratorScreen;
 import com.bandybus.infwhat.network.RateRejectReason;
-import net.minecraft.class_310;
+import net.minecraft.client.Minecraft;
 
 /** Routes output-rate save acknowledgements to the screen that initiated the request. */
 public final class ClientRateResultHandler {
@@ -11,16 +11,16 @@ public final class ClientRateResultHandler {
 
     public static void handle(int containerId, boolean fluidGenerator, int side,
                               boolean success, long amount, RateRejectReason reason) {
-        class_310 minecraft = class_310.method_1551();
-        if (minecraft.field_1755 instanceof InfFluidGeneratorScreen
-                && fluidGenerator && ((InfFluidGeneratorScreen) minecraft.field_1755)
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.screen instanceof InfFluidGeneratorScreen
+                && fluidGenerator && ((InfFluidGeneratorScreen) minecraft.screen)
                         .getContainerId() == containerId) {
-            ((InfFluidGeneratorScreen) minecraft.field_1755).onOutputRateResult(
+            ((InfFluidGeneratorScreen) minecraft.screen).onOutputRateResult(
                     side, success, amount, reason);
-        } else if (minecraft.field_1755 instanceof InfItemGeneratorScreen
-                && !fluidGenerator && ((InfItemGeneratorScreen) minecraft.field_1755)
+        } else if (minecraft.screen instanceof InfItemGeneratorScreen
+                && !fluidGenerator && ((InfItemGeneratorScreen) minecraft.screen)
                         .getContainerId() == containerId) {
-            ((InfItemGeneratorScreen) minecraft.field_1755).onOutputRateResult(
+            ((InfItemGeneratorScreen) minecraft.screen).onOutputRateResult(
                     side, success, amount, reason);
         }
     }

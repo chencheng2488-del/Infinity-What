@@ -13,13 +13,14 @@ import com.bandybus.infwhat.transport.TransportNodeWarnings;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.class_1703;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_2540;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -29,22 +30,22 @@ import java.util.UUID;
 /** Server-authoritative packets for GUI rates, including their save acknowledgements. */
 public final class ModNetworking {
 
-    public static final class_2960 SET_OUTPUT_RATE =
-            new class_2960(InfinityWhat.MOD_ID, "set_output_rate");
-    public static final class_2960 OUTPUT_RATE_RESULT =
-            new class_2960(InfinityWhat.MOD_ID, "output_rate_result");
-    public static final class_2960 SET_REDSTONE =
-            new class_2960(InfinityWhat.MOD_ID, "set_redstone");
-    public static final class_2960 SET_BATCH =
-            new class_2960(InfinityWhat.MOD_ID, "set_batch");
-    public static final class_2960 TRANSPORT_NODE_REQUEST =
-            new class_2960(InfinityWhat.MOD_ID, "transport_node_request");
-    public static final class_2960 TRANSPORT_NODE_ACTION =
-            new class_2960(InfinityWhat.MOD_ID, "transport_node_action");
-    public static final class_2960 TRANSPORT_NODE_SNAPSHOT =
-            new class_2960(InfinityWhat.MOD_ID, "transport_node_snapshot");
-    public static final class_2960 TRANSPORT_NODE_FILTER =
-            new class_2960(InfinityWhat.MOD_ID, "transport_node_filter");
+    public static final ResourceLocation SET_OUTPUT_RATE =
+            new ResourceLocation(InfinityWhat.MOD_ID, "set_output_rate");
+    public static final ResourceLocation OUTPUT_RATE_RESULT =
+            new ResourceLocation(InfinityWhat.MOD_ID, "output_rate_result");
+    public static final ResourceLocation SET_REDSTONE =
+            new ResourceLocation(InfinityWhat.MOD_ID, "set_redstone");
+    public static final ResourceLocation SET_BATCH =
+            new ResourceLocation(InfinityWhat.MOD_ID, "set_batch");
+    public static final ResourceLocation TRANSPORT_NODE_REQUEST =
+            new ResourceLocation(InfinityWhat.MOD_ID, "transport_node_request");
+    public static final ResourceLocation TRANSPORT_NODE_ACTION =
+            new ResourceLocation(InfinityWhat.MOD_ID, "transport_node_action");
+    public static final ResourceLocation TRANSPORT_NODE_SNAPSHOT =
+            new ResourceLocation(InfinityWhat.MOD_ID, "transport_node_snapshot");
+    public static final ResourceLocation TRANSPORT_NODE_FILTER =
+            new ResourceLocation(InfinityWhat.MOD_ID, "transport_node_filter");
 
     /** Same per-player rate limit as the request packet. */
     private static final Map<UUID, Long> LAST_TRANSPORT_REQUEST = new HashMap<>();
@@ -56,7 +57,7 @@ public final class ModNetworking {
         ServerPlayNetworking.registerGlobalReceiver(SET_OUTPUT_RATE,
                 (server, player, handler, buffer, responseSender) -> {
                     // 鍏堝湪绾跨▼鍐呰瀹屾暟鎹紝鍐嶅垏鍒颁富绾跨▼淇敼涓栫晫鐘舵€併€
-                    int containerId = buffer.method_10816();
+                    int containerId = buffer.readVarInt();
                     boolean fluidGenerator = buffer.readBoolean();
                     int side = buffer.readByte();
                     long amount = buffer.readLong();
@@ -66,26 +67,26 @@ public final class ModNetworking {
 
         ServerPlayNetworking.registerGlobalReceiver(SET_REDSTONE,
                 (server, player, handler, buffer, responseSender) -> {
-                    int containerId = buffer.method_10816();
+                    int containerId = buffer.readVarInt();
                     boolean fluidGenerator = buffer.readBoolean();
                     int mode = buffer.readByte();
-                    int pulseOnTicks = buffer.method_10816();
-                    int pulseOffTicks = buffer.method_10816();
+                    int pulseOnTicks = buffer.readVarInt();
+                    int pulseOffTicks = buffer.readVarInt();
                     server.execute(() -> handleSetRedstone(
                             player, containerId, fluidGenerator, mode, pulseOnTicks, pulseOffTicks));
                 });
 
         ServerPlayNetworking.registerGlobalReceiver(SET_BATCH,
                 (server, player, handler, buffer, responseSender) -> {
-                    int containerId = buffer.method_10816();
+                    int containerId = buffer.readVarInt();
                     boolean fluidGenerator = buffer.readBoolean();
-                    int size = buffer.method_10816();
+                    int size = buffer.readVarInt();
                     server.execute(() -> handleSetBatch(player, containerId, fluidGenerator, size));
                 });
 
         ServerPlayNetworking.registerGlobalReceiver(TRANSPORT_NODE_REQUEST,
                 (server, player, handler, buffer, responseSender) -> {
-                    class_2338 nodePos = buffer.method_10811();
+                    BlockPos nodePos = buffer.readBlockPos();
                     server.execute(() -> handleTransportRequest(player, nodePos));
                 });
         ServerPlayNetworking.registerGlobalReceiver(TRANSPORT_NODE_ACTION,
@@ -114,100 +115,100 @@ public final class ModNetworking {
     // Transport Node packets
     // ------------------------------------------------------------------
 
-    public static void sendTransportFilter(class_2338 nodePos, List<String> filter) {
-        class_2540 buffer = PacketByteBufs.create();
+    public static void sendTransportFilter(BlockPos nodePos, List<String> filter) {
+        FriendlyByteBuf buffer = PacketByteBufs.create();
         TransportNodeFilterPacket.encode(new TransportNodeFilterPacket(nodePos, filter), buffer);
         ClientPlayNetworking.send(TRANSPORT_NODE_FILTER, buffer);
     }
 
-    public static void requestTransportSnapshot(class_2338 pos) {
-        class_2540 buffer = PacketByteBufs.create();
+    public static void requestTransportSnapshot(BlockPos pos) {
+        FriendlyByteBuf buffer = PacketByteBufs.create();
         TransportNodeRequestPacket.encode(new TransportNodeRequestPacket(pos), buffer);
         ClientPlayNetworking.send(TRANSPORT_NODE_REQUEST, buffer);
     }
 
-    public static void sendTransportAction(class_2338 nodePos, int action,
-                                           class_2338 targetPos, int value) {
-        class_2540 buffer = PacketByteBufs.create();
+    public static void sendTransportAction(BlockPos nodePos, int action,
+                                           BlockPos targetPos, int value) {
+        FriendlyByteBuf buffer = PacketByteBufs.create();
         TransportNodeActionPacket.encode(
                 new TransportNodeActionPacket(nodePos, action, targetPos, value), buffer);
         ClientPlayNetworking.send(TRANSPORT_NODE_ACTION, buffer);
     }
 
-    public static void sendTransportSnapshot(class_3222 player, TransportNodeBlockEntity node) {
+    public static void sendTransportSnapshot(ServerPlayer player, TransportNodeBlockEntity node) {
         List<TransportNodeSnapshotPacket.Entry> entries = new ArrayList<>();
         node.states().forEach((pos, state) -> {
-            if (entries.size() >= 512 || !node.method_10997().method_8477(pos)) {
+            if (entries.size() >= 512 || !node.getLevel().isLoaded(pos)) {
                 return;
             }
             entries.add(new TransportNodeSnapshotPacket.Entry(pos, (byte) state.ordinal(),
                     !node.isVisualHidden(pos),
-                    node.method_10997().method_8320(pos).method_26204().method_9518().getString()));
+                    node.getLevel().getBlockState(pos).getBlock().getName().getString()));
         });
-        boolean editable = node.owner() == null || node.owner().equals(player.method_5667())
-                || player.method_5687(2);
-        boolean visualAllowed = node.owner() == null || node.owner().equals(player.method_5667())
-                || player.method_5687(2)
-                || (node.owner() != null && player.method_5682() != null
-                && player.method_5682().method_3760().method_14602(node.owner()) != null
-                && player.method_5781() != null
-                && player.method_5781() == player.method_5682().method_3760()
-                .method_14602(node.owner()).method_5781());
-        TransportNodeSnapshotPacket packet = new TransportNodeSnapshotPacket(node.method_11016(),
+        boolean editable = node.owner() == null || node.owner().equals(player.getUUID())
+                || player.hasPermissions(2);
+        boolean visualAllowed = node.owner() == null || node.owner().equals(player.getUUID())
+                || player.hasPermissions(2)
+                || (node.owner() != null && player.getServer() != null
+                && player.getServer().getPlayerList().getPlayer(node.owner()) != null
+                && player.getTeam() != null
+                && player.getTeam() == player.getServer().getPlayerList()
+                .getPlayer(node.owner()).getTeam());
+        TransportNodeSnapshotPacket packet = new TransportNodeSnapshotPacket(node.getBlockPos(),
                 node.isLinked(), editable, node.radius(), entries, node.itemFilter(),
                 node.fluidEnabled(), node.energyEnabled(), node.fluidStates().size(),
                 node.energyStates().size(), node.itemRate(), node.fluidRate(),
                 node.energyRate(), node.visualEnabled(), visualAllowed, node.linkPos());
-        class_2540 buffer = PacketByteBufs.create();
+        FriendlyByteBuf buffer = PacketByteBufs.create();
         TransportNodeSnapshotPacket.encode(packet, buffer);
         ServerPlayNetworking.send(player, TRANSPORT_NODE_SNAPSHOT, buffer);
     }
 
-    private static boolean transportAccessAllowed(class_3222 player, class_3218 level,
-                                                  class_2338 nodePos, TransportNodeBlockEntity node) {
-        if (!level.method_8477(nodePos)) {
+    private static boolean transportAccessAllowed(ServerPlayer player, ServerLevel level,
+                                                  BlockPos nodePos, TransportNodeBlockEntity node) {
+        if (!level.isLoaded(nodePos)) {
             return false;
         }
-        if (player.method_5649(nodePos.method_10263() + 0.5, nodePos.method_10264() + 0.5,
-                nodePos.method_10260() + 0.5) > 64.0) {
+        if (player.distanceToSqr(nodePos.getX() + 0.5, nodePos.getY() + 0.5,
+                nodePos.getZ() + 0.5) > 64.0) {
             return false;
         }
-        return node.owner() == null || node.owner().equals(player.method_5667())
-                || player.method_5687(2);
+        return node.owner() == null || node.owner().equals(player.getUUID())
+                || player.hasPermissions(2);
     }
 
-    private static void handleTransportRequest(class_3222 player, class_2338 nodePos) {
-        if (!(player.field_6002 instanceof class_3218)) {
+    private static void handleTransportRequest(ServerPlayer player, BlockPos nodePos) {
+        if (!(player.level instanceof ServerLevel)) {
             return;
         }
-        class_3218 level = (class_3218) player.field_6002;
-        if (!(level.method_8321(nodePos) instanceof TransportNodeBlockEntity)) {
+        ServerLevel level = (ServerLevel) player.level;
+        if (!(level.getBlockEntity(nodePos) instanceof TransportNodeBlockEntity)) {
             return;
         }
-        TransportNodeBlockEntity node = (TransportNodeBlockEntity) level.method_8321(nodePos);
+        TransportNodeBlockEntity node = (TransportNodeBlockEntity) level.getBlockEntity(nodePos);
         if (!transportAccessAllowed(player, level, nodePos, node)) {
             return;
         }
-        long now = level.method_8510();
-        Long last = LAST_TRANSPORT_REQUEST.get(player.method_5667());
+        long now = level.getGameTime();
+        Long last = LAST_TRANSPORT_REQUEST.get(player.getUUID());
         if (last != null && now - last < 20L) {
             return;
         }
-        LAST_TRANSPORT_REQUEST.put(player.method_5667(), now);
+        LAST_TRANSPORT_REQUEST.put(player.getUUID(), now);
         node.pruneMissing(level);
         sendTransportSnapshot(player, node);
     }
 
-    private static void handleTransportAction(class_3222 player, TransportNodeActionPacket packet) {
-        if (!(player.field_6002 instanceof class_3218)) {
+    private static void handleTransportAction(ServerPlayer player, TransportNodeActionPacket packet) {
+        if (!(player.level instanceof ServerLevel)) {
             return;
         }
-        class_3218 level = (class_3218) player.field_6002;
-        class_2338 nodePos = packet.nodePos();
-        if (!(level.method_8321(nodePos) instanceof TransportNodeBlockEntity)) {
+        ServerLevel level = (ServerLevel) player.level;
+        BlockPos nodePos = packet.nodePos();
+        if (!(level.getBlockEntity(nodePos) instanceof TransportNodeBlockEntity)) {
             return;
         }
-        TransportNodeBlockEntity node = (TransportNodeBlockEntity) level.method_8321(nodePos);
+        TransportNodeBlockEntity node = (TransportNodeBlockEntity) level.getBlockEntity(nodePos);
         if (!transportAccessAllowed(player, level, nodePos, node)) {
             return;
         }
@@ -236,12 +237,12 @@ public final class ModNetworking {
             case TransportNodeActionPacket.TOGGLE_FLUID:
                 node.setFluidEnabled(!node.fluidEnabled());
                 node.scanContainers(level);
-                if (node.fluidEnabled() && node.linkPos() != null && level.method_8477(node.linkPos())
-                        && level.method_8321(node.linkPos()) instanceof TransportNodeBlockEntity
+                if (node.fluidEnabled() && node.linkPos() != null && level.isLoaded(node.linkPos())
+                        && level.getBlockEntity(node.linkPos()) instanceof TransportNodeBlockEntity
                         && node.isMutuallyLinked((TransportNodeBlockEntity)
-                        level.method_8321(node.linkPos()))) {
+                        level.getBlockEntity(node.linkPos()))) {
                     node.autoAssignFluidIfBlocked((TransportNodeBlockEntity)
-                            level.method_8321(node.linkPos()));
+                            level.getBlockEntity(node.linkPos()));
                 }
                 break;
             case TransportNodeActionPacket.TOGGLE_ENERGY:
@@ -273,16 +274,16 @@ public final class ModNetworking {
         sendTransportSnapshot(player, node);
     }
 
-    private static void handleTransportFilter(class_3222 player, TransportNodeFilterPacket packet) {
-        if (!(player.field_6002 instanceof class_3218)) {
+    private static void handleTransportFilter(ServerPlayer player, TransportNodeFilterPacket packet) {
+        if (!(player.level instanceof ServerLevel)) {
             return;
         }
-        class_3218 level = (class_3218) player.field_6002;
-        class_2338 nodePos = packet.nodePos();
-        if (!(level.method_8321(nodePos) instanceof TransportNodeBlockEntity)) {
+        ServerLevel level = (ServerLevel) player.level;
+        BlockPos nodePos = packet.nodePos();
+        if (!(level.getBlockEntity(nodePos) instanceof TransportNodeBlockEntity)) {
             return;
         }
-        TransportNodeBlockEntity node = (TransportNodeBlockEntity) level.method_8321(nodePos);
+        TransportNodeBlockEntity node = (TransportNodeBlockEntity) level.getBlockEntity(nodePos);
         if (!transportAccessAllowed(player, level, nodePos, node)) {
             return;
         }
@@ -291,7 +292,7 @@ public final class ModNetworking {
             if (clean.size() >= 9) {
                 break;
             }
-            if (id == null || id.trim().isEmpty() || class_2960.method_12829(id) == null) {
+            if (id == null || id.trim().isEmpty() || ResourceLocation.tryParse(id) == null) {
                 continue;
             }
             if (!clean.contains(id)) {
@@ -302,15 +303,15 @@ public final class ModNetworking {
         sendTransportSnapshot(player, node);
     }
 
-    private static void handleSetOutputRate(class_3222 player, int containerId,
+    private static void handleSetOutputRate(ServerPlayer player, int containerId,
                                             boolean fluidGenerator, int side, long amount) {
-        class_1703 menu = player.field_7512;
+        AbstractContainerMenu menu = player.containerMenu;
         boolean success = false;
         long acceptedAmount = 0L;
         RateRejectReason reason = RateRejectReason.REJECTED;
-        boolean validSide = side >= -1 && side < class_2350.values().length;
+        boolean validSide = side >= -1 && side < Direction.values().length;
 
-        if (validSide && menu != null && menu.field_7763 == containerId && menu.method_7597(player)) {
+        if (validSide && menu != null && menu.containerId == containerId && menu.stillValid(player)) {
             if (fluidGenerator && menu instanceof InfFluidGeneratorMenu) {
                 InfFluidGeneratorMenu fluidMenu = (InfFluidGeneratorMenu) menu;
                 InfFluidGeneratorBlockEntity blockEntity = fluidMenu.getBlockEntity();
@@ -320,12 +321,12 @@ public final class ModNetworking {
                         success = blockEntity.setUniformSideRateMb(amount);
                     } else {
                         success = blockEntity.setSideRateMb(
-                                class_2350.method_10143(side), amount);
+                                Direction.from3DDataValue(side), amount);
                     }
                     if (success) {
                         acceptedAmount = side < 0
                                 ? blockEntity.getUniformSideRateMb()
-                                : blockEntity.getSideRateMb(class_2350.method_10143(side));
+                                : blockEntity.getSideRateMb(Direction.from3DDataValue(side));
                     } else {
                         reason = RateRejectReason.REJECTED;
                     }
@@ -339,12 +340,12 @@ public final class ModNetworking {
                         success = blockEntity.setUniformSideRate((int) amount);
                     } else {
                         success = blockEntity.setSideRate(
-                                class_2350.method_10143(side), (int) amount);
+                                Direction.from3DDataValue(side), (int) amount);
                     }
                     if (success) {
                         acceptedAmount = side < 0
                                 ? blockEntity.getUniformSideRate()
-                                : blockEntity.getSideRate(class_2350.method_10143(side));
+                                : blockEntity.getSideRate(Direction.from3DDataValue(side));
                     } else {
                         reason = RateRejectReason.REJECTED;
                     }
@@ -352,8 +353,8 @@ public final class ModNetworking {
             }
         }
 
-        class_2540 reply = PacketByteBufs.create();
-        reply.method_10804(containerId);
+        FriendlyByteBuf reply = PacketByteBufs.create();
+        reply.writeVarInt(containerId);
         reply.writeBoolean(fluidGenerator);
         reply.writeByte(side);
         reply.writeBoolean(success);
@@ -374,7 +375,7 @@ public final class ModNetworking {
         if (side < 0) {
             newTotal = amount * enabledItemSideCount(blockEntity);
         } else {
-            class_2350 direction = class_2350.method_10143(side);
+            Direction direction = Direction.from3DDataValue(side);
             newTotal = blockEntity.getTotalEffectiveRate();
             if (blockEntity.isOutputSideEnabled(direction)) {
                 newTotal = newTotal - blockEntity.getEffectiveSideRate(direction) + amount;
@@ -386,7 +387,7 @@ public final class ModNetworking {
 
     private static int enabledItemSideCount(InfItemGeneratorBlockEntity blockEntity) {
         int count = 0;
-        for (class_2350 direction : class_2350.values()) {
+        for (Direction direction : Direction.values()) {
             if (blockEntity.isOutputSideEnabled(direction)) {
                 count++;
             }
@@ -406,7 +407,7 @@ public final class ModNetworking {
         if (side < 0) {
             newTotal = amount * enabledFluidSideCount(blockEntity);
         } else {
-            class_2350 direction = class_2350.method_10143(side);
+            Direction direction = Direction.from3DDataValue(side);
             newTotal = blockEntity.getTotalEffectiveRateMb();
             if (blockEntity.isOutputSideEnabled(direction)) {
                 newTotal = newTotal - blockEntity.getEffectiveSideRateMb(direction) + amount;
@@ -418,7 +419,7 @@ public final class ModNetworking {
 
     private static int enabledFluidSideCount(InfFluidGeneratorBlockEntity blockEntity) {
         int count = 0;
-        for (class_2350 direction : class_2350.values()) {
+        for (Direction direction : Direction.values()) {
             if (blockEntity.isOutputSideEnabled(direction)) {
                 count++;
             }
@@ -426,11 +427,11 @@ public final class ModNetworking {
         return count;
     }
 
-    private static void handleSetRedstone(class_3222 player, int containerId,
+    private static void handleSetRedstone(ServerPlayer player, int containerId,
                                           boolean fluidGenerator, int mode,
                                           int pulseOnTicks, int pulseOffTicks) {
-        class_1703 menu = player.field_7512;
-        if (menu == null || menu.field_7763 != containerId || !menu.method_7597(player)) {
+        AbstractContainerMenu menu = player.containerMenu;
+        if (menu == null || menu.containerId != containerId || !menu.stillValid(player)) {
             return;
         }
         if (mode < 0 || mode >= RedstoneMode.values().length) {
@@ -452,10 +453,10 @@ public final class ModNetworking {
         }
     }
 
-    private static void handleSetBatch(class_3222 player, int containerId,
+    private static void handleSetBatch(ServerPlayer player, int containerId,
                                        boolean fluidGenerator, int size) {
-        class_1703 menu = player.field_7512;
-        if (menu == null || menu.field_7763 != containerId || !menu.method_7597(player)) {
+        AbstractContainerMenu menu = player.containerMenu;
+        if (menu == null || menu.containerId != containerId || !menu.stillValid(player)) {
             return;
         }
         if (fluidGenerator && menu instanceof InfFluidGeneratorMenu) {
@@ -467,10 +468,10 @@ public final class ModNetworking {
         }
     }
 
-    /** {@code side} is -1 for "all six sides", otherwise a {@link class_2350} data value. */
+    /** {@code side} is -1 for "all six sides", otherwise a {@link Direction} data value. */
     public static void sendOutputRate(int containerId, boolean fluidGenerator, int side, long amount) {
-        class_2540 buffer = PacketByteBufs.create();
-        buffer.method_10804(containerId);
+        FriendlyByteBuf buffer = PacketByteBufs.create();
+        buffer.writeVarInt(containerId);
         buffer.writeBoolean(fluidGenerator);
         buffer.writeByte(side);
         buffer.writeLong(amount);
@@ -483,20 +484,20 @@ public final class ModNetworking {
 
     public static void sendRedstone(int containerId, boolean fluidGenerator, int mode,
                                     int pulseOnTicks, int pulseOffTicks) {
-        class_2540 buffer = PacketByteBufs.create();
-        buffer.method_10804(containerId);
+        FriendlyByteBuf buffer = PacketByteBufs.create();
+        buffer.writeVarInt(containerId);
         buffer.writeBoolean(fluidGenerator);
         buffer.writeByte(mode);
-        buffer.method_10804(pulseOnTicks);
-        buffer.method_10804(pulseOffTicks);
+        buffer.writeVarInt(pulseOnTicks);
+        buffer.writeVarInt(pulseOffTicks);
         ClientPlayNetworking.send(SET_REDSTONE, buffer);
     }
 
     public static void sendBatch(int containerId, boolean fluidGenerator, int size) {
-        class_2540 buffer = PacketByteBufs.create();
-        buffer.method_10804(containerId);
+        FriendlyByteBuf buffer = PacketByteBufs.create();
+        buffer.writeVarInt(containerId);
         buffer.writeBoolean(fluidGenerator);
-        buffer.method_10804(size);
+        buffer.writeVarInt(size);
         ClientPlayNetworking.send(SET_BATCH, buffer);
     }
 }

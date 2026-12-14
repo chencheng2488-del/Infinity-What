@@ -2,7 +2,7 @@ package com.bandybus.infwhat.client;
 
 import com.bandybus.infwhat.client.screen.LootStudioDetailScreen;
 import com.bandybus.infwhat.client.screen.LootStudioScreen;
-import net.minecraft.class_310;
+import net.minecraft.client.Minecraft;
 
 /** Client-only entry point; keeps the Screen class off the dedicated-server classpath. */
 public final class LootStudioClient {
@@ -11,12 +11,12 @@ public final class LootStudioClient {
     }
 
     public static void open() {
-        class_310.method_1551().method_1507(new LootStudioScreen());
+        Minecraft.getInstance().setScreen(new LootStudioScreen());
     }
 
     public static void handleData(String table, String json) {
-        if (class_310.method_1551().field_1755 instanceof LootStudioDetailScreen) {
-            ((LootStudioDetailScreen) class_310.method_1551().field_1755).acceptData(table, json);
+        if (Minecraft.getInstance().screen instanceof LootStudioDetailScreen) {
+            ((LootStudioDetailScreen) Minecraft.getInstance().screen).acceptData(table, json);
         }
     }
 }

@@ -352,3 +352,5 @@ gui.infwhat.transport.card.channels=Channels
 gui.infwhat.transport.item_always_on=ITEM always on
 gui.infwhat.transport.footer=Hold the connector to see the pair beam
 gui.infwhat.transport.tooltip.pos=%s, %s, %s
+tile.infwhat.storage_controller.name=Storage Controller
+tile.infwhat.transport_node.name=Transport Node

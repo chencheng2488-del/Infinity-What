@@ -1,6 +1,7 @@
 package com.bandybus.infwhat.client.screen;
 
-import static net.minecraft.class_332.method_25294;
+import net.minecraft.network.chat.TextComponent;
+import static net.minecraft.client.gui.GuiComponent.fill;
 import com.bandybus.infwhat.client.screen.json.JsonRepair;
 import com.bandybus.infwhat.client.screen.json.JsonStructureNode;
 import com.bandybus.infwhat.client.screen.json.JsonTextBuffer;
@@ -10,6 +11,12 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.minecraft.client.Minecraft;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.HashMap;
@@ -18,15 +25,9 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.class_1299;
-import net.minecraft.class_2585;
-import net.minecraft.class_2960;
-import net.minecraft.class_310;
-import net.minecraft.class_437;
-import net.minecraft.class_4587;
 
 /** VS Code inspired in-game JSON editor for one loot table. */
-public class LootStudioJsonEditorScreen extends class_437 {
+public class LootStudioJsonEditorScreen extends Screen {
 
     private static final int ACTIVITY_W = 22;
     private static final int SIDEBAR_W = 118;
@@ -51,8 +52,8 @@ public class LootStudioJsonEditorScreen extends class_437 {
     private static final int CURRENT_LINE = 0xFF2A2D2E;
     private static final int BRACKET = 0xFFFFD700;
 
-    private final class_1299<?> entityType;
-    private final class_2960 tableId;
+    private final EntityType<?> entityType;
+    private final ResourceLocation tableId;
     private final JsonTextBuffer buffer;
     private JsonStructureNode structure;
     private int scrollLine;
@@ -84,15 +85,15 @@ public class LootStudioJsonEditorScreen extends class_437 {
         JSON, STRUCTURE, FORM
     }
 
-    public LootStudioJsonEditorScreen(class_1299<?> entityType, class_2960 tableId, String json) {
-        super(new class_2585("生物掉落表编辑器 · JSON"));
+    public LootStudioJsonEditorScreen(EntityType<?> entityType, ResourceLocation tableId, String json) {
+        super(new TextComponent("生物掉落表编辑器 · JSON"));
         this.entityType = entityType;
         this.tableId = tableId;
         this.buffer = new JsonTextBuffer(json == null || json.trim().isEmpty() ? "{}" : json);
         refreshStructure();
     }
 
-    public LootStudioJsonEditorScreen(class_1299<?> entityType, class_2960 tableId,
+    public LootStudioJsonEditorScreen(EntityType<?> entityType, ResourceLocation tableId,
                                       String json, boolean startForm) {
         this(entityType, tableId, json);
         if (startForm) {
@@ -101,12 +102,12 @@ public class LootStudioJsonEditorScreen extends class_437 {
     }
 
     @Override
-    protected void method_25426() {
+    protected void init() {
         // Toolbar is drawn by the screen itself; no Screen widgets are used.
     }
 
     private int sidebarWidth() {
-        return field_22789 >= 460 ? SIDEBAR_W : 0;
+        return width >= 460 ? SIDEBAR_W : 0;
     }
 
     private int editorX() {
@@ -213,7 +214,7 @@ public class LootStudioJsonEditorScreen extends class_437 {
     }
 
     private void closeEditor() {
-        class_310.method_1551().method_1507(new LootStudioDetailScreen(entityType));
+        Minecraft.getInstance().setScreen(new LootStudioDetailScreen(entityType));
     }
 
     private void refreshStructure() {
@@ -267,24 +268,24 @@ public class LootStudioJsonEditorScreen extends class_437 {
             return;
         }
         com.bandybus.infwhat.network.LootStudioNetworking.sendLootStudioSaveJson(
-                class_1299.method_5890(entityType).toString(), json);
+                EntityType.getKey(entityType).toString(), json);
         buffer.markSaved();
         status = "保存中...";
         error = false;
     }
 
     @Override
-    public void method_25394(class_4587 graphics, int mouseX, int mouseY, float partialTick) {
-        this.method_25420(graphics);
-        method_25294(graphics, 0, 0, field_22789, field_22790, BG);
-        method_25294(graphics, 0, 0, ACTIVITY_W, field_22790, ACTIVITY_BG);
+    public void render(PoseStack graphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(graphics);
+        fill(graphics, 0, 0, width, height, BG);
+        fill(graphics, 0, 0, ACTIVITY_W, height, ACTIVITY_BG);
         int sidebarW = sidebarWidth();
-        method_25294(graphics, ACTIVITY_W, 0, ACTIVITY_W + sidebarW, field_22790, SIDEBAR_BG);
+        fill(graphics, ACTIVITY_W, 0, ACTIVITY_W + sidebarW, height, SIDEBAR_BG);
         int editorX = editorX();
         int editorY = TAB_H;
-        int editorW = field_22789 - editorX;
-        method_25294(graphics, editorX, 0, field_22789, TAB_H, TAB_BG);
-        field_22793.method_1720(graphics, tableId.toString(), editorX + 4, 4, TEXT);
+        int editorW = width - editorX;
+        fill(graphics, editorX, 0, width, TAB_H, TAB_BG);
+        font.drawShadow(graphics, tableId.toString(), editorX + 4, 4, TEXT);
         drawActivityBar(graphics);
 
         if (sidebarW > 0) {
@@ -295,13 +296,13 @@ public class LootStudioJsonEditorScreen extends class_437 {
 
         if (view != View.JSON) {
             drawAlternateView(graphics, editorX);
-            super.method_25394(graphics, mouseX, mouseY, partialTick);
+            super.render(graphics, mouseX, mouseY, partialTick);
             return;
         }
 
         int textTop = textTop();
         int lineHeight = Math.max(7, Math.round(LINE_H * zoom));
-        int textHeight = field_22790 - textTop - STATUS_H - 5;
+        int textHeight = height - textTop - STATUS_H - 5;
         int visibleLines = Math.max(1, textHeight / lineHeight);
         if (buffer.getCursorLine() != lastCursorLine
                 || buffer.getCursorColumn() != lastCursorColumn) {
@@ -315,13 +316,13 @@ public class LootStudioJsonEditorScreen extends class_437 {
             lastCursorColumn = buffer.getCursorColumn();
         }
 
-        int gutterW = Math.round((field_22793.method_1727(String.valueOf(buffer.lineCount())) + 8) * zoom);
-        method_25294(graphics, editorX, editorY, editorX + gutterW, field_22790 - STATUS_H, 0xFF1E1E1E);
+        int gutterW = Math.round((font.width(String.valueOf(buffer.lineCount())) + 8) * zoom);
+        fill(graphics, editorX, editorY, editorX + gutterW, height - STATUS_H, 0xFF1E1E1E);
         List<String> lines = buffer.getLines();
         ;
-        graphics.method_22903();
-        graphics.method_22904(editorX + gutterW + 3, textTop, 0);
-        graphics.method_22905(zoom, zoom, 1.0F);
+        graphics.pushPose();
+        graphics.translate(editorX + gutterW + 3, textTop, 0);
+        graphics.scale(zoom, zoom, 1.0F);
         for (int i = 0; i < visibleLines && scrollLine + i < lines.size(); i++) {
             int lineIndex = scrollLine + i;
             int y = i * LINE_H;
@@ -333,21 +334,21 @@ public class LootStudioJsonEditorScreen extends class_437 {
                         ? Math.min(buffer.selectionStartColumn(), text.length()) : 0;
                 int end = lineIndex == buffer.selectionEndLine()
                         ? Math.min(buffer.selectionEndColumn(), text.length()) : text.length();
-                int x1 = field_22793.method_1727(text.substring(0, start));
-                int x2 = field_22793.method_1727(text.substring(0, end));
-                method_25294(graphics, x1 - 1, y - 1, x2 + 1, y + LINE_H - 1, 0x663A6EA5);
+                int x1 = font.width(text.substring(0, start));
+                int x2 = font.width(text.substring(0, end));
+                fill(graphics, x1 - 1, y - 1, x2 + 1, y + LINE_H - 1, 0x663A6EA5);
             }
             if (lineIndex == errorLine) {
-                method_25294(graphics, -3, y - 1, Math.round((editorW - gutterW) / zoom), y + LINE_H - 1, 0x55F44747);
+                fill(graphics, -3, y - 1, Math.round((editorW - gutterW) / zoom), y + LINE_H - 1, 0x55F44747);
             }
             if (lineIndex == buffer.getCursorLine()) {
-                method_25294(graphics, -3, y - 1, Math.round((editorW - gutterW) / zoom), y + LINE_H - 1, CURRENT_LINE);
+                fill(graphics, -3, y - 1, Math.round((editorW - gutterW) / zoom), y + LINE_H - 1, CURRENT_LINE);
             }
             String number = String.valueOf(lineIndex + 1);
-            field_22793.method_1720(graphics, number, -6 - field_22793.method_1727(number), y, MUTED);
+            font.drawShadow(graphics, number, -6 - font.width(number), y, MUTED);
             drawLine(graphics, lines.get(lineIndex), 0, y, lineIndex == buffer.getCursorLine());
         }
-        graphics.method_22909();
+        graphics.popPose();
         ;
 
         drawHorizontalBar(graphics, editorX, gutterW);
@@ -358,42 +359,42 @@ public class LootStudioJsonEditorScreen extends class_437 {
         drawHeaderButton(graphics, toolX() + 144, toolbarY(), 28, "FIX");
 
         int trackTop = textTop();
-        int trackBottom = field_22790 - STATUS_H - 2;
+        int trackBottom = height - STATUS_H - 2;
         int track = Math.max(1, trackBottom - trackTop);
         int visible = Math.max(1, track / lineHeight);
         if (buffer.lineCount() > visible) {
             int thumb = Math.max(10, track * visible / buffer.lineCount());
             int maxScroll = Math.max(1, buffer.lineCount() - visible);
             int thumbY = trackTop + (track - thumb) * scrollLine / maxScroll;
-            method_25294(graphics, field_22789 - 4, trackTop, field_22789 - 1, trackBottom, 0xFF333333);
-            method_25294(graphics, field_22789 - 4, thumbY, field_22789 - 1, thumbY + thumb, 0xFF007ACC);
-            field_22793.method_1720(graphics, (scrollLine + 1) + "/" + buffer.lineCount(), field_22789 - 52, trackBottom - 9, 0xFFAAAAAA);
+            fill(graphics, width - 4, trackTop, width - 1, trackBottom, 0xFF333333);
+            fill(graphics, width - 4, thumbY, width - 1, thumbY + thumb, 0xFF007ACC);
+            font.drawShadow(graphics, (scrollLine + 1) + "/" + buffer.lineCount(), width - 52, trackBottom - 9, 0xFFAAAAAA);
         }
-        int statusY = field_22790 - STATUS_H;
-        method_25294(graphics, 0, statusY, field_22789, field_22790, STATUS_BG);
-        field_22793.method_1720(graphics, error ? "JSON 错误" : "JSON", 4, statusY + 3, 0xFFFFFFFF);
-        field_22793.method_1720(graphics, "Ln " + (buffer.getCursorLine() + 1) + ", Col "
+        int statusY = height - STATUS_H;
+        fill(graphics, 0, statusY, width, height, STATUS_BG);
+        font.drawShadow(graphics, error ? "JSON 错误" : "JSON", 4, statusY + 3, 0xFFFFFFFF);
+        font.drawShadow(graphics, "Ln " + (buffer.getCursorLine() + 1) + ", Col "
                 + (buffer.getCursorColumn() + 1), 64, statusY + 3, 0xFFFFFFFF);
         String zoomText = "Zoom " + Math.round(zoom * 100) + "%";
-        field_22793.method_1720(graphics, zoomText, field_22789 - 8 - field_22793.method_1727(zoomText), statusY + 3, 0xFFFFFFFF);
-        field_22793.method_1720(graphics, status, field_22789 - 108 - field_22793.method_1727(status), statusY + 3, 0xFFFFFFFF);
-        super.method_25394(graphics, mouseX, mouseY, partialTick);
+        font.drawShadow(graphics, zoomText, width - 8 - font.width(zoomText), statusY + 3, 0xFFFFFFFF);
+        font.drawShadow(graphics, status, width - 108 - font.width(status), statusY + 3, 0xFFFFFFFF);
+        super.render(graphics, mouseX, mouseY, partialTick);
     }
 
-    private void drawHeaderButton(class_4587 graphics, int x, int y, int w, String label) {
-        method_25294(graphics, x, y, x + w, y + 12, 0xFF3A3D41);
-        field_22793.method_1720(graphics, label, x + (w - field_22793.method_1727(label)) / 2, y + 3, 0xFFD4D4D4);
+    private void drawHeaderButton(PoseStack graphics, int x, int y, int w, String label) {
+        fill(graphics, x, y, x + w, y + 12, 0xFF3A3D41);
+        font.drawShadow(graphics, label, x + (w - font.width(label)) / 2, y + 3, 0xFFD4D4D4);
     }
 
-    private void drawHorizontalBar(class_4587 graphics, int editorX, int gutterW) {
+    private void drawHorizontalBar(PoseStack graphics, int editorX, int gutterW) {
         int barX = editorX + gutterW;
         int barY = horizontalBarY();
-        int barW = Math.max(20, field_22789 - barX - 4);
-        method_25294(graphics, barX, barY, barX + barW, barY + 3, 0xFF3A3A3A);
+        int barW = Math.max(20, width - barX - 4);
+        fill(graphics, barX, barY, barX + barW, barY + 3, 0xFF3A3A3A);
         int maxCol = maxColumn();
         int thumbW = thumbWidth(barW, maxCol);
         int thumbX = barX + (maxCol == 0 ? 0 : Math.round((barW - thumbW) * scrollColumn / (float) maxCol));
-        method_25294(graphics, thumbX, barY, thumbX + thumbW, barY + 3, 0xFF007ACC);
+        fill(graphics, thumbX, barY, thumbX + thumbW, barY + 3, 0xFF007ACC);
     }
 
     private void jumpToNode(JsonStructureNode node) {
@@ -443,7 +444,7 @@ public class LootStudioJsonEditorScreen extends class_437 {
         return Math.max(16, maxCol == 0 ? barW : Math.round(barW * 32.0F / (maxCol + 32.0F)));
     }
 
-    private void drawAlternateView(class_4587 graphics, int editorX) {
+    private void drawAlternateView(PoseStack graphics, int editorX) {
         if (view == View.STRUCTURE) {
             ;
             drawStructure(graphics, editorX + 4, TAB_H + 6);
@@ -451,18 +452,18 @@ public class LootStudioJsonEditorScreen extends class_437 {
         } else {
             int frameX = editorX + 4;
             int frameY = TAB_H + 2;
-            int frameW = field_22789 - frameX - 4;
-            int frameH = field_22790 - frameY - STATUS_H - 4;
-            method_25294(graphics, frameX, frameY, frameX + frameW, frameY + frameH, 0xFF202326);
-            method_25294(graphics, frameX, frameY, frameX + frameW, frameY + 18, 0xFF2D2D2D);
-            method_25294(graphics, frameX, frameY, frameX + frameW, frameY + 1, 0xFF3A3D41);
-            method_25294(graphics, frameX, frameY + frameH - 1, frameX + frameW, frameY + frameH, 0xFF3A3D41);
-            field_22793.method_1720(graphics, "LOOT FORM", frameX + 8, frameY + 5, 0xFF7FD08A);
+            int frameW = width - frameX - 4;
+            int frameH = height - frameY - STATUS_H - 4;
+            fill(graphics, frameX, frameY, frameX + frameW, frameY + frameH, 0xFF202326);
+            fill(graphics, frameX, frameY, frameX + frameW, frameY + 18, 0xFF2D2D2D);
+            fill(graphics, frameX, frameY, frameX + frameW, frameY + 1, 0xFF3A3D41);
+            fill(graphics, frameX, frameY + frameH - 1, frameX + frameW, frameY + frameH, 0xFF3A3D41);
+            font.drawShadow(graphics, "LOOT FORM", frameX + 8, frameY + 5, 0xFF7FD08A);
             int nodesX = frameX + frameW - 128;
-            method_25294(graphics, nodesX, frameY + 2, nodesX + 60, frameY + 16, 0xFF3A3D41);
-            field_22793.method_1720(graphics, "NODES", nodesX + 7, frameY + 5, TEXT);
-            method_25294(graphics, nodesX + 64, frameY + 2, nodesX + 124, frameY + 16, 0xFF3A3D41);
-            field_22793.method_1720(graphics, "PARENT", nodesX + 69, frameY + 5, TEXT);
+            fill(graphics, nodesX, frameY + 2, nodesX + 60, frameY + 16, 0xFF3A3D41);
+            font.drawShadow(graphics, "NODES", nodesX + 7, frameY + 5, TEXT);
+            fill(graphics, nodesX + 64, frameY + 2, nodesX + 124, frameY + 16, 0xFF3A3D41);
+            font.drawShadow(graphics, "PARENT", nodesX + 69, frameY + 5, TEXT);
             JsonObject module = selectedModule();
             if (module != null) {
                 drawModuleCard(graphics, module, editorX + 8, TAB_H + 26,
@@ -472,19 +473,19 @@ public class LootStudioJsonEditorScreen extends class_437 {
             }
             JsonObject entry = selectedEntry();
             if (selectedNode == null || entry == null) {
-                field_22793.method_1720(graphics, "Select a simple item entry in Structure.", editorX + 8, TAB_H + 26, MUTED);
+                font.drawShadow(graphics, "Select a simple item entry in Structure.", editorX + 8, TAB_H + 26, MUTED);
             } else {
                 String type = entry.has("type") ? entry.get("type").getAsString() : "?";
                 if ("minecraft:item".equals(type)) {
                     String name = entry.has("name") ? entry.get("name").getAsString() : "?";
-                    field_22793.method_1720(graphics, "ITEM CARD", editorX + 8, TAB_H + 26, 0xFFFFFFFF);
-                    field_22793.method_1720(graphics, name, editorX + 8, TAB_H + 40, 0xFF9CDCFE);
+                    font.drawShadow(graphics, "ITEM CARD", editorX + 8, TAB_H + 26, 0xFFFFFFFF);
+                    font.drawShadow(graphics, name, editorX + 8, TAB_H + 40, 0xFF9CDCFE);
                     drawFieldCard(graphics, editorX + 8, TAB_H + 58, "WEIGHT", number(entry, "weight", 1));
                     JsonObject count = countFunction(entry);
                     drawFieldCard(graphics, editorX + 8, TAB_H + 82, "MIN", count == null ? 1 : number(count, "min", 1));
                     drawFieldCard(graphics, editorX + 8, TAB_H + 106, "MAX", count == null ? 1 : number(count, "max", 1));
-                    method_25294(graphics, editorX + 8, TAB_H + 128, editorX + 100, TAB_H + 142, 0xFF3A3D41);
-                    field_22793.method_1720(graphics, "CHANGE ID", editorX + 14, TAB_H + 131, TEXT);
+                    fill(graphics, editorX + 8, TAB_H + 128, editorX + 100, TAB_H + 142, 0xFF3A3D41);
+                    font.drawShadow(graphics, "CHANGE ID", editorX + 14, TAB_H + 131, TEXT);
                 } else {
                     drawComplexCard(graphics, entry, type, editorX + 8, TAB_H + 26);
                 }
@@ -493,26 +494,26 @@ public class LootStudioJsonEditorScreen extends class_437 {
         }
     }
 
-    private void drawTemplatePalette(class_4587 graphics, int x, int y) {
-        field_22793.method_1720(graphics, "ADD COMPLEX", x, y, 0xFFFFD700);
+    private void drawTemplatePalette(PoseStack graphics, int x, int y) {
+        font.drawShadow(graphics, "ADD COMPLEX", x, y, 0xFFFFD700);
         String[] labels = {"ALT", "GROUP", "SEQ", "TABLE", "EMPTY"};
         int[] widths = {36, 48, 36, 48, 48};
         int cursor = x;
         for (int i = 0; i < labels.length; i++) {
-            method_25294(graphics, cursor, y + 12, cursor + widths[i], y + 26, 0xFF3A3D41);
-            field_22793.method_1720(graphics, labels[i], cursor + 5, y + 16, TEXT);
+            fill(graphics, cursor, y + 12, cursor + widths[i], y + 26, 0xFF3A3D41);
+            font.drawShadow(graphics, labels[i], cursor + 5, y + 16, TEXT);
             cursor += widths[i] + 4;
         }
         int controls = y + 34;
-        field_22793.method_1720(graphics, "CHILD " + complexChildCount, x, controls + 4, MUTED);
-        method_25294(graphics, x + 64, controls, x + 82, controls + 14, 0xFF3A3D41);
-        field_22793.method_1720(graphics, "-", x + 71, controls + 3, TEXT);
-        method_25294(graphics, x + 86, controls, x + 104, controls + 14, 0xFF3A3D41);
-        field_22793.method_1720(graphics, "+", x + 93, controls + 3, TEXT);
-        method_25294(graphics, x + 112, controls, x + 190, controls + 14, 0xFF3A3D41);
-        field_22793.method_1720(graphics, complexTableChild ? "TYPE TABLE" : "TYPE ITEM", x + 117, controls + 3, TEXT);
-        method_25294(graphics, x + 196, controls, x + 264, controls + 14, 0xFF3A3D41);
-        field_22793.method_1720(graphics, "POOL " + complexPoolIndex, x + 201, controls + 3, TEXT);
+        font.drawShadow(graphics, "CHILD " + complexChildCount, x, controls + 4, MUTED);
+        fill(graphics, x + 64, controls, x + 82, controls + 14, 0xFF3A3D41);
+        font.drawShadow(graphics, "-", x + 71, controls + 3, TEXT);
+        fill(graphics, x + 86, controls, x + 104, controls + 14, 0xFF3A3D41);
+        font.drawShadow(graphics, "+", x + 93, controls + 3, TEXT);
+        fill(graphics, x + 112, controls, x + 190, controls + 14, 0xFF3A3D41);
+        font.drawShadow(graphics, complexTableChild ? "TYPE TABLE" : "TYPE ITEM", x + 117, controls + 3, TEXT);
+        fill(graphics, x + 196, controls, x + 264, controls + 14, 0xFF3A3D41);
+        font.drawShadow(graphics, "POOL " + complexPoolIndex, x + 201, controls + 3, TEXT);
     }
 
     public JsonStructureNode selectedNodeForPicker() {
@@ -763,36 +764,36 @@ public class LootStudioJsonEditorScreen extends class_437 {
         }
     }
 
-    private void drawModuleCard(class_4587 graphics, JsonObject module, int x, int y, boolean condition) {
-        field_22793.method_1720(graphics, condition ? "CONDITION CARD" : "FUNCTION CARD", x, y, 0xFFFFFFFF);
+    private void drawModuleCard(PoseStack graphics, JsonObject module, int x, int y, boolean condition) {
+        font.drawShadow(graphics, condition ? "CONDITION CARD" : "FUNCTION CARD", x, y, 0xFFFFFFFF);
         String name = module.has(condition ? "condition" : "function")
                 ? module.get(condition ? "condition" : "function").getAsString() : "?";
-        field_22793.method_1720(graphics, name, x, y + 14, 0xFF9CDCFE);
+        font.drawShadow(graphics, name, x, y + 14, 0xFF9CDCFE);
         if (module.has("chance")) {
             drawFieldCard(graphics, x, y + 58, "CHANCE %",
                     Math.round(module.get("chance").getAsFloat() * 100));
         }
         if (module.has("levels")) {
-            field_22793.method_1720(graphics, "levels: " + module.get("levels").getAsInt(), x, y + 58, TEXT);
+            font.drawShadow(graphics, "levels: " + module.get("levels").getAsInt(), x, y + 58, TEXT);
         }
         if (module.has("count") && module.get("count").isJsonObject()) {
             JsonObject count = module.getAsJsonObject("count");
             drawFieldCard(graphics, x, y + 58, "MIN", number(count, "min", 1));
             drawFieldCard(graphics, x, y + 82, "MAX", number(count, "max", 1));
         }
-        field_22793.method_1720(graphics, "Click - / + to edit; saved as JSON.", x, y + 108, MUTED);
+        font.drawShadow(graphics, "Click - / + to edit; saved as JSON.", x, y + 108, MUTED);
     }
 
-    private void drawComplexCard(class_4587 graphics, JsonObject entry, String type, int x, int y) {
+    private void drawComplexCard(PoseStack graphics, JsonObject entry, String type, int x, int y) {
         childRows.clear();
-        field_22793.method_1720(graphics, "NODE CARD", x, y, 0xFFFFFFFF);
-        field_22793.method_1720(graphics, type, x, y + 14, 0xFF9CDCFE);
+        font.drawShadow(graphics, "NODE CARD", x, y, 0xFFFFFFFF);
+        font.drawShadow(graphics, type, x, y + 14, 0xFF9CDCFE);
         if (entry.has("name")) {
-            field_22793.method_1720(graphics, entry.get("name").getAsString(), x, y + 28, 0xFFCE9178);
+            font.drawShadow(graphics, entry.get("name").getAsString(), x, y + 28, 0xFFCE9178);
         }
         JsonArray children = entry.has("children") && entry.get("children").isJsonArray()
                 ? entry.getAsJsonArray("children") : new JsonArray();
-        field_22793.method_1720(graphics, "children: " + children.size(), x, y + 46, MUTED);
+        font.drawShadow(graphics, "children: " + children.size(), x, y + 46, MUTED);
         for (int i = 0; i < Math.min(4, children.size()); i++) {
             JsonElement child = children.get(i);
             String label = "?";
@@ -802,29 +803,29 @@ public class LootStudioJsonEditorScreen extends class_437 {
                 String childName = object.has("name") ? object.get("name").getAsString() : "";
                 label = childType + (childName.isEmpty() ? "" : " · " + childName);
             }
-            field_22793.method_1720(graphics, "• " + label, x + 8, y + 60 + i * 12, TEXT);
+            font.drawShadow(graphics, "• " + label, x + 8, y + 60 + i * 12, TEXT);
             JsonStructureNode childNode = findNodeByPath(selectedNode.path() + ".children[" + i + "]");
             if (childNode != null) {
                 childRows.put(y + 60 + i * 12, childNode);
             }
         }
-        method_25294(graphics, x, y + 104, x + 54, y + 118, 0xFF3A3D41);
-        field_22793.method_1720(graphics, "+ ITEM", x + 6, y + 107, TEXT);
-        method_25294(graphics, x + 58, y + 104, x + 114, y + 118, 0xFF3A3D41);
-        field_22793.method_1720(graphics, "+ TABLE", x + 64, y + 107, TEXT);
-        method_25294(graphics, x + 118, y + 104, x + 180, y + 118, 0xFF5A2A2A);
-        field_22793.method_1720(graphics, "DEL NODE", x + 124, y + 107, 0xFFFFDDDD);
+        fill(graphics, x, y + 104, x + 54, y + 118, 0xFF3A3D41);
+        font.drawShadow(graphics, "+ ITEM", x + 6, y + 107, TEXT);
+        fill(graphics, x + 58, y + 104, x + 114, y + 118, 0xFF3A3D41);
+        font.drawShadow(graphics, "+ TABLE", x + 64, y + 107, TEXT);
+        fill(graphics, x + 118, y + 104, x + 180, y + 118, 0xFF5A2A2A);
+        font.drawShadow(graphics, "DEL NODE", x + 124, y + 107, 0xFFFFDDDD);
     }
 
-    private void drawFieldCard(class_4587 graphics, int x, int y, String label, int value) {
-        method_25294(graphics, x, y, x + 180, y + 20, 0xFF252526);
-        method_25294(graphics, x, y, x + 2, y + 20, 0xFF007ACC);
-        field_22793.method_1720(graphics, label, x + 8, y + 6, MUTED);
-        field_22793.method_1720(graphics, String.valueOf(value), x + 76, y + 6, TEXT);
-        method_25294(graphics, x + 112, y + 3, x + 128, y + 17, 0xFF3A3D41);
-        field_22793.method_1720(graphics, "-", x + 119, y + 6, TEXT);
-        method_25294(graphics, x + 132, y + 3, x + 148, y + 17, 0xFF3A3D41);
-        field_22793.method_1720(graphics, "+", x + 139, y + 6, TEXT);
+    private void drawFieldCard(PoseStack graphics, int x, int y, String label, int value) {
+        fill(graphics, x, y, x + 180, y + 20, 0xFF252526);
+        fill(graphics, x, y, x + 2, y + 20, 0xFF007ACC);
+        font.drawShadow(graphics, label, x + 8, y + 6, MUTED);
+        font.drawShadow(graphics, String.valueOf(value), x + 76, y + 6, TEXT);
+        fill(graphics, x + 112, y + 3, x + 128, y + 17, 0xFF3A3D41);
+        font.drawShadow(graphics, "-", x + 119, y + 6, TEXT);
+        fill(graphics, x + 132, y + 3, x + 148, y + 17, 0xFF3A3D41);
+        font.drawShadow(graphics, "+", x + 139, y + 6, TEXT);
     }
 
     private JsonObject selectedEntry() {
@@ -977,7 +978,7 @@ public class LootStudioJsonEditorScreen extends class_437 {
         status = "Form updated " + field;
     }
 
-    private void drawActivityBar(class_4587 graphics) {
+    private void drawActivityBar(PoseStack graphics) {
         String[] labels = {"{}", "☰", "▤", "?", "↩"};
         for (int i = 0; i < labels.length; i++) {
             int y = 6 + i * 20;
@@ -985,21 +986,21 @@ public class LootStudioJsonEditorScreen extends class_437 {
                     || (i == 1 && view == View.STRUCTURE)
                     || (i == 2 && view == View.FORM);
             if (active) {
-                method_25294(graphics, 0, y - 2, 2, y + 14, 0xFFFFFFFF);
+                fill(graphics, 0, y - 2, 2, y + 14, 0xFFFFFFFF);
             }
-            field_22793.method_1720(graphics, labels[i], 7, y, active ? 0xFFFFFFFF : 0xFF9A9A9A);
+            font.drawShadow(graphics, labels[i], 7, y, active ? 0xFFFFFFFF : 0xFF9A9A9A);
         }
     }
 
-    private void drawStructure(class_4587 graphics, int x, int y) {
+    private void drawStructure(PoseStack graphics, int x, int y) {
         nodeRows.clear();
-        field_22793.method_1720(graphics, "STRUCTURE", x, y, MUTED);
+        font.drawShadow(graphics, "STRUCTURE", x, y, MUTED);
         drawNode(graphics, structure, x, y + 11 - structureScroll, true, new java.util.ArrayList<>());
     }
 
-    private int drawNode(class_4587 graphics, JsonStructureNode node, int x, int y,
+    private int drawNode(PoseStack graphics, JsonStructureNode node, int x, int y,
                          boolean last, java.util.List<Boolean> ancestors) {
-        if (y > field_22790 - STATUS_H - 10) {
+        if (y > height - STATUS_H - 10) {
             return y;
         }
         nodeRows.put(node, y);
@@ -1012,14 +1013,14 @@ public class LootStudioJsonEditorScreen extends class_437 {
             guide.append(last ? "└─ " : "├─ ");
         }
         String icon = node.children().isEmpty() ? "· " : (node.expanded() ? "▾ " : "▸ ");
-        int guideWidth = field_22793.method_1727(guide.toString());
-        int maxWidth = Math.max(24, (view == View.STRUCTURE ? field_22789 - x - 12 : SIDEBAR_W - 8)
+        int guideWidth = font.width(guide.toString());
+        int maxWidth = Math.max(24, (view == View.STRUCTURE ? width - x - 12 : SIDEBAR_W - 8)
                 - guideWidth);
         if (node == selectedNode) {
-            method_25294(graphics, x - 2, y - 1, field_22789, y + 8, 0x33264F78);
+            fill(graphics, x - 2, y - 1, width, y + 8, 0x33264F78);
         }
-        field_22793.method_1720(graphics, guide.toString(), x, y, 0xFF6A6A6A);
-        field_22793.method_1720(graphics, clip(icon + node.label(), maxWidth), x + guideWidth, y, depth == 0 ? 0xFFFFFFFF : TEXT);
+        font.drawShadow(graphics, guide.toString(), x, y, 0xFF6A6A6A);
+        font.drawShadow(graphics, clip(icon + node.label(), maxWidth), x + guideWidth, y, depth == 0 ? 0xFFFFFFFF : TEXT);
         int nextY = y + 9;
         if (node.expanded()) {
             for (int i = 0; i < node.children().size(); i++) {
@@ -1033,12 +1034,12 @@ public class LootStudioJsonEditorScreen extends class_437 {
     }
 
     private String clip(String text, int maxWidth) {
-        if (field_22793.method_1727(text) <= maxWidth) {
+        if (font.width(text) <= maxWidth) {
             return text;
         }
         StringBuilder out = new StringBuilder();
         for (int i = 0; i < text.length(); i++) {
-            if (field_22793.method_1727(out.toString() + text.charAt(i)) > maxWidth - field_22793.method_1727("...")) {
+            if (font.width(out.toString() + text.charAt(i)) > maxWidth - font.width("...")) {
                 break;
             }
             out.append(text.charAt(i));
@@ -1046,9 +1047,9 @@ public class LootStudioJsonEditorScreen extends class_437 {
         return out.append("...").toString();
     }
 
-    private void drawLine(class_4587 graphics, String line, int x, int y, boolean current) {
+    private void drawLine(PoseStack graphics, String line, int x, int y, boolean current) {
         List<JsonTokenizer.Token> tokens = JsonTokenizer.tokenizeLine(line);
-        int drawX = x - field_22793.method_1727(line.substring(0, Math.min(scrollColumn, line.length())));
+        int drawX = x - font.width(line.substring(0, Math.min(scrollColumn, line.length())));
         for (JsonTokenizer.Token token : tokens) {
             int start = Math.max(token.start(), scrollColumn);
             if (start >= token.end()) {
@@ -1059,12 +1060,12 @@ public class LootStudioJsonEditorScreen extends class_437 {
             if (current && isBracketAtCursor(token)) {
                 color = BRACKET;
             }
-            field_22793.method_1720(graphics, text, drawX + field_22793.method_1727(line.substring(scrollColumn, start)), y, color);
+            font.drawShadow(graphics, text, drawX + font.width(line.substring(scrollColumn, start)), y, color);
         }
         if (current) {
-            int cursorX = x + field_22793.method_1727(line.substring(0, Math.min(buffer.getCursorColumn(), line.length())))
-                    - field_22793.method_1727(line.substring(0, Math.min(scrollColumn, line.length())));
-            method_25294(graphics, cursorX, y - 1, cursorX + 1, y + LINE_H - 1, 0xFFFFFFFF);
+            int cursorX = x + font.width(line.substring(0, Math.min(buffer.getCursorColumn(), line.length())))
+                    - font.width(line.substring(0, Math.min(scrollColumn, line.length())));
+            fill(graphics, cursorX, y - 1, cursorX + 1, y + LINE_H - 1, 0xFFFFFFFF);
         }
     }
 
@@ -1102,10 +1103,10 @@ public class LootStudioJsonEditorScreen extends class_437 {
         String line = buffer.line(buffer.getCursorLine());
         int cursor = Math.min(buffer.getCursorColumn(), line.length());
         scrollColumn = Math.max(0, Math.min(scrollColumn, cursor));
-        while (scrollColumn < cursor && field_22793.method_1727(line.substring(scrollColumn, cursor)) > usable) {
+        while (scrollColumn < cursor && font.width(line.substring(scrollColumn, cursor)) > usable) {
             scrollColumn++;
         }
-        while (scrollColumn > 0 && field_22793.method_1727(line.substring(scrollColumn, cursor)) > usable - 8) {
+        while (scrollColumn > 0 && font.width(line.substring(scrollColumn, cursor)) > usable - 8) {
             scrollColumn--;
         }
     }
@@ -1145,14 +1146,14 @@ public class LootStudioJsonEditorScreen extends class_437 {
 
     private void copySelection() {
         if (buffer.hasSelection()) {
-            class_310.method_1551().field_1774.method_1455(buffer.selectedText());
+            Minecraft.getInstance().keyboardHandler.setClipboard(buffer.selectedText());
             status = "Copied selection";
         }
     }
 
     private void cutSelection() {
         if (buffer.hasSelection()) {
-            class_310.method_1551().field_1774.method_1455(buffer.selectedText());
+            Minecraft.getInstance().keyboardHandler.setClipboard(buffer.selectedText());
             pushUndo();
             buffer.deleteSelection();
             refreshStructure();
@@ -1161,7 +1162,7 @@ public class LootStudioJsonEditorScreen extends class_437 {
     }
 
     private void pasteClipboard() {
-        String text = class_310.method_1551().field_1774.method_1460();
+        String text = Minecraft.getInstance().keyboardHandler.getClipboard();
         if (text != null && !text.isEmpty()) {
             pushUndo();
             buffer.insert(text);
@@ -1171,7 +1172,7 @@ public class LootStudioJsonEditorScreen extends class_437 {
     }
 
     @Override
-    public boolean method_25404(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         boolean control = (modifiers & GLFW.GLFW_MOD_CONTROL) != 0;
         boolean shift = (modifiers & GLFW.GLFW_MOD_SHIFT) != 0;
         if (view == View.FORM && editingItemId) {
@@ -1266,14 +1267,14 @@ public class LootStudioJsonEditorScreen extends class_437 {
             pushUndo();
             buffer.insert("  ");
         } else {
-            return super.method_25404(keyCode, scanCode, modifiers);
+            return super.keyPressed(keyCode, scanCode, modifiers);
         }
         refreshStructure();
         return true;
     }
 
     @Override
-    public boolean method_25400(char codePoint, int modifiers) {
+    public boolean charTyped(char codePoint, int modifiers) {
         if (view == View.FORM && editingItemId) {
             if (codePoint >= 32 && codePoint != 127) {
                 complexItemId += codePoint;
@@ -1286,11 +1287,11 @@ public class LootStudioJsonEditorScreen extends class_437 {
             refreshStructure();
             return true;
         }
-        return super.method_25400(codePoint, modifiers);
+        return super.charTyped(codePoint, modifiers);
     }
 
     @Override
-    public boolean method_25402(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (mouseX >= 0 && mouseX < ACTIVITY_W) {
             if (mouseY >= 4 && mouseY < 26) {
                 view = View.JSON;
@@ -1299,7 +1300,7 @@ public class LootStudioJsonEditorScreen extends class_437 {
             } else if (mouseY >= 48 && mouseY < 70) {
                 view = View.FORM;
             } else if (mouseY >= 64 && mouseY < 86) {
-                class_310.method_1551().method_1507(new LootStudioHelpScreen(this));
+                Minecraft.getInstance().setScreen(new LootStudioHelpScreen(this));
             } else if (mouseY >= 86 && mouseY < 108) {
                 closeEditor();
             }
@@ -1322,9 +1323,9 @@ public class LootStudioJsonEditorScreen extends class_437 {
             }
         }
         if (view == View.FORM && mouseY >= TAB_H + 4 && mouseY <= TAB_H + 18) {
-            int nodesX = field_22789 - 132;
+            int nodesX = width - 132;
             if (mouseX >= nodesX && mouseX <= nodesX + 60) {
-                class_310.method_1551().method_1507(new LootNodePickerScreen(this));
+                Minecraft.getInstance().setScreen(new LootNodePickerScreen(this));
                 return true;
             }
             if (mouseX >= nodesX + 64 && mouseX <= nodesX + 124) {
@@ -1336,7 +1337,7 @@ public class LootStudioJsonEditorScreen extends class_437 {
                 && mouseX >= editorX() + 8 && mouseX <= editorX() + 100) {
             JsonObject entry = selectedEntry();
             if (entry != null && entry.has("name")) {
-                class_310.method_1551().method_1507(new LootItemIdScreen(
+                Minecraft.getInstance().setScreen(new LootItemIdScreen(
                         this, entry.get("name").getAsString()));
                 return true;
             }
@@ -1372,7 +1373,7 @@ public class LootStudioJsonEditorScreen extends class_437 {
             int[] widths = {36, 48, 36, 48, 48};
             for (int i = 0; i < widths.length; i++) {
                 if (mouseX >= cursor && mouseX <= cursor + widths[i]) {
-                    class_310.method_1551().method_1507(new LootComplexAddScreen(this, i));
+                    Minecraft.getInstance().setScreen(new LootComplexAddScreen(this, i));
                     return true;
                 }
                 cursor += widths[i] + 4;
@@ -1457,17 +1458,17 @@ public class LootStudioJsonEditorScreen extends class_437 {
         if (sidebarW > 0 && mouseX < ACTIVITY_W + sidebarW) {
             return true;
         }
-        int gutterW = Math.round((field_22793.method_1727(String.valueOf(buffer.lineCount())) + 8) * zoom);
+        int gutterW = Math.round((font.width(String.valueOf(buffer.lineCount())) + 8) * zoom);
         int editorX = editorX();
         int textTop = textTop();
         int line = (int) (((mouseY - textTop) / zoom) / LINE_H) + scrollLine;
         if (line < 0 || line >= buffer.lineCount()) {
             return true;
         }
-        int targetX = (int) ((mouseX - editorX - gutterW - 3) / zoom) + field_22793.method_1727(prefix(line));
+        int targetX = (int) ((mouseX - editorX - gutterW - 3) / zoom) + font.width(prefix(line));
         int column = 0;
         String text = buffer.line(line);
-        while (column < text.length() && field_22793.method_1727(text.substring(0, column + 1)) <= targetX) {
+        while (column < text.length() && font.width(text.substring(0, column + 1)) <= targetX) {
             column++;
         }
         buffer.setCursor(line, column);
@@ -1475,12 +1476,12 @@ public class LootStudioJsonEditorScreen extends class_437 {
     }
 
     @Override
-    public boolean method_25401(double mouseX, double mouseY, double delta) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         if (view == View.STRUCTURE && mouseX >= editorX()) {
             structureScroll = Math.max(0, structureScroll - (int) Math.signum(delta) * 18);
             return true;
         }
-        if (method_25442()) {
+        if (hasShiftDown()) {
             scrollColumn = Math.max(0, scrollColumn + (int) Math.signum(delta) * 4);
         } else {
             scrollLine = Math.max(0, Math.min(Math.max(0, buffer.lineCount() - 1),
@@ -1490,25 +1491,25 @@ public class LootStudioJsonEditorScreen extends class_437 {
     }
 
     @Override
-    public boolean method_25403(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
         if (horizontalDrag) {
             updateHorizontalScroll(mouseX);
             return true;
         }
-        return super.method_25403(mouseX, mouseY, button, dragX, dragY);
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
     }
 
     @Override
-    public boolean method_25406(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
         horizontalDrag = false;
-        return super.method_25406(mouseX, mouseY, button);
+        return super.mouseReleased(mouseX, mouseY, button);
     }
 
     private void updateHorizontalScroll(double mouseX) {
         int editorX = editorX();
-        int gutterW = Math.round((field_22793.method_1727(String.valueOf(buffer.lineCount())) + 8) * zoom);
+        int gutterW = Math.round((font.width(String.valueOf(buffer.lineCount())) + 8) * zoom);
         int barX = editorX + gutterW;
-        int barW = Math.max(20, field_22789 - barX - 4);
+        int barW = Math.max(20, width - barX - 4);
         int maxCol = maxColumn();
         int thumbW = thumbWidth(barW, maxCol);
         int travel = Math.max(1, barW - thumbW);
@@ -1517,7 +1518,7 @@ public class LootStudioJsonEditorScreen extends class_437 {
     }
 
     @Override
-    public boolean method_25421() {
+    public boolean isPauseScreen() {
         return false;
     }
 }

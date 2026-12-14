@@ -6,14 +6,15 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import net.minecraft.class_1299;
-import net.minecraft.class_2378;
-import net.minecraft.class_2960;
-import net.minecraft.class_3283;
-import net.minecraft.class_3298;
-import net.minecraft.class_3300;
-import net.minecraft.class_5218;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.packs.repository.PackRepository;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.storage.LevelResource;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -36,61 +37,61 @@ public final class LootStudioService {
     private LootStudioService() {
     }
 
-    public static class_2960 defaultLootTable(class_1299<?> type) {
-        class_2960 table = type.method_16351();
+    public static ResourceLocation defaultLootTable(EntityType<?> type) {
+        ResourceLocation table = type.getDefaultLootTable();
         if (table == null || "minecraft:empty".equals(table.toString())) {
             return null;
         }
         return table;
     }
 
-    public static List<class_1299<?>> listEntities() {
-        return class_2378.field_11145.method_10220()
+    public static List<EntityType<?>> listEntities() {
+        return Registry.ENTITY_TYPE.stream()
                 .filter(type -> defaultLootTable(type) != null)
-                .sorted(Comparator.comparing(type -> class_1299.method_5890(type).toString()))
+                .sorted(Comparator.comparing(type -> EntityType.getKey(type).toString()))
                 .collect(Collectors.toList());
     }
 
     public static Path exportDirectory(MinecraftServer server) {
-        return server.method_3831().toPath()
+        return server.getServerDirectory().toPath()
                 .resolve("config")
                 .resolve("infwhat-loot-studio");
     }
 
     public static Path datapackDirectory(MinecraftServer server) {
-        return server.method_27050(class_5218.field_24188)
+        return server.getWorldPath(LevelResource.ROOT)
                 .resolve("datapacks")
                 .resolve(DATAPACK_NAME);
     }
 
-    public static String readSourceJson(MinecraftServer server, class_2960 tableId) throws IOException {
-        class_2960 resourceId = new class_2960(
-                tableId.method_12836(), "loot_tables/" + tableId.method_12832() + ".json");
-        class_3300 manager = resourceManager(server);
+    public static String readSourceJson(MinecraftServer server, ResourceLocation tableId) throws IOException {
+        ResourceLocation resourceId = new ResourceLocation(
+                tableId.getNamespace(), "loot_tables/" + tableId.getPath() + ".json");
+        ResourceManager manager = resourceManager(server);
         if (manager == null) {
             return emptyTableJson();
         }
-        class_3298 resource;
+        Resource resource;
         try {
-            resource = manager.method_14486(resourceId);
+            resource = manager.getResource(resourceId);
         } catch (IOException missing) {
             return emptyTableJson();
         }
         if (resource == null) {
             return emptyTableJson();
         }
-        try (InputStream in = resource.method_14482()) {
+        try (InputStream in = resource.getInputStream()) {
             return readAll(in);
         }
     }
 
-    private static class_3300 resourceManager(MinecraftServer server) {
+    private static ResourceManager resourceManager(MinecraftServer server) {
         try {
             java.lang.reflect.Field field = MinecraftServer.class.getDeclaredField("resources");
             field.setAccessible(true);
             Object resources = field.get(server);
-            if (resources instanceof net.minecraft.class_5350) {
-                return ((net.minecraft.class_5350) resources).method_29474();
+            if (resources instanceof net.minecraft.server.ServerResources) {
+                return ((net.minecraft.server.ServerResources) resources).getResourceManager();
             }
         } catch (ReflectiveOperationException | RuntimeException ignored) {
             // Fall through to the empty table below.
@@ -98,7 +99,7 @@ public final class LootStudioService {
         return null;
     }
 
-    public static void export(MinecraftServer server, class_2960 tableId, String name) throws IOException {
+    public static void export(MinecraftServer server, ResourceLocation tableId, String name) throws IOException {
         String json = readSourceJson(server, tableId);
         JsonElement parsed = new JsonParser().parse(json);
         Path dir = exportDirectory(server);
@@ -107,7 +108,7 @@ public final class LootStudioService {
         writeString(file, GSON.toJson(parsed), StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
     }
 
-    public static void importJson(MinecraftServer server, class_2960 tableId, String name) throws IOException {
+    public static void importJson(MinecraftServer server, ResourceLocation tableId, String name) throws IOException {
         Path file = exportDirectory(server).resolve(safeName(name));
         if (!Files.isRegularFile(file)) {
             throw new IOException("export file not found: " + file.getFileName());
@@ -121,7 +122,7 @@ public final class LootStudioService {
         writeOverride(server, tableId, GSON.toJson(parsed));
     }
 
-    public static void setSimpleDrop(MinecraftServer server, class_2960 tableId, class_2960 item,
+    public static void setSimpleDrop(MinecraftServer server, ResourceLocation tableId, ResourceLocation item,
                                      int weight, int min, int max) throws IOException {
         JsonObject root = new JsonObject();
         root.addProperty("type", "minecraft:entity");
@@ -149,11 +150,11 @@ public final class LootStudioService {
         writeOverride(server, tableId, GSON.toJson(root));
     }
 
-    public static void clear(MinecraftServer server, class_2960 tableId) throws IOException {
+    public static void clear(MinecraftServer server, ResourceLocation tableId) throws IOException {
         writeOverride(server, tableId, emptyTableJson());
     }
 
-    public static void writeJsonOverride(MinecraftServer server, class_2960 tableId, String json)
+    public static void writeJsonOverride(MinecraftServer server, ResourceLocation tableId, String json)
             throws IOException {
         if (json == null || json.length() > 1_048_576) {
             throw new IOException("JSON too large");
@@ -168,20 +169,20 @@ public final class LootStudioService {
         writeOverride(server, tableId, GSON.toJson(parsed));
     }
 
-    public static String readTableJson(MinecraftServer server, class_2960 tableId) throws IOException {
+    public static String readTableJson(MinecraftServer server, ResourceLocation tableId) throws IOException {
         return readSourceJson(server, tableId);
     }
 
-    public static void addSimpleEntry(MinecraftServer server, class_2960 tableId,
-                                      class_2960 item, int weight, int min, int max) throws IOException {
+    public static void addSimpleEntry(MinecraftServer server, ResourceLocation tableId,
+                                      ResourceLocation item, int weight, int min, int max) throws IOException {
         JsonObject root = parseRoot(readSourceJson(server, tableId));
         JsonArray entries = firstPoolEntries(root);
         entries.add(itemEntry(item, weight, min, max));
         writeOverride(server, tableId, GSON.toJson(root));
     }
 
-    public static void updateSimpleEntry(MinecraftServer server, class_2960 tableId, int index,
-                                         class_2960 item, int weight, int min, int max) throws IOException {
+    public static void updateSimpleEntry(MinecraftServer server, ResourceLocation tableId, int index,
+                                         ResourceLocation item, int weight, int min, int max) throws IOException {
         JsonObject root = parseRoot(readSourceJson(server, tableId));
         JsonArray entries = firstPoolEntries(root);
         if (index < 0 || index >= entries.size()) {
@@ -195,7 +196,7 @@ public final class LootStudioService {
         writeOverride(server, tableId, GSON.toJson(root));
     }
 
-    public static void removeEntry(MinecraftServer server, class_2960 tableId, int index) throws IOException {
+    public static void removeEntry(MinecraftServer server, ResourceLocation tableId, int index) throws IOException {
         JsonObject root = parseRoot(readSourceJson(server, tableId));
         JsonArray entries = firstPoolEntries(root);
         if (index < 0 || index >= entries.size()) {
@@ -237,7 +238,7 @@ public final class LootStudioService {
         return pool.getAsJsonArray("entries");
     }
 
-    private static JsonObject itemEntry(class_2960 item, int weight, int min, int max) {
+    private static JsonObject itemEntry(ResourceLocation item, int weight, int min, int max) {
         JsonObject entry = new JsonObject();
         entry.addProperty("type", "minecraft:item");
         entry.addProperty("name", item.toString());
@@ -254,7 +255,7 @@ public final class LootStudioService {
         return entry;
     }
 
-    public static boolean reset(MinecraftServer server, class_2960 tableId) throws IOException {
+    public static boolean reset(MinecraftServer server, ResourceLocation tableId) throws IOException {
         Path file = overrideFile(server, tableId);
         boolean removed = Files.deleteIfExists(file);
         reload(server);
@@ -262,27 +263,27 @@ public final class LootStudioService {
     }
 
     public static void reload(MinecraftServer server) throws IOException {
-        class_3283 repository = server.method_3836();
-        repository.method_14445();
-        if (!repository.method_29210().contains(DATAPACK_ID)) {
-            List<String> selected = new ArrayList<>(repository.method_29210());
+        PackRepository repository = server.getPackRepository();
+        repository.reload();
+        if (!repository.getSelectedIds().contains(DATAPACK_ID)) {
+            List<String> selected = new ArrayList<>(repository.getSelectedIds());
             selected.add(DATAPACK_ID);
-            repository.method_14447(selected);
+            repository.setSelected(selected);
         }
-        if (!repository.method_29210().contains(DATAPACK_ID)) {
+        if (!repository.getSelectedIds().contains(DATAPACK_ID)) {
             throw new IOException("could not select datapack " + DATAPACK_ID);
         }
-        server.method_29439(repository.method_29210());
+        server.reloadResources(repository.getSelectedIds());
     }
 
-    public static Path overrideFile(MinecraftServer server, class_2960 tableId) {
+    public static Path overrideFile(MinecraftServer server, ResourceLocation tableId) {
         Path data = datapackDirectory(server).resolve("data")
-                .resolve(tableId.method_12836())
+                .resolve(tableId.getNamespace())
                 .resolve("loot_tables");
-        return data.resolve(tableId.method_12832() + ".json").normalize();
+        return data.resolve(tableId.getPath() + ".json").normalize();
     }
 
-    private static void writeOverride(MinecraftServer server, class_2960 tableId, String json)
+    private static void writeOverride(MinecraftServer server, ResourceLocation tableId, String json)
             throws IOException {
         Path file = overrideFile(server, tableId);
         Path dataRoot = datapackDirectory(server).resolve("data").normalize();

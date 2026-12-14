@@ -1,13 +1,14 @@
 package com.bandybus.infwhat.block.entity;
 
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.level.block.entity.BlockEntity;
+
 import java.util.function.Predicate;
-import net.minecraft.class_124;
-import net.minecraft.class_1703;
-import net.minecraft.class_2561;
-import net.minecraft.class_2586;
-import net.minecraft.class_2588;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
 
 /**
  * Shared output pacing and status feedback for both generator block entities.
@@ -68,8 +69,8 @@ public final class OutputStatus {
      * Sends one throttled action-bar message to every player currently viewing this block's GUI.
      * The caller supplies the menu check because item and fluid menus are different types.
      */
-    public void notifyViewers(class_2586 blockEntity,
-                              Predicate<class_1703> viewerMenu,
+    public void notifyViewers(BlockEntity blockEntity,
+                              Predicate<AbstractContainerMenu> viewerMenu,
                               int outcome) {
         if (outcome == OK || outcome == NONE || this.messageCooldown > 0) {
             return;
@@ -82,15 +83,15 @@ public final class OutputStatus {
         } else if (outcome == NO_SIDES) {
             key = "message.infwhat.status.no_sides";
         }
-        if (key == null || !(blockEntity.method_10997() instanceof class_3218)) {
+        if (key == null || !(blockEntity.getLevel() instanceof ServerLevel)) {
             return;
         }
-        class_3218 level = (class_3218) blockEntity.method_10997();
-        class_2561 message = new class_2588(key).method_27692(class_124.field_1061);
+        ServerLevel level = (ServerLevel) blockEntity.getLevel();
+        Component message = new TranslatableComponent(key).withStyle(ChatFormatting.RED);
         boolean sent = false;
-        for (class_3222 player : level.method_18456()) {
-            if (viewerMenu.test(player.field_7512)) {
-                player.method_7353(message, true);
+        for (ServerPlayer player : level.players()) {
+            if (viewerMenu.test(player.containerMenu)) {
+                player.displayClientMessage(message, true);
                 sent = true;
             }
         }

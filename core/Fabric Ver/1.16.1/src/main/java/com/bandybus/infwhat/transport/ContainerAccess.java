@@ -5,10 +5,11 @@ import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
-import net.minecraft.class_1937;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_2586;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -22,19 +23,19 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class ContainerAccess {
 
-    private static final class_2350[] SIDES = class_2350.values();
+    private static final Direction[] SIDES = Direction.values();
 
     private ContainerAccess() {
     }
 
     /** Mirrors Forge's {@code findItemHandler}: the side-less storage first, then any side. */
     @Nullable
-    public static Storage<ItemVariant> item(@Nullable class_2586 be) {
+    public static Storage<ItemVariant> item(@Nullable BlockEntity be) {
         if (be == null) {
             return null;
         }
-        class_1937 level = be.method_10997();
-        class_2338 pos = be.method_11016();
+        Level level = be.getLevel();
+        BlockPos pos = be.getBlockPos();
         if (level == null) {
             return null;
         }
@@ -42,7 +43,7 @@ public final class ContainerAccess {
         if (direct != null) {
             return direct;
         }
-        for (class_2350 side : SIDES) {
+        for (Direction side : SIDES) {
             Storage<ItemVariant> sided = ItemStorage.SIDED.find(level, pos, side);
             if (sided != null) {
                 return sided;
@@ -53,12 +54,12 @@ public final class ContainerAccess {
 
     /** Mirrors Forge's {@code findFluidHandler}: the side-less storage first, then any side. */
     @Nullable
-    public static Storage<FluidVariant> fluid(@Nullable class_2586 be) {
+    public static Storage<FluidVariant> fluid(@Nullable BlockEntity be) {
         if (be == null) {
             return null;
         }
-        class_1937 level = be.method_10997();
-        class_2338 pos = be.method_11016();
+        Level level = be.getLevel();
+        BlockPos pos = be.getBlockPos();
         if (level == null) {
             return null;
         }
@@ -66,7 +67,7 @@ public final class ContainerAccess {
         if (direct != null) {
             return direct;
         }
-        for (class_2350 side : SIDES) {
+        for (Direction side : SIDES) {
             Storage<FluidVariant> sided = FluidStorage.SIDED.find(level, pos, side);
             if (sided != null) {
                 return sided;
@@ -75,15 +76,15 @@ public final class ContainerAccess {
         return null;
     }
 
-    public static boolean hasItem(@Nullable class_2586 be) {
+    public static boolean hasItem(@Nullable BlockEntity be) {
         return item(be) != null;
     }
 
-    public static boolean hasFluid(@Nullable class_2586 be) {
+    public static boolean hasFluid(@Nullable BlockEntity be) {
         return fluid(be) != null;
     }
 
-    public static boolean hasEnergy(@Nullable class_2586 be) {
+    public static boolean hasEnergy(@Nullable BlockEntity be) {
         return EnergyAccess.hasEnergy(be);
     }
 }
