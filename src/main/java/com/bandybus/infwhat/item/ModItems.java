@@ -19,6 +19,18 @@ public class ModItems {
                     .setId(ResourceKey.create(Registries.ITEM,
                             Identifier.fromNamespaceAndPath(InfinityWhat.MOD_ID, "infinite_source_config_replicator")))));
 
+    public static final DeferredHolder<Item, Item> NODE_CONNECTOR = ITEMS.register(
+            "node_connector",
+            () -> new NodeConnectorItem(new Item.Properties().stacksTo(1)
+                    .setId(ResourceKey.create(Registries.ITEM,
+                            Identifier.fromNamespaceAndPath(InfinityWhat.MOD_ID, "node_connector")))));
+
+    public static final DeferredHolder<Item, Item> LOOT_STUDIO = ITEMS.register(
+            "mob_loot_editor",
+            () -> new LootStudioItem(new Item.Properties().stacksTo(1)
+                    .setId(ResourceKey.create(Registries.ITEM,
+                            Identifier.fromNamespaceAndPath(InfinityWhat.MOD_ID, "mob_loot_editor")))));
+
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);
     }
