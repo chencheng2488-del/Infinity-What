@@ -1,11 +1,12 @@
 package com.bandybus.infwhat.datagen;
 
 import com.bandybus.infwhat.block.ModBlocks;
+import com.bandybus.infwhat.item.ModItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.world.item.Items;
@@ -43,6 +44,38 @@ public class ModRecipeProvider extends RecipeProvider.Runner {
                         .define('D', Items.DIAMOND)
                         .define('C', Items.CHEST)
                         .unlockedBy("has_chest", has(Items.CHEST))
+                        .save(output);
+
+                ShapedRecipeBuilder.shaped(registries.lookupOrThrow(Registries.ITEM),
+                                RecipeCategory.MISC, ModBlocks.TRANSPORT_NODE.get())
+                        .pattern("IAI")
+                        .pattern("ACA")
+                        .pattern("IAI")
+                        .define('I', Items.IRON_INGOT)
+                        .define('A', Items.AMETHYST_SHARD)
+                        .define('C', Items.ENDER_PEARL)
+                        .unlockedBy("has_amethyst", has(Items.AMETHYST_SHARD))
+                        .save(output);
+
+                ShapedRecipeBuilder.shaped(registries.lookupOrThrow(Registries.ITEM),
+                                RecipeCategory.MISC, ModItems.NODE_CONNECTOR.get())
+                        .pattern("  A")
+                        .pattern(" S ")
+                        .pattern("S  ")
+                        .define('A', Items.AMETHYST_SHARD)
+                        .define('S', Items.STICK)
+                        .unlockedBy("has_amethyst", has(Items.AMETHYST_SHARD))
+                        .save(output);
+
+                ShapedRecipeBuilder.shaped(registries.lookupOrThrow(Registries.ITEM),
+                                RecipeCategory.MISC, ModBlocks.STORAGE_CONTROLLER.get())
+                        .pattern("ICI")
+                        .pattern("CMC")
+                        .pattern("ICI")
+                        .define('I', Items.IRON_INGOT)
+                        .define('C', Items.CHEST)
+                        .define('M', Items.COMPARATOR)
+                        .unlockedBy("has_comparator", has(Items.COMPARATOR))
                         .save(output);
             }
         };

@@ -2,11 +2,14 @@ package com.bandybus.infwhat;
 
 import com.bandybus.infwhat.block.ModBlocks;
 import com.bandybus.infwhat.block.entity.ModBlockEntities;
+import com.bandybus.infwhat.command.InfWhatCommand;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
+import com.bandybus.infwhat.governance.RecipeGovernance;
 import com.bandybus.infwhat.creative.ModCreativeTabs;
 import com.bandybus.infwhat.item.ModItems;
 import com.bandybus.infwhat.menu.ModMenuTypes;
 import com.bandybus.infwhat.network.ModNetworking;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
@@ -54,6 +57,8 @@ public class InfinityWhat {
 
         InfinityWhatConfig.register(context);
 
+        MinecraftForge.EVENT_BUS.addListener(InfWhatCommand::register);
+        MinecraftForge.EVENT_BUS.addListener(RecipeGovernance::onServerStarted);
         modEventBus.addListener(this::commonSetup);
     }
 
