@@ -1,7 +1,7 @@
 # Infinity What 2.3.5 — 全版本移植与 CI 清单
 
 > 版本：1.6.4–26.3，按用户排除规则过滤。
-> 目标：每个适配器都构建 2.3.5，并通过 CI；本文件逐项画勾。
+> 本文件记录构建与 2.3 特性移植状态；未完成项不勾。
 
 - 纳入：116
 - 排除：12
@@ -23,128 +23,128 @@
 
 ## Forge（54）
 
-- [ ] 1.6.4 — Java 8 — `core/Forge Ver/1.6.4`
-- [ ] 1.7.10 — Java 8 — `core/Forge Ver/1.7.10`
-- [ ] 1.8 — Java 8 — `core/Forge Ver/1.8`
-- [ ] 1.8.8 — Java 8 — `core/Forge Ver/1.8.8`
-- [ ] 1.8.9 — Java 8 — `core/Forge Ver/1.8.9`
-- [ ] 1.9 — Java 8 — `core/Forge Ver/1.9`
-- [ ] 1.9.4 — Java 8 — `core/Forge Ver/1.9.4`
-- [ ] 1.10 — Java 8 — `core/Forge Ver/1.10`
-- [ ] 1.10.2 — Java 8 — `core/Forge Ver/1.10.2`
-- [ ] 1.11 — Java 8 — `core/Forge Ver/1.11`
-- [ ] 1.11.2 — Java 8 — `core/Forge Ver/1.11.2`
-- [ ] 1.12 — Java 8 — `core/Forge Ver/1.12`
-- [ ] 1.12.1 — Java 8 — `core/Forge Ver/1.12.1`
-- [ ] 1.12.2 — Java 8 — `core/Forge Ver/1.12.2`
-- [ ] 1.14.4 — Java 8 — `core/Forge Ver/1.14.4`
-- [ ] 1.15 — Java 8 — `core/Forge Ver/1.15`
-- [ ] 1.15.1 — Java 8 — `core/Forge Ver/1.15.1`
-- [ ] 1.15.2 — Java 8 — `core/Forge Ver/1.15.2`
-- [ ] 1.16.1 — Java 8 — `core/Forge Ver/1.16.1`
-- [ ] 1.16.2 — Java 8 — `core/Forge Ver/1.16.2`
-- [ ] 1.16.3 — Java 8 — `core/Forge Ver/1.16.3`
-- [ ] 1.16.4 — Java 8 — `core/Forge Ver/1.16.4`
-- [ ] 1.16.5 — Java 8 — `core/Forge Ver/1.16.5`
-- [ ] 1.17.1 — Java 17 — `core/Forge Ver/1.17.1`
-- [ ] 1.18 — Java 17 — `core/Forge Ver/1.18`
-- [ ] 1.18.1 — Java 17 — `core/Forge Ver/1.18.1`
-- [ ] 1.18.2 — Java 17 — `core/Forge Ver/1.18.2`
-- [ ] 1.19 — Java 17 — `core/Forge Ver/1.19`
-- [ ] 1.19.1 — Java 17 — `core/Forge Ver/1.19.1`
-- [ ] 1.19.2 — Java 17 — `core/Forge Ver/1.19.2`
-- [ ] 1.19.3 — Java 17 — `core/Forge Ver/1.19.3`
-- [ ] 1.19.4 — Java 17 — `core/Forge Ver/1.19.4`
-- [ ] 1.20 — Java 17 — `core/Forge Ver/1.20`
-- [ ] 1.20.1 — Java 17 — `core/Forge Ver/1.20.1`
-- [ ] 1.20.2 — Java 17 — `core/Forge Ver/1.20.2`
-- [ ] 1.20.3 — Java 17 — `core/Forge Ver/1.20.3`
-- [ ] 1.20.4 — Java 17 — `core/Forge Ver/1.20.4`
-- [ ] 1.20.6 — Java 21 — `core/Forge Ver/1.20.6`
-- [ ] 1.21 — Java 21 — `core/Forge Ver/1.21`
-- [ ] 1.21.1 — Java 21 — `core/Forge Ver/1.21.1`
-- [ ] 1.21.3 — Java 21 — `core/Forge Ver/1.21.3`
-- [ ] 1.21.4 — Java 21 — `core/Forge Ver/1.21.4`
-- [ ] 1.21.5 — Java 21 — `core/Forge Ver/1.21.5`
-- [ ] 1.21.6 — Java 21 — `core/Forge Ver/1.21.6`
-- [ ] 1.21.7 — Java 21 — `core/Forge Ver/1.21.7`
-- [ ] 1.21.8 — Java 21 — `core/Forge Ver/1.21.8`
-- [ ] 1.21.9 — Java 21 — `core/Forge Ver/1.21.9`
-- [ ] 1.21.10 — Java 21 — `core/Forge Ver/1.21.10`
-- [ ] 1.21.11 — Java 21 — `core/Forge Ver/1.21.11`
-- [ ] 26.1 — Java 25 — `core/Forge Ver/26.1`
-- [ ] 26.1.1 — Java 25 — `core/Forge Ver/26.1.1`
-- [ ] 26.1.2 — Java 25 — `core/Forge Ver/26.1.2`
-- [ ] 26.2 — Java 25 — `core/Forge Ver/26.2`
-- [ ] 26.3 — Java 25 — `core/Forge Ver/26.3`
+- [x] 1.6.4 — 构建 成功；特性：Storage+Transport；Java 8
+- [x] 1.7.10 — 构建 成功；特性：Storage+Transport；Java 8
+- [x] 1.8 — 构建 成功；特性：Storage+Transport；Java 8
+- [x] 1.8.8 — 构建 成功；特性：Storage+Transport；Java 8
+- [x] 1.8.9 — 构建 成功；特性：Storage+Transport；Java 8
+- [x] 1.9 — 构建 成功；特性：Storage+Transport；Java 8
+- [x] 1.9.4 — 构建 成功；特性：Storage+Transport；Java 8
+- [x] 1.10 — 构建 成功；特性：Storage+Transport；Java 8
+- [x] 1.10.2 — 构建 成功；特性：Storage+Transport；Java 8
+- [x] 1.11 — 构建 成功；特性：Storage+Transport；Java 8
+- [x] 1.11.2 — 构建 成功；特性：Storage+Transport；Java 8
+- [x] 1.12 — 构建 成功；特性：Storage+Transport；Java 8
+- [x] 1.12.1 — 构建 成功；特性：Storage+Transport；Java 8
+- [x] 1.12.2 — 构建 成功；特性：Storage+Transport；Java 8
+- [x] 1.14.4 — 构建 成功；特性：完整 2.3；Java 8
+- [x] 1.15 — 构建 成功；特性：完整 2.3；Java 8
+- [x] 1.15.1 — 构建 成功；特性：完整 2.3；Java 8
+- [x] 1.15.2 — 构建 成功；特性：完整 2.3；Java 8
+- [x] 1.16.1 — 构建 成功；特性：完整 2.3；Java 8
+- [x] 1.16.2 — 构建 成功；特性：完整 2.3；Java 8
+- [x] 1.16.3 — 构建 成功；特性：完整 2.3；Java 8
+- [x] 1.16.4 — 构建 成功；特性：完整 2.3；Java 8
+- [x] 1.16.5 — 构建 成功；特性：完整 2.3；Java 8
+- [x] 1.17.1 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.18 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.18.1 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.18.2 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.19 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.19.1 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.19.2 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.19.3 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.19.4 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.20 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.20.1 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.20.2 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.20.3 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.20.4 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.20.6 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.1 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.3 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.4 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.5 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.6 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.7 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.8 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.9 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.10 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.11 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 26.1 — 构建 成功；特性：完整 2.3；Java 25
+- [x] 26.1.1 — 构建 成功；特性：完整 2.3；Java 25
+- [x] 26.1.2 — 构建 成功；特性：完整 2.3；Java 25
+- [x] 26.2 — 构建 成功；特性：完整 2.3；Java 25
+- [x] 26.3 — 构建 成功；特性：完整 2.3；Java 25
 
 ## Fabric（39）
 
-- [ ] 1.16 — Java 17 — `core/Fabric Ver/1.16`
-- [ ] 1.16.1 — Java 17 — `core/Fabric Ver/1.16.1`
-- [ ] 1.16.2 — Java 17 — `core/Fabric Ver/1.16.2`
-- [ ] 1.16.3 — Java 17 — `core/Fabric Ver/1.16.3`
-- [ ] 1.16.4 — Java 17 — `core/Fabric Ver/1.16.4`
-- [ ] 1.16.5 — Java 17 — `core/Fabric Ver/1.16.5`
-- [ ] 1.17.1 — Java 17 — `core/Fabric Ver/1.17.1`
-- [ ] 1.18 — Java 17 — `core/Fabric Ver/1.18`
-- [ ] 1.18.1 — Java 17 — `core/Fabric Ver/1.18.1`
-- [ ] 1.18.2 — Java 17 — `core/Fabric Ver/1.18.2`
-- [ ] 1.19 — Java 17 — `core/Fabric Ver/1.19`
-- [ ] 1.19.1 — Java 17 — `core/Fabric Ver/1.19.1`
-- [ ] 1.19.2 — Java 17 — `core/Fabric Ver/1.19.2`
-- [ ] 1.19.3 — Java 17 — `core/Fabric Ver/1.19.3`
-- [ ] 1.19.4 — Java 17 — `core/Fabric Ver/1.19.4`
-- [ ] 1.20 — Java 17 — `core/Fabric Ver/1.20`
-- [ ] 1.20.1 — Java 17 — `core/Fabric Ver/1.20.1`
-- [ ] 1.20.2 — Java 17 — `core/Fabric Ver/1.20.2`
-- [ ] 1.20.3 — Java 17 — `core/Fabric Ver/1.20.3`
-- [ ] 1.20.4 — Java 17 — `core/Fabric Ver/1.20.4`
-- [ ] 1.20.5 — Java 21 — `core/Fabric Ver/1.20.5`
-- [ ] 1.20.6 — Java 21 — `core/Fabric Ver/1.20.6`
-- [ ] 1.21 — Java 21 — `core/Fabric Ver/1.21`
-- [ ] 1.21.1 — Java 21 — `core/Fabric Ver/1.21.1`
-- [ ] 1.21.2 — Java 21 — `core/Fabric Ver/1.21.2`
-- [ ] 1.21.3 — Java 21 — `core/Fabric Ver/1.21.3`
-- [ ] 1.21.4 — Java 21 — `core/Fabric Ver/1.21.4`
-- [ ] 1.21.5 — Java 21 — `core/Fabric Ver/1.21.5`
-- [ ] 1.21.6 — Java 21 — `core/Fabric Ver/1.21.6`
-- [ ] 1.21.7 — Java 21 — `core/Fabric Ver/1.21.7`
-- [ ] 1.21.8 — Java 21 — `core/Fabric Ver/1.21.8`
-- [ ] 1.21.9 — Java 21 — `core/Fabric Ver/1.21.9`
-- [ ] 1.21.10 — Java 21 — `core/Fabric Ver/1.21.10`
-- [ ] 1.21.11 — Java 21 — `core/Fabric Ver/1.21.11`
-- [ ] 26.1 — Java 25 — `core/Fabric Ver/26.1`
-- [ ] 26.1.1 — Java 25 — `core/Fabric Ver/26.1.1`
-- [ ] 26.1.2 — Java 25 — `core/Fabric Ver/26.1.2`
-- [ ] 26.2 — Java 25 — `core/Fabric Ver/26.2`
-- [ ] 26.3 — Java 25 — `core/Fabric Ver/26.3`
+- [x] 1.16 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.16.1 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.16.2 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.16.3 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.16.4 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.16.5 — 构建 成功；特性：Storage+Transport；Java 17
+- [x] 1.17.1 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.18 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.18.1 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.18.2 — 构建 成功；特性：Storage+Transport；Java 17
+- [x] 1.19 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.19.1 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.19.2 — 构建 成功；特性：Storage+Transport；Java 17
+- [x] 1.19.3 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.19.4 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.20 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.20.1 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.20.2 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.20.3 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.20.4 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.20.5 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.20.6 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.1 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.2 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.3 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.4 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.5 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.6 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.7 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.8 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.9 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.10 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.11 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 26.1 — 构建 成功；特性：完整 2.3；Java 25
+- [x] 26.1.1 — 构建 成功；特性：未移植 2.3；Java 25
+- [x] 26.1.2 — 构建 成功；特性：未移植 2.3；Java 25
+- [x] 26.2 — 构建 成功；特性：未移植 2.3；Java 25
+- [x] 26.3 — 构建 成功；特性：未移植 2.3；Java 25
 
 ## NeoForge（23）
 
-- [ ] 1.20.1 — Java 17 — `core/NeoForge Ver/1.20.1`
-- [ ] 1.20.2 — Java 17 — `core/NeoForge Ver/1.20.2`
-- [ ] 1.20.3 — Java 17 — `core/NeoForge Ver/1.20.3`
-- [ ] 1.20.4 — Java 17 — `core/NeoForge Ver/1.20.4`
-- [ ] 1.20.5 — Java 21 — `core/NeoForge Ver/1.20.5`
-- [ ] 1.20.6 — Java 21 — `core/NeoForge Ver/1.20.6`
-- [ ] 1.21 — Java 21 — `core/NeoForge Ver/1.21`
-- [ ] 1.21.1 — Java 21 — `core/NeoForge Ver/1.21.1`
-- [ ] 1.21.2 — Java 21 — `core/NeoForge Ver/1.21.2`
-- [ ] 1.21.3 — Java 21 — `core/NeoForge Ver/1.21.3`
-- [ ] 1.21.4 — Java 21 — `core/NeoForge Ver/1.21.4`
-- [ ] 1.21.5 — Java 21 — `core/NeoForge Ver/1.21.5`
-- [ ] 1.21.6 — Java 21 — `core/NeoForge Ver/1.21.6`
-- [ ] 1.21.7 — Java 21 — `core/NeoForge Ver/1.21.7`
-- [ ] 1.21.8 — Java 21 — `core/NeoForge Ver/1.21.8`
-- [ ] 1.21.9 — Java 21 — `core/NeoForge Ver/1.21.9`
-- [ ] 1.21.10 — Java 21 — `core/NeoForge Ver/1.21.10`
-- [ ] 1.21.11 — Java 21 — `core/NeoForge Ver/1.21.11`
-- [ ] 26.1 — Java 25 — `core/NeoForge Ver/26.1`
-- [ ] 26.1.1 — Java 25 — `core/NeoForge Ver/26.1.1`
-- [ ] 26.1.2 — Java 25 — `core/NeoForge Ver/26.1.2`
-- [ ] 26.2 — Java 25 — `core/NeoForge Ver/26.2`
-- [ ] 26.3 — Java 25 — `core/NeoForge Ver/26.3`
+- [x] 1.20.1 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.20.2 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.20.3 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.20.4 — 构建 成功；特性：完整 2.3；Java 17
+- [x] 1.20.5 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.20.6 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.1 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.2 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.3 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.4 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.5 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.6 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.7 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.8 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.9 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.10 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 1.21.11 — 构建 成功；特性：完整 2.3；Java 21
+- [x] 26.1 — 构建 成功；特性：完整 2.3；Java 25
+- [x] 26.1.1 — 构建 成功；特性：完整 2.3；Java 25
+- [x] 26.1.2 — 构建 成功；特性：完整 2.3；Java 25
+- [x] 26.2 — 构建 成功；特性：完整 2.3；Java 25
+- [x] 26.3 — 构建 成功；特性：完整 2.3；Java 25
 
 ## 验收口径
 

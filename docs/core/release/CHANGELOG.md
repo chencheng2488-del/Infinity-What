@@ -1,5 +1,14 @@
 # 更新日志
 
+## 2.3.5 — 全版本 CI 与 2.3 平台移植
+
+- 新增 116 个适配器的全版本 CI 矩阵（Forge 54 / Fabric 39 / NeoForge 23）。
+- 版本号统一为 2.3.5。
+- Forge 1.16.5 / 1.20.1 / 1.21.1、NeoForge 1.20.1、Fabric 1.20.1 已移植完整 2.3 内容。
+- Storage Controller + Transport Node 已移植到部分现代版本，其余版本见全版本移植清单。
+- 构建产物放入 Build Outputs/Core/INFWHATBUILD。
+
+
 ## 2.3.6 — Storage Controller
 
 - 新增存储控制器：只聚合 Infinity What 的无限物品发生器与无限流体发生器，最多 256 个源。

@@ -55,14 +55,25 @@ jobs:
         working-directory: ${{ matrix.path }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace build
+          for attempt in 1 2 3; do
+            ./gradlew --no-daemon --stacktrace build && exit 0
+            echo "build attempt $attempt failed, retrying"
+            sleep 10
+          done
+          exit 1
 
       - name: Build on Windows
         if: runner.os == 'Windows'
         shell: pwsh
         working-directory: ${{ matrix.path }}
         run: |
-          .\gradlew.bat --no-daemon --stacktrace build
+          for ($i = 1; $i -le 3; $i++) {
+            .\gradlew.bat --no-daemon --stacktrace build
+            if ($LASTEXITCODE -eq 0) { exit 0 }
+            Write-Host "build attempt $i failed, retrying"
+            Start-Sleep -Seconds 10
+          }
+          exit 1
 
       - name: Upload adapter jars
         uses: actions/upload-artifact@v4

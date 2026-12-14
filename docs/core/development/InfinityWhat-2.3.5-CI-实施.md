@@ -60,7 +60,17 @@ Forge 1.10 的 Forge 版本坐标从 1.10-12.18.0.2000 修正为 1.10-12.18.0.20
 旧 Forge 的 gradle.properties 本地 Java home / 代理由 prepare_ci.py 在 CI checkout 中清理
 ```
 
-## 6. 风险与未完成项
+## 6. 本地验证结果
+
+```text
+116 / 116 个 enabled 适配器 build 成功
+116 个 infwhat-*-2.3.5.jar 已进入 Build Outputs/Core/INFWHATBUILD
+```
+
+矩阵失败项（Forge 1.21.9–1.21.11 的旧结果、Forge 26.1/26.1.2/26.2 的网络超时）
+已通过重试补齐；工作流已加入 3 次自动重试。
+
+## 7. 风险与未完成项
 
 - 旧 Forge（1.6.4–1.12.2）没有 Forge Capability API，Storage/Transport 的 1.20.1 实现不能直接照搬；需要 legacy inventory/fluid shim。
 - Fabric 没有统一能量 API；1.20.1 使用 Team Reborn Energy，需确认是否接受硬依赖。
