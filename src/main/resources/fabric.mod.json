@@ -12,10 +12,14 @@
     "main": ["com.bandybus.infwhat.InfinityWhat"],
     "client": ["com.bandybus.infwhat.client.ModClientEvents"]
   },
+  "mixins": [
+    "infwhat.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=0.16.0",
     "minecraft": ">=26.2 <26.3",
     "java": ">=25",
-    "fabric-api": "*"
+    "fabric-api": "*",
+    "team_reborn_energy": ">=5.0.0"
   }
 }

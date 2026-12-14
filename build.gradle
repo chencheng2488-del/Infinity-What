@@ -10,12 +10,18 @@ base {
     archivesName = "${project.mod_id}-${project.minecraft_version}-fabric"
 }
 
-repositories { mavenCentral() }
+repositories {
+    mavenCentral()
+    maven { url 'https://maven.fabricmc.net/' }
+}
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    // Team Reborn Energy is the de-facto Fabric FE API and is isolated behind
+    // com.bandybus.infwhat.transport.EnergyAccess.
+    implementation "teamreborn:energy:5.0.0"
 }
 
 processResources {
