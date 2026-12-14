@@ -3,11 +3,11 @@ package com.bandybus.infwhat.block.entity;
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.menu.InfFluidGeneratorMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -20,29 +20,47 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.Arrays;
 
 import javax.annotation.Nullable;
 
-
 /**
  * Stores a single fluid type. When the infinite source is enabled (config), inserting any
  * allowed fluid immediately turns it into an unlimited source. Output goes through the
- * standard Forge {@link IFluidHandler} capability, which is what AE2 / GregTech Modern /
+ * standard fluid handler capability, which is what AE2 / GregTech Modern /
  * Pipez / Mekanism / Create and every other pipe mod use.
  *
- * The source is tracked internally as "infinite"; the capability then reports
- * {@link Integer#MAX_VALUE} mB and never depletes, and the GUI presents the conceptual
- * amount as {@code Long.MAX_VALUE B} (buckets, 1 B = 1000 mB).
+ * ENGINE LIMIT: {@link FluidStack} stores its amount as an {@code int} in millibuckets, so a
+ * {@code Long.MAX_VALUE} bucket count cannot be represented by the capability. Internally
+ * the source is tracked as "infinite" and the capability reports {@link Integer#MAX_VALUE} mB;
+ * the GUI presents the conceptual amount as {@code Long.MAX_VALUE B} (buckets, 1 B = 1000 mB).
  */
 public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuProvider {
+    private static final java.util.concurrent.atomic.AtomicInteger LOADED = new java.util.concurrent.atomic.AtomicInteger();
+
+    public static int loadedCount() {
+        return LOADED.get();
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        LOADED.incrementAndGet();
+    }
+
+    @Override
+    public void setRemoved() {
+        LOADED.decrementAndGet();
+        super.setRemoved();
+    }
 
     private static final String KEY_TANK = "Tank";
     private static final String KEY_INFINITE = "Infinite";
@@ -111,10 +129,6 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuPro
     }
 
     // ------------------------------------------------------------------
-    // Capability
-    // ------------------------------------------------------------------
-
-    // ------------------------------------------------------------------
     // Data exposed to the GUI
     // ------------------------------------------------------------------
 
@@ -132,7 +146,7 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuPro
      * already placed and converted to infinite sources.
      */
     private boolean effectivelyInfinite() {
-        return this.infinite && InfinityWhatConfig.infiniteEnabled();
+        return this.infinite && ServerGovernance.isInfiniteAllowed(this.level);
     }
 
     /** Display amount: Long.MAX_VALUE buckets when infinite, otherwise the stored mB amount. */
@@ -468,8 +482,8 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuPro
 
     /**
      * The tank exposed to the bucket interaction in the GUI. This is the same handler that is
-     * published through the Forge fluid capability, so a bucket moved onto the GUI tank
-     * behaves exactly like a pipe interacting with the block.
+     * published through the fluid capability, so a bucket moved onto the GUI tank behaves
+     * exactly like a pipe interacting with the block.
      */
     public IFluidHandler getFluidHandler() {
         return this.fluidHandler;
@@ -509,7 +523,6 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuPro
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         this.tank = input.read(KEY_TANK, FluidStack.OPTIONAL_CODEC).orElse(FluidStack.EMPTY);
-        this.infinite = false;
         this.infinite = input.getBooleanOr(KEY_INFINITE, false) && !this.tank.isEmpty();
         this.outputEnabled = input.getBooleanOr(KEY_OUTPUT_ENABLED, false);
         this.redstoneMode = RedstoneMode.byId(input.getIntOr(KEY_REDSTONE_MODE, 0));
@@ -530,21 +543,21 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuPro
      * Reads the six per-side rates, migrating 2.1.x saves that only stored one global rate.
      * This runs on the client as well (update tags reuse load), so it must stay side-effect free.
      */
-    private void loadOutputRates(ValueInput input) {
-        int dataVersion = input.getIntOr(KEY_DATA_VERSION, 1);
-        int legacyMask = input.getIntOr(KEY_OUTPUT_SIDES, ALL_SIDES) & ALL_SIDES;
-        long legacyRate = readLegacyRate(input);
+    private void loadOutputRates(ValueInput tag) {
+        int dataVersion = tag.getIntOr(KEY_DATA_VERSION, 1);
+        int legacyMask = tag.getIntOr(KEY_OUTPUT_SIDES, ALL_SIDES) & ALL_SIDES;
+        long legacyRate = readLegacyRate(tag);
 
         long[] loaded = new long[this.sideRates.length];
         for (Direction direction : Direction.values()) {
             int index = sideIndex(direction);
             loaded[index] = dataVersion >= DATA_VERSION
-                    ? input.getLongOr(SIDE_RATE_KEYS[index], legacyRate)
+                    ? tag.getLongOr(SIDE_RATE_KEYS[index], legacyRate)
                     : legacyRate;
         }
 
         this.outputSideMask = (dataVersion >= DATA_VERSION
-                ? input.getIntOr(KEY_OUTPUT_SIDES, ALL_SIDES) : legacyMask) & ALL_SIDES;
+                ? tag.getIntOr(KEY_OUTPUT_SIDES, ALL_SIDES) : legacyMask) & ALL_SIDES;
         long maxPerSide = InfinityWhatConfig.maxFluidRatePerSideMb();
         for (int i = 0; i < loaded.length; i++) {
             loaded[i] = Math.max(0L, Math.min(maxPerSide, loaded[i]));
@@ -557,16 +570,16 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuPro
     }
 
     /** Reads the 2.1.x global rate, including the older preset-index format. */
-    private static long readLegacyRate(ValueInput input) {
-        if (input.getLong(KEY_LEGACY_OUTPUT_RATE_MB).isPresent()) {
+    private static long readLegacyRate(ValueInput tag) {
+        if (tag.getLong(KEY_LEGACY_OUTPUT_RATE_MB).isPresent()) {
             return Math.max(1L, Math.min(MAX_OUTPUT_RATE_MB,
-                    input.getLongOr(KEY_LEGACY_OUTPUT_RATE_MB, DEFAULT_OUTPUT_RATE_MB)));
+                    tag.getLongOr(KEY_LEGACY_OUTPUT_RATE_MB, DEFAULT_OUTPUT_RATE_MB)));
         }
-        if (input.getInt(KEY_LEGACY_OUTPUT_RATE_INDEX).isPresent()) {
+        if (tag.getInt(KEY_LEGACY_OUTPUT_RATE_INDEX).isPresent()) {
             int[] legacyRates = {1, 10, 100, 1_000, 10_000, 100_000, 1_000_000,
                     10_000_000, 100_000_000, 1_000_000_000};
             int index = Math.max(0, Math.min(legacyRates.length - 1,
-                    input.getIntOr(KEY_LEGACY_OUTPUT_RATE_INDEX, 9)));
+                    tag.getIntOr(KEY_LEGACY_OUTPUT_RATE_INDEX, 0)));
             return legacyRates[index];
         }
         return DEFAULT_OUTPUT_RATE_MB;
@@ -705,16 +718,15 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuPro
             if (target == null) {
                 continue;
             }
-            FluidStack probe = this.tank.copyWithAmount(1);
             boolean validTank = false;
             for (int tank = 0; tank < target.getTanks(); tank++) {
-                if (target.isFluidValid(tank, probe)) {
+                if (target.isFluidValid(tank, this.tank)) {
                     validTank = true;
                     break;
                 }
             }
 
-            boolean moved = false;
+            long acceptedForSide = 0L;
             long remaining = infiniteSource ? rate : Math.min(rate, this.tank.getAmount());
             while (remaining > 0) {
                 int offered = (int) Math.min((long) Integer.MAX_VALUE, remaining);
@@ -724,6 +736,8 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuPro
                 if (accepted <= 0) {
                     break;
                 }
+                acceptedForSide += accepted;
+                remaining -= accepted;
                 if (!infiniteSource) {
                     this.tank.shrink(accepted);
                     changed = true;
@@ -732,13 +746,11 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuPro
                         break;
                     }
                 }
-                remaining -= accepted;
-                moved = true;
                 if (accepted < offered) {
                     break;
                 }
             }
-            if (moved) {
+            if (acceptedForSide > 0) {
                 result = OutputStatus.OK;
             } else if (validTank) {
                 if (result != OutputStatus.OK) {
@@ -749,10 +761,10 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuPro
             }
             if (this.tank.isEmpty() && !infiniteSource) break;
         }
+        this.pushStartSide = (this.pushStartSide + 1) % directions.length;
         if (changed) {
             markUpdated();
         }
-        this.pushStartSide = (this.pushStartSide + 1) % directions.length;
         return result;
     }
 
@@ -806,7 +818,9 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuPro
                 return 0;
             }
 
-            if (InfinityWhatConfig.infiniteEnabled()) {
+            if (InfinityWhatConfig.infiniteEnabled()
+                    && ServerGovernance.isInfiniteAllowed(
+                            InfFluidGeneratorBlockEntity.this.level)) {
                 if (action.execute()) {
                     // Keep one unit of the type and flip the source to infinite.
                     InfFluidGeneratorBlockEntity.this.tank = resource.copyWithAmount(1);
