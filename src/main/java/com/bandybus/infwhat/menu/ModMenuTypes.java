@@ -10,6 +10,8 @@ public class ModMenuTypes {
 
     public static MenuType<InfFluidGeneratorMenu> INF_FLUID_GENERATOR;
     public static MenuType<InfItemGeneratorMenu> INF_ITEM_GENERATOR;
+    public static MenuType<TransportNodeMenu> TRANSPORT_NODE;
+    public static MenuType<StorageControllerMenu> STORAGE_CONTROLLER;
 
     public static void register() {
         INF_FLUID_GENERATOR = Registry.register(Registry.MENU,
@@ -21,6 +23,16 @@ public class ModMenuTypes {
                 new ResourceLocation(InfinityWhat.MOD_ID, "inf_item_generator"),
                 new ExtendedScreenHandlerType<>(
                         (containerId, inventory, data) -> new InfItemGeneratorMenu(containerId, inventory, data)));
+
+        TRANSPORT_NODE = Registry.register(Registry.MENU,
+                new ResourceLocation(InfinityWhat.MOD_ID, "transport_node"),
+                new ExtendedScreenHandlerType<>(
+                        (containerId, inventory, data) -> new TransportNodeMenu(containerId, inventory, data)));
+
+        STORAGE_CONTROLLER = Registry.register(Registry.MENU,
+                new ResourceLocation(InfinityWhat.MOD_ID, "storage_controller"),
+                new ExtendedScreenHandlerType<>(
+                        (containerId, inventory, data) -> new StorageControllerMenu(containerId, inventory, data)));
     }
 
     private ModMenuTypes() {

@@ -12,6 +12,7 @@ base {
 
 repositories {
     mavenCentral()
+    maven { url 'https://maven.fabricmc.net/' }
 }
 
 dependencies {
@@ -20,6 +21,9 @@ dependencies {
 
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    // Fabric API has no energy API. Team Reborn Energy 2.1.0 is the 1.17-1.19.2
+    // line of the de facto Fabric FE API (3.0.0 requires MC 1.19.4+).
+    modImplementation "teamreborn:energy:2.1.0"
 }
 
 processResources {
