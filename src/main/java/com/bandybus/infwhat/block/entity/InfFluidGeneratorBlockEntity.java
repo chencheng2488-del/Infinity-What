@@ -1,5 +1,6 @@
 package com.bandybus.infwhat.block.entity;
 
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
@@ -38,6 +39,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
 import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Stores a single fluid type. When the infinite source is enabled (config), inserting any
@@ -50,6 +52,21 @@ import java.util.Arrays;
  */
 public class InfFluidGeneratorBlockEntity extends BlockEntity
         implements ExtendedScreenHandlerFactory, TickableBlockEntity, BlockEntityClientSerializable {
+    /** Server-side loaded block-entity count, used by {@code /infwhat stats}. */
+    private static final AtomicInteger LOADED = new AtomicInteger();
+
+    public static int loadedCount() {
+        return LOADED.get();
+    }
+
+    public static void onLoaded() {
+        LOADED.incrementAndGet();
+    }
+
+    public static void onUnloaded() {
+        LOADED.decrementAndGet();
+    }
+
 
     private static final String KEY_FLUID = "Fluid";
     private static final String KEY_TANK_AMOUNT_MB = "TankAmountMb";
@@ -145,7 +162,7 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity
      * already placed and converted to infinite sources.
      */
     private boolean effectivelyInfinite() {
-        return this.infinite && InfinityWhatConfig.infiniteEnabled();
+        return this.infinite && ServerGovernance.isInfiniteAllowed(this.level);
     }
 
     /** Display amount in millibuckets: Long.MAX_VALUE when infinite, otherwise the stored amount. */
@@ -167,7 +184,8 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity
         if (this.tankFluid != Fluids.EMPTY && !this.tankFluid.isSame(fluid)) {
             return 0L;
         }
-        if (InfinityWhatConfig.infiniteEnabled()) {
+        if (InfinityWhatConfig.infiniteEnabled()
+                && ServerGovernance.isInfiniteAllowed(this.level)) {
             if (!this.infinite || !this.tankFluid.isSame(fluid) || this.tankAmountMb <= 0L) {
                 this.tankFluid = fluid;
                 this.tankAmountMb = 1L;
@@ -841,7 +859,8 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity
             if (tankFluid != Fluids.EMPTY && !tankFluid.isSame(fluid)) {
                 return 0L;
             }
-            if (InfinityWhatConfig.infiniteEnabled()) {
+            if (InfinityWhatConfig.infiniteEnabled()
+                    && ServerGovernance.isInfiniteAllowed(InfFluidGeneratorBlockEntity.this.level)) {
                 if (!infinite || !tankFluid.isSame(fluid) || tankAmountMb <= 0L) {
                     updateSnapshots(transaction);
                     tankFluid = fluid;
