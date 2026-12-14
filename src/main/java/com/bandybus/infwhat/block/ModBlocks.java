@@ -8,12 +8,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraft.core.registries.Registries;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.function.Supplier;
+import net.minecraft.core.registries.Registries;
 
 public class ModBlocks {
     public static final DeferredRegister<Block> BLOCKS =
@@ -34,6 +34,21 @@ public class ModBlocks {
                     // Prevent a redstone line touching the machine from powering dust on its
                     // far side through the generator's otherwise solid block shape.
                     .isRedstoneConductor((state, level, pos) -> false)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredHolder<Block, Block> TRANSPORT_NODE = registerBlock("transport_node",
+            () -> new TransportNodeBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.0F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredHolder<Block, Block> STORAGE_CONTROLLER = registerBlock("storage_controller",
+            () -> new StorageControllerBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.0F, 6.0F)
+                    .sound(SoundType.METAL)
                     .requiresCorrectToolForDrops()));
 
     private static <T extends Block> DeferredHolder<Block, T> registerBlock(String name, Supplier<T> block) {

@@ -1,12 +1,12 @@
 package com.bandybus.infwhat.menu;
 
 import com.bandybus.infwhat.InfinityWhat;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import net.minecraft.core.registries.Registries;
 
 public class ModMenuTypes {
     public static final DeferredRegister<MenuType<?>> MENUS =
@@ -19,6 +19,14 @@ public class ModMenuTypes {
     public static final DeferredHolder<MenuType<?>, MenuType<InfItemGeneratorMenu>> INF_ITEM_GENERATOR =
             MENUS.register("inf_item_generator",
                     () -> IMenuTypeExtension.create(InfItemGeneratorMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<TransportNodeMenu>> TRANSPORT_NODE =
+            MENUS.register("transport_node",
+                    () -> IMenuTypeExtension.create(TransportNodeMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<StorageControllerMenu>> STORAGE_CONTROLLER =
+            MENUS.register("storage_controller",
+                    () -> IMenuTypeExtension.create(StorageControllerMenu::new));
 
     public static void register(IEventBus eventBus) {
         MENUS.register(eventBus);

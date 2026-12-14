@@ -3,6 +3,7 @@ package com.bandybus.infwhat.block.entity;
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.menu.InfFluidGeneratorMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,21 +28,39 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.annotation.Nullable;
 
 /**
  * Stores a single fluid type. When the infinite source is enabled (config), inserting any
  * allowed fluid immediately turns it into an unlimited source. Output goes through the
- * standard {@link IFluidHandler} capability, which is what AE2 / GregTech Modern /
+ * standard Forge {@link IFluidHandler} capability, which is what AE2 / GregTech Modern /
  * Pipez / Mekanism / Create and every other pipe mod use.
  *
  * ENGINE LIMIT: {@link FluidStack} stores its amount as an {@code int} in millibuckets, so a
- * {@code Long.MAX_VALUE} bucket count cannot be represented by the capability. Internally
+ * {@code Long.MAX_VALUE} bucket count cannot be represented by the Forge capability. Internally
  * the source is tracked as "infinite" and the capability reports {@link Integer#MAX_VALUE} mB;
  * the GUI presents the conceptual amount as {@code Long.MAX_VALUE B} (buckets, 1 B = 1000 mB).
  */
 public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuProvider {
+    private static final AtomicInteger LOADED = new AtomicInteger();
+
+    public static int loadedCount() {
+        return LOADED.get();
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        LOADED.incrementAndGet();
+    }
+
+    @Override
+    public void setRemoved() {
+        LOADED.decrementAndGet();
+        super.setRemoved();
+    }
 
     private static final String KEY_TANK = "Tank";
     private static final String KEY_INFINITE = "Infinite";
@@ -67,6 +86,8 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuPro
     public static final int DEFAULT_BATCH_SIZE = 1;
     public static final int MIN_BATCH_SIZE = 1;
     public static final int MAX_BATCH_SIZE = 64;
+
+    private boolean infiniteModeEnabled = false;
 
     /** Stored fluid. When {@link #infinite} is true the amount is only a placeholder (1). */
     private FluidStack tank = FluidStack.EMPTY;
@@ -110,6 +131,10 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuPro
     }
 
     // ------------------------------------------------------------------
+    // Capability
+    // ------------------------------------------------------------------
+
+    // ------------------------------------------------------------------
     // Data exposed to the GUI
     // ------------------------------------------------------------------
 
@@ -127,7 +152,7 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuPro
      * already placed and converted to infinite sources.
      */
     private boolean effectivelyInfinite() {
-        return this.infinite && InfinityWhatConfig.infiniteEnabled();
+        return this.infinite && ServerGovernance.isInfiniteAllowed(this.level);
     }
 
     /** Display amount: Long.MAX_VALUE buckets when infinite, otherwise the stored mB amount. */
@@ -463,7 +488,7 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuPro
 
     /**
      * The tank exposed to the bucket interaction in the GUI. This is the same handler that is
-     * published through the fluid capability, so a bucket moved onto the GUI tank behaves
+     * published through the Forge fluid capability, so a bucket moved onto the GUI tank behaves
      * exactly like a pipe interacting with the block.
      */
     public IFluidHandler getFluidHandler() {
@@ -710,8 +735,8 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuPro
             if (neighbor == null || neighbor == this) {
                 continue;
             }
-            IFluidHandler target = this.level.getCapability(Capabilities.FluidHandler.BLOCK,
-                    neighborPos, direction.getOpposite());
+            IFluidHandler target = this.level.getCapability(
+                    Capabilities.FluidHandler.BLOCK, neighborPos, direction.getOpposite());
             if (target == null) {
                 continue;
             }
@@ -815,7 +840,9 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuPro
                 return 0;
             }
 
-            if (InfinityWhatConfig.infiniteEnabled()) {
+            if (InfinityWhatConfig.infiniteEnabled()
+                    && ServerGovernance.isInfiniteAllowed(
+                            InfFluidGeneratorBlockEntity.this.level)) {
                 if (action.execute()) {
                     // Keep one unit of the type and flip the source to infinite.
                     InfFluidGeneratorBlockEntity.this.tank = resource.copyWithAmount(1);

@@ -5,27 +5,27 @@ import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.block.entity.InfFluidGeneratorBlockEntity;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.menu.InfFluidGeneratorMenu;
-import com.bandybus.infwhat.network.ModNetworking;
-import com.bandybus.infwhat.network.RateRejectReason;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.sounds.SoundEvents;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
+import com.bandybus.infwhat.network.ModNetworking;
+import com.bandybus.infwhat.network.RateRejectReason;
 import org.lwjgl.glfw.GLFW;
 
 import java.math.BigDecimal;
@@ -637,7 +637,7 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
                 isHovering(IO_MODE_X, IO_MODE_Y, IO_MODE_WIDTH, IO_MODE_HEIGHT, mouseX, mouseY));
 
         drawButton(graphics, IO_CLOSE_X, IO_CLOSE_Y, IO_CLOSE_WIDTH, IO_CLOSE_HEIGHT,
-                Component.literal("×"), false,
+                Component.translatable("gui." + InfinityWhat.MOD_ID + ".fluid.io.back"), false,
                 isHovering(IO_CLOSE_X, IO_CLOSE_Y, IO_CLOSE_WIDTH, IO_CLOSE_HEIGHT, mouseX, mouseY));
         drawButton(graphics, IO_OUTPUT_X, IO_OUTPUT_Y, IO_OUTPUT_WIDTH, IO_OUTPUT_HEIGHT,
                 Component.translatable("gui." + InfinityWhat.MOD_ID + ".fluid.io.output."
@@ -688,7 +688,7 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
                 isHovering(DETAIL_BACK_X, DETAIL_BACK_Y, DETAIL_BACK_WIDTH, DETAIL_BACK_HEIGHT,
                         mouseX, mouseY));
         drawButton(graphics, IO_CLOSE_X, IO_CLOSE_Y, IO_CLOSE_WIDTH, IO_CLOSE_HEIGHT,
-                Component.literal("×"), false,
+                Component.translatable("gui." + InfinityWhat.MOD_ID + ".fluid.io.back"), false,
                 isHovering(IO_CLOSE_X, IO_CLOSE_Y, IO_CLOSE_WIDTH, IO_CLOSE_HEIGHT, mouseX, mouseY));
         drawButton(graphics, IO_OUTPUT_X, IO_OUTPUT_Y, IO_OUTPUT_WIDTH, IO_OUTPUT_HEIGHT,
                 Component.translatable("gui." + InfinityWhat.MOD_ID + ".io.detail.output."
@@ -1225,7 +1225,7 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
                 return;
             }
             long perTick = this.rateUnit.toPerTick(value);
-            if (perTick > InfFluidGeneratorBlockEntity.MAX_OUTPUT_RATE_MB) {
+            if (perTick > com.bandybus.infwhat.block.entity.InfFluidGeneratorBlockEntity.MAX_OUTPUT_RATE_MB) {
                 throw new NumberFormatException();
             }
             ModNetworking.sendOutputRate(this.menu.containerId, true, side, perTick);
@@ -1244,7 +1244,7 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
             amount = new BigDecimal(value.substring(0, value.length() - 1))
                     .multiply(BigDecimal.valueOf(1_000)).longValueExact();
         } else {
-            // Unitless values are interpreted as millibuckets.
+            // Unitless values are interpreted as Forge millibuckets.
             amount = new BigDecimal(value).longValueExact();
         }
         return amount;
