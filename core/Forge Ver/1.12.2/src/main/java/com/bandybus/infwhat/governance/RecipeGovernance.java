@@ -61,9 +61,7 @@ public final class RecipeGovernance {
 
             List<ResourceLocation> targets = new ArrayList<ResourceLocation>();
             for (ResourceLocation key : new ArrayList<ResourceLocation>(names.keySet())) {
-                // TEMP SMOKE TEST: also remove one vanilla recipe to prove the reflection path.
-                if (key != null && (InfinityWhat.MODID.equals(key.getNamespace())
-                        || "minecraft:armordye".equals(key.toString()))) {
+                if (key != null && InfinityWhat.MODID.equals(key.getNamespace())) {
                     targets.add(key);
                 }
             }
