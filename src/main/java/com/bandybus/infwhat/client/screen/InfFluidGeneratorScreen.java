@@ -18,7 +18,6 @@ import com.mojang.math.Matrix4f;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandler;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
-import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRendering;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.EditBox;
@@ -399,12 +398,12 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
                     : this.page.isRedstone() ? REDSTONE_TEXTURE
                     : this.page.isBatch() ? BATCH_TEXTURE : IO_TEXTURE;
             RenderSystem.setShaderTexture(0, texture);
-            GuiComponent.blit(pose, this.leftPos, this.topPos, 0.0F, 0.0F,
+            GuiComponent.blit(pose, this.leftPos, this.topPos, 0, 0.0F, 0.0F,
                     GUI_WIDTH, GUI_HEIGHT, GUI_WIDTH, GUI_HEIGHT);
         } else {
             RenderSystem.setShaderTexture(0, TEXTURE);
-            GuiComponent.blit(pose, this.leftPos, this.topPos, 0.0F, 0.0F,
-                    GUI_WIDTH, GUI_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+            GuiComponent.blit(pose, this.leftPos, this.topPos, 0, 0.0F, 0.0F,
+                    this.imageWidth, this.imageHeight, TEXTURE_WIDTH, TEXTURE_HEIGHT);
         }
         if (this.page == GeneratorPage.MAIN) {
             renderFluid(pose);
@@ -604,6 +603,16 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
                 absoluteX + width / 2, absoluteY + (TAB_HEIGHT - 8) / 2, BUTTON_TEXT);
     }
 
+    private Component fluidDisplayName(net.minecraft.world.level.material.Fluid fluid) {
+        net.minecraft.world.item.Item bucket = fluid.getBucket();
+        if (bucket != net.minecraft.world.item.Items.AIR
+                && bucket != net.minecraft.world.item.Items.BUCKET) {
+            return new net.minecraft.world.item.ItemStack(bucket).getHoverName();
+        }
+        net.minecraft.resources.ResourceLocation key = net.minecraft.core.Registry.FLUID.getKey(fluid);
+        return new TextComponent(key == null ? "unknown" : key.toString());
+    }
+
     private void renderFluidInfo(PoseStack pose) {
         FluidVariant fluid = this.menu.getFluidVariant();
         if (fluid.isBlank()) {
@@ -625,7 +634,7 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
 
         drawTruncated(pose,
                 new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".fluid_name",
-                        FluidVariantRendering.getName(fluid)),
+                        fluidDisplayName(fluid.getFluid())),
                 21, COLOR_TITLE);
         drawTruncated(pose,
                 new TranslatableComponent("gui." + InfinityWhat.MOD_ID + ".fluid_id", id),

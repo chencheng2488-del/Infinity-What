@@ -380,11 +380,11 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
                     : this.page.isRedstone() ? REDSTONE_TEXTURE
                     : this.page.isBatch() ? BATCH_TEXTURE : IO_TEXTURE;
             RenderSystem.setShaderTexture(0, texture);
-            GuiComponent.blit(pose, this.leftPos, this.topPos, 0.0F, 0.0F,
+            GuiComponent.blit(pose, this.leftPos, this.topPos, 0, 0.0F, 0.0F,
                     GUI_WIDTH, GUI_HEIGHT, GUI_WIDTH, GUI_HEIGHT);
         } else {
             RenderSystem.setShaderTexture(0, TEXTURE);
-            GuiComponent.blit(pose, this.leftPos, this.topPos, 0.0F, 0.0F,
+            GuiComponent.blit(pose, this.leftPos, this.topPos, 0, 0.0F, 0.0F,
                     GUI_WIDTH, GUI_HEIGHT, MAIN_TEXTURE_WIDTH, GUI_HEIGHT);
         }
     }
