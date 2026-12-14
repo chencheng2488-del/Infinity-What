@@ -1,9 +1,11 @@
 package com.bandybus.infwhat.block;
 
+import com.mojang.serialization.MapCodec;
+
 import com.bandybus.infwhat.block.entity.InfFluidGeneratorBlockEntity;
 import com.bandybus.infwhat.block.entity.ModBlockEntities;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.item.ModItems;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -18,6 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 public class InfFluidGeneratorBlock extends BaseEntityBlock {
+
     public static final MapCodec<InfFluidGeneratorBlock> CODEC = simpleCodec(InfFluidGeneratorBlock::new);
 
     public InfFluidGeneratorBlock(Properties properties) {
@@ -77,11 +80,21 @@ public class InfFluidGeneratorBlock extends BaseEntityBlock {
         if (player.getMainHandItem().is(ModItems.INFINITE_SOURCE_CONFIG_REPLICATOR)) {
             return InteractionResult.PASS;
         }
+        // Server-authoritative permission check (see InfItemGeneratorBlock for why the client
+        // cannot evaluate the local player's permission level).
+        if ((!level.isClientSide && !ServerGovernance.canUse(player))
+                || !ServerGovernance.isDimensionAllowed(level)) {
+            if (!level.isClientSide) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                        "[infwhat] generator access denied by server governance"), true);
+            }
+            return InteractionResult.FAIL;
+        }
         if (!level.isClientSide && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
             if (blockEntity instanceof InfFluidGeneratorBlockEntity generator) {
                 // Opens the fluid GUI. Pipes and cables interact through the fluid
-                // storage API instead of this method, so this does not affect them.
+                // storage instead of this method, so this does not affect them.
                 serverPlayer.openMenu(generator);
             }
         }

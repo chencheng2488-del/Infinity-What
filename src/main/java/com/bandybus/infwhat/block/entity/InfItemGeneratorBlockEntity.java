@@ -3,6 +3,7 @@ package com.bandybus.infwhat.block.entity;
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.menu.InfItemGeneratorMenu;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
@@ -33,6 +34,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Infinity Item Generator. Its GUI-controlled infinite-mode switch makes the stored item an
@@ -45,6 +47,21 @@ import java.util.Arrays;
  */
 public class InfItemGeneratorBlockEntity extends BlockEntity
         implements ExtendedScreenHandlerFactory<BlockPos> {
+
+    /** Server-side loaded block-entity count, used by {@code /infwhat stats}. */
+    private static final AtomicInteger LOADED = new AtomicInteger();
+
+    public static int loadedCount() {
+        return LOADED.get();
+    }
+
+    public static void onLoaded() {
+        LOADED.incrementAndGet();
+    }
+
+    public static void onUnloaded() {
+        LOADED.decrementAndGet();
+    }
 
     private static final String KEY_ITEM = "Item";
     private static final String KEY_INFINITE_MODE = "InfiniteMode";
@@ -117,7 +134,7 @@ public class InfItemGeneratorBlockEntity extends BlockEntity
     // Item storage
     // ------------------------------------------------------------------
 
-    public Storage<ItemVariant> getItemHandler() {
+    public Storage<ItemVariant> getItemStorage() {
         return this.itemStorage;
     }
 
@@ -507,7 +524,7 @@ public class InfItemGeneratorBlockEntity extends BlockEntity
     private boolean effectivelyInfinite() {
         return this.infiniteModeEnabled
                 && !this.storedItem.isEmpty()
-                && InfinityWhatConfig.infiniteEnabled();
+                && ServerGovernance.isInfiniteAllowed(this.level);
     }
 
     @Override
@@ -765,7 +782,7 @@ public class InfItemGeneratorBlockEntity extends BlockEntity
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
-    public void markUpdated() {
+    private void markUpdated() {
         setChanged();
         if (this.level != null && !this.level.isClientSide) {
             this.level.sendBlockUpdated(this.worldPosition, getBlockState(), getBlockState(),

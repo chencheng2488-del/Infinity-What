@@ -3,6 +3,7 @@ package com.bandybus.infwhat.block.entity;
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.menu.InfFluidGeneratorMenu;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
@@ -17,6 +18,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -28,13 +30,14 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.Fluids;
 
 import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Stores a single fluid type. When the infinite source is enabled (config), inserting any
@@ -47,10 +50,25 @@ import java.util.Arrays;
 public class InfFluidGeneratorBlockEntity extends BlockEntity
         implements ExtendedScreenHandlerFactory<BlockPos> {
 
+    /** Server-side loaded block-entity count, used by {@code /infwhat stats}. */
+    private static final AtomicInteger LOADED = new AtomicInteger();
+
+    public static int loadedCount() {
+        return LOADED.get();
+    }
+
+    public static void onLoaded() {
+        LOADED.incrementAndGet();
+    }
+
+    public static void onUnloaded() {
+        LOADED.decrementAndGet();
+    }
+
     public static final long DROPLETS_PER_MB = 81L;
 
-    private static final String KEY_FLUID = "Fluid";
-    private static final String KEY_AMOUNT = "Amount";
+    private static final String KEY_TANK = "Tank";
+    private static final String KEY_TANK_AMOUNT = "TankAmount";
     private static final String KEY_INFINITE = "Infinite";
     private static final String KEY_OUTPUT_ENABLED = "OutputEnabled";
     private static final String KEY_OUTPUT_SIDES = "OutputSides";
@@ -123,7 +141,7 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity
     // Fluid storage
     // ------------------------------------------------------------------
 
-    public Storage<FluidVariant> getFluidHandler() {
+    public Storage<FluidVariant> getFluidStorage() {
         return this.fluidStorage;
     }
 
@@ -139,7 +157,7 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity
     // Data exposed to the GUI
     // ------------------------------------------------------------------
 
-    public FluidVariant getStoredVariant() {
+    public FluidVariant getStoredFluid() {
         return this.tank;
     }
 
@@ -151,7 +169,7 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity
      * The persisted {@code infinite} flag is only honoured while the balance switch is enabled.
      */
     private boolean effectivelyInfinite() {
-        return this.infinite && InfinityWhatConfig.infiniteEnabled();
+        return this.infinite && ServerGovernance.isInfiniteAllowed(this.level);
     }
 
     /** Display amount in millibuckets: Long.MAX_VALUE when infinite, otherwise the stored amount. */
@@ -619,13 +637,29 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity
     // Persistence
     // ------------------------------------------------------------------
 
+    /** Rebuilds a plain (component-less) variant from a legacy fluid id string. */
+    private static FluidVariant legacyFluid(String id) {
+        if (id == null || id.isEmpty()) {
+            return FluidVariant.blank();
+        }
+        ResourceLocation fluidId = ResourceLocation.tryParse(id);
+        if (fluidId == null) {
+            return FluidVariant.blank();
+        }
+        Fluid fluid = BuiltInRegistries.FLUID.get(fluidId);
+        if (fluid == null || fluid == Fluids.EMPTY) {
+            return FluidVariant.blank();
+        }
+        return FluidVariant.of(fluid);
+    }
+
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        if (!this.tank.isBlank()) {
-            ResourceLocation fluidId = BuiltInRegistries.FLUID.getKey(this.tank.getFluid());
-            tag.putString(KEY_FLUID, fluidId.toString());
-            tag.putLong(KEY_AMOUNT, this.tankAmount);
+        if (!this.tank.isBlank() && this.tankAmount > 0) {
+            FluidVariant.CODEC.encodeStart(NbtOps.INSTANCE, this.tank)
+                    .result().ifPresent(encoded -> tag.put(KEY_TANK, encoded));
+            tag.putLong(KEY_TANK_AMOUNT, this.tankAmount);
         }
         tag.putInt(KEY_DATA_VERSION, DATA_VERSION);
         tag.putBoolean(KEY_INFINITE, this.infinite);
@@ -647,14 +681,26 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity
         this.tank = FluidVariant.blank();
         this.tankAmount = 0;
         this.infinite = false;
-        if (tag.contains(KEY_FLUID, Tag.TAG_STRING)) {
-            ResourceLocation fluidId = ResourceLocation.tryParse(tag.getString(KEY_FLUID));
-            if (fluidId != null) {
-                Fluid fluid = BuiltInRegistries.FLUID.get(fluidId);
-                if (fluid != null && fluid != Fluids.EMPTY) {
-                    this.tank = FluidVariant.of(fluid);
-                    this.tankAmount = Math.max(0L, tag.getLong(KEY_AMOUNT));
-                }
+        if (tag.contains(KEY_TANK, Tag.TAG_COMPOUND)) {
+            FluidVariant loaded = FluidVariant.CODEC
+                    .parse(NbtOps.INSTANCE, tag.getCompound(KEY_TANK))
+                    .result().orElse(FluidVariant.blank());
+            if (loaded.isBlank()) {
+                // Legacy layouts: 1.20.4 wrote {fluid:"...", tag:...} under Tank.
+                loaded = legacyFluid(tag.getCompound(KEY_TANK).getString("fluid"));
+            }
+            long loadedAmount = tag.getLong(KEY_TANK_AMOUNT);
+            if (!loaded.isBlank() && loadedAmount > 0) {
+                this.tank = loaded;
+                this.tankAmount = loadedAmount;
+            }
+        } else if (tag.contains("Fluid", Tag.TAG_STRING)) {
+            // Legacy 1.20.5 baseline layout: Fluid / Amount keys.
+            FluidVariant loaded = legacyFluid(tag.getString("Fluid"));
+            long loadedAmount = Math.max(0L, tag.getLong("Amount"));
+            if (!loaded.isBlank() && loadedAmount > 0) {
+                this.tank = loaded;
+                this.tankAmount = loadedAmount;
             }
         }
         this.infinite = tag.getBoolean(KEY_INFINITE) && !this.tank.isBlank();
@@ -815,7 +861,8 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity
                 return 0;
             }
 
-            if (InfinityWhatConfig.infiniteEnabled()) {
+            if (InfinityWhatConfig.infiniteEnabled()
+                    && ServerGovernance.isInfiniteAllowed(InfFluidGeneratorBlockEntity.this.level)) {
                 if (!InfFluidGeneratorBlockEntity.this.infinite
                         || !InfFluidGeneratorBlockEntity.this.tank.equals(resource)
                         || InfFluidGeneratorBlockEntity.this.tankAmount <= 0) {
