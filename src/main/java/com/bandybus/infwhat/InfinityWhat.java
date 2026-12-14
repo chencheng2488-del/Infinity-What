@@ -2,14 +2,18 @@ package com.bandybus.infwhat;
 
 import com.bandybus.infwhat.block.ModBlocks;
 import com.bandybus.infwhat.block.entity.ModTileEntities;
+import com.bandybus.infwhat.command.InfWhatCommand;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.container.ModGuiHandler;
+import com.bandybus.infwhat.governance.RecipeGovernance;
 import com.bandybus.infwhat.item.ModItems;
 import com.bandybus.infwhat.network.ModNetworking;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.SidedProxy;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLServerStartedEvent;
+import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -22,12 +26,12 @@ import org.apache.logging.log4j.Logger;
  * item handler capability.
  */
 @Mod(modid = InfinityWhat.MODID, name = InfinityWhat.NAME, version = InfinityWhat.VERSION,
-        acceptedMinecraftVersions = "[1.9,1.10)")
+        acceptedMinecraftVersions = "[1.9.4]")
 public class InfinityWhat {
 
     public static final String MODID = "infwhat";
     public static final String NAME = "Infinity What";
-    public static final String VERSION = "2.2.0";
+    public static final String VERSION = "2.3.5";
 
     public static final Logger LOGGER = LogManager.getLogger(MODID);
 
@@ -54,5 +58,16 @@ public class InfinityWhat {
         ModRecipes.register();
         NetworkRegistry.INSTANCE.registerGuiHandler(this, new ModGuiHandler());
         proxy.init(event);
+    }
+
+    @Mod.EventHandler
+    public void serverStarting(FMLServerStartingEvent event) {
+        event.registerServerCommand(new InfWhatCommand());
+    }
+
+    @Mod.EventHandler
+    public void serverStarted(FMLServerStartedEvent event) {
+        // Old Forge passes no server reference here; the recipe list is a static singleton.
+        RecipeGovernance.apply(null);
     }
 }
