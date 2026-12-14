@@ -38,11 +38,16 @@ Forge 1.20.2+ 中缺少 fluid/FE/item API 的版本（实际核查 0 个）
 
 ## 构建结果
 
-以实际 `Build Outputs` 和 `ci/local_matrix.ps1` 结果为准。未运行的适配器不会在本文档中标记为已通过。
+```text
+CI 矩阵：116 / 116 个 enabled 适配器 build 成功
+2.3.5 jar：116 个已进入 Build Outputs/Core/INFWHATBUILD
+2.3 完整内容：102 个适配器
+Storage Controller + Transport Node（无 Loot/Server）：14 个旧 Forge（1.6.4–1.12.2）
+```
 
 ## 已知缺口
 
-- 1.6.4–1.12.2 的旧 Forge 没有统一的 fluid/FE/item capability，需 legacy shim；截至本文档写入，1.12.2 已用旧 API 实现 Storage/Transport，其余旧版本仍未全部移植。
-- Fabric 没有统一能量 API；1.20.1 使用 Team Reborn Energy。
-- 部分适配器已完成 Storage/Transport 但尚未完成 Servers/Loot Studio；完整清单见 `docs/core/development/InfinityWhat-2.3.5-全版本移植清单.md`。
-- 没有 push / tag / release。
+- 1.6.4–1.12.2 的旧 Forge 当前只完成了 Storage Controller + Transport Node；没有 Loot Studio / Server Governance。旧版本无 Forge Energy（1.10.2 起才有 FE）、无 capability（1.6.4/1.7.10/1.8）的部分使用 legacy IInventory/IFluidHandler 适配。
+- 1.6.4 的 2.3.5 jar 使用 Java 8 字节码；1.6.4 没有 Item.onItemUseFirst，连接器不能拦截任意第三方方块的右键。
+- Fabric 没有统一能量 API；1.16.x 的能量通道不可用，1.17.1+ 使用 Team Reborn Energy。
+- 没有 push / tag / release；GitHub Actions 尚未在远端执行，116/116 是本地矩阵验证结果。
