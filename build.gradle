@@ -11,7 +11,7 @@ buildscript {
 apply plugin: 'net.minecraftforge.gradle.forge'
 apply plugin: 'eclipse'
 
-version = '2.2.0'
+version = '2.3.5'
 group = 'com.bandybus.infwhat'
 archivesBaseName = 'infwhat-1.12-forge'
 
