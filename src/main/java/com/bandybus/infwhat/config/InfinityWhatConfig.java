@@ -48,10 +48,19 @@ public class InfinityWhatConfig {
         public final ForgeConfigSpec.LongValue maxItemTotalRate;
         public final ForgeConfigSpec.LongValue maxFluidRatePerSideMb;
         public final ForgeConfigSpec.LongValue maxFluidTotalRateMb;
+        public final ForgeConfigSpec.IntValue maxTransportItemRate;
+        public final ForgeConfigSpec.IntValue maxTransportFluidRate;
+        public final ForgeConfigSpec.IntValue maxTransportEnergyRate;
         public final ForgeConfigSpec.EnumValue<FilterMode> itemFilterMode;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> itemFilterList;
         public final ForgeConfigSpec.EnumValue<FilterMode> fluidFilterMode;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> fluidFilterList;
+        public final ForgeConfigSpec.BooleanValue requireOp;
+        public final ForgeConfigSpec.BooleanValue dedicatedServerInfinite;
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> dimensionBlacklist;
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> dimensionWhitelist;
+        public final ForgeConfigSpec.BooleanValue auditEnabled;
+        public final ForgeConfigSpec.BooleanValue disableRecipes;
 
         public Common(ForgeConfigSpec.Builder builder) {
             builder.comment("Balance options for the Infinity generators.").push("balance");
@@ -87,6 +96,19 @@ public class InfinityWhatConfig {
                             (long) Integer.MAX_VALUE * 1_000L * 6L, 1L, Long.MAX_VALUE);
             builder.pop();
 
+            builder.comment("Transport Node per-channel caps. The GUI cannot set a value above these.",
+                            "Set any cap up to Integer.MAX_VALUE.").push("transport_rates");
+            this.maxTransportItemRate = builder
+                    .comment("Maximum ITEM rate per source slot per transfer.")
+                    .defineInRange("maxItemRate", 64, 1, Integer.MAX_VALUE);
+            this.maxTransportFluidRate = builder
+                    .comment("Maximum FLUID rate per source tank per transfer, in mB.")
+                    .defineInRange("maxFluidRate", 100000, 1, Integer.MAX_VALUE);
+            this.maxTransportEnergyRate = builder
+                    .comment("Maximum ENERGY rate per source per transfer, in FE.")
+                    .defineInRange("maxEnergyRate", 100000, 1, Integer.MAX_VALUE);
+            builder.pop();
+
             builder.comment("Item filter for the item generator.").push("item_filter");
             this.itemFilterMode = builder
                     .comment("BLACKLIST: listed item ids can never be inserted.",
@@ -108,11 +130,60 @@ public class InfinityWhatConfig {
                     .defineList("list", Collections.<String>emptyList(),
                             obj -> obj instanceof String && ((String) obj).contains(":"));
             builder.pop();
+
+            builder.comment("Server governance. These values are enforced on the server side.",
+                            "Changing them requires a world/server restart unless the mod says otherwise.")
+                    .push("governance");
+            this.requireOp = builder
+                    .comment("If true, only permission level 2 (OP) players may open the generator GUI.")
+                    .define("requireOp", false);
+            this.dedicatedServerInfinite = builder
+                    .comment("Dedicated servers must explicitly enable this before generators produce infinite resources.")
+                    .define("dedicatedServerInfinite", false);
+            this.dimensionBlacklist = builder
+                    .comment("Dimensions where infinite output is forbidden. Example: minecraft:overworld")
+                    .defineList("dimensionBlacklist", Collections.<String>emptyList(),
+                            obj -> obj instanceof String && ((String) obj).contains(":"));
+            this.dimensionWhitelist = builder
+                    .comment("If non-empty, only these dimensions allow infinite output.")
+                    .defineList("dimensionWhitelist", Collections.<String>emptyList(),
+                            obj -> obj instanceof String && ((String) obj).contains(":"));
+            this.auditEnabled = builder
+                    .comment("Write governance actions to logs/infwhat-audit.log.")
+                    .define("auditEnabled", true);
+            this.disableRecipes = builder
+                    .comment("Remove Infinity What recipes from the server recipe manager.")
+                    .define("disableRecipes", false);
+            builder.pop();
         }
     }
 
     public static boolean infiniteEnabled() {
         return COMMON.enableInfiniteSource.get();
+    }
+
+    public static boolean requireOp() {
+        return COMMON.requireOp.get();
+    }
+
+    public static boolean dedicatedServerInfinite() {
+        return COMMON.dedicatedServerInfinite.get();
+    }
+
+    public static List<? extends String> dimensionBlacklist() {
+        return COMMON.dimensionBlacklist.get();
+    }
+
+    public static List<? extends String> dimensionWhitelist() {
+        return COMMON.dimensionWhitelist.get();
+    }
+
+    public static boolean auditEnabled() {
+        return COMMON.auditEnabled.get();
+    }
+
+    public static boolean disableRecipes() {
+        return COMMON.disableRecipes.get();
     }
 
     public static int finiteCapacity() {
@@ -133,6 +204,18 @@ public class InfinityWhatConfig {
 
     public static long maxFluidTotalRateMb() {
         return COMMON.maxFluidTotalRateMb.get();
+    }
+
+    public static int maxTransportItemRate() {
+        return COMMON.maxTransportItemRate.get();
+    }
+
+    public static int maxTransportFluidRate() {
+        return COMMON.maxTransportFluidRate.get();
+    }
+
+    public static int maxTransportEnergyRate() {
+        return COMMON.maxTransportEnergyRate.get();
     }
 
     /** Whether the given item id may be inserted into the item generator. */
