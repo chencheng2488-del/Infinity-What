@@ -101,7 +101,8 @@ public class InfFluidGeneratorTileEntity extends TileEntity implements IFluidHan
     }
 
     private boolean effectivelyInfinite() {
-        return this.infinite && this.tank != null && InfinityWhatConfig.infiniteEnabled();
+        return this.infinite && this.tank != null && InfinityWhatConfig.infiniteEnabled()
+                && com.bandybus.infwhat.governance.ServerGovernance.isInfiniteAllowed(this.worldObj);
     }
 
     public long getStoredAmount() {

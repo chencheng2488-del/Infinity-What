@@ -4,6 +4,7 @@ import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.entity.InfItemGeneratorTileEntity;
 import com.bandybus.infwhat.container.ModGuiHandler;
 import com.bandybus.infwhat.creative.ModCreativeTab;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.item.InfiniteSourceConfigureReplicatorItem;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockContainer;
@@ -50,6 +51,14 @@ public class InfItemGeneratorBlock extends BlockContainer {
             return false;
         }
         if (!worldIn.isRemote) {
+            if (!ServerGovernance.canUse(playerIn)) {
+                ServerGovernance.notifyDenied(playerIn);
+                return true;
+            }
+            if (!ServerGovernance.isDimensionAllowed(worldIn)) {
+                ServerGovernance.notifyDimensionDenied(playerIn);
+                return true;
+            }
             playerIn.openGui(InfinityWhat.instance, ModGuiHandler.ITEM_GENERATOR,
                     worldIn, x, y, z);
         }

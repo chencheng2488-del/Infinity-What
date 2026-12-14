@@ -391,7 +391,8 @@ public class InfItemGeneratorTileEntity extends TileEntity implements IInventory
 
     private boolean effectivelyInfinite() {
         return this.infiniteModeEnabled && this.storedItem != null && this.storedItem.stackSize > 0
-                && InfinityWhatConfig.infiniteEnabled();
+                && InfinityWhatConfig.infiniteEnabled()
+                && com.bandybus.infwhat.governance.ServerGovernance.isInfiniteAllowed(this.worldObj);
     }
 
     /** Item id used by the configuration filter, or null when unknown. */

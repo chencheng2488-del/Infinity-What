@@ -7,12 +7,21 @@ import com.bandybus.infwhat.block.entity.InfItemGeneratorTileEntity;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.container.InfFluidGeneratorContainer;
 import com.bandybus.infwhat.container.InfItemGeneratorContainer;
+import com.bandybus.infwhat.transport.BlockPosLite;
+import com.bandybus.infwhat.transport.NodeState;
+import com.bandybus.infwhat.transport.TransportNodeTileEntity;
 import cpw.mods.fml.common.network.NetworkRegistry;
 import cpw.mods.fml.common.network.simpleimpl.SimpleNetworkWrapper;
 import cpw.mods.fml.relauncher.Side;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.inventory.Container;
+import net.minecraft.server.MinecraftServer;
 import net.minecraftforge.common.util.ForgeDirection;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 /**
  * Network channel for GUI edits. Rates may exceed a container button id range, so they travel as
@@ -37,6 +46,94 @@ public final class ModNetworking {
                 SetBatchMessage.class, 3, Side.SERVER);
         INSTANCE.registerMessage(SetOrdoSettingsMessage.Handler.class,
                 SetOrdoSettingsMessage.class, 4, Side.SERVER);
+        INSTANCE.registerMessage(TransportNodeRequestMessage.Handler.class,
+                TransportNodeRequestMessage.class, 5, Side.SERVER);
+        INSTANCE.registerMessage(TransportNodeActionMessage.Handler.class,
+                TransportNodeActionMessage.class, 6, Side.SERVER);
+        INSTANCE.registerMessage(TransportNodeFilterMessage.Handler.class,
+                TransportNodeFilterMessage.class, 7, Side.SERVER);
+        INSTANCE.registerMessage(TransportNodeSnapshotMessage.Handler.class,
+                TransportNodeSnapshotMessage.class, 8, Side.CLIENT);
+        INSTANCE.registerMessage(LootStudioActionMessage.Handler.class,
+                LootStudioActionMessage.class, 9, Side.SERVER);
+        INSTANCE.registerMessage(LootStudioDataMessage.Handler.class,
+                LootStudioDataMessage.class, 10, Side.CLIENT);
+        INSTANCE.registerMessage(LootStudioSaveJsonMessage.Handler.class,
+                LootStudioSaveJsonMessage.class, 11, Side.SERVER);
+    }
+
+    /** Sends one Loot Studio GUI action to the server. */
+    public static void sendLootStudioAction(String action, String entity, String item, String name,
+                                            int index, int weight, int min, int max) {
+        INSTANCE.sendToServer(new LootStudioActionMessage(action, entity, item, name, index,
+                weight, min, max));
+    }
+
+    /** Sends raw JSON from the Loot Studio editor to the server. */
+    public static void sendLootStudioSaveJson(String entity, String json) {
+        INSTANCE.sendToServer(new LootStudioSaveJsonMessage(entity, json));
+    }
+
+    /** Sends the effective table JSON to one player. Server side only. */
+    static void sendLootStudioData(EntityPlayerMP player, String table, String json) {
+        INSTANCE.sendTo(new LootStudioDataMessage(table, json), player);
+    }
+
+    public static void sendTransportFilter(BlockPosLite nodePos, List<String> filter) {
+        INSTANCE.sendToServer(new TransportNodeFilterMessage(nodePos, filter));
+    }
+
+    public static void requestTransportSnapshot(BlockPosLite pos) {
+        INSTANCE.sendToServer(new TransportNodeRequestMessage(pos));
+    }
+
+    public static void sendTransportAction(BlockPosLite nodePos, int action,
+                                           BlockPosLite targetPos, int value) {
+        INSTANCE.sendToServer(new TransportNodeActionMessage(nodePos, action, targetPos, value));
+    }
+
+    public static void sendTransportSnapshot(EntityPlayerMP player,
+                                             TransportNodeTileEntity node) {
+        List<TransportNodeSnapshotMessage.Entry> entries =
+                new ArrayList<TransportNodeSnapshotMessage.Entry>();
+        if (node.getWorld() != null) {
+            for (Map.Entry<BlockPosLite, NodeState> stateEntry : node.states().entrySet()) {
+                BlockPosLite pos = stateEntry.getKey();
+                if (entries.size() >= 512
+                        || !node.getWorld().blockExists(pos.getX(), pos.getY(), pos.getZ())) {
+                    continue;
+                }
+                entries.add(new TransportNodeSnapshotMessage.Entry(pos,
+                        (byte) stateEntry.getValue().ordinal(),
+                        !node.isVisualHidden(pos),
+                        node.getWorld().getBlock(pos.getX(), pos.getY(), pos.getZ())
+                                .getLocalizedName()));
+            }
+        }
+        boolean op = player.canCommandSenderUseCommand(2, "");
+        boolean editable = node.owner() == null || node.owner().equals(player.getUniqueID()) || op;
+        EntityPlayerMP ownerPlayer = node.owner() == null ? null : findPlayer(node.owner());
+        boolean visualAllowed = editable
+                || (ownerPlayer != null && player.getTeam() != null
+                && player.getTeam() == ownerPlayer.getTeam());
+        INSTANCE.sendTo(new TransportNodeSnapshotMessage(node.getPos(), node.isLinked(),
+                editable, node.radius(), entries, node.itemFilter(), node.fluidEnabled(),
+                node.energyEnabled(), node.fluidStates().size(), node.energyStates().size(),
+                node.itemRate(), node.fluidRate(), node.energyRate(), node.visualEnabled(),
+                visualAllowed, node.linkPos()), player);
+    }
+
+    private static EntityPlayerMP findPlayer(UUID id) {
+        MinecraftServer server = MinecraftServer.getServer();
+        if (server == null) {
+            return null;
+        }
+        for (Object entry : server.getConfigurationManager().playerEntityList) {
+            if (entry instanceof EntityPlayerMP && id.equals(((EntityPlayerMP) entry).getUniqueID())) {
+                return (EntityPlayerMP) entry;
+            }
+        }
+        return null;
     }
 
     public static void sendOutputRate(int windowId, boolean fluidGenerator, long amount) {

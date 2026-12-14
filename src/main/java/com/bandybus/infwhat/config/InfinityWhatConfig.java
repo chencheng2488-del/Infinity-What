@@ -22,6 +22,13 @@ public final class InfinityWhatConfig {
     }
 
     private static Configuration configuration;
+    private static File configFile;
+    private static boolean governanceRequireOp = false;
+    private static boolean governanceDedicatedServerInfinite = false;
+    private static List<String> governanceDimensionBlacklist = new ArrayList<String>();
+    private static List<String> governanceDimensionWhitelist = new ArrayList<String>();
+    private static boolean governanceAuditEnabled = true;
+    private static boolean governanceDisableRecipes = false;
     private static boolean infiniteEnabled = true;
     private static int finiteCapacity = 16000;
     private static long maxItemRatePerSide = Integer.MAX_VALUE;
@@ -32,6 +39,9 @@ public final class InfinityWhatConfig {
     private static FilterMode fluidFilterMode = FilterMode.BLACKLIST;
     private static List<String> itemFilterList = new ArrayList<String>();
     private static List<String> fluidFilterList = new ArrayList<String>();
+    private static int maxTransportItemRate = 64;
+    private static int maxTransportFluidRate = 100000;
+    private static int maxTransportEnergyRate = 100000;
     private static boolean ordoMatrixEnabled = true;
     private static int ordoMatrixRange = 8;
     private static int ordoMatrixMaxSpeed = 10;
@@ -42,6 +52,7 @@ public final class InfinityWhatConfig {
 
     /** Loads (and creates on first launch) the configuration file. */
     public static void load(File file) {
+        configFile = file;
         configuration = new Configuration(file);
         configuration.load();
 
@@ -69,6 +80,17 @@ public final class InfinityWhatConfig {
                 (long) Integer.MAX_VALUE * 1000L * 6L, 1L, Long.MAX_VALUE,
                 "Maximum total fluid rate, in mB per tick.");
 
+        configuration.setCategoryComment("transport_rates",
+                "Transport Node per-channel caps. The GUI cannot set a value above these.");
+        maxTransportItemRate = configuration.getInt("maxItemRate", "transport_rates", 64, 1,
+                Integer.MAX_VALUE, "Maximum ITEM rate per source slot per transfer.");
+        maxTransportFluidRate = configuration.getInt("maxFluidRate", "transport_rates", 100000,
+                1, Integer.MAX_VALUE,
+                "Maximum FLUID rate per source tank per transfer, in mB.");
+        maxTransportEnergyRate = configuration.getInt("maxEnergyRate", "transport_rates", 100000,
+                1, Integer.MAX_VALUE,
+                "Maximum ENERGY rate per source per transfer, in FE.");
+
         configuration.setCategoryComment("item_filter", "Item filter for the item generator.");
         itemFilterMode = readFilterMode("item_filter", "mode");
         itemFilterList = sanitize(configuration.getStringList("list", "item_filter",
@@ -92,9 +114,49 @@ public final class InfinityWhatConfig {
                 25, 1, 25, "Maximum custom instability accepted by the GUI. TC4 instability "
                         + "is limited to 0-25.");
 
+        configuration.setCategoryComment("governance",
+                "Server governance. These values are enforced on the server side.\n"
+                        + "Dimension lists accept the dimension id (0, -1, 1, modded ids) or the\n"
+                        + "vanilla names overworld / the_nether / the_end (with or without minecraft:).");
+        governanceRequireOp = configuration.getBoolean("requireOp", "governance", false,
+                "When true only OP (permission level 2) may open the generator/Loot Studio GUIs.");
+        governanceDedicatedServerInfinite = configuration.getBoolean("dedicatedServerInfinite",
+                "governance", false,
+                "On a dedicated server infinite output is only allowed when this is true.");
+        governanceDimensionBlacklist = cleanList(configuration.getStringList("dimensionBlacklist",
+                "governance", new String[0],
+                "Dimensions where infinite output is forbidden. Example: 0 or the_nether"));
+        governanceDimensionWhitelist = cleanList(configuration.getStringList("dimensionWhitelist",
+                "governance", new String[0],
+                "If non-empty, only these dimensions allow infinite output."));
+        governanceAuditEnabled = configuration.getBoolean("auditEnabled", "governance", true,
+                "Write governance/loot actions to logs/infwhat-audit.log.");
+        governanceDisableRecipes = configuration.getBoolean("disableRecipes", "governance", false,
+                "Remove the Infinity What recipes from the crafting registry on server start/reload.");
+
         if (configuration.hasChanged()) {
             configuration.save();
         }
+    }
+
+    /** Re-reads the configuration file (used by {@code /infwhat reload}). */
+    public static boolean reload() {
+        if (configFile == null) {
+            return false;
+        }
+        load(configFile);
+        return true;
+    }
+
+    /** Keeps every non-empty trimmed value; dimension lists accept plain ids and names. */
+    private static List<String> cleanList(String[] values) {
+        List<String> result = new ArrayList<String>();
+        for (String value : values) {
+            if (value != null && !value.trim().isEmpty()) {
+                result.add(value.trim());
+            }
+        }
+        return result;
     }
 
     /** Reads one long limit; stored as text so values above the int range survive a round trip. */
@@ -159,6 +221,18 @@ public final class InfinityWhatConfig {
         return maxFluidTotalRateMb;
     }
 
+    public static int maxTransportItemRate() {
+        return maxTransportItemRate;
+    }
+
+    public static int maxTransportFluidRate() {
+        return maxTransportFluidRate;
+    }
+
+    public static int maxTransportEnergyRate() {
+        return maxTransportEnergyRate;
+    }
+
     /** Whether the given item id may be inserted into the item generator. */
     public static boolean isItemAllowed(@Nullable String itemId) {
         return isAllowed(itemFilterMode, itemFilterList, itemId);
@@ -196,5 +270,35 @@ public final class InfinityWhatConfig {
     /** Maximum custom stability value accepted from the GUI or a packet. */
     public static int ordoMatrixMaxStability() {
         return ordoMatrixMaxStability;
+    }
+
+    /** Whether generator/Loot Studio GUIs require OP (permission level 2). */
+    public static boolean governanceRequireOp() {
+        return governanceRequireOp;
+    }
+
+    /** Whether the dedicated server may produce infinite output. */
+    public static boolean dedicatedServerInfinite() {
+        return governanceDedicatedServerInfinite;
+    }
+
+    /** Dimensions where infinite output is forbidden. */
+    public static List<String> dimensionBlacklist() {
+        return governanceDimensionBlacklist;
+    }
+
+    /** If non-empty, the only dimensions where infinite output is allowed. */
+    public static List<String> dimensionWhitelist() {
+        return governanceDimensionWhitelist;
+    }
+
+    /** Whether governance and Loot Studio actions are written to the audit log. */
+    public static boolean auditEnabled() {
+        return governanceAuditEnabled;
+    }
+
+    /** Whether Infinity What recipes are removed from the crafting registry. */
+    public static boolean disableRecipes() {
+        return governanceDisableRecipes;
     }
 }

@@ -18,6 +18,14 @@ public final class ModBlocks {
     public static final InfItemGeneratorBlock INF_ITEM_GENERATOR =
             new InfItemGeneratorBlock("inf_item_generator");
 
+    /** Storage Controller (2.3.5). */
+    public static final StorageControllerBlock STORAGE_CONTROLLER =
+            new StorageControllerBlock("storage_controller");
+
+    /** Transport Node (2.3.5). */
+    public static final TransportNodeBlock TRANSPORT_NODE =
+            new TransportNodeBlock("transport_node");
+
     /** Thaumcraft altar controller; only registered when Thaumcraft 4 is present. */
     public static final OrdoUsurpatoryMatrixBlock ORDO_USURPATORY_MATRIX =
             new OrdoUsurpatoryMatrixBlock("ordo_usurpatory_matrix");
@@ -37,6 +45,8 @@ public final class ModBlocks {
     public static void register() {
         registerBlock(INF_FLUID_GENERATOR, "inf_fluid_generator");
         registerBlock(INF_ITEM_GENERATOR, "inf_item_generator");
+        registerBlock(STORAGE_CONTROLLER, "storage_controller");
+        registerBlock(TRANSPORT_NODE, "transport_node");
         if (ThaumcraftIntegration.isActive()) {
             // Dedicated item class: it adds the machine tooltip and lore lines.
             GameRegistry.registerBlock(ORDO_USURPATORY_MATRIX,
