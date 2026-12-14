@@ -1,10 +1,10 @@
 package com.bandybus.infwhat.block.entity;
 
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.menu.InfItemGeneratorMenu;
-import net.fabricmc.fabric.api.block.entity.BlockEntityClientSerializable;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
@@ -35,6 +35,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Infinity Item Generator. Its GUI-controlled infinite-mode switch makes the stored item an
@@ -47,8 +48,22 @@ import java.util.Arrays;
  * amount the engine can express) so AE2 storage buses and pipes see an effectively unbounded
  * amount, and extraction never depletes.
  */
-public class InfItemGeneratorBlockEntity extends BlockEntity
-        implements ExtendedScreenHandlerFactory, BlockEntityClientSerializable {
+public class InfItemGeneratorBlockEntity extends BlockEntity implements ExtendedScreenHandlerFactory {
+    /** Server-side loaded block-entity count, used by {@code /infwhat stats}. */
+    private static final AtomicInteger LOADED = new AtomicInteger();
+
+    public static int loadedCount() {
+        return LOADED.get();
+    }
+
+    public static void onLoaded() {
+        LOADED.incrementAndGet();
+    }
+
+    public static void onUnloaded() {
+        LOADED.decrementAndGet();
+    }
+
 
     private static final String KEY_ITEM = "Item";
     private static final String KEY_INFINITE_MODE = "InfiniteMode";
@@ -513,7 +528,7 @@ public class InfItemGeneratorBlockEntity extends BlockEntity
     private boolean effectivelyInfinite() {
         return this.infiniteModeEnabled
                 && !this.storedItem.isEmpty()
-                && InfinityWhatConfig.infiniteEnabled();
+                && ServerGovernance.isInfiniteAllowed(this.level);
     }
 
     @Override
@@ -612,13 +627,8 @@ public class InfItemGeneratorBlockEntity extends BlockEntity
             if (neighbor == null || neighbor == this) {
                 continue;
             }
-            Storage<ItemVariant> target;
-            if (neighbor instanceof InfItemGeneratorBlockEntity generator) {
-                target = generator.getItemStorage();
-            } else {
-                target = ItemStorage.SIDED.find(this.level, neighborPos,
-                        direction.getOpposite());
-            }
+            Storage<ItemVariant> target = ItemStorage.SIDED.find(this.level, neighborPos,
+                    direction.getOpposite());
             if (target == null) {
                 continue;
             }
@@ -660,7 +670,7 @@ public class InfItemGeneratorBlockEntity extends BlockEntity
             int index = sideIndex(direction);
             tag.putInt(SIDE_RATE_KEYS[index], this.sideRates[index]);
         }
-        return tag;
+            return tag;
     }
 
     @Override
@@ -760,29 +770,10 @@ public class InfItemGeneratorBlockEntity extends BlockEntity
     // Client sync
     // ------------------------------------------------------------------
 
-    @Override
     public CompoundTag getUpdateTag() {
         CompoundTag tag = new CompoundTag();
         save(tag);
         return tag;
-    }
-
-    @Override
-    public ClientboundBlockEntityDataPacket getUpdatePacket() {
-        // 127 是 Fabric BlockEntityClientSerializable 约定的类型 id；其余值会被原版客户端忽略。
-        return new ClientboundBlockEntityDataPacket(this.worldPosition, 127, this.getUpdateTag());
-    }
-
-    // 1.17 的原版客户端只对刷怪笼/告示牌等“已知类型”执行 load()；自定义方块实体
-    // 必须实现 Fabric 的 BlockEntityClientSerializable，才能收到 fromClientTag。
-    @Override
-    public CompoundTag toClientTag(CompoundTag tag) {
-        return save(tag);
-    }
-
-    @Override
-    public void fromClientTag(CompoundTag tag) {
-        load(tag);
     }
 
     private void markUpdated() {

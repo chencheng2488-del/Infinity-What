@@ -1,10 +1,10 @@
 package com.bandybus.infwhat.block.entity;
 
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.menu.InfFluidGeneratorMenu;
-import net.fabricmc.fabric.api.block.entity.BlockEntityClientSerializable;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
@@ -34,6 +34,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Stores a single fluid type. When the infinite source is enabled (config), inserting any
@@ -45,8 +46,22 @@ import java.util.Arrays;
  * 81000 droplets. The GUI, the per-side rates and the output-rate configuration still speak
  * millibuckets; the conversion happens at this class' boundary.
  */
-public class InfFluidGeneratorBlockEntity extends BlockEntity
-        implements ExtendedScreenHandlerFactory, BlockEntityClientSerializable {
+public class InfFluidGeneratorBlockEntity extends BlockEntity implements ExtendedScreenHandlerFactory {
+    /** Server-side loaded block-entity count, used by {@code /infwhat stats}. */
+    private static final AtomicInteger LOADED = new AtomicInteger();
+
+    public static int loadedCount() {
+        return LOADED.get();
+    }
+
+    public static void onLoaded() {
+        LOADED.incrementAndGet();
+    }
+
+    public static void onUnloaded() {
+        LOADED.decrementAndGet();
+    }
+
 
     public static final long DROPLETS_PER_MB = 81L;
 
@@ -154,7 +169,7 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity
      * already placed and converted to infinite sources.
      */
     private boolean effectivelyInfinite() {
-        return this.infinite && InfinityWhatConfig.infiniteEnabled();
+        return this.infinite && ServerGovernance.isInfiniteAllowed(this.level);
     }
 
     /** Display amount in millibuckets: Long.MAX_VALUE when infinite, otherwise the stored amount. */
@@ -522,7 +537,7 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity
             int index = sideIndex(direction);
             tag.putLong(SIDE_RATE_KEYS[index], this.sideRates[index]);
         }
-        return tag;
+            return tag;
     }
 
     @Override
@@ -635,29 +650,10 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity
     // Client sync
     // ------------------------------------------------------------------
 
-    @Override
     public CompoundTag getUpdateTag() {
         CompoundTag tag = new CompoundTag();
         save(tag);
         return tag;
-    }
-
-    @Override
-    public ClientboundBlockEntityDataPacket getUpdatePacket() {
-        // 127 是 Fabric BlockEntityClientSerializable 约定的类型 id；其余值会被原版客户端忽略。
-        return new ClientboundBlockEntityDataPacket(this.worldPosition, 127, this.getUpdateTag());
-    }
-
-    // 1.17 的原版客户端只对刷怪笼/告示牌等“已知类型”执行 load()；自定义方块实体
-    // 必须实现 Fabric 的 BlockEntityClientSerializable，才能收到 fromClientTag。
-    @Override
-    public CompoundTag toClientTag(CompoundTag tag) {
-        return save(tag);
-    }
-
-    @Override
-    public void fromClientTag(CompoundTag tag) {
-        load(tag);
     }
 
     private void markUpdated() {
@@ -743,13 +739,8 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity
             if (neighbor == null || neighbor == this) {
                 continue;
             }
-            Storage<FluidVariant> target;
-            if (neighbor instanceof InfFluidGeneratorBlockEntity generator) {
-                target = generator.getFluidStorage();
-            } else {
-                target = FluidStorage.SIDED.find(this.level, neighborPos,
-                        direction.getOpposite());
-            }
+            Storage<FluidVariant> target = FluidStorage.SIDED.find(this.level, neighborPos,
+                    direction.getOpposite());
             if (target == null) {
                 continue;
             }
@@ -848,7 +839,8 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity
                 return 0;
             }
 
-            if (InfinityWhatConfig.infiniteEnabled()) {
+            if (InfinityWhatConfig.infiniteEnabled()
+                    && ServerGovernance.isInfiniteAllowed(InfFluidGeneratorBlockEntity.this.level)) {
                 if (!InfFluidGeneratorBlockEntity.this.infinite
                         || !InfFluidGeneratorBlockEntity.this.tank.equals(resource)
                         || InfFluidGeneratorBlockEntity.this.tankAmount <= 0) {
