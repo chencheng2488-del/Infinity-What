@@ -6,18 +6,17 @@
     " I "
   ],
   "key": {
-    "I": {
-      "item": "minecraft:iron_ingot"
+    "P": {
+      "item": "minecraft:paper"
     },
     "R": {
       "item": "minecraft:redstone"
     },
-    "P": {
-      "item": "minecraft:paper"
+    "I": {
+      "item": "minecraft:iron_ingot"
     }
   },
   "result": {
-    "item": "infwhat:infinite_source_config_replicator",
-    "count": 1
+    "item": "infwhat:infinite_source_config_replicator"
   }
 }

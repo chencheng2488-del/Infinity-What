@@ -3,6 +3,7 @@ package com.bandybus.infwhat.client;
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.client.screen.InfFluidGeneratorScreen;
 import com.bandybus.infwhat.client.screen.InfItemGeneratorScreen;
+import com.bandybus.infwhat.client.screen.StorageControllerScreen;
 import com.bandybus.infwhat.client.screen.TransportNodeScreen;
 import com.bandybus.infwhat.menu.ModMenuTypes;
 import net.minecraft.client.gui.ScreenManager;
@@ -27,6 +28,9 @@ public class ModClientEvents {
             ScreenManager.register(
                     ModMenuTypes.TRANSPORT_NODE.get(),
                     TransportNodeScreen::new);
+            ScreenManager.register(
+                    ModMenuTypes.STORAGE_CONTROLLER.get(),
+                    StorageControllerScreen::new);
         });
     }
 }

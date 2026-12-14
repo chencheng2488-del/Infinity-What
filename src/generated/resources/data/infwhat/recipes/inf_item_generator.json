@@ -17,7 +17,6 @@
     }
   },
   "result": {
-    "item": "infwhat:inf_item_generator",
-    "count": 1
+    "item": "infwhat:inf_item_generator"
   }
 }

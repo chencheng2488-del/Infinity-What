@@ -24,6 +24,10 @@ public class ModMenuTypes {
             MENUS.register("transport_node",
                     () -> IForgeContainerType.create(TransportNodeMenu::new));
 
+    public static final RegistryObject<ContainerType<StorageControllerMenu>> STORAGE_CONTROLLER =
+            MENUS.register("storage_controller",
+                    () -> IForgeContainerType.create(StorageControllerMenu::new));
+
     public static void register(IEventBus eventBus) {
         MENUS.register(eventBus);
     }

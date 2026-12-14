@@ -17,6 +17,8 @@ public enum NodeState {
                 return OUTPUT;
             case OUTPUT:
                 return INPUT;
+            case NEUTRAL:
+            case MIXED:
             default:
                 return this;
         }

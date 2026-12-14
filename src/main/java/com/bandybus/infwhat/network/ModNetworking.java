@@ -18,6 +18,7 @@ import net.minecraft.inventory.container.Container;
 import net.minecraft.network.PacketBuffer;
 import net.minecraft.util.Direction;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.network.NetworkEvent;
@@ -25,11 +26,13 @@ import net.minecraftforge.fml.network.NetworkRegistry;
 import net.minecraftforge.fml.network.PacketDistributor;
 import net.minecraftforge.fml.network.simple.SimpleChannel;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Supplier;
 
 /** Server-authoritative packets for GUI rates, including their save acknowledgements. */
 public final class ModNetworking {
-    private static final String PROTOCOL = "5";
+    private static final String PROTOCOL = "6";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(InfinityWhat.MOD_ID, "main"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
@@ -58,6 +61,63 @@ public final class ModNetworking {
         CHANNEL.registerMessage(6, LootStudioSaveJsonPacket.class,
                 LootStudioSaveJsonPacket::encode, LootStudioSaveJsonPacket::decode,
                 LootStudioSaveJsonPacket::handle);
+        CHANNEL.registerMessage(7, TransportNodeRequestPacket.class,
+                TransportNodeRequestPacket::encode, TransportNodeRequestPacket::decode,
+                TransportNodeRequestPacket::handle);
+        CHANNEL.registerMessage(8, TransportNodeActionPacket.class,
+                TransportNodeActionPacket::encode, TransportNodeActionPacket::decode,
+                TransportNodeActionPacket::handle);
+        CHANNEL.registerMessage(9, TransportNodeSnapshotPacket.class,
+                TransportNodeSnapshotPacket::encode, TransportNodeSnapshotPacket::decode,
+                TransportNodeSnapshotPacket::handle);
+        CHANNEL.registerMessage(10, TransportNodeFilterPacket.class,
+                TransportNodeFilterPacket::encode, TransportNodeFilterPacket::decode,
+                TransportNodeFilterPacket::handle);
+    }
+
+    public static void sendTransportFilter(BlockPos nodePos, List<String> filter) {
+        CHANNEL.sendToServer(new TransportNodeFilterPacket(nodePos, filter));
+    }
+
+    public static void requestTransportSnapshot(BlockPos pos) {
+        CHANNEL.sendToServer(new TransportNodeRequestPacket(pos));
+    }
+
+    public static void sendTransportAction(BlockPos nodePos, int action, BlockPos targetPos, int value) {
+        CHANNEL.sendToServer(new TransportNodeActionPacket(nodePos, action, targetPos, value));
+    }
+
+    public static void sendTransportSnapshot(ServerPlayerEntity player,
+                                             com.bandybus.infwhat.transport.TransportNodeBlockEntity node) {
+        List<TransportNodeSnapshotPacket.Entry> entries = new ArrayList<>();
+        if (node.getLevel() != null) {
+            for (java.util.Map.Entry<BlockPos, com.bandybus.infwhat.transport.NodeState> stateEntry
+                    : node.states().entrySet()) {
+                if (entries.size() >= 512 || !node.getLevel().isLoaded(stateEntry.getKey())) {
+                    continue;
+                }
+                entries.add(new TransportNodeSnapshotPacket.Entry(stateEntry.getKey(),
+                        (byte) stateEntry.getValue().ordinal(),
+                        !node.isVisualHidden(stateEntry.getKey()),
+                        node.getLevel().getBlockState(stateEntry.getKey()).getBlock()
+                                .getName().getString()));
+            }
+        }
+        boolean editable = node.owner() == null || node.owner().equals(player.getUUID())
+                || player.hasPermissions(2);
+        boolean visualAllowed = node.owner() == null || node.owner().equals(player.getUUID())
+                || player.hasPermissions(2)
+                || (node.owner() != null && player.getServer() != null
+                && player.getServer().getPlayerList().getPlayer(node.owner()) != null
+                && player.getTeam() != null
+                && player.getTeam() == player.getServer().getPlayerList()
+                .getPlayer(node.owner()).getTeam());
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new TransportNodeSnapshotPacket(node.getBlockPos(), node.isLinked(), editable,
+                        node.radius(), entries, node.itemFilter(), node.fluidEnabled(),
+                        node.energyEnabled(), node.fluidStates().size(), node.energyStates().size(),
+                        node.itemRate(), node.fluidRate(), node.energyRate(),
+                        node.visualEnabled(), visualAllowed, node.linkPos()));
     }
 
     public static void sendLootStudioSaveJson(String entity, String json) {

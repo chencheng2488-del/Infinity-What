@@ -2,6 +2,7 @@ package com.bandybus.infwhat.block.entity;
 
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.ModBlocks;
+import com.bandybus.infwhat.transport.TransportNodeBlockEntity;
 import net.minecraft.tileentity.TileEntityType;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.RegistryObject;
@@ -26,11 +27,18 @@ public class ModBlockEntities {
                             ModBlocks.INF_ITEM_GENERATOR.get()
                     ).build(null));
 
-    public static final RegistryObject<TileEntityType<com.bandybus.infwhat.transport.TransportNodeBlockEntity>> TRANSPORT_NODE =
+    public static final RegistryObject<TileEntityType<TransportNodeBlockEntity>> TRANSPORT_NODE =
             BLOCK_ENTITIES.register("transport_node", () ->
                     TileEntityType.Builder.of(
-                            com.bandybus.infwhat.transport.TransportNodeBlockEntity::new,
+                            TransportNodeBlockEntity::new,
                             ModBlocks.TRANSPORT_NODE.get()
+                    ).build(null));
+
+    public static final RegistryObject<TileEntityType<StorageControllerBlockEntity>> STORAGE_CONTROLLER =
+            BLOCK_ENTITIES.register("storage_controller", () ->
+                    TileEntityType.Builder.of(
+                            StorageControllerBlockEntity::new,
+                            ModBlocks.STORAGE_CONTROLLER.get()
                     ).build(null));
 
     public static void register(IEventBus eventBus) {
