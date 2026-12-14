@@ -7,6 +7,7 @@ import com.bandybus.infwhat.config.InfinityWhatConfig;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
@@ -302,7 +303,7 @@ public class InfItemGeneratorMenu extends AbstractContainerMenu {
         }
         if (toInventory) {
             if (!player.getInventory().add(taken)) {
-                player.drop(taken, false, net.minecraft.util.Prediction.SERVER_ONLY);
+                player.drop(taken, false, Prediction.SERVER_ONLY);
             }
             return;
         }
@@ -319,12 +320,12 @@ public class InfItemGeneratorMenu extends AbstractContainerMenu {
             if (leftover > 0) {
                 ItemStack rest = taken.copyWithCount(leftover);
                 if (!player.getInventory().add(rest)) {
-                    player.drop(rest, false, net.minecraft.util.Prediction.SERVER_ONLY);
+                    player.drop(rest, false, Prediction.SERVER_ONLY);
                 }
             }
             this.setCarried(carried);
         } else if (!player.getInventory().add(taken)) {
-            player.drop(taken, false, net.minecraft.util.Prediction.SERVER_ONLY);
+            player.drop(taken, false, Prediction.SERVER_ONLY);
         }
     }
 }
