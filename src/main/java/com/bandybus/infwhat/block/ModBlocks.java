@@ -28,6 +28,10 @@ public final class ModBlocks {
             new ArcaneAspectReplicatorBlock("arcane_aspect_replicator");
     public static final ArcaneEssentiaEmanatorBlock ARCANE_ESSENTIA_EMANATOR =
             new ArcaneEssentiaEmanatorBlock("arcane_essentia_emanator");
+    public static final StorageControllerBlock STORAGE_CONTROLLER =
+            new StorageControllerBlock("storage_controller");
+    public static final TransportNodeBlock TRANSPORT_NODE =
+            new TransportNodeBlock("transport_node");
 
     private ModBlocks() {
     }
@@ -36,6 +40,8 @@ public final class ModBlocks {
     public static void registerBlocks(RegistryEvent.Register<Block> event) {
         event.getRegistry().register(INF_FLUID_GENERATOR);
         event.getRegistry().register(INF_ITEM_GENERATOR);
+        event.getRegistry().register(STORAGE_CONTROLLER);
+        event.getRegistry().register(TRANSPORT_NODE);
         if (ThaumcraftIntegration.isActive()) {
             event.getRegistry().register(ORDO_USURPATORY_MATRIX);
             event.getRegistry().register(ARCANE_ASPECT_REPLICATOR);
@@ -47,6 +53,8 @@ public final class ModBlocks {
     public static void registerBlockItems(RegistryEvent.Register<Item> event) {
         event.getRegistry().register(createBlockItem(INF_FLUID_GENERATOR));
         event.getRegistry().register(createBlockItem(INF_ITEM_GENERATOR));
+        event.getRegistry().register(createBlockItem(STORAGE_CONTROLLER));
+        event.getRegistry().register(createBlockItem(TRANSPORT_NODE));
         if (ThaumcraftIntegration.isActive()) {
             event.getRegistry().register(createOrdoMatrixItem(ORDO_USURPATORY_MATRIX));
             event.getRegistry().register(createBlockItem(ARCANE_ASPECT_REPLICATOR));
