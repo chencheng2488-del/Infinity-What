@@ -35,6 +35,20 @@ public class ModBlocks {
                     .harvestTool(ToolType.PICKAXE)
                     .harvestLevel(0)));
 
+    public static final RegistryObject<Block> TRANSPORT_NODE = registerBlock("transport_node",
+            () -> new TransportNodeBlock(Block.Properties.of(Material.METAL, MaterialColor.METAL)
+                    .strength(3.0F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .harvestTool(ToolType.PICKAXE)
+                    .harvestLevel(0)));
+
+    public static final RegistryObject<Block> STORAGE_CONTROLLER = registerBlock("storage_controller",
+            () -> new StorageControllerBlock(Block.Properties.of(Material.METAL, MaterialColor.METAL)
+                    .strength(3.0F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .harvestTool(ToolType.PICKAXE)
+                    .harvestLevel(0)));
+
     private static <T extends Block> RegistryObject<T> registerBlock(String name, Supplier<T> block) {
         RegistryObject<T> toReturn = BLOCKS.register(name, block);
         registerBlockItem(name, toReturn);

@@ -1,6 +1,7 @@
 package com.bandybus.infwhat.block;
 
 import com.bandybus.infwhat.block.entity.InfItemGeneratorBlockEntity;
+import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.item.ModItems;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
@@ -83,6 +84,13 @@ public class InfItemGeneratorBlock extends ContainerBlock {
     public boolean use(BlockState state, World world, BlockPos pos, PlayerEntity player,
                        Hand hand, BlockRayTraceResult hit) {
         if (player.getItemInHand(hand).getItem() == ModItems.INFINITE_SOURCE_CONFIG_REPLICATOR.get()) {
+            return false;
+        }
+        if (!ServerGovernance.canUse(player) || !ServerGovernance.isDimensionAllowed(world)) {
+            if (!world.isClientSide) {
+                player.displayClientMessage(new net.minecraft.util.text.StringTextComponent(
+                        "[infwhat] generator access denied by server governance"), false);
+            }
             return false;
         }
         if (!world.isClientSide && player instanceof ServerPlayerEntity) {
