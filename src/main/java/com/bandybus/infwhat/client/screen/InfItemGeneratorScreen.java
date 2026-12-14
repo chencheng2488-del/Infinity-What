@@ -393,7 +393,7 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
     private void texture(PoseStack pose, ResourceLocation texture, int x, int y,
                          int u, int v, int width, int height, int textureWidth, int textureHeight) {
         RenderSystem.setShaderTexture(0, texture);
-        GuiComponent.blit(pose, x, y, (float) u, (float) v,
+        GuiComponent.blit(pose, x, y, 0, (float) u, (float) v,
                 width, height, textureWidth, textureHeight);
     }
 

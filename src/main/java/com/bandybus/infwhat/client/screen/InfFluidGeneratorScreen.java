@@ -411,7 +411,7 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
     private void texture(PoseStack pose, ResourceLocation texture, int x, int y,
                          int u, int v, int width, int height, int textureWidth, int textureHeight) {
         RenderSystem.setShaderTexture(0, texture);
-        GuiComponent.blit(pose, x, y, (float) u, (float) v,
+        GuiComponent.blit(pose, x, y, 0, (float) u, (float) v,
                 width, height, textureWidth, textureHeight);
     }
 
@@ -471,13 +471,11 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
         // Render the fluid at native texel scale and clip it to the framed tank interior.
         // 1.19.2 has no colour-tinting sprite blit overload, so each tile is drawn as a
         // POSITION_TEX_COLOR quad with the fluid tint baked into the vertex colours.
-        GuiComponent.enableScissor(x, yTop, x + InfFluidGeneratorMenu.TANK_WIDTH, yBottom);
         for (int drawn = 0; drawn < fill; drawn += tile) {
             int tileY = yBottom - drawn - tile;
             blitSpriteTinted(pose, sprite, x, tileY,
                     InfFluidGeneratorMenu.TANK_WIDTH, tile, red, green, blue, alpha);
         }
-        GuiComponent.disableScissor();
     }
 
     /** 1.19.2 has no tinted sprite blit; draw the sprite as a POSITION_TEX_COLOR quad. */
