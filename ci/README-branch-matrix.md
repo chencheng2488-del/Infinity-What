@@ -27,8 +27,10 @@
 
 - 1.7.10：CurseForge 官方文件 `files/2227/552`
 - 1.12.2：CurseForge 官方文件 `files/2628/773`
-- 1.6.4：仓库没有官方 CurseForge 文件，需在 GitHub 仓库的 Secrets 或 Variables
-  中设置 `THAUMCRAFT_164_URL`（合法下载地址）；未设置时 1.6.4 job 会明确失败。
+- 1.6.4：CurseForge 没有该文件；已在脚本中配置 Internet Archive 副本
+  `Thaumcraft4.1.0g.zip`（内容与 `Thaumcraft4.1.0g.jar` 字节一致，SHA-256 相同）。
+  如有合法授权源，可在 GitHub Secrets 或 Variables 中设置
+  `THAUMCRAFT_164_URL` 覆盖。
 
 下载后会校验 SHA-256，校验失败即停止。
 

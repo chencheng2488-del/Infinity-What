@@ -17,7 +17,10 @@ THAUMCRAFT = {
     "1.6.4": {
         "file": "Thaumcraft4.1.0g.jar",
         "sha256": "e9dc2ee437230982f3175981502b602712fd713615f371aa049e1947e2726d3e",
-        "url": "",
+        # The only complete mirror found; it is byte-identical to the
+        # Thaumcraft4.1.0g.jar (SHA-256 checked below).  Override with
+        # THAUMCRAFT_164_URL when a licensed mirror is available.
+        "url": "https://archive.org/download/Thaumcraft4.1.0g/Thaumcraft4.1.0g.zip",
         "url_env": "THAUMCRAFT_164_URL",
     },
     "1.7.10": {
