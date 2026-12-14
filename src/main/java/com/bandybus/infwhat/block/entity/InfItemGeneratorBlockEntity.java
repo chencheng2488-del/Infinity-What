@@ -1,5 +1,7 @@
 package com.bandybus.infwhat.block.entity;
 
+import com.bandybus.infwhat.governance.ServerGovernance;
+
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
@@ -50,6 +52,24 @@ import javax.annotation.Nullable;
  * infinity badge to avoid clashing with the vanilla stack-count overlay.
  */
 public class InfItemGeneratorBlockEntity extends BlockEntity implements MenuProvider {
+
+    private static final java.util.concurrent.atomic.AtomicInteger LOADED = new java.util.concurrent.atomic.AtomicInteger();
+
+    public static int loadedCount() {
+        return LOADED.get();
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        LOADED.incrementAndGet();
+    }
+
+    @Override
+    public void setRemoved() {
+        LOADED.decrementAndGet();
+        super.setRemoved();
+    }
 
     private static final String KEY_ITEM = "Item";
     private static final String KEY_INFINITE_MODE = "InfiniteMode";
@@ -476,7 +496,7 @@ public class InfItemGeneratorBlockEntity extends BlockEntity implements MenuProv
     private boolean effectivelyInfinite() {
         return this.infiniteModeEnabled
                 && !this.storedItem.isEmpty()
-                && InfinityWhatConfig.infiniteEnabled();
+                && ServerGovernance.isInfiniteAllowed(this.level);
     }
 
     @Override
