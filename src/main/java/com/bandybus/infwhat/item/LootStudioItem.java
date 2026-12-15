@@ -5,6 +5,7 @@ import com.bandybus.infwhat.creative.ModCreativeTab;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumHand;
@@ -31,7 +32,13 @@ public class LootStudioItem extends Item {
             boolean alreadyBroken = stack.hasTagCompound()
                     && stack.getTagCompound().hasKey("CustomModelData");
             if (!alreadyBroken && worldIn.rand.nextFloat() < 0.02F) {
-                stack.getTagCompound().setInteger("CustomModelData", 1);
+                NBTTagCompound tag = stack.getTagCompound();
+                if (tag == null) {
+                    tag = new NBTTagCompound();
+                    stack.setTagCompound(tag);
+                }
+                tag.setInteger("CustomModelData", 1);
+                playerIn.inventory.markDirty();
                 playerIn.sendStatusMessage(new TextComponentString(
                         "Oops,看来你‘暴力测试’把屏幕用爆屏了呢，小心被某手机粉丝跑来骂哦"), true);
             }
