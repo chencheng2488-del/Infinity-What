@@ -43,9 +43,9 @@ $entryPoints = @(
     'com\bandybus\infwhat\network\TransportNodeActionMessage.java',
     'com\bandybus\infwhat\network\TransportNodeSnapshotMessage.java'
 )
-$bootRt = "$jdk\jre\lib\rt.jar"
+$bootRt = if ($env:INFWHAT_JDK7) { "$env:INFWHAT_JDK7\jre\lib\rt.jar" } else { "$jdk\jre\lib\rt.jar" }
 Push-Location 'src\main\java'
-& "$jdk\bin\javac.exe" -encoding UTF-8 -source 1.8 -target 1.8 -nowarn `
+& "$jdk\bin\javac.exe" -encoding UTF-8 -source 1.7 -target 1.7 -nowarn `
     -bootclasspath $bootRt `
     -classpath $cp -sourcepath '.' -d "..\..\..\$classes" @entryPoints
 if ($LASTEXITCODE -ne 0) { Pop-Location; throw 'javac failed' }

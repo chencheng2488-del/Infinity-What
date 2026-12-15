@@ -15,6 +15,7 @@ import net.minecraftforge.fluids.IFluidHandler;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -171,7 +172,8 @@ public class TransportNodeTileEntity extends TileEntity {
     }
 
     public NodeState stateAt(BlockPosLite pos) {
-        return states.getOrDefault(pos, NodeState.NEUTRAL);
+        NodeState state = states.get(pos);
+        return state == null ? NodeState.NEUTRAL : state;
     }
 
     public void setState(BlockPosLite pos, NodeState state) {
@@ -410,15 +412,26 @@ public class TransportNodeTileEntity extends TileEntity {
 
     /** Cheap request-time cleanup: only remove entries whose chunk is loaded and block is gone. */
     public void pruneMissing(WorldServer level) {
-        boolean changed = states.keySet().removeIf(pos ->
-                level.blockExists(pos.getX(), pos.getY(), pos.getZ()) && level.getBlockTileEntity(pos.getX(), pos.getY(), pos.getZ()) == null);
-        changed |= fluidStates.keySet().removeIf(pos ->
-                level.blockExists(pos.getX(), pos.getY(), pos.getZ()) && level.getBlockTileEntity(pos.getX(), pos.getY(), pos.getZ()) == null);
-        changed |= energyStates.keySet().removeIf(pos ->
-                level.blockExists(pos.getX(), pos.getY(), pos.getZ()) && level.getBlockTileEntity(pos.getX(), pos.getY(), pos.getZ()) == null);
+        boolean changed = removeMissing(states, level);
+        changed |= removeMissing(fluidStates, level);
+        changed |= removeMissing(energyStates, level);
         if (changed) {
             setChanged();
         }
+    }
+
+    private static boolean removeMissing(Map<BlockPosLite, NodeState> map, WorldServer level) {
+        boolean changed = false;
+        Iterator<BlockPosLite> iterator = map.keySet().iterator();
+        while (iterator.hasNext()) {
+            BlockPosLite pos = iterator.next();
+            if (level.blockExists(pos.getX(), pos.getY(), pos.getZ())
+                    && level.getBlockTileEntity(pos.getX(), pos.getY(), pos.getZ()) == null) {
+                iterator.remove();
+                changed = true;
+            }
+        }
+        return changed;
     }
 
     public boolean isBlockConnected(BlockPosLite pos) {
@@ -520,8 +533,13 @@ public class TransportNodeTileEntity extends TileEntity {
             }
         }
         // An unloaded chunk is unknown, not proof that the block was removed.
-        if (map.keySet().removeIf(pos -> !found.contains(pos) && !unloaded.contains(pos))) {
-            changed = true;
+        Iterator<BlockPosLite> iterator = map.keySet().iterator();
+        while (iterator.hasNext()) {
+            BlockPosLite pos = iterator.next();
+            if (!found.contains(pos) && !unloaded.contains(pos)) {
+                iterator.remove();
+                changed = true;
+            }
         }
         return changed;
     }
@@ -621,7 +639,8 @@ public class TransportNodeTileEntity extends TileEntity {
     private static void copyDirections(TransportNodeTileEntity owner,
                                        Map<BlockPosLite, NodeState> channelStates) {
         for (BlockPosLite pos : channelStates.keySet()) {
-            channelStates.put(pos, owner.states.getOrDefault(pos, NodeState.NEUTRAL));
+            NodeState ownerState = owner.states.get(pos);
+            channelStates.put(pos, ownerState == null ? NodeState.NEUTRAL : ownerState);
         }
     }
 
