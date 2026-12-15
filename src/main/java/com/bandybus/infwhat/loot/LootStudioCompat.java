@@ -19,6 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Version shim for the Loot Studio. 1.9-1.10 identify entities by the legacy string
@@ -68,9 +69,11 @@ final class LootStudioCompat {
     }
 
     static ResourceLocation defaultLootTable(String name) {
+        ResourceLocation fallback = new ResourceLocation("minecraft",
+                "entities/" + snakeCase(name));
         Entity entity = createEntity(name, currentWorld());
         if (!(entity instanceof EntityLiving)) {
-            return null;
+            return fallback;
         }
         try {
             Method method = null;
@@ -84,14 +87,35 @@ final class LootStudioCompat {
                 }
             }
             if (method == null) {
-                return null;
+                return fallback;
             }
             method.setAccessible(true);
             Object value = method.invoke(entity);
-            return value instanceof ResourceLocation ? (ResourceLocation) value : null;
+            if (value instanceof ResourceLocation) {
+                ResourceLocation table = (ResourceLocation) value;
+                if (!"minecraft:empty".equals(table.toString())) {
+                    return table;
+                }
+            }
+            return fallback;
         } catch (Exception error) {
-            return null;
+            return fallback;
         }
+    }
+
+    private static String snakeCase(String name) {
+        if (name == null) {
+            return "";
+        }
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < name.length(); i++) {
+            char c = name.charAt(i);
+            if (Character.isUpperCase(c) && i > 0) {
+                out.append('_');
+            }
+            out.append(Character.toLowerCase(c));
+        }
+        return out.toString();
     }
 
     /** Built-in table JSON from {@code /assets/<ns>/loot_tables/<path>.json}; null if absent. */

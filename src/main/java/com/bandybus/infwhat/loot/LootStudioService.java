@@ -41,13 +41,10 @@ public final class LootStudioService {
     }
 
     public static List<String> listEntities() {
-        List<String> result = new ArrayList<String>();
-        for (String name : LootStudioCompat.livingEntityNames()) {
-            ResourceLocation table = LootStudioCompat.defaultLootTable(name);
-            if (table != null && !"minecraft:empty".equals(table.toString())) {
-                result.add(name);
-            }
-        }
+        // Show every living entity, including mobs that have no built-in loot
+        // table in this version (the Ender Dragon in 1.10.2 is one of them).
+        // The editor can still create an explicit override for them.
+        List<String> result = new ArrayList<String>(LootStudioCompat.livingEntityNames());
         Collections.sort(result);
         return result;
     }
