@@ -109,7 +109,8 @@ public class TransportNodeTileEntity extends TileEntity {
         }
     }
 
-    public void update() {
+    @Override
+    public void updateEntity() {
         if (this.getWorld() == null || this.getWorld().isRemote) {
             return;
         }
