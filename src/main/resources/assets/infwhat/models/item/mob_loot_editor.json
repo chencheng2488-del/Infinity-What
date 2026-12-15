@@ -1,6 +1,7 @@
-﻿{
+{
   "parent": "item/generated",
   "textures": {
-    "layer0": "infwhat:items/iphone_duo"
+    "layer0": "infwhat:items/mob_loot_editor"
   }
 }
+
