@@ -270,9 +270,10 @@ public class LootStudioScreen extends Screen {
                     : previews.computeIfAbsent(type, this::createPreview);
             if (preview != null) {
                 stabilize(preview);
-                int modelScale = previewScale(preview, 12);
+                int modelScale = previewScale(preview, 8);
                 graphics.enableScissor(left + 2, rowY, left + 32, rowY + ROW_H - 2);
                 try {
+                    graphics.nextStratum();
                     InventoryScreen.extractEntityInInventoryFollowsMouse(
                             graphics, left + 2, rowY, left + 32, rowY + ROW_H - 2, modelScale,
                             0.0F, (float) mouseX, (float) mouseY, preview);
