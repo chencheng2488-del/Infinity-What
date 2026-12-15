@@ -1,5 +1,6 @@
 package com.bandybus.infwhat.block.entity;
 
+import com.bandybus.infwhat.InfinityWhat;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
@@ -156,6 +157,7 @@ public class StorageControllerTileEntity extends TileEntity implements ITickable
         fluidSources.clear();
         fluidSources.addAll(foundFluids);
         rebuildMergedViews();
+        InfinityWhat.LOGGER.info("StorageController {} scan: items={} fluids={}", getPos(), itemSources.size(), fluidSources.size());
         lastScanTick = level.getTotalWorldTime();
         dirty = false;
         scanVersion++;
@@ -409,6 +411,7 @@ public class StorageControllerTileEntity extends TileEntity implements ITickable
 
         @Override
         public IFluidTankProperties[] getTankProperties() {
+            ensureScan();
             IFluidTankProperties[] properties = new IFluidTankProperties[mergedFluids.size()];
             for (int i = 0; i < properties.length; i++) {
                 final FluidStack fluid = mergedFluids.get(i);
@@ -456,6 +459,7 @@ public class StorageControllerTileEntity extends TileEntity implements ITickable
         @Nullable
         @Override
         public FluidStack drain(FluidStack resource, boolean doDrain) {
+            ensureScan();
             if (resource == null || resource.amount <= 0) {
                 return null;
             }
@@ -480,6 +484,7 @@ public class StorageControllerTileEntity extends TileEntity implements ITickable
         @Nullable
         @Override
         public FluidStack drain(int maxDrain, boolean doDrain) {
+            ensureScan();
             if (maxDrain <= 0) {
                 return null;
             }
@@ -499,3 +504,6 @@ public class StorageControllerTileEntity extends TileEntity implements ITickable
         }
     }
 }
+
+
+
