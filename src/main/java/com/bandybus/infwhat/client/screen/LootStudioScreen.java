@@ -291,7 +291,8 @@ public class LootStudioScreen extends GuiScreen {
             EntityLivingBase living = previews.get(id);
             if (living != null) {
                 try {
-                    drawEntityClipped(left + 16, y + 22, 11,
+                    int modelScale = previewScale(living, 12);
+                    drawEntityClipped(left + 16, y + 22, modelScale,
                             (float) (left + 16) - mouseX, (float) (y + 22) - mouseY,
                             living, left + 2, y + 1, 32, ROW_H - 3);
                 } catch (RuntimeException ignored) {
@@ -326,6 +327,12 @@ public class LootStudioScreen extends GuiScreen {
         drawEntityOnScreen(posX, posY, scale, mouseX, mouseY, entity);
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glDisable(GL11.GL_SCISSOR_TEST);
+    }
+
+    private int previewScale(EntityLivingBase entity, int base) {
+        float height = Math.max(0.5F, entity.height);
+        float factor = Math.min(1.0F, 1.8F / height);
+        return Math.max(2, Math.round(base * factor));
     }
 
     private static void drawEntityOnScreen(int posX, int posY, int scale,
