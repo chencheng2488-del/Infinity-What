@@ -87,8 +87,10 @@ public class TransportNodeTileEntity extends TileEntity implements ITickable {
     public static void serverTick(WorldServer level, TransportNodeTileEntity node) {
         if (node.isLinked() && node.linkPos() != null && level.isBlockLoaded(node.linkPos())) {
             TileEntity otherEntity = level.getTileEntity(node.linkPos());
-            if (!(otherEntity instanceof TransportNodeTileEntity)
-                    || !node.isMutuallyLinked((TransportNodeTileEntity) otherEntity)) {
+            // Never discard a saved link while the partner tile entity is
+            // still being constructed during chunk loading.
+            if (otherEntity instanceof TransportNodeTileEntity
+                    && !node.isMutuallyLinked((TransportNodeTileEntity) otherEntity)) {
                 node.unlink();
             }
         }
@@ -740,6 +742,9 @@ public class TransportNodeTileEntity extends TileEntity implements ITickable {
         NBTTagCompound stateTag = new NBTTagCompound();
         for (Map.Entry<BlockPos, NodeState> entry : map.entrySet()) {
             BlockPos pos = entry.getKey();
+            if (pos == null || entry.getValue() == null) {
+                continue;
+            }
             stateTag.setString(pos.getX() + "," + pos.getY() + "," + pos.getZ(),
                     entry.getValue().name());
         }
@@ -812,7 +817,9 @@ public class TransportNodeTileEntity extends TileEntity implements ITickable {
         tag.setTag(TAG_MANUAL_IGNORED, longList(manualIgnored));
         NBTTagList filterTag = new NBTTagList();
         for (String id : itemFilter) {
-            filterTag.appendTag(new NBTTagString(id));
+            if (id != null) {
+                filterTag.appendTag(new NBTTagString(id));
+            }
         }
         tag.setTag(TAG_ITEM_FILTER, filterTag);
         return tag;
@@ -850,7 +857,10 @@ public class TransportNodeTileEntity extends TileEntity implements ITickable {
         if (tag.hasKey(TAG_ITEM_FILTER, Constants.NBT.TAG_LIST)) {
             NBTTagList filterTag = tag.getTagList(TAG_ITEM_FILTER, Constants.NBT.TAG_STRING);
             for (int i = 0; i < filterTag.tagCount() && itemFilter.size() < 9; i++) {
-                itemFilter.add(filterTag.getStringTagAt(i));
+                String id = filterTag.getStringTagAt(i);
+                if (id != null) {
+                    itemFilter.add(id);
+                }
             }
         }
     }
