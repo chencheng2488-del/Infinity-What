@@ -33,8 +33,22 @@
 
 已同步到 `Build Outputs/Addons/InfWh_MEKA_BUILD/`。
 
+## Applied Mekanistics（AE2 化学品扩展）
+
+Applied Mekanistics 1.4.3 的 Storage Bus 查询的是它自己的能力令牌：
+
+```text
+me.ramidzkh.mekae2.MekCapabilities.GAS_HANDLER_CAPABILITY
+me.ramidzkh.mekae2.MekCapabilities.INFUSION_HANDLER_CAPABILITY
+me.ramidzkh.mekae2.MekCapabilities.PIGMENT_HANDLER_CAPABILITY
+me.ramidzkh.mekae2.MekCapabilities.SLURRY_HANDLER_CAPABILITY
+```
+
+而不是 Mekanism 的 `Capabilities.GAS_HANDLER` 等。因此 1.19.2/1.20.1 的集成额外通过反射把同一组聚合 handler 挂到上述能力上；Applied Mekanistics 未安装时这部分自动跳过。
+
 ## 已知限制
 
 - 只做了编译/构建验证，没有在游戏内实际接 AE2 化学品总线或 Mekanism 管道抽取。
 - Storage Controller 原 GUI 仍然只显示物品/流体统计；化学品通过能力接口提供给外部，不改 GUI。
 - 旧版附加 jar 的 `libs/infwhat-*` 是 2.1.0b，不包含 Storage Controller；运行需要带 `infwhat:storage_controller` 的核心 2.3.5+。旧核心下集成会报警告并禁用。
+- 上述 Applied Mekanistics 反射适配目前只加在 1.19.2/1.20.1 Forge 构建；1.20.4/1.21.1 的 Applied Mekanistics 能力体系未验证。
