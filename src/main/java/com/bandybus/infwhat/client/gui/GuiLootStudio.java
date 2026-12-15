@@ -257,7 +257,8 @@ public class GuiLootStudio extends GuiScreen {
             String id = entities.get(i);
             EntityLivingBase preview = LootStudioClient.createPreview(id);
             if (preview != null) {
-                drawEntityClipped(left + 16, y + 22, previewScale(preview, 12),
+                LootStudioEntityRenderer.drawClipped(left + 16, y + 22,
+                        LootStudioEntityRenderer.previewScale(preview, 12),
                         (float) (left + 16) - mouseX, (float) (y + 22) - mouseY,
                         preview, left + 2, y + 1, 32, ROW_H - 3);
             }
