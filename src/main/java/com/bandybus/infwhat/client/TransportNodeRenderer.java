@@ -101,7 +101,7 @@ public final class TransportNodeRenderer {
             float g = ((color >> 8) & 0xFF) / 255.0F;
             float b = (color & 0xFF) / 255.0F;
             drawConnection(pose, lines, center, entry.pos(), r, g, b);
-            AABB box = new AABB(entry.pos()).inflate(0.002);
+            AABB box = new AABB(entry.pos()).inflate(0.01);
             drawBox(pose, lines, box, r, g, b, 0.9F);
         }
     }
