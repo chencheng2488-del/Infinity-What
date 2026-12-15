@@ -44,7 +44,7 @@ me.ramidzkh.mekae2.MekCapabilities.PIGMENT_HANDLER_CAPABILITY
 me.ramidzkh.mekae2.MekCapabilities.SLURRY_HANDLER_CAPABILITY
 ```
 
-而不是 Mekanism 的 `Capabilities.GAS_HANDLER` 等。因此 1.19.2/1.20.1 的集成额外通过反射把同一组聚合 handler 挂到上述能力上；Applied Mekanistics 未安装时这部分自动跳过。
+而不是 Mekanism 的 `Capabilities.GAS_HANDLER` 等。因此 1.19.2/1.20.1 的集成额外通过反射把同一组聚合 handler 挂到上述能力上；Applied Mekanistics 未安装时这部分自动跳过。AttachCapabilitiesEvent 监听器使用 `EventPriority.HIGHEST`，保证 Storage Controller 的这几项能力先于 Applied Mekanistics 自带的 generic wrapper 被查到；否则 AE2 可能拿到前者产生的空化学品视图。
 
 ## 已知限制
 
