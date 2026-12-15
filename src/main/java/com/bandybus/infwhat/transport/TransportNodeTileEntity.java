@@ -86,10 +86,14 @@ public class TransportNodeTileEntity extends TileEntity {
     // ------------------------------------------------------------------
 
     public static void serverTick(WorldServer level, TransportNodeTileEntity node) {
-        if (node.isLinked() && node.linkPos() != null && level.blockExists(node.linkPos().getX(), node.linkPos().getY(), node.linkPos().getZ())) {
+        if (node.isLinked() && node.linkPos() != null
+                && level.blockExists(node.linkPos().getX(), node.linkPos().getY(), node.linkPos().getZ())) {
             TileEntity otherEntity = level.getBlockTileEntity(node.linkPos().getX(), node.linkPos().getY(), node.linkPos().getZ());
-            if (!(otherEntity instanceof TransportNodeTileEntity)
-                    || !node.isMutuallyLinked((TransportNodeTileEntity) otherEntity)) {
+            // Do not drop a saved link just because the partner tile entity is not
+            // constructed yet during chunk loading. Only clear a link when the
+            // partner exists and is demonstrably not our paired node.
+            if (otherEntity instanceof TransportNodeTileEntity
+                    && !node.isMutuallyLinked((TransportNodeTileEntity) otherEntity)) {
                 node.unlink();
             }
         }
