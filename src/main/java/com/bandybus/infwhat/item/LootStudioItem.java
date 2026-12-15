@@ -8,6 +8,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumHand;
+import net.minecraft.util.text.TextComponentString;
 import net.minecraft.world.World;
 
 /**
@@ -26,6 +27,15 @@ public class LootStudioItem extends Item {
     @Override
     public ActionResult<ItemStack> onItemRightClick(World worldIn, EntityPlayer playerIn, EnumHand hand) {
         ItemStack stack = playerIn.getHeldItem(hand);
+        if (!worldIn.isRemote) {
+            boolean alreadyBroken = stack.hasTagCompound()
+                    && stack.getTagCompound().hasKey("CustomModelData");
+            if (!alreadyBroken && worldIn.rand.nextFloat() < 0.02F) {
+                stack.getTagCompound().setInteger("CustomModelData", 1);
+                playerIn.sendStatusMessage(new TextComponentString(
+                        "Oops,看来你‘暴力测试’把屏幕用爆屏了呢，小心被某手机粉丝跑来骂哦"), true);
+            }
+        }
         if (worldIn.isRemote) {
             InfinityWhat.proxy.openLootStudioGui();
         }
