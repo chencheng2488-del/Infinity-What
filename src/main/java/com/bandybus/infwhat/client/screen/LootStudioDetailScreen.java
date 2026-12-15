@@ -269,7 +269,6 @@ public class LootStudioDetailScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        this.extractBackground(graphics, mouseX, mouseY, partialTick);
         graphics.fill(left - 1, top - 1, left + panelW + 1, top + panelH + 1, PANEL_BORDER);
         graphics.fill(left, top, left + panelW, top + panelH, PANEL_BG);
         graphics.text(this.font, Component.literal("生物掉落表编辑器 · 掉落"),
