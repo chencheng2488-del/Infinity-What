@@ -345,14 +345,8 @@ public class LootStudioScreen extends Screen {
         if (button == 0) {
             int index = rowAt(mouseX, mouseY);
             if (index >= 0) {
-                long now = System.currentTimeMillis();
-                if (index == lastClick && now - lastClickTime <= 500) {
+                selected = index;
                     Minecraft.getInstance().setScreen(new LootStudioDetailScreen(entities.get(index)));
-                } else {
-                    selected = index;
-                    lastClick = index;
-                    lastClickTime = now;
-                }
                 return true;
             }
         }
