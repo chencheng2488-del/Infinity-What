@@ -278,3 +278,5 @@ gui.infwhat.transport.footer=手持连接器可见配对光束
 gui.infwhat.transport.tooltip.pos=%s, %s, %s
 commands.infwhat.usage=/infwhat <stats|inspect <x> <y> <z>|forceoff|reload|loot ...>
 item.infwhat.mob_loot_editor.name=生物掉落表编辑器
+tile.infwhat.storage_controller=存储控制器
+item.infwhat.storage_controller=存储控制器
