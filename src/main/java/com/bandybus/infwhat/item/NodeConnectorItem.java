@@ -177,8 +177,11 @@ public class NodeConnectorItem extends Item {
         firstNode.autoAssignIfBlocked(node);
         TransportNodeWarnings.afterMutation(serverPlayer, firstNode);
         TransportNodeWarnings.afterMutation(serverPlayer, node);
-        ModNetworking.sendTransportSnapshot(serverPlayer, firstNode);
+        // The second node is the newly clicked one; show the originally selected
+        // node last so the client's range/connection overlay is anchored at the
+        // node the player selected, not at its partner.
         ModNetworking.sendTransportSnapshot(serverPlayer, node);
+        ModNetworking.sendTransportSnapshot(serverPlayer, firstNode);
         message(serverPlayer, "message.infwhat.transport.nodes_linked");
         return true;
     }

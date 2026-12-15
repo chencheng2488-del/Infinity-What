@@ -744,6 +744,9 @@ public class TransportNodeTileEntity extends TileEntity {
         NBTTagList list = new NBTTagList();
         for (Map.Entry<BlockPosLite, NodeState> entry : map.entrySet()) {
             BlockPosLite pos = entry.getKey();
+            if (pos == null || entry.getValue() == null) {
+                continue;
+            }
             list.appendTag(new NBTTagString(pos.getX() + "," + pos.getY() + "," + pos.getZ()
                     + "=" + entry.getValue().name()));
         }
@@ -784,7 +787,9 @@ public class TransportNodeTileEntity extends TileEntity {
     private static NBTTagList longList(Set<BlockPosLite> positions) {
         NBTTagList list = new NBTTagList();
         for (BlockPosLite pos : positions) {
-            list.appendTag(new NBTTagString(Long.toString(pos.toLong())));
+            if (pos != null) {
+                list.appendTag(new NBTTagString(Long.toString(pos.toLong())));
+            }
         }
         return list;
     }
@@ -831,7 +836,9 @@ public class TransportNodeTileEntity extends TileEntity {
         tag.setTag(TAG_MANUAL_IGNORED, longList(manualIgnored));
         NBTTagList filterTag = new NBTTagList();
         for (String id : itemFilter) {
-            filterTag.appendTag(new NBTTagString(id));
+            if (id != null) {
+                filterTag.appendTag(new NBTTagString(id));
+            }
         }
         tag.setTag(TAG_ITEM_FILTER, filterTag);
     }
@@ -881,7 +888,10 @@ public class TransportNodeTileEntity extends TileEntity {
             for (int i = 0; i < filterTag.tagCount() && itemFilter.size() < 9; i++) {
                 NBTBase base = filterTag.tagAt(i);
                 if (base instanceof NBTTagString) {
-                    itemFilter.add(((NBTTagString) base).data);
+                    String id = ((NBTTagString) base).data;
+                    if (id != null) {
+                        itemFilter.add(id);
+                    }
                 }
             }
         }
