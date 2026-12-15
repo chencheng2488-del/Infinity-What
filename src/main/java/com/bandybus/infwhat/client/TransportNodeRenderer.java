@@ -65,6 +65,11 @@ public final class TransportNodeRenderer
         return 512;
     }
 
+
+    @Override
+    public boolean shouldRender(TransportNodeBlockEntity node, Vec3 cameraPos) {
+        return true;
+    }
     @Override
     public void extractRenderState(TransportNodeBlockEntity node, NodeRenderState state,
                                    float partialTick, Vec3 cameraPos,
