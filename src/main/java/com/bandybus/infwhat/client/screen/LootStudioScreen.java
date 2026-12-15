@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -293,7 +294,7 @@ public class LootStudioScreen extends Screen {
 
     private boolean isBiological(EntityType<?> type) {
         try {
-            Entity entity = type.create(Minecraft.getInstance().level, EntitySpawnReason.MOB_SUMMONED);
+            Entity entity = type.create(Minecraft.getInstance().level, new EntitySpawnRequest(EntitySpawnReason.MOB_SUMMONED, true));
             return entity instanceof LivingEntity
                     && !(entity instanceof net.minecraft.world.entity.decoration.ArmorStand);
         } catch (RuntimeException ignored) {
@@ -325,7 +326,7 @@ public class LootStudioScreen extends Screen {
 
     private LivingEntity createPreview(EntityType<?> type) {
         try {
-            Entity entity = type.create(Minecraft.getInstance().level, EntitySpawnReason.MOB_SUMMONED);
+            Entity entity = type.create(Minecraft.getInstance().level, new EntitySpawnRequest(EntitySpawnReason.MOB_SUMMONED, true));
             return entity instanceof LivingEntity living ? living : null;
         } catch (RuntimeException ignored) {
             return null;
@@ -341,13 +342,8 @@ public class LootStudioScreen extends Screen {
             int index = rowAt(mouseX, mouseY);
             if (index >= 0) {
                 long now = System.currentTimeMillis();
-                if (index == lastClick && now - lastClickTime <= 500) {
+                selected = index;
                     Minecraft.getInstance().gui.setScreen(new LootStudioDetailScreen(entities.get(index)));
-                } else {
-                    selected = index;
-                    lastClick = index;
-                    lastClickTime = now;
-                }
                 return true;
             }
         }

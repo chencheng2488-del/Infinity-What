@@ -20,6 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -119,7 +120,7 @@ public class LootStudioDetailScreen extends Screen {
 
     private LivingEntity createPreview() {
         try {
-            Entity entity = entityType.create(Minecraft.getInstance().level, EntitySpawnReason.MOB_SUMMONED);
+            Entity entity = entityType.create(Minecraft.getInstance().level, new EntitySpawnRequest(EntitySpawnReason.MOB_SUMMONED, true));
             return entity instanceof LivingEntity living ? living : null;
         } catch (RuntimeException ignored) {
             return null;
