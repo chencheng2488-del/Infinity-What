@@ -131,7 +131,12 @@ public class StorageControllerTileEntity extends TileEntity implements ITickable
                 if (inventory.getSizeInventory() > 0) {
                     ItemStack stack = inventory.getStackInSlot(0);
                     if (stack != null && stack.stackSize > 0) {
-                        foundItems.add(new ItemSource(pos, inventory, stack.copy()));
+                        ItemStack view = stack.copy();
+                        if (inventory instanceof InfItemGeneratorTileEntity
+                                && ((InfItemGeneratorTileEntity) inventory).isInfinite()) {
+                            view.stackSize = Integer.MAX_VALUE;
+                        }
+                        foundItems.add(new ItemSource(pos, inventory, view));
                     }
                 }
                 enqueueNeighbors(queue, pos);
@@ -407,11 +412,14 @@ public class StorageControllerTileEntity extends TileEntity implements ITickable
                     || !sameItemType(available, wanted)) {
                 continue;
             }
-            int take = Math.min(amount, available.stackSize);
+            boolean infinite = source.inventory instanceof InfItemGeneratorTileEntity
+                    && ((InfItemGeneratorTileEntity) source.inventory).isInfinite();
+            int take = infinite ? amount : Math.min(amount, available.stackSize);
             ItemStack extracted;
             if (simulate) {
                 extracted = available.copy();
-                extracted.stackSize = take;
+                extracted.stackSize = infinite
+                        ? Math.min(amount, available.getMaxStackSize()) : take;
             } else {
                 extracted = source.inventory.decrStackSize(0, take);
                 source.inventory.markDirty();
