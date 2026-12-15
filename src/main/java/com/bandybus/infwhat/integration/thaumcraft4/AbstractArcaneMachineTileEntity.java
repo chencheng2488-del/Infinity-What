@@ -461,7 +461,7 @@ public abstract class AbstractArcaneMachineTileEntity extends TileEntity
         super.writeToNBT(compound);
         writeStack(compound, KEY_SAMPLE, this.sampleStack);
         writeStack(compound, KEY_TARGET, this.targetStack);
-        if (this.lockedAspect != null) {
+        if (this.lockedAspect != null && this.lockedAspect.getTag() != null) {
             compound.setString(KEY_ASPECT, this.lockedAspect.getTag());
         }
         compound.setBoolean(KEY_INFINITE, this.infinite);
