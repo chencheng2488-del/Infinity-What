@@ -3,12 +3,17 @@ package com.bandybus.infwhat.client.screen;
 import com.bandybus.infwhat.loot.LootStudioService;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiTextField;
-import net.minecraft.client.gui.inventory.GuiInventory;
+import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.renderer.OpenGlHelper;
+import net.minecraft.client.renderer.RenderHelper;
+import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.boss.EntityDragon;
 import net.minecraft.entity.item.EntityArmorStand;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ResourceLocation;
@@ -17,6 +22,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
+import org.lwjgl.opengl.GL11;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -285,8 +291,9 @@ public class LootStudioScreen extends GuiScreen {
             EntityLivingBase living = previews.get(id);
             if (living != null) {
                 try {
-                    GuiInventory.drawEntityOnScreen(left + 16, y + 22, 11,
-                            (float) (left + 16) - mouseX, (float) (y + 22) - mouseY, living);
+                    drawEntityClipped(left + 16, y + 22, 11,
+                            (float) (left + 16) - mouseX, (float) (y + 22) - mouseY,
+                            living, left + 2, y + 1, 32, ROW_H - 3);
                 } catch (RuntimeException ignored) {
                     // Some modded renderers need a live level; skip the preview only.
                 }
@@ -300,6 +307,69 @@ public class LootStudioScreen extends GuiScreen {
             searchField.drawTextBox();
         }
         super.drawScreen(mouseX, mouseY, partialTicks);
+    }
+
+    /**
+     * Vanilla's GuiInventory helper leaves the last font/rect colour active and
+     * does not clip the preview, so large mobs render green and spill out of
+     * their row. Render a clipped copy, reset to white, and turn the Ender
+     * Dragon 180 degrees because its renderer ignores the preview view-yaw.
+     */
+    private void drawEntityClipped(int posX, int posY, int scale, float mouseX, float mouseY,
+                                   EntityLivingBase entity, int clipX, int clipY,
+                                   int clipW, int clipH) {
+        int sf = new ScaledResolution(mc).getScaleFactor();
+        GL11.glEnable(GL11.GL_SCISSOR_TEST);
+        GL11.glScissor(clipX * sf, mc.displayHeight - (clipY + clipH) * sf,
+                clipW * sf, clipH * sf);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        drawEntityOnScreen(posX, posY, scale, mouseX, mouseY, entity);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        GL11.glDisable(GL11.GL_SCISSOR_TEST);
+    }
+
+    private static void drawEntityOnScreen(int posX, int posY, int scale,
+                                           float mouseX, float mouseY,
+                                           EntityLivingBase entity) {
+        GlStateManager.enableColorMaterial();
+        GlStateManager.pushMatrix();
+        GlStateManager.translate((float) posX, (float) posY, 50.0F);
+        GlStateManager.scale((float) (-scale), (float) scale, (float) scale);
+        GlStateManager.rotate(180.0F, 0.0F, 0.0F, 1.0F);
+        float yaw = entity.rotationYaw;
+        float pitch = entity.rotationPitch;
+        GlStateManager.rotate(135.0F, 0.0F, 1.0F, 0.0F);
+        RenderHelper.enableStandardItemLighting();
+        GlStateManager.rotate(-135.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate(-((float) Math.atan(mouseY / 40.0F)) * 20.0F,
+                1.0F, 0.0F, 0.0F);
+        entity.rotationYaw = (float) Math.atan(mouseX / 40.0F) * 20.0F;
+        entity.rotationPitch = -((float) Math.atan(mouseY / 40.0F)) * 20.0F;
+        entity.renderYawOffset = entity.rotationYaw;
+        entity.rotationYawHead = entity.rotationYaw;
+        entity.prevRotationYawHead = entity.rotationYaw;
+        entity.prevRenderYawOffset = entity.rotationYaw;
+        entity.prevRotationYaw = entity.rotationYaw;
+        entity.prevRotationPitch = entity.rotationPitch;
+        GlStateManager.translate(0.0F, 0.0F, 0.0F);
+        RenderManager renderManager = Minecraft.getMinecraft().getRenderManager();
+        renderManager.setPlayerViewY(180.0F);
+        renderManager.setRenderShadow(false);
+        if (entity instanceof EntityDragon) {
+            GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
+        }
+        renderManager.renderEntity(entity, 0.0D, 0.0D, 0.0D, 0.0F, 1.0F, false);
+        renderManager.setRenderShadow(true);
+        entity.rotationYaw = yaw;
+        entity.rotationPitch = pitch;
+        entity.prevRotationYaw = yaw;
+        entity.prevRotationPitch = pitch;
+        GlStateManager.popMatrix();
+        RenderHelper.disableStandardItemLighting();
+        GlStateManager.disableRescaleNormal();
+        GlStateManager.setActiveTexture(OpenGlHelper.lightmapTexUnit);
+        GlStateManager.disableTexture2D();
+        GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit);
     }
 
     @Override

@@ -3,6 +3,7 @@ package com.bandybus.infwhat.item;
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.creative.ModCreativeTab;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -39,6 +40,9 @@ public class LootStudioItem extends Item {
                 }
                 tag.setInteger("CustomModelData", 1);
                 playerIn.inventory.markDirty();
+                if (playerIn instanceof EntityPlayerMP) {
+                    ((EntityPlayerMP) playerIn).inventoryContainer.detectAndSendChanges();
+                }
                 playerIn.sendStatusMessage(new TextComponentString(
                         "Oops,看来你‘暴力测试’把屏幕用爆屏了呢，小心被某手机粉丝跑来骂哦"), true);
             }
