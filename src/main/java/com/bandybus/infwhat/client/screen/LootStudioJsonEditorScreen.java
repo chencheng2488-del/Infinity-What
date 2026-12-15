@@ -221,11 +221,8 @@ public class LootStudioJsonEditorScreen extends GuiScreen {
 
         int textTop = textTop();
         int visibleLines = Math.max(1, (height - textTop - STATUS_H - 5) / LINE_H);
-        if (buffer.getCursorLine() < scrollLine) {
-            scrollLine = buffer.getCursorLine();
-        } else if (buffer.getCursorLine() >= scrollLine + visibleLines) {
-            scrollLine = buffer.getCursorLine() - visibleLines + 1;
-        }
+        // Do not snap scrollLine back to the cursor every frame; wheel scrolling
+        // must be able to move away from the cursor.
 
         int gutterW = fontRenderer.getStringWidth(String.valueOf(buffer.lineCount())) + 8;
         rect(editorX, TAB_H, editorX + gutterW, height - STATUS_H, 0xFF1E1E1E);
@@ -953,6 +950,7 @@ public class LootStudioJsonEditorScreen extends GuiScreen {
                 break;
         }
         refreshStructure();
+        ensureCursorVisible();
     }
 
     @Override
@@ -1064,6 +1062,7 @@ public class LootStudioJsonEditorScreen extends GuiScreen {
             column++;
         }
         buffer.setCursor(line, column);
+        ensureCursorVisible();
     }
 
     @Override
@@ -1071,8 +1070,39 @@ public class LootStudioJsonEditorScreen extends GuiScreen {
         super.handleMouseInput();
         int wheel = Mouse.getEventDWheel();
         if (wheel != 0) {
-            scrollLine = Math.max(0, Math.min(Math.max(0, buffer.lineCount() - 1),
-                    scrollLine - (int) Math.signum(wheel) * 3));
+            if (isShiftKeyDown()) {
+                int maxCol = maxColumn();
+                scrollColumn = Math.max(0, Math.min(maxCol,
+                        scrollColumn - (int) Math.signum(wheel) * 4));
+            } else {
+                scrollLine = Math.max(0, Math.min(Math.max(0, buffer.lineCount() - 1),
+                        scrollLine - (int) Math.signum(wheel) * 3));
+            }
+        }
+    }
+
+    private void ensureCursorVisible() {
+        int visible = Math.max(1, (height - textTop() - STATUS_H - 5) / LINE_H);
+        if (buffer.getCursorLine() < scrollLine) {
+            scrollLine = buffer.getCursorLine();
+        } else if (buffer.getCursorLine() >= scrollLine + visible) {
+            scrollLine = buffer.getCursorLine() - visible + 1;
+        }
+        scrollLine = Math.max(0, Math.min(scrollLine,
+                Math.max(0, buffer.lineCount() - 1)));
+
+        int gutterW = fontRenderer.getStringWidth(String.valueOf(buffer.lineCount())) + 8;
+        int codeX = editorX() + gutterW + 3;
+        int visibleWidth = Math.max(1, width - codeX - 8);
+        String line = buffer.line(buffer.getCursorLine());
+        int cursorColumn = buffer.getCursorColumn();
+        if (cursorColumn < scrollColumn) {
+            scrollColumn = cursorColumn;
+        } else {
+            while (scrollColumn < cursorColumn
+                    && fontRenderer.getStringWidth(line.substring(scrollColumn, cursorColumn)) > visibleWidth) {
+                scrollColumn++;
+            }
         }
     }
 
