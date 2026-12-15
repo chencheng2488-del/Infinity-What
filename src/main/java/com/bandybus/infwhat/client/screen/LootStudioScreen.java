@@ -245,7 +245,6 @@ public class LootStudioScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        this.extractBackground(graphics, mouseX, mouseY, partialTick);
         graphics.fill(left - 1, top - 1, left + PANEL_W + 1, top + PANEL_H + 1, PANEL_BORDER);
         graphics.fill(left, top, left + PANEL_W, top + PANEL_H, PANEL_BG);
         graphics.text(this.font, Component.translatable("screen.infwhat.mob_loot_editor"), left + 8, top + 7, TEXT_ACCENT);
