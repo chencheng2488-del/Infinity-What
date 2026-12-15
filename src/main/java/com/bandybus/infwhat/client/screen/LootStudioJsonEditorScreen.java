@@ -276,7 +276,6 @@ public class LootStudioJsonEditorScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        this.extractBackground(graphics, mouseX, mouseY, partialTick);
         graphics.fill(0, 0, width, height, BG);
         graphics.fill(0, 0, ACTIVITY_W, height, ACTIVITY_BG);
         int sidebarW = sidebarWidth();
