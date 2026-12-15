@@ -280,3 +280,5 @@ commands.infwhat.usage=/infwhat <stats|inspect <x> <y> <z>|forceoff|reload|loot 
 item.infwhat.mob_loot_editor.name=生物掉落表编辑器
 tile.infwhat.storage_controller=存储控制器
 item.infwhat.storage_controller=存储控制器
+tile.infwhat.transport_node=运输节点
+item.infwhat.transport_node=运输节点

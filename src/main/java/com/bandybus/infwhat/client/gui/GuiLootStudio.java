@@ -3,12 +3,15 @@ package com.bandybus.infwhat.client.gui;
 import com.bandybus.infwhat.client.LootStudioClient;
 import com.bandybus.infwhat.loot.LootStudioService;
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.gui.inventory.GuiInventory;
+import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
+import org.lwjgl.opengl.GL11;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -254,8 +257,9 @@ public class GuiLootStudio extends GuiScreen {
             String id = entities.get(i);
             EntityLivingBase preview = LootStudioClient.createPreview(id);
             if (preview != null) {
-                GuiInventory.drawEntityOnScreen(left + 16, y + 22, 11,
-                        (float) (left + 16) - mouseX, (float) (y + 22) - mouseY, preview);
+                drawEntityClipped(left + 16, y + 22, previewScale(preview, 12),
+                        (float) (left + 16) - mouseX, (float) (y + 22) - mouseY,
+                        preview, left + 2, y + 1, 32, ROW_H - 3);
             }
             GuiCompat.text(displayNames.containsKey(id) ? displayNames.get(id) : id,
                     left + 36, y + 4, 0xFFF0F5F7);
@@ -265,6 +269,25 @@ public class GuiLootStudio extends GuiScreen {
         if (searchField != null) {
             searchField.drawTextBox();
         }
+    }
+
+    private void drawEntityClipped(int posX, int posY, int scale, float mouseX, float mouseY,
+                                   EntityLivingBase entity, int clipX, int clipY,
+                                   int clipW, int clipH) {
+        int sf = new ScaledResolution(mc).getScaleFactor();
+        GL11.glEnable(GL11.GL_SCISSOR_TEST);
+        GL11.glScissor(clipX * sf, mc.displayHeight - (clipY + clipH) * sf,
+                clipW * sf, clipH * sf);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        GuiInventory.drawEntityOnScreen(posX, posY, scale, mouseX, mouseY, entity);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        GL11.glDisable(GL11.GL_SCISSOR_TEST);
+    }
+
+    private int previewScale(EntityLivingBase entity, int base) {
+        float height = Math.max(0.5F, entity.height);
+        float factor = Math.min(1.0F, 1.8F / height);
+        return Math.max(2, Math.round(base * factor));
     }
 
     @Override
