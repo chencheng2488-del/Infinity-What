@@ -1,0 +1,97 @@
+name: Infinity What Branch Matrix CI
+
+# The version adapters live on separate branches.  This workflow lives on the
+# central/default branch and checks out the branch named by each matrix entry.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - 'ci/**'
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: set
+        run: |
+          echo "matrix=$(jq -c '[.[] | select(.enabled)]' ci/branches.json)" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: prepare
+    name: "${{ matrix.platform }} ${{ matrix.minecraft }} (${{ matrix.ref }})"
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.prepare.outputs.matrix) }}
+    steps:
+      - name: Check out version branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+          fetch-depth: 1
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Check out CI helper from the central branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          path: .ci
+          fetch-depth: 1
+
+      - name: Prepare standalone branch build
+        shell: bash
+        run: python .ci/ci/prepare_branch.py --root . --legacy
+
+      - name: Fetch Thaumcraft compile dependency
+        if: matrix.thaumcraft == true
+        shell: bash
+        env:
+          THAUMCRAFT_164_URL: ${{ secrets.THAUMCRAFT_164_URL || vars.THAUMCRAFT_164_URL }}
+        run: python .ci/ci/prepare_branch.py --root . --mc ${{ matrix.minecraft }} --thaumcraft
+
+      - name: Build on Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          chmod +x gradlew
+          for attempt in 1 2 3; do
+            ./gradlew --no-daemon --stacktrace build && exit 0
+            echo "build attempt $attempt failed, retrying"
+            sleep 10
+          done
+          exit 1
+
+      - name: Build on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          for ($i = 1; $i -le 3; $i++) {
+            .\gradlew.bat --no-daemon --stacktrace build
+            if ($LASTEXITCODE -eq 0) { exit 0 }
+            Write-Host "build attempt $i failed, retrying"
+            Start-Sleep -Seconds 10
+          }
+          exit 1
+
+      - name: Upload adapter jars
+        uses: actions/upload-artifact@v4
+        with:
+          name: "infwhat-${{ matrix.platform }}-${{ matrix.minecraft }}-${{ matrix.ref }}"
+          path: |
+            build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 14

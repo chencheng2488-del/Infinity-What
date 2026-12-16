@@ -1,9 +1,0 @@
-{
-  "pack": {
-    "description": {
-      "text": "${mod_name} resources"
-    },
-    "pack_format": 34,
-    "supported_formats": [34, 48]
-  }
-}

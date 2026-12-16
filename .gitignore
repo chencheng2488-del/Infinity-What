@@ -24,35 +24,3 @@ runs
 run-data
 
 repo
-/*.log
-scratch/
-.ci-work/
-core/**/*.log
-core/Forge Ver/1.6.4/libs/Thaumcraft4.1.0g.jar
-
-# Local working caches / old experiments / backups kept outside the mod tree
-local/
-local - 副本/
-experiments/
-backups/
-mcp/
-ibxm/
-paulscode/
-item/
-
-# Release staging / local bundled caches
-Build Outputs/
-libraries/
-addons/
-art/
-.screenshots/
-.vscode/
-tools/__pycache__/
-tools/BOM Cleaner/
-tools/BOM Cleaner.zip
-tools/gradle-builder/
-tools/lib/
-topolib-release-v1.0.3-fix/
-release-notes-*.md
-topolib-release-v1.0.3-fix-notes.md
-*.zip

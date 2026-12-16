@@ -1,6 +1,0 @@
-{
-  "parent": "block/cube_all",
-  "textures": {
-    "all": "infwhat:blocks/inf_item_generator"
-  }
-}

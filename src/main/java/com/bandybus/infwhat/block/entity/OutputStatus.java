@@ -1,8 +1,7 @@
 package com.bandybus.infwhat.block.entity;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextColor;
-import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -84,12 +83,11 @@ public final class OutputStatus {
         if (key == null || !(blockEntity.getLevel() instanceof ServerLevel level)) {
             return;
         }
-        Component message = Component.translatable(key)
-                .withStyle(style -> style.withColor(TextColor.fromRgb(0xFF5555)));
+        Component message = Component.translatable(key).withStyle(ChatFormatting.RED);
         boolean sent = false;
         for (ServerPlayer player : level.players()) {
             if (viewerMenu.test(player.containerMenu)) {
-                player.connection.send(new ClientboundSetActionBarTextPacket(message));
+                player.sendOverlayMessage(message);
                 sent = true;
             }
         }

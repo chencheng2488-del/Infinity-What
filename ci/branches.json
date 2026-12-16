@@ -1,0 +1,1165 @@
+[
+  {
+    "platform": "forge",
+    "minecraft": "1.6.4",
+    "ref": "1.6.4-Forge",
+    "java": 8,
+    "runner": "windows-latest",
+    "enabled": true,
+    "branch": "1.6.4-Forge",
+    "note": "",
+    "thaumcraft": true
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.7.10",
+    "ref": "1.7.10-Forge",
+    "java": 8,
+    "runner": "windows-latest",
+    "enabled": true,
+    "branch": "1.7.10-Forge",
+    "note": "",
+    "thaumcraft": true
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.8",
+    "ref": "1.8-Forge",
+    "java": 8,
+    "runner": "windows-latest",
+    "enabled": true,
+    "branch": "1.8-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.8.8",
+    "ref": "1.8.8-Forge",
+    "java": 8,
+    "runner": "windows-latest",
+    "enabled": true,
+    "branch": "1.8.8-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.8.9",
+    "ref": "1.8.9-Forge",
+    "java": 8,
+    "runner": "windows-latest",
+    "enabled": true,
+    "branch": "1.8.9-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.9",
+    "ref": "1.9-Forge",
+    "java": 8,
+    "runner": "windows-latest",
+    "enabled": true,
+    "branch": "1.9-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.9.4",
+    "ref": "1.9.4-Forge",
+    "java": 8,
+    "runner": "windows-latest",
+    "enabled": true,
+    "branch": "1.9.4-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.10",
+    "ref": "1.10-Forge",
+    "java": 8,
+    "runner": "windows-latest",
+    "enabled": true,
+    "branch": "1.10-Forge",
+    "note": "branch missing on remote"
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.10.2",
+    "ref": "1.10.2-Forge",
+    "java": 8,
+    "runner": "windows-latest",
+    "enabled": true,
+    "branch": "1.10.2-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.11",
+    "ref": "1.11-Forge",
+    "java": 8,
+    "runner": "windows-latest",
+    "enabled": true,
+    "branch": "1.11-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.11.2",
+    "ref": "1.11.2-Forge",
+    "java": 8,
+    "runner": "windows-latest",
+    "enabled": true,
+    "branch": "1.11.2-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.12",
+    "ref": "1.12-Forge",
+    "java": 8,
+    "runner": "windows-latest",
+    "enabled": true,
+    "branch": "1.12-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.12.1",
+    "ref": "1.12.1-Forge",
+    "java": 8,
+    "runner": "windows-latest",
+    "enabled": true,
+    "branch": "1.12.1-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.12.2",
+    "ref": "1.12.2-Forge",
+    "java": 8,
+    "runner": "windows-latest",
+    "enabled": true,
+    "branch": "1.12.2-Forge",
+    "note": "",
+    "thaumcraft": true
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.14.4",
+    "ref": "1.14.4-Forge",
+    "java": 8,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.14.4-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.15",
+    "ref": "1.15-Forge",
+    "java": 8,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.15-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.15.1",
+    "ref": "1.15.1-Forge",
+    "java": 8,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.15.1-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.15.2",
+    "ref": "1.15.2-Forge",
+    "java": 8,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.15.2-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.16.1",
+    "ref": "1.16.1-Forge",
+    "java": 8,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.16.1-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.16.2",
+    "ref": "1.16.2-Forge",
+    "java": 8,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.16.2-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.16.3",
+    "ref": "1.16.3-Forge",
+    "java": 8,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.16.3-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.16.4",
+    "ref": "1.16.4-Forge",
+    "java": 8,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.16.4-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.16.5",
+    "ref": "1.16.5-Forge",
+    "java": 8,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.16.5-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.17.1",
+    "ref": "1.17.1-Forge",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.17.1-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.18",
+    "ref": "1.18-Forge",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.18-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.18.1",
+    "ref": "1.18.1-Forge",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.18.1-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.18.2",
+    "ref": "1.18.2-Forge",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.18.2-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.19",
+    "ref": "1.19-Forge",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.19-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.19.1",
+    "ref": "1.19.1-Forge",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.19.1-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.19.2",
+    "ref": "1.19.2-Forge",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.19.2-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.19.3",
+    "ref": "1.19.3-Forge",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.19.3-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.19.4",
+    "ref": "1.19.4-Forge",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.19.4-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.20",
+    "ref": "1.20-Forge",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.20-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.20.1",
+    "ref": "1.20.1-Forge",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.20.1-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.20.2",
+    "ref": "1.20.2-Forge",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.20.2-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.20.3",
+    "ref": "1.20.3-Forge",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.20.3-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.20.4",
+    "ref": "1.20.4-Forge",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.20.4-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.20.6",
+    "ref": "1.20.6-Forge",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.20.6-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.21",
+    "ref": "1.21-Forge",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.21.1",
+    "ref": "1.21.1-Forge",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.1-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.21.3",
+    "ref": "1.21.3-Forge",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.3-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.21.4",
+    "ref": "1.21.4-Forge",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.4-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.21.5",
+    "ref": "1.21.5-Forge",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.5-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.21.6",
+    "ref": "1.21.6-Forge",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.6-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.21.7",
+    "ref": "1.21.7-Forge",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.7-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.21.8",
+    "ref": "1.21.8-Forge",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.8-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.21.9",
+    "ref": "1.21.9-Forge",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.9-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.21.10",
+    "ref": "1.21.10-Forge",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.10-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "1.21.11",
+    "ref": "1.21.11-Forge",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.11-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "26.1",
+    "ref": "26.1-Forge",
+    "java": 25,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "26.1-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "26.1.1",
+    "ref": "26.1.1-Forge",
+    "java": 25,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "26.1.1-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "26.1.2",
+    "ref": "26.1.2-Forge",
+    "java": 25,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "26.1.2-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "26.2",
+    "ref": "26.2-Forge",
+    "java": 25,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "26.2-Forge",
+    "note": ""
+  },
+  {
+    "platform": "forge",
+    "minecraft": "26.3",
+    "ref": "26.3-Forge",
+    "java": 25,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "26.3-Forge",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.16",
+    "ref": "1.16-Fabric",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.16-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.16.1",
+    "ref": "1.16.1-Fabric",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.16.1-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.16.2",
+    "ref": "1.16.2-Fabric",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.16.2-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.16.3",
+    "ref": "1.16.3-Fabric",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.16.3-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.16.4",
+    "ref": "1.16.4-Fabric",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.16.4-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.16.5",
+    "ref": "1.16.5-Fabric",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.16.5-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.17.1",
+    "ref": "1.17.1-Fabric",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.17.1-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.18",
+    "ref": "1.18-Fabric",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.18-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.18.1",
+    "ref": "1.18.1-Fabric",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.18.1-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.18.2",
+    "ref": "1.18.2-Fabric",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.18.2-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.19",
+    "ref": "1.19-Fabric",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.19-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.19.1",
+    "ref": "1.19.1-Fabric",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.19.1-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.19.2",
+    "ref": "1.19.2-Fabric",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.19.2-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.19.3",
+    "ref": "1.19.3-Fabric",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.19.3-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.19.4",
+    "ref": "1.19.4-Fabric",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.19.4-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.20",
+    "ref": "1.20-Fabric",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.20-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.20.1",
+    "ref": "1.20.1-Fabric",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.20.1-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.20.2",
+    "ref": "1.20.2-Fabric",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.20.2-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.20.3",
+    "ref": "1.20.3-Fabric",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.20.3-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.20.4",
+    "ref": "1.20.4-Fabric",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.20.4-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.20.5",
+    "ref": "1.20.5-Fabric",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.20.5-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.20.6",
+    "ref": "1.20.6-Fabric",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.20.6-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.21",
+    "ref": "1.21-Fabric",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.21.1",
+    "ref": "1.21.1-Fabric",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.1-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.21.2",
+    "ref": "1.21.2-Fabric",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.2-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.21.3",
+    "ref": "1.21.3-Fabric",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.3-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.21.4",
+    "ref": "1.21.4-Fabric",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.4-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.21.5",
+    "ref": "1.21.5-Fabric",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.5-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.21.6",
+    "ref": "1.21.6-Fabric",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.6-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.21.7",
+    "ref": "1.21.7-Fabric",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.7-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.21.8",
+    "ref": "1.21.8-Fabric",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.8-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.21.9",
+    "ref": "1.21.9-Fabric",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.9-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.21.10",
+    "ref": "1.21.10-Fabric",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.10-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "1.21.11",
+    "ref": "1.21.11-Fabric",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.11-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "26.1",
+    "ref": "26.1-Fabric",
+    "java": 25,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "26.1-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "26.1.1",
+    "ref": "26.1.1-Fabric",
+    "java": 25,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "26.1.1-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "26.1.2",
+    "ref": "26.1.2-Fabric",
+    "java": 25,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "26.1.2-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "26.2",
+    "ref": "26.2-Fabric",
+    "java": 25,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "26.2-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "fabric",
+    "minecraft": "26.3",
+    "ref": "26.3-Fabric",
+    "java": 25,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "26.3-Fabric",
+    "note": ""
+  },
+  {
+    "platform": "neoforge",
+    "minecraft": "1.20.1",
+    "ref": "1.20.1-NeoForge",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.20.1-NeoForge",
+    "note": ""
+  },
+  {
+    "platform": "neoforge",
+    "minecraft": "1.20.2",
+    "ref": "1.20.2-NeoForge",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.20.2-NeoForge",
+    "note": ""
+  },
+  {
+    "platform": "neoforge",
+    "minecraft": "1.20.3",
+    "ref": "1.20.3-NeoForge",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.20.3-NeoForge",
+    "note": ""
+  },
+  {
+    "platform": "neoforge",
+    "minecraft": "1.20.4",
+    "ref": "1.20.4-NeoForge",
+    "java": 17,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.20.4-NeoForge",
+    "note": ""
+  },
+  {
+    "platform": "neoforge",
+    "minecraft": "1.20.5",
+    "ref": "1.20.5-NeoForge",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.20.5-NeoForge",
+    "note": ""
+  },
+  {
+    "platform": "neoforge",
+    "minecraft": "1.20.6",
+    "ref": "1.20.6-NeoForge",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.20.6-NeoForge",
+    "note": ""
+  },
+  {
+    "platform": "neoforge",
+    "minecraft": "1.21",
+    "ref": "1.21-NeoForge",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21-NeoForge",
+    "note": ""
+  },
+  {
+    "platform": "neoforge",
+    "minecraft": "1.21.1",
+    "ref": "1.21.1-NeoForge",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.1-NeoForge",
+    "note": ""
+  },
+  {
+    "platform": "neoforge",
+    "minecraft": "1.21.2",
+    "ref": "1.21.2-NeoForge",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.2-NeoForge",
+    "note": ""
+  },
+  {
+    "platform": "neoforge",
+    "minecraft": "1.21.3",
+    "ref": "1.21.3-NeoForge",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.3-NeoForge",
+    "note": ""
+  },
+  {
+    "platform": "neoforge",
+    "minecraft": "1.21.4",
+    "ref": "1.21.4-NeoForge",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.4-NeoForge",
+    "note": ""
+  },
+  {
+    "platform": "neoforge",
+    "minecraft": "1.21.5",
+    "ref": "1.21.5-NeoForge",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.5-NeoForge",
+    "note": ""
+  },
+  {
+    "platform": "neoforge",
+    "minecraft": "1.21.6",
+    "ref": "1.21.6-NeoForge",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.6-NeoForge",
+    "note": ""
+  },
+  {
+    "platform": "neoforge",
+    "minecraft": "1.21.7",
+    "ref": "1.21.7-NeoForge",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.7-NeoForge",
+    "note": ""
+  },
+  {
+    "platform": "neoforge",
+    "minecraft": "1.21.8",
+    "ref": "1.21.8-NeoForge",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.8-NeoForge",
+    "note": ""
+  },
+  {
+    "platform": "neoforge",
+    "minecraft": "1.21.9",
+    "ref": "1.21.9-NeoForge",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.9-NeoForge",
+    "note": ""
+  },
+  {
+    "platform": "neoforge",
+    "minecraft": "1.21.10",
+    "ref": "1.21.10-NeoForge",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.10-NeoForge",
+    "note": ""
+  },
+  {
+    "platform": "neoforge",
+    "minecraft": "1.21.11",
+    "ref": "1.21.11-NeoForge",
+    "java": 21,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "1.21.11-NeoForge",
+    "note": ""
+  },
+  {
+    "platform": "neoforge",
+    "minecraft": "26.1",
+    "ref": "26.1-NeoForge",
+    "java": 25,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "26.1-NeoForge",
+    "note": ""
+  },
+  {
+    "platform": "neoforge",
+    "minecraft": "26.1.1",
+    "ref": "26.1.1-NeoForge",
+    "java": 25,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "26.1.1-NeoForge",
+    "note": ""
+  },
+  {
+    "platform": "neoforge",
+    "minecraft": "26.1.2",
+    "ref": "26.1.2-NeoForge",
+    "java": 25,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "26.1.2-NeoForge",
+    "note": ""
+  },
+  {
+    "platform": "neoforge",
+    "minecraft": "26.2",
+    "ref": "26.2-NeoForge",
+    "java": 25,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "26.2-NeoForge",
+    "note": ""
+  },
+  {
+    "platform": "neoforge",
+    "minecraft": "26.3",
+    "ref": "main",
+    "java": 25,
+    "runner": "ubuntu-latest",
+    "enabled": true,
+    "branch": "26.3-NeoForge",
+    "note": "remote default main is 26.3 NeoForge adapter"
+  }
+]

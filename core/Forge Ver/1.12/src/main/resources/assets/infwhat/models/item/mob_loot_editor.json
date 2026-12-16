@@ -1,9 +1,0 @@
-{
-  "parent": "item/generated",
-  "textures": {
-    "layer0": "infwhat:items/mob_loot_editor"
-  },
-  "overrides": [
-    { "predicate": { "infwhat:broken": 1 }, "model": "infwhat:item/iphone_duo" }
-  ]
-}

@@ -111,12 +111,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "core/verification/InfinityWhat-2.3.5-版本检查清单.md",
+                "file": "INDEX.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "InfinityWhat-2.3.5-版本检查清单"
+              "title": "INDEX"
             }
           }
         ],
