@@ -54,6 +54,11 @@ public final class LootComplexAddScreen extends Screen {
     }
 
     @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        // Screen paints its own background/overlay; skip vanilla blur.
+    }
+
+    @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         graphics.fill(0, 0, width, height, 0xCC000000);
         int centerX = width / 2;

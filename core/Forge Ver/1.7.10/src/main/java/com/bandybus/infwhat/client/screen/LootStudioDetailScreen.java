@@ -72,7 +72,7 @@ public class LootStudioDetailScreen extends GuiScreen {
         buttonList.add(new GuiButton(7, panelLeft + 244, buttonY, 78, 18, "Back"));
 
         if (table != null) {
-            ModNetworking.sendLootStudioAction("read", entity, "", "", 0, 1, 1, 1);
+            com.bandybus.infwhat.network.ModNetworking.sendLootStudioAction("read", entity, "", "", 0, 1, 1, 1);
         } else {
             status = "Unknown entity";
         }

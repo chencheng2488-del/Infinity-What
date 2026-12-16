@@ -7,32 +7,16 @@ import net.minecraft.client.gui.Gui;
 /**
  * Text/rectangle helpers for the Loot Studio screens.
  *
- * <p>1.8-1.10.2 expose {@code Minecraft.fontRendererObj} while 1.11+ renamed it to
- * {@code fontRenderer}; looking the field up once keeps the screen sources identical on
- * both sides of that rename. The glyph cache is replaced on resource reload, so the
- * current value is read on every call.</p>
+ * <p>1.10.2 exposes {@code Minecraft.fontRendererObj}. Access it directly: the runtime
+ * uses SRG names, so reflective lookup of the MCP field name returns null in production.</p>
  */
 final class GuiCompat {
-
-    private static java.lang.reflect.Field fontField;
 
     private GuiCompat() {
     }
 
     static FontRenderer font() {
-        try {
-            Minecraft mc = Minecraft.getMinecraft();
-            if (fontField == null) {
-                try {
-                    fontField = Minecraft.class.getField("fontRendererObj");
-                } catch (NoSuchFieldException missing) {
-                    fontField = Minecraft.class.getField("fontRenderer");
-                }
-            }
-            return (FontRenderer) fontField.get(mc);
-        } catch (Throwable ignored) {
-            return null;
-        }
+        return Minecraft.getMinecraft().fontRendererObj;
     }
 
     static int width(String text) {

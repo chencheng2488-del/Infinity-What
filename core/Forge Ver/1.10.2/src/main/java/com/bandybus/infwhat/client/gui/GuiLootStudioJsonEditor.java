@@ -227,11 +227,8 @@ public class GuiLootStudioJsonEditor extends GuiScreen {
 
         int textTop = textTop();
         int visibleLines = Math.max(1, (height - textTop - STATUS_H - 5) / LINE_H);
-        if (buffer.getCursorLine() < scrollLine) {
-            scrollLine = buffer.getCursorLine();
-        } else if (buffer.getCursorLine() >= scrollLine + visibleLines) {
-            scrollLine = buffer.getCursorLine() - visibleLines + 1;
-        }
+        // Do not snap scrollLine back to the cursor on every frame: that made
+        // mouse-wheel scrolling impossible whenever the cursor was on screen.
 
         int gutterW = GuiCompat.width(String.valueOf(buffer.lineCount())) + 8;
         GuiCompat.rect(editorX, TAB_H, editorX + gutterW, height - STATUS_H, 0xFF1E1E1E);
@@ -573,6 +570,7 @@ public class GuiLootStudioJsonEditor extends GuiScreen {
     public void testSetJson(String json) {
         buffer.setText(json);
         refreshStructure();
+        ensureCursorVisible();
     }
 
     public void testSave() {
@@ -931,17 +929,18 @@ public class GuiLootStudioJsonEditor extends GuiScreen {
                 pushUndo();
                 buffer.insert("  ");
                 break;
-            default:
-                if (!control && typedChar >= 32 && typedChar != 127) {
-                    pushUndo();
-                    buffer.insert(String.valueOf(typedChar));
-                } else {
-                    super.keyTyped(typedChar, keyCode);
-                    return;
-                }
-                break;
+        default:
+            if (!control && typedChar >= 32 && typedChar != 127) {
+                pushUndo();
+                buffer.insert(String.valueOf(typedChar));
+            } else {
+                super.keyTyped(typedChar, keyCode);
+                return;
+            }
+            break;
         }
         refreshStructure();
+        ensureCursorVisible();
     }
 
     @Override
@@ -1050,6 +1049,7 @@ public class GuiLootStudioJsonEditor extends GuiScreen {
             column++;
         }
         buffer.setCursor(line, column);
+        ensureCursorVisible();
     }
 
     @Override
@@ -1057,8 +1057,39 @@ public class GuiLootStudioJsonEditor extends GuiScreen {
         super.handleMouseInput();
         int wheel = Mouse.getEventDWheel();
         if (wheel != 0) {
-            scrollLine = Math.max(0, Math.min(Math.max(0, buffer.lineCount() - 1),
-                    scrollLine - (int) Math.signum(wheel) * 3));
+            if (isShiftKeyDown()) {
+                int maxCol = maxColumn();
+                scrollColumn = Math.max(0, Math.min(maxCol,
+                        scrollColumn - (int) Math.signum(wheel) * 4));
+            } else {
+                scrollLine = Math.max(0, Math.min(Math.max(0, buffer.lineCount() - 1),
+                        scrollLine - (int) Math.signum(wheel) * 3));
+            }
+        }
+    }
+
+    private void ensureCursorVisible() {
+        int visible = Math.max(1, (height - textTop() - STATUS_H - 5) / LINE_H);
+        if (buffer.getCursorLine() < scrollLine) {
+            scrollLine = buffer.getCursorLine();
+        } else if (buffer.getCursorLine() >= scrollLine + visible) {
+            scrollLine = buffer.getCursorLine() - visible + 1;
+        }
+        scrollLine = Math.max(0, Math.min(scrollLine,
+                Math.max(0, buffer.lineCount() - 1)));
+
+        int gutterW = GuiCompat.width(String.valueOf(buffer.lineCount())) + 8;
+        int codeX = editorX() + gutterW + 3;
+        int visibleWidth = Math.max(1, width - codeX - 8);
+        String line = buffer.line(buffer.getCursorLine());
+        int cursorColumn = buffer.getCursorColumn();
+        if (cursorColumn < scrollColumn) {
+            scrollColumn = cursorColumn;
+        } else {
+            while (scrollColumn < cursorColumn
+                    && GuiCompat.width(line.substring(scrollColumn, cursorColumn)) > visibleWidth) {
+                scrollColumn++;
+            }
         }
     }
 

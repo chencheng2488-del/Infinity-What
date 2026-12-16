@@ -91,10 +91,12 @@ public class TransportNodeTileEntity extends TileEntity {
     // ------------------------------------------------------------------
 
     public static void serverTick(WorldServer level, TransportNodeTileEntity node) {
-        if (node.isLinked() && node.linkPos() != null && level.blockExists(node.linkPos().getX(), node.linkPos().getY(), node.linkPos().getZ())) {
+        if (node.isLinked() && node.linkPos() != null
+                && level.blockExists(node.linkPos().getX(), node.linkPos().getY(), node.linkPos().getZ())) {
             TileEntity otherEntity = level.getTileEntity(node.linkPos().getX(), node.linkPos().getY(), node.linkPos().getZ());
-            if (!(otherEntity instanceof TransportNodeTileEntity)
-                    || !node.isMutuallyLinked((TransportNodeTileEntity) otherEntity)) {
+            // Keep a saved pair while the partner chunk/tile entity is still loading.
+            if (otherEntity instanceof TransportNodeTileEntity
+                    && !node.isMutuallyLinked((TransportNodeTileEntity) otherEntity)) {
                 node.unlink();
             }
         }
@@ -114,7 +116,8 @@ public class TransportNodeTileEntity extends TileEntity {
         }
     }
 
-    public void update() {
+    @Override
+    public void updateEntity() {
         if (this.getWorld() == null || this.getWorld().isRemote) {
             return;
         }
@@ -736,6 +739,9 @@ public class TransportNodeTileEntity extends TileEntity {
         NBTTagCompound stateTag = new NBTTagCompound();
         for (Map.Entry<BlockPosLite, NodeState> entry : map.entrySet()) {
             BlockPosLite pos = entry.getKey();
+            if (pos == null || entry.getValue() == null) {
+                continue;
+            }
             stateTag.setString(pos.getX() + "," + pos.getY() + "," + pos.getZ(),
                     entry.getValue().name());
         }
@@ -768,7 +774,9 @@ public class TransportNodeTileEntity extends TileEntity {
     private static NBTTagList longList(Set<BlockPosLite> positions) {
         NBTTagList list = new NBTTagList();
         for (BlockPosLite pos : positions) {
-            list.appendTag(new NBTTagString(Long.toString(pos.toLong())));
+            if (pos != null) {
+                list.appendTag(new NBTTagString(Long.toString(pos.toLong())));
+            }
         }
         return list;
     }
@@ -810,7 +818,9 @@ public class TransportNodeTileEntity extends TileEntity {
         tag.setTag(TAG_MANUAL_IGNORED, longList(manualIgnored));
         NBTTagList filterTag = new NBTTagList();
         for (String id : itemFilter) {
-            filterTag.appendTag(new NBTTagString(id));
+            if (id != null) {
+                filterTag.appendTag(new NBTTagString(id));
+            }
         }
         tag.setTag(TAG_ITEM_FILTER, filterTag);
     }
@@ -858,7 +868,10 @@ public class TransportNodeTileEntity extends TileEntity {
         if (tag.hasKey(TAG_ITEM_FILTER, 9)) {
             NBTTagList filterTag = tag.getTagList(TAG_ITEM_FILTER, 8);
             for (int i = 0; i < filterTag.tagCount() && itemFilter.size() < 9; i++) {
-                itemFilter.add(filterTag.getStringTagAt(i));
+                String id = filterTag.getStringTagAt(i);
+                if (id != null) {
+                    itemFilter.add(id);
+                }
             }
         }
     }

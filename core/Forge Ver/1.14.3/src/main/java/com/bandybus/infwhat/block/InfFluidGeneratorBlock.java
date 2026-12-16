@@ -120,4 +120,9 @@ public class InfFluidGeneratorBlock extends ContainerBlock {
         // Always report success on the client so the arm swings; the server opens the menu.
         return true;
     }
+
+    @Override
+    public BlockRenderType getRenderShape(BlockState state) {
+        return BlockRenderType.MODEL;
+    }
 }

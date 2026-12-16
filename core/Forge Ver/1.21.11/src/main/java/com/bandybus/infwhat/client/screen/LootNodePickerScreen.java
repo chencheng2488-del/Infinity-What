@@ -62,6 +62,11 @@ public final class LootNodePickerScreen extends Screen {
     }
 
     @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        // Screen paints its own background/overlay; skip vanilla blur.
+    }
+
+    @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         graphics.fill(0, 0, width, height, 0xFF1E1E1E);
         graphics.drawString(font, "选择节点 · 点击跳转 · 滚轮翻页", 12, 10, 0xFFFFD700);

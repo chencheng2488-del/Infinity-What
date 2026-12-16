@@ -83,13 +83,18 @@ public final class LootStudioHelpScreen extends Screen {
     }
 
     @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        // Screen paints its own background/overlay; skip vanilla blur.
+    }
+
+    @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         graphics.fill(0, 0, width, height, BG);
         int x = 16;
         int y = 12 - scroll;
         int wrap = width - 36;
         for (String raw : lines) {
-            if (y > height - 40) {
+            if (y > height - 50) {
                 break;
             }
             if (raw.startsWith("## ")) {
@@ -99,7 +104,7 @@ public final class LootStudioHelpScreen extends Screen {
                 y += LINE_H / 2;
             } else {
                 for (FormattedCharSequence part : font.split(Component.literal(raw), wrap)) {
-                    if (y > height - 40) {
+                    if (y > height - 50) {
                         break;
                     }
                     graphics.drawString(font, part, x, y, TEXT);

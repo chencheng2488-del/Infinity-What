@@ -278,3 +278,7 @@ gui.infwhat.transport.footer=Hold the connector to see the pair beam
 gui.infwhat.transport.tooltip.pos=%s, %s, %s
 commands.infwhat.usage=/infwhat <stats|inspect <x> <y> <z>|forceoff|reload|loot ...>
 item.infwhat.mob_loot_editor.name=Mob Loot Editor
+tile.infwhat.storage_controller=Storage Controller
+item.infwhat.storage_controller=Storage Controller
+tile.infwhat.transport_node=Transport Node
+item.infwhat.transport_node=Transport Node

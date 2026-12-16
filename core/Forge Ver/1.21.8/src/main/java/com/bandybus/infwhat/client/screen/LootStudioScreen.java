@@ -244,8 +244,8 @@ public class LootStudioScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics, mouseX, mouseY, partialTick);
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(graphics, mouseX, mouseY, partialTick);
         graphics.fill(left - 1, top - 1, left + PANEL_W + 1, top + PANEL_H + 1, PANEL_BORDER);
         graphics.fill(left, top, left + PANEL_W, top + PANEL_H, PANEL_BG);
         graphics.drawString(this.font, Component.translatable("screen.infwhat.mob_loot_editor"), left + 8, top + 7, TEXT_ACCENT);
@@ -289,6 +289,10 @@ public class LootStudioScreen extends Screen {
             graphics.drawString(this.font, (first + 1) + "/" + entities.size(),
                     left + PANEL_W - 48, top + 7, TEXT_MUTED);
         }
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 

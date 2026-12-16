@@ -201,6 +201,7 @@ public class TransportNodeScreen extends Screen implements IHasContainer<Transpo
                 filterInput.setTextColor(TEXT);
                 filterInput.setValue(previous);
                 this.addWidget(filterInput);
+        this.buttons.add(filterInput);
                 this.addButton(button(tr("filter.add"),
                         cx + CONTENT_W - 50, cy + 12, 50, 20, this::addFilter));
 
@@ -286,7 +287,7 @@ public class TransportNodeScreen extends Screen implements IHasContainer<Transpo
                 tr("rates.input"));
         input.setMaxLength(10);
         input.setBordered(false);
-        input.setTextColor(TEXT);
+        input.setTextColor(0x00FFFFFF);
         input.setValue(String.valueOf(value));
         return input;
     }
@@ -364,6 +365,9 @@ public class TransportNodeScreen extends Screen implements IHasContainer<Transpo
                 left + CONTENT_X + 8, top + PANEL_H - 13, MUTED);
         drawFrame(matrixStack, left, top);
         super.render(matrixStack, mouseX, mouseY, partialTicks);
+        if (page == Page.RATES) {
+            renderRateValues(matrixStack);
+        }
     }
 
     private void drawFrame(MatrixStack matrixStack, int left, int top) {
@@ -535,13 +539,13 @@ public class TransportNodeScreen extends Screen implements IHasContainer<Transpo
 
         private NodeButton(int x, int y, int w, int h, ITextComponent text, Runnable action,
                            boolean highlighted) {
-            super(w, h, x, y, text, button -> action.run());
+            super(x, y, w, h, text, button -> action.run());
             this.highlighted = highlighted;
         }
 
         private NodeButton(int x, int y, int w, int h, ITextComponent text, Runnable action,
                            boolean highlighted, ITooltip tooltip) {
-            super(w, h, x, y, text, button -> action.run(), tooltip);
+            super(x, y, w, h, text, button -> action.run(), tooltip);
             this.highlighted = highlighted;
         }
 
@@ -564,6 +568,22 @@ public class TransportNodeScreen extends Screen implements IHasContainer<Transpo
             int color = this.active ? (highlighted || hover ? TEXT : 0xFFB8C9D9) : 0xFF607585;
             AbstractGui.drawCenteredString(matrixStack, Minecraft.getInstance().font, this.getMessage(),
                     x + w / 2, y + (h - 8) / 2, color);
+        }
+    }
+
+    private void renderRateValues(MatrixStack matrixStack) {
+        int left = left();
+        int top = top();
+        int cx = left + CONTENT_X;
+        int cy = top + 46;
+        if (itemRateInput != null) {
+            AbstractGui.drawString(matrixStack, this.font, itemRateInput.getValue(), cx + 54, cy + 19, TEXT);
+        }
+        if (fluidRateInput != null) {
+            AbstractGui.drawString(matrixStack, this.font, fluidRateInput.getValue(), cx + 54, cy + 59, TEXT);
+        }
+        if (energyRateInput != null) {
+            AbstractGui.drawString(matrixStack, this.font, energyRateInput.getValue(), cx + 54, cy + 99, TEXT);
         }
     }
 }

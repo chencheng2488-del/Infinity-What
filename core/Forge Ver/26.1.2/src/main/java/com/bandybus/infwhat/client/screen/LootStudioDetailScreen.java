@@ -28,6 +28,7 @@ import java.util.List;
 
 /** Drop editor for one entity: left model, right drop list, bottom CRUD fields. */
 public class LootStudioDetailScreen extends Screen {
+    private int nextPreviewId = -1;
 
     private static final int PANEL_W = 260;
     private static final int PANEL_H = 190;
@@ -96,7 +97,7 @@ public class LootStudioDetailScreen extends Screen {
                         Minecraft.getInstance().setScreen(new LootStudioScreen()))
                 .bounds(left + 196, buttonY, 58, 18).build());
         if (Minecraft.getInstance().getConnection() != null) {
-            ModNetworking.sendLootStudioAction("read", EntityType.getKey(entityType).toString(),
+            com.bandybus.infwhat.network.ModNetworking.sendLootStudioAction("read", EntityType.getKey(entityType).toString(),
                     "", "", 0, 0, 0);
         }
     }
@@ -118,7 +119,11 @@ public class LootStudioDetailScreen extends Screen {
     private LivingEntity createPreview() {
         try {
             Entity entity = entityType.create(Minecraft.getInstance().level, EntitySpawnReason.MOB_SUMMONED);
-            return entity instanceof LivingEntity living ? living : null;
+            if (!(entity instanceof LivingEntity living)) {
+                return null;
+            }
+            living.setId(nextPreviewId--);
+            return living;
         } catch (RuntimeException ignored) {
             return null;
         }
@@ -268,12 +273,10 @@ public class LootStudioDetailScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        this.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(graphics, mouseX, mouseY, partialTick);
         graphics.fill(left - 1, top - 1, left + panelW + 1, top + panelH + 1, PANEL_BORDER);
         graphics.fill(left, top, left + panelW, top + panelH, PANEL_BG);
-        graphics.text(this.font, Component.literal("生物掉落表编辑器 · 掉落"),
-                left + 8, top + 7, TEXT_ACCENT);
         if (preview != null) {
             int modelScale = previewScale(preview, 24);
             preview.tickCount = 0;
@@ -292,6 +295,13 @@ public class LootStudioDetailScreen extends Screen {
                 // Animated/block renderers may require a live level; skip preview only.
             }
         }
+
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        graphics.text(this.font, Component.literal("生物掉落表编辑器 · 掉落"),
+                left + 8, top + 7, TEXT_ACCENT);
         graphics.text(this.font, entityType.getDescription().getString(),
                 left + 6, top + 22, TEXT);
         graphics.text(this.font, tableId.toString(), left + 6, top + 34, TEXT_MUTED);
@@ -332,7 +342,7 @@ public class LootStudioDetailScreen extends Screen {
     public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
         double mouseX = event.x();
         double mouseY = event.y();
-        int button = event.button();
+        int button = switch (event.button()) { case 1 -> 0; case 3 -> 1; default -> event.button(); };
         if (button == 0) {
             int index = rowAt(mouseX, mouseY);
             if (index >= 0) {

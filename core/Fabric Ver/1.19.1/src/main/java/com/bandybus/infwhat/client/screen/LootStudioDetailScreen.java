@@ -1,5 +1,7 @@
 package com.bandybus.infwhat.client.screen;
 
+import org.lwjgl.opengl.GL11;
+import com.mojang.blaze3d.systems.RenderSystem;
 import static net.minecraft.client.gui.GuiComponent.fill;
 import com.bandybus.infwhat.loot.LootStudioService;
 import com.bandybus.infwhat.network.LootStudioNetworking;
@@ -278,7 +280,9 @@ public class LootStudioDetailScreen extends Screen {
             preview.animationSpeed = 0.0F;
             ;
             try {
-                InventoryScreen.renderEntityInInventory(left + 45, top + 105, modelScale, (float) (left + 45) - (float) mouseX, (float) (top + 105) - (float) mouseY, preview);
+                drawEntityClipped(left + 45, top + 105, modelScale,
+                        (float) (left + 45) - (float) mouseX, (float) (top + 105) - (float) mouseY,
+                        preview, left + 4, top + 42, left + 92, top + 140);
             } catch (RuntimeException ignored) {
                 // Animated/block renderers may require a live level; skip preview only.
             } finally {
@@ -395,5 +399,20 @@ public class LootStudioDetailScreen extends Screen {
                     .map(item -> item.getDescription().getString())
                     .orElse(item);
         }
+    }
+
+    private static void drawEntityClipped(int x, int y, int scale,
+                                          float mouseX, float mouseY, LivingEntity entity,
+                                          int x1, int y1, int x2, int y2) {
+        Minecraft mc = Minecraft.getInstance();
+        int guiScale = (int) mc.getWindow().getGuiScale();
+        int fbHeight = mc.getWindow().getHeight();
+        GL11.glEnable(GL11.GL_SCISSOR_TEST);
+        GL11.glScissor(x1 * guiScale, fbHeight - y2 * guiScale,
+                (x2 - x1) * guiScale, (y2 - y1) * guiScale);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        InventoryScreen.renderEntityInInventory(x, y, scale, mouseX, mouseY, entity);
+        GL11.glDisable(GL11.GL_SCISSOR_TEST);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 }

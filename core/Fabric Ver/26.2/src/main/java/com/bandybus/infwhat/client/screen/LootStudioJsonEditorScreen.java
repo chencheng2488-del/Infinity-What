@@ -1296,7 +1296,7 @@ public class LootStudioJsonEditorScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mouseX = event.x();
         double mouseY = event.y();
-        int button = event.button();
+        int button = switch (event.button()) { case 1 -> 0; case 3 -> 1; default -> event.button(); };
         if (mouseX >= 0 && mouseX < ACTIVITY_W) {
             if (mouseY >= 4 && mouseY < 26) {
                 view = View.JSON;
@@ -1499,7 +1499,7 @@ public class LootStudioJsonEditorScreen extends Screen {
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
         double mouseX = event.x();
         double mouseY = event.y();
-        int button = event.button();
+        int button = switch (event.button()) { case 1 -> 0; case 3 -> 1; default -> event.button(); };
         if (horizontalDrag) {
             updateHorizontalScroll(mouseX);
             return true;
@@ -1511,7 +1511,7 @@ public class LootStudioJsonEditorScreen extends Screen {
     public boolean mouseReleased(MouseButtonEvent event) {
         double mouseX = event.x();
         double mouseY = event.y();
-        int button = event.button();
+        int button = switch (event.button()) { case 1 -> 0; case 3 -> 1; default -> event.button(); };
         horizontalDrag = false;
         return super.mouseReleased(event);
     }

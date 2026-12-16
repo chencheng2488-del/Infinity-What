@@ -1,5 +1,6 @@
 package com.bandybus.infwhat.client.screen;
 
+import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.loot.LootStudioService;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -10,6 +11,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,6 +23,7 @@ import java.util.Map;
 
 /** Entity list; double-click a row to open the drop editor. */
 public class LootStudioScreen extends Screen {
+    private int nextPreviewId = -1;
 
     private static final int ROW_H = 26;
     private static final int VISIBLE_ROWS = 4;
@@ -244,10 +247,37 @@ public class LootStudioScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        this.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+        // The panel is background relative to the entity PIPs; drawing the
+        // panel in extractRenderState would cover the previews in 26.3.
         graphics.fill(left - 1, top - 1, left + PANEL_W + 1, top + PANEL_H + 1, PANEL_BORDER);
         graphics.fill(left, top, left + PANEL_W, top + PANEL_H, PANEL_BG);
+
+        int first = Math.min(scroll, Math.max(0, entities.size() - VISIBLE_ROWS));
+        int last = Math.min(entities.size(), first + VISIBLE_ROWS);
+        for (int index = first; index < last; index++) {
+            EntityType<?> type = entities.get(index);
+            int rowY = top + 30 + (index - first) * ROW_H;
+            LivingEntity preview = unstablePreview(type) ? null
+                    : previews.computeIfAbsent(type, this::createPreview);
+            if (preview != null) {
+                stabilize(preview);
+                int modelScale = previewScale(preview, 8);
+                try {
+                    InventoryScreen.extractEntityInInventoryFollowsMouse(
+                            graphics, left + 2, rowY, left + 32, rowY + ROW_H - 2, modelScale,
+                            0.0625F, (float) mouseX, (float) mouseY, preview);
+                } catch (RuntimeException error) {
+                    InfinityWhat.LOGGER.info("preview render failed {}: {}", type, error.toString());
+                }
+            }
+        }
+
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         graphics.text(this.font, Component.translatable("screen.infwhat.mob_loot_editor"), left + 8, top + 7, TEXT_ACCENT);
         graphics.text(this.font, Component.literal("click a row to edit drops"),
                 left + 8, top + 18, TEXT_MUTED);
@@ -259,25 +289,11 @@ public class LootStudioScreen extends Screen {
             int rowY = top + 30 + (index - first) * ROW_H;
             boolean hovered = rowAt(mouseX, mouseY) == index;
             if (index == selected) {
-                graphics.fill(left + 6, rowY, left + PANEL_W - 6, rowY + ROW_H - 2, ROW_SELECTED);
+                graphics.fill(left + 34, rowY, left + PANEL_W - 6, rowY + ROW_H - 2, ROW_SELECTED);
             } else if (hovered) {
-                graphics.fill(left + 6, rowY, left + PANEL_W - 6, rowY + ROW_H - 2, ROW_HOVER);
+                graphics.fill(left + 34, rowY, left + PANEL_W - 6, rowY + ROW_H - 2, ROW_HOVER);
             }
 
-            LivingEntity preview = unstablePreview(type) ? null
-                    : previews.computeIfAbsent(type, this::createPreview);
-            if (preview != null) {
-                stabilize(preview);
-                int modelScale = previewScale(preview, 12);
-                try {
-                    // 1.21.1 takes the preview bounding box and manages the scissor itself.
-                    InventoryScreen.extractEntityInInventoryFollowsMouse(
-                            graphics, left + 2, rowY, left + 32, rowY + ROW_H - 2, modelScale,
-                            0.0625F, (float) mouseX, (float) mouseY, preview);
-                } catch (RuntimeException ignored) {
-                    // Skip renderers that need live block/entity data.
-                }
-            }
             String name = type.getDescription().getString();
             Identifier id = EntityType.getKey(type);
             graphics.text(this.font, name, left + 36, rowY + 4, TEXT);
@@ -294,7 +310,8 @@ public class LootStudioScreen extends Screen {
 
     private boolean isBiological(EntityType<?> type) {
         try {
-            Entity entity = type.create(Minecraft.getInstance().level, EntitySpawnReason.MOB_SUMMONED);
+            Entity entity = type.create(Minecraft.getInstance().level,
+                    new EntitySpawnRequest(EntitySpawnReason.MOB_SUMMONED, true));
             return entity instanceof LivingEntity
                     && !(entity instanceof net.minecraft.world.entity.decoration.ArmorStand);
         } catch (RuntimeException ignored) {
@@ -326,9 +343,15 @@ public class LootStudioScreen extends Screen {
 
     private LivingEntity createPreview(EntityType<?> type) {
         try {
-            Entity entity = type.create(Minecraft.getInstance().level, EntitySpawnReason.MOB_SUMMONED);
-            return entity instanceof LivingEntity living ? living : null;
-        } catch (RuntimeException ignored) {
+            Entity entity = type.create(Minecraft.getInstance().level,
+                    new EntitySpawnRequest(EntitySpawnReason.MOB_SUMMONED, true));
+            if (!(entity instanceof LivingEntity living)) {
+                return null;
+            }
+            living.setId(nextPreviewId--);
+            return living;
+        } catch (RuntimeException error) {
+            InfinityWhat.LOGGER.info("preview create failed {}: {}", type, error.toString());
             return null;
         }
     }
@@ -337,18 +360,17 @@ public class LootStudioScreen extends Screen {
     public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
         double mouseX = event.x();
         double mouseY = event.y();
-        int button = event.button();
+        if (mouseX > width || mouseY > height) {
+            mouseX = mouseX * width / Minecraft.getInstance().getWindow().getWidth();
+            mouseY = mouseY * height / Minecraft.getInstance().getWindow().getHeight();
+        }
+        int button = switch (event.button()) { case 1 -> 0; case 3 -> 1; default -> event.button(); };
+        InfinityWhat.LOGGER.info("loot click x={} y={} button={} width={} height={}", mouseX, mouseY, button, width, height);
         if (button == 0) {
             int index = rowAt(mouseX, mouseY);
             if (index >= 0) {
-                long now = System.currentTimeMillis();
-                if (index == lastClick && now - lastClickTime <= 500) {
-                    Minecraft.getInstance().gui.setScreen(new LootStudioDetailScreen(entities.get(index)));
-                } else {
-                    selected = index;
-                    lastClick = index;
-                    lastClickTime = now;
-                }
+                selected = index;
+                Minecraft.getInstance().gui.setScreen(new LootStudioDetailScreen(entities.get(index)));
                 return true;
             }
         }

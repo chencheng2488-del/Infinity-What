@@ -111,7 +111,7 @@ public final class LootNodePickerScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mouseX = event.x();
         double mouseY = event.y();
-        int button = event.button();
+        int button = switch (event.button()) { case 1 -> 0; case 3 -> 1; default -> event.button(); };
         if (button == 0 && mouseY >= 28 && mouseY < height - 30) {
             int rows = Math.max(1, (height - 60) / ROW_H);
             int first = Math.min(scroll, Math.max(0, nodes.size() - rows));

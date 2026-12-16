@@ -180,9 +180,9 @@ public final class TransportNodeRenderer
                              double x1, double y1, double z1, double x2, double y2, double z2,
                              float nx, float ny, float nz, float r, float g, float b, float a) {
         lines.addVertex(pose, (float) x1, (float) y1, (float) z1)
-                .setColor(r, g, b, a).setNormal(pose, nx, ny, nz).setLineWidth(1.0F);
+                .setColor(r, g, b, a).setNormal(pose, nx, ny, nz).setLineWidth(2.5F);
         lines.addVertex(pose, (float) x2, (float) y2, (float) z2)
-                .setColor(r, g, b, a).setNormal(pose, nx, ny, nz).setLineWidth(1.0F);
+                .setColor(r, g, b, a).setNormal(pose, nx, ny, nz).setLineWidth(2.5F);
     }
 
     private static void drawBeam(PoseStack.Pose pose, VertexConsumer lines,
@@ -219,10 +219,10 @@ public final class TransportNodeRenderer
                 Vec3 p2 = beamPoint(start, delta, side, up, phase, strand, t2);
                 lines.addVertex(pose, (float) p1.x, (float) p1.y, (float) p1.z)
                         .setColor(color[0], color[1], color[2], 0.85F)
-                        .setNormal((float) side.x, (float) side.y, (float) side.z).setLineWidth(1.0F);
+                        .setNormal((float) side.x, (float) side.y, (float) side.z).setLineWidth(2.5F);
                 lines.addVertex(pose, (float) p2.x, (float) p2.y, (float) p2.z)
                         .setColor(color[0], color[1], color[2], 0.85F)
-                        .setNormal((float) side.x, (float) side.y, (float) side.z).setLineWidth(1.0F);
+                        .setNormal((float) side.x, (float) side.y, (float) side.z).setLineWidth(2.5F);
             }
         }
         AABB startGlow = AABB.ofSize(start, 0.22, 0.22, 0.22);
@@ -270,11 +270,12 @@ public final class TransportNodeRenderer
                         Math.sin(phase + t2 * Math.PI * 2.0 + strand * 2.0) * 0.045));
                 lines.addVertex(pose, (float) p1.x, (float) p1.y, (float) p1.z)
                         .setColor(r, g, b, 0.95F)
-                        .setNormal((float) side.x, (float) side.y, (float) side.z).setLineWidth(1.0F);
+                        .setNormal((float) side.x, (float) side.y, (float) side.z).setLineWidth(2.5F);
                 lines.addVertex(pose, (float) p2.x, (float) p2.y, (float) p2.z)
                         .setColor(r, g, b, 0.95F)
-                        .setNormal((float) side.x, (float) side.y, (float) side.z).setLineWidth(1.0F);
+                        .setNormal((float) side.x, (float) side.y, (float) side.z).setLineWidth(2.5F);
             }
         }
     }
 }
+

@@ -78,6 +78,7 @@ public class LootStudioJsonEditorScreen extends Screen {
         this.tableId = tableId;
         this.buffer = new JsonTextBuffer(json == null || json.trim().isEmpty() ? "{}" : json);
         refreshStructure();
+        ensureCursorVisible();
     }
 
     public LootStudioJsonEditorScreen(EntityType<?> entityType, ResourceLocation tableId,
@@ -157,6 +158,7 @@ public class LootStudioJsonEditorScreen extends Screen {
         }
         buffer.setText(repairSuggestion);
         refreshStructure();
+        ensureCursorVisible();
         repairSuggestion = null;
         repairSummary = "";
         errorLine = -1;
@@ -221,11 +223,8 @@ public class LootStudioJsonEditorScreen extends Screen {
 
         int textTop = textTop();
         int visibleLines = Math.max(1, (height - textTop - STATUS_H - 5) / LINE_H);
-        if (buffer.getCursorLine() < scrollLine) {
-            scrollLine = buffer.getCursorLine();
-        } else if (buffer.getCursorLine() >= scrollLine + visibleLines) {
-            scrollLine = buffer.getCursorLine() - visibleLines + 1;
-        }
+        // Do not snap scrollLine back to the cursor every frame; wheel scrolling
+        // must be able to move away from the cursor.
 
         int gutterW = font.width(String.valueOf(buffer.lineCount())) + 8;
         AbstractGui.fill(editorX, TAB_H, editorX + gutterW, height - STATUS_H, 0xFF1E1E1E);
@@ -361,6 +360,7 @@ public class LootStudioJsonEditorScreen extends Screen {
             entry.add("children", children);
             buffer.setText(new GsonBuilder().setPrettyPrinting().create().toJson(root));
             refreshStructure();
+        ensureCursorVisible();
             selectedNode = findNodeByPath(selectedNode.path() + ".children[" + index + "]");
             status = "已插入子节点";
         } catch (RuntimeException error) {
@@ -419,6 +419,7 @@ public class LootStudioJsonEditorScreen extends Screen {
             root.add("pools", pools);
             buffer.setText(new GsonBuilder().setPrettyPrinting().create().toJson(root));
             refreshStructure();
+        ensureCursorVisible();
             selectedNode = findNodeByPath("$.pools[" + complexPoolIndex
                     + "].entries[" + newEntryIndex + "]");
             status = "已插入复杂模板，请编辑后 Save";
@@ -574,6 +575,7 @@ public class LootStudioJsonEditorScreen extends Screen {
     public void testSetJson(String json) {
         buffer.setText(json);
         refreshStructure();
+        ensureCursorVisible();
     }
 
     public void testSave() {
@@ -722,6 +724,7 @@ public class LootStudioJsonEditorScreen extends Screen {
         }
         buffer.setText(new GsonBuilder().setPrettyPrinting().create().toJson(root));
         refreshStructure();
+        ensureCursorVisible();
         status = "Module updated " + field;
     }
 
@@ -752,6 +755,7 @@ public class LootStudioJsonEditorScreen extends Screen {
         }
         buffer.setText(new GsonBuilder().setPrettyPrinting().create().toJson(root));
         refreshStructure();
+        ensureCursorVisible();
         status = "Form updated " + field;
     }
 
@@ -827,6 +831,7 @@ public class LootStudioJsonEditorScreen extends Screen {
         redoStack.push(buffer.getText());
         buffer.setText(undoStack.pop());
         refreshStructure();
+        ensureCursorVisible();
         status = "Undo";
     }
 
@@ -837,6 +842,7 @@ public class LootStudioJsonEditorScreen extends Screen {
         undoStack.push(buffer.getText());
         buffer.setText(redoStack.pop());
         refreshStructure();
+        ensureCursorVisible();
         status = "Redo";
     }
 
@@ -853,6 +859,7 @@ public class LootStudioJsonEditorScreen extends Screen {
             pushUndo();
             buffer.deleteSelection();
             refreshStructure();
+        ensureCursorVisible();
             status = "Cut selection";
         }
     }
@@ -863,6 +870,7 @@ public class LootStudioJsonEditorScreen extends Screen {
             pushUndo();
             buffer.insert(text);
             refreshStructure();
+        ensureCursorVisible();
             status = "Pasted";
         }
     }
@@ -947,6 +955,7 @@ public class LootStudioJsonEditorScreen extends Screen {
                 return super.keyPressed(keyCode, scanCode, modifiers);
         }
         refreshStructure();
+        ensureCursorVisible();
         return true;
     }
 
@@ -956,6 +965,7 @@ public class LootStudioJsonEditorScreen extends Screen {
             pushUndo();
             buffer.insert(String.valueOf(codePoint));
             refreshStructure();
+        ensureCursorVisible();
             return true;
         }
         return super.charTyped(codePoint, modifiers);
@@ -1094,14 +1104,49 @@ public class LootStudioJsonEditorScreen extends Screen {
             column++;
         }
         buffer.setCursor(line, column);
+        ensureCursorVisible();
         return true;
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        scrollLine = Math.max(0, Math.min(Math.max(0, buffer.lineCount() - 1),
-                scrollLine - (int) Math.signum(delta) * 3));
+        if (hasShiftDown()) {
+            int maxCol = maxColumn();
+            scrollColumn = Math.max(0, Math.min(maxCol,
+                    scrollColumn - (int) Math.signum(delta) * 4));
+        } else {
+            scrollLine = Math.max(0, Math.min(Math.max(0, buffer.lineCount() - 1),
+                    scrollLine - (int) Math.signum(delta) * 3));
+        }
         return true;
+    }
+
+    private void ensureCursorVisible() {
+        if (font == null) {
+            return;
+        }
+        int visible = Math.max(1, (height - textTop() - STATUS_H - 5) / LINE_H);
+        if (buffer.getCursorLine() < scrollLine) {
+            scrollLine = buffer.getCursorLine();
+        } else if (buffer.getCursorLine() >= scrollLine + visible) {
+            scrollLine = buffer.getCursorLine() - visible + 1;
+        }
+        scrollLine = Math.max(0, Math.min(scrollLine,
+                Math.max(0, buffer.lineCount() - 1)));
+
+        int gutterW = font.width(String.valueOf(buffer.lineCount())) + 8;
+        int codeX = editorX() + gutterW + 3;
+        int visibleWidth = Math.max(1, width - codeX - 8);
+        String line = buffer.line(buffer.getCursorLine());
+        int cursorColumn = buffer.getCursorColumn();
+        if (cursorColumn < scrollColumn) {
+            scrollColumn = cursorColumn;
+        } else {
+            while (scrollColumn < cursorColumn
+                    && font.width(line.substring(scrollColumn, cursorColumn)) > visibleWidth) {
+                scrollColumn++;
+            }
+        }
     }
 
     @Override

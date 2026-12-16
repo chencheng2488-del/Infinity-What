@@ -275,8 +275,12 @@ public class LootStudioJsonEditorScreen extends Screen {
     }
 
     @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        // Full-screen editor paints its own opaque background; skip vanilla blur.
+    }
+
+    @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics, mouseX, mouseY, partialTick);
         graphics.fill(0, 0, width, height, BG);
         graphics.fill(0, 0, ACTIVITY_W, height, ACTIVITY_BG);
         int sidebarW = sidebarWidth();

@@ -1,5 +1,7 @@
 package com.bandybus.infwhat.block;
 
+import net.minecraft.block.BlockRenderType;
+import net.minecraft.block.BlockState;
 import com.bandybus.infwhat.item.ModItems;
 import com.bandybus.infwhat.transport.TransportNodeBlockEntity;
 import net.minecraft.block.AbstractBlock;
@@ -102,5 +104,10 @@ public class TransportNodeBlock extends ContainerBlock {
             ((TransportNodeBlockEntity) be).unlink();
         }
         super.onRemove(state, world, pos, newState, isMoving);
+    }
+
+    @Override
+    public BlockRenderType getRenderShape(BlockState state) {
+        return BlockRenderType.MODEL;
     }
 }

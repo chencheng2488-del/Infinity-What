@@ -91,7 +91,7 @@ public final class LootStudioHelpScreen extends Screen {
         int y = 12 - scroll;
         int wrap = width - 36;
         for (String raw : lines) {
-            if (y > height - 40) {
+            if (y > height - 50) {
                 break;
             }
             if (raw.startsWith("## ")) {
@@ -101,7 +101,7 @@ public final class LootStudioHelpScreen extends Screen {
                 y += LINE_H / 2;
             } else {
                 for (FormattedCharSequence part : font.split(Component.literal(raw), wrap)) {
-                    if (y > height - 40) {
+                    if (y > height - 50) {
                         break;
                     }
                     graphics.drawString(font, part, x, y, TEXT);

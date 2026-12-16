@@ -46,7 +46,6 @@ public class StorageControllerScreen extends Screen implements MenuAccess<Storag
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        this.extractBackground(graphics, mouseX, mouseY, partialTick);
         graphics.fill(left, top, left + W, top + H, BG);
         graphics.fill(left + 1, top + 1, left + W - 1, top + H - 1, PANEL);
         graphics.fill(left, top, left + W, top + 2, ACCENT);

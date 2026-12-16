@@ -40,6 +40,10 @@ public class LootStudioDetailScreen extends Screen {
 
     @Override
     protected void init() {
+        if (Minecraft.getInstance().getConnection() != null) {
+            com.bandybus.infwhat.network.ModNetworking.sendLootStudioAction("read", entityId(), "", "", 0, 1, 1, 1);
+        }
+
         panelW = Math.min(260, width - 8);
         panelH = Math.max(120, height - 8);
         panelLeft = (width - panelW) / 2;

@@ -401,7 +401,6 @@ public class InfItemGeneratorScreen extends AbstractContainerScreen<InfItemGener
                 && !this.editingField.isFocused()) {
             this.editingField.setFocused(true);
         }
-        this.renderBackground(graphics, mouseX, mouseY, partialTick);
         // Keep JEI, FTB and other third-party controls in their original screen coordinates.
         super.render(graphics, mouseX, mouseY, partialTick);
         if (this.page.isSecondary()) {

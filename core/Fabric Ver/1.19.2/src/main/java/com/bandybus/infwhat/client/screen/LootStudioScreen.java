@@ -1,5 +1,7 @@
 package com.bandybus.infwhat.client.screen;
 
+import org.lwjgl.opengl.GL11;
+import com.mojang.blaze3d.systems.RenderSystem;
 import static net.minecraft.client.gui.GuiComponent.fill;
 import com.bandybus.infwhat.loot.LootStudioService;
 import net.minecraft.client.Minecraft;
@@ -269,7 +271,9 @@ public class LootStudioScreen extends Screen {
                 int modelScale = previewScale(preview, 12);
                 ;
                 try {
-                    InventoryScreen.renderEntityInInventory(left + 18, rowY + ROW_H - 4, modelScale, (float) (left + 16) - (float) mouseX, (float) (rowY + ROW_H - 4) - (float) mouseY, preview);
+                    drawEntityClipped(left + 18, rowY + ROW_H - 4, modelScale,
+                        (float) (left + 16) - (float) mouseX, (float) (rowY + ROW_H - 4) - (float) mouseY,
+                        preview, left + 2, rowY, left + 32, rowY + ROW_H - 2);
                 } catch (RuntimeException ignored) {
                     // Skip renderers that need live block/entity data.
                 } finally {
@@ -362,5 +366,20 @@ public class LootStudioScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    private static void drawEntityClipped(int x, int y, int scale,
+                                          float mouseX, float mouseY, LivingEntity entity,
+                                          int x1, int y1, int x2, int y2) {
+        Minecraft mc = Minecraft.getInstance();
+        int guiScale = (int) mc.getWindow().getGuiScale();
+        int fbHeight = mc.getWindow().getHeight();
+        GL11.glEnable(GL11.GL_SCISSOR_TEST);
+        GL11.glScissor(x1 * guiScale, fbHeight - y2 * guiScale,
+                (x2 - x1) * guiScale, (y2 - y1) * guiScale);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        InventoryScreen.renderEntityInInventory(x, y, scale, mouseX, mouseY, entity);
+        GL11.glDisable(GL11.GL_SCISSOR_TEST);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 }

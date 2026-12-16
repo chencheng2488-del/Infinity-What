@@ -15,6 +15,7 @@ import net.minecraftforge.fluids.IFluidHandler;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -85,10 +86,14 @@ public class TransportNodeTileEntity extends TileEntity {
     // ------------------------------------------------------------------
 
     public static void serverTick(WorldServer level, TransportNodeTileEntity node) {
-        if (node.isLinked() && node.linkPos() != null && level.blockExists(node.linkPos().getX(), node.linkPos().getY(), node.linkPos().getZ())) {
+        if (node.isLinked() && node.linkPos() != null
+                && level.blockExists(node.linkPos().getX(), node.linkPos().getY(), node.linkPos().getZ())) {
             TileEntity otherEntity = level.getBlockTileEntity(node.linkPos().getX(), node.linkPos().getY(), node.linkPos().getZ());
-            if (!(otherEntity instanceof TransportNodeTileEntity)
-                    || !node.isMutuallyLinked((TransportNodeTileEntity) otherEntity)) {
+            // Do not drop a saved link just because the partner tile entity is not
+            // constructed yet during chunk loading. Only clear a link when the
+            // partner exists and is demonstrably not our paired node.
+            if (otherEntity instanceof TransportNodeTileEntity
+                    && !node.isMutuallyLinked((TransportNodeTileEntity) otherEntity)) {
                 node.unlink();
             }
         }
@@ -108,7 +113,8 @@ public class TransportNodeTileEntity extends TileEntity {
         }
     }
 
-    public void update() {
+    @Override
+    public void updateEntity() {
         if (this.getWorld() == null || this.getWorld().isRemote) {
             return;
         }
@@ -171,7 +177,8 @@ public class TransportNodeTileEntity extends TileEntity {
     }
 
     public NodeState stateAt(BlockPosLite pos) {
-        return states.getOrDefault(pos, NodeState.NEUTRAL);
+        NodeState state = states.get(pos);
+        return state == null ? NodeState.NEUTRAL : state;
     }
 
     public void setState(BlockPosLite pos, NodeState state) {
@@ -410,15 +417,26 @@ public class TransportNodeTileEntity extends TileEntity {
 
     /** Cheap request-time cleanup: only remove entries whose chunk is loaded and block is gone. */
     public void pruneMissing(WorldServer level) {
-        boolean changed = states.keySet().removeIf(pos ->
-                level.blockExists(pos.getX(), pos.getY(), pos.getZ()) && level.getBlockTileEntity(pos.getX(), pos.getY(), pos.getZ()) == null);
-        changed |= fluidStates.keySet().removeIf(pos ->
-                level.blockExists(pos.getX(), pos.getY(), pos.getZ()) && level.getBlockTileEntity(pos.getX(), pos.getY(), pos.getZ()) == null);
-        changed |= energyStates.keySet().removeIf(pos ->
-                level.blockExists(pos.getX(), pos.getY(), pos.getZ()) && level.getBlockTileEntity(pos.getX(), pos.getY(), pos.getZ()) == null);
+        boolean changed = removeMissing(states, level);
+        changed |= removeMissing(fluidStates, level);
+        changed |= removeMissing(energyStates, level);
         if (changed) {
             setChanged();
         }
+    }
+
+    private static boolean removeMissing(Map<BlockPosLite, NodeState> map, WorldServer level) {
+        boolean changed = false;
+        Iterator<BlockPosLite> iterator = map.keySet().iterator();
+        while (iterator.hasNext()) {
+            BlockPosLite pos = iterator.next();
+            if (level.blockExists(pos.getX(), pos.getY(), pos.getZ())
+                    && level.getBlockTileEntity(pos.getX(), pos.getY(), pos.getZ()) == null) {
+                iterator.remove();
+                changed = true;
+            }
+        }
+        return changed;
     }
 
     public boolean isBlockConnected(BlockPosLite pos) {
@@ -520,8 +538,13 @@ public class TransportNodeTileEntity extends TileEntity {
             }
         }
         // An unloaded chunk is unknown, not proof that the block was removed.
-        if (map.keySet().removeIf(pos -> !found.contains(pos) && !unloaded.contains(pos))) {
-            changed = true;
+        Iterator<BlockPosLite> iterator = map.keySet().iterator();
+        while (iterator.hasNext()) {
+            BlockPosLite pos = iterator.next();
+            if (!found.contains(pos) && !unloaded.contains(pos)) {
+                iterator.remove();
+                changed = true;
+            }
         }
         return changed;
     }
@@ -621,7 +644,8 @@ public class TransportNodeTileEntity extends TileEntity {
     private static void copyDirections(TransportNodeTileEntity owner,
                                        Map<BlockPosLite, NodeState> channelStates) {
         for (BlockPosLite pos : channelStates.keySet()) {
-            channelStates.put(pos, owner.states.getOrDefault(pos, NodeState.NEUTRAL));
+            NodeState ownerState = owner.states.get(pos);
+            channelStates.put(pos, ownerState == null ? NodeState.NEUTRAL : ownerState);
         }
     }
 
@@ -725,6 +749,9 @@ public class TransportNodeTileEntity extends TileEntity {
         NBTTagList list = new NBTTagList();
         for (Map.Entry<BlockPosLite, NodeState> entry : map.entrySet()) {
             BlockPosLite pos = entry.getKey();
+            if (pos == null || entry.getValue() == null) {
+                continue;
+            }
             list.appendTag(new NBTTagString(pos.getX() + "," + pos.getY() + "," + pos.getZ()
                     + "=" + entry.getValue().name()));
         }
@@ -765,7 +792,9 @@ public class TransportNodeTileEntity extends TileEntity {
     private static NBTTagList longList(Set<BlockPosLite> positions) {
         NBTTagList list = new NBTTagList();
         for (BlockPosLite pos : positions) {
-            list.appendTag(new NBTTagString(Long.toString(pos.toLong())));
+            if (pos != null) {
+                list.appendTag(new NBTTagString(Long.toString(pos.toLong())));
+            }
         }
         return list;
     }
@@ -812,7 +841,9 @@ public class TransportNodeTileEntity extends TileEntity {
         tag.setTag(TAG_MANUAL_IGNORED, longList(manualIgnored));
         NBTTagList filterTag = new NBTTagList();
         for (String id : itemFilter) {
-            filterTag.appendTag(new NBTTagString(id));
+            if (id != null) {
+                filterTag.appendTag(new NBTTagString(id));
+            }
         }
         tag.setTag(TAG_ITEM_FILTER, filterTag);
     }
@@ -862,7 +893,10 @@ public class TransportNodeTileEntity extends TileEntity {
             for (int i = 0; i < filterTag.tagCount() && itemFilter.size() < 9; i++) {
                 NBTBase base = filterTag.tagAt(i);
                 if (base instanceof NBTTagString) {
-                    itemFilter.add(((NBTTagString) base).data);
+                    String id = ((NBTTagString) base).data;
+                    if (id != null) {
+                        itemFilter.add(id);
+                    }
                 }
             }
         }

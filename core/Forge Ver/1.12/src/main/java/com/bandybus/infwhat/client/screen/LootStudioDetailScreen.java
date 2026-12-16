@@ -95,7 +95,7 @@ public class LootStudioDetailScreen extends GuiScreen {
         this.buttonList.add(new GuiButton(BUTTON_COMPLEX, left + 128, buttonY, 54, 20, "Complex"));
         this.buttonList.add(new GuiButton(BUTTON_BACK, left + 184, buttonY, 50, 20, "Back"));
         if (mc.getConnection() != null) {
-            ModNetworking.sendLootStudioAction("read", entityId.toString(), "", "", 0, 0, 0, 0);
+            com.bandybus.infwhat.network.ModNetworking.sendLootStudioAction("read", entityId.toString(), "", "", 0, 0, 0, 0);
         }
     }
 

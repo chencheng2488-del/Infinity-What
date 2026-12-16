@@ -464,7 +464,6 @@ public class InfFluidGeneratorScreen extends AbstractContainerScreen<InfFluidGen
                 && !this.editingField.isFocused()) {
             this.editingField.setFocused(true);
         }
-        this.renderBackground(graphics, mouseX, mouseY, partialTick);
         // Keep JEI, FTB and other third-party controls in their original screen coordinates.
         super.render(graphics, mouseX, mouseY, partialTick);
 

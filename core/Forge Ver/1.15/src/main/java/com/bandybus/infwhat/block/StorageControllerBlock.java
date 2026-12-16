@@ -1,5 +1,7 @@
 package com.bandybus.infwhat.block;
 
+import net.minecraft.block.BlockRenderType;
+import net.minecraft.block.BlockState;
 import com.bandybus.infwhat.block.entity.StorageControllerBlockEntity;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -61,5 +63,10 @@ public class StorageControllerBlock extends ContainerBlock {
             return ActionResultType.CONSUME;
         }
         return ActionResultType.PASS;
+    }
+
+    @Override
+    public BlockRenderType getRenderShape(BlockState state) {
+        return BlockRenderType.MODEL;
     }
 }

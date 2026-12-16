@@ -6,6 +6,7 @@ import com.bandybus.infwhat.item.ModItems;
 import com.bandybus.infwhat.network.ModNetworking;
 import com.bandybus.infwhat.network.TransportNodeSnapshotPacket;
 import com.mojang.blaze3d.matrix.MatrixStack;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.IVertexBuilder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.IRenderTypeBuffer;
@@ -68,6 +69,7 @@ public final class TransportNodeRenderer {
         MatrixStack pose = event.getMatrixStack();
         IRenderTypeBuffer.Impl buffers = minecraft.renderBuffers().bufferSource();
         IVertexBuilder lines = buffers.getBuffer(RenderType.lines());
+        RenderSystem.lineWidth(2.5F);
         pose.pushPose();
         pose.translate(-camera.x, -camera.y, -camera.z);
 
@@ -98,10 +100,11 @@ public final class TransportNodeRenderer {
             float g = ((color >> 8) & 0xFF) / 255.0F;
             float b = (color & 0xFF) / 255.0F;
             drawConnection(pose, lines, center, entry.pos(), r, g, b);
-            AxisAlignedBB box = new AxisAlignedBB(entry.pos()).inflate(0.002);
+            AxisAlignedBB box = new AxisAlignedBB(entry.pos()).inflate(0.01);
             WorldRenderer.renderLineBox(pose, lines, box, r, g, b, 0.9F);
         }
         pose.popPose();
+        RenderSystem.lineWidth(1.0F);
         buffers.endBatch(RenderType.lines());
     }
 

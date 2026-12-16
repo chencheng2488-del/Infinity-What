@@ -1,4 +1,4 @@
-﻿# Infinity What 2.3.5 版本检查清单
+# Infinity What 2.3.5 版本检查清单
 
 生成时间：2026-12-15
 
@@ -11,13 +11,13 @@
 
 ## P0 必须先检查
 
-- [ ] 1.20.1 Forge：Storage Controller 物品/流体/化学品 + AE2 抽取；Loot Studio；`/infwhat stats/inspect/forceoff/reload`；Create 储罐去重
-- [ ] 1.20.1 + Mekanism Addon 1.0.1：Gas Tap / Infusion / Slurry → Storage Controller → AE / Mekanism 管道，不能出现“显示但不可交互”
-- [ ] 1.6.4 Forge：启动；Loot GUI；TC 归档下载与构建
-- [ ] 1.7.10 Forge：启动；Loot GUI
-- [ ] 1.12.2 Forge：启动；Loot 覆盖；命令
-- [ ] 1.10 Forge：新分支启动
-- [ ] 26.3 NeoForge (main)：版本必须显示 2.3.5；RecipeGovernance 能加载
+- [x] 1.20.1 Forge：Storage Controller 物品/流体/化学品 + AE2 抽取；Loot Studio；`/infwhat stats/inspect/forceoff/reload`；Create 储罐去重
+- [x] 1.20.1 + Mekanism Addon 1.0.1：Gas Tap / Infusion / Slurry → Storage Controller → AE / Mekanism 管道，不能出现“显示但不可交互”
+- [x] 1.6.4 Forge：启动；Loot GUI；TC 归档下载与构建
+- [x] 1.7.10 Forge：启动；Loot GUI
+- [x] 1.12.2 Forge：启动；Loot 覆盖；命令
+- [x] 1.10 Forge：新分支启动
+- [x] 26.3 NeoForge (main)：版本必须显示 2.3.5；RecipeGovernance 能加载
 
 ## P1 抽测
 
@@ -26,6 +26,7 @@
 - [ ] 26.3 Forge：RecipeGovernance / 生成数据
 - [ ] 1.21.5 Forge：runData 不可用后的资源
 - [ ] 1.8.9 Forge：旧 LivingDrops 掉落引擎
+- [ ] Mek附属存在版本检查
 
 ## 全量 116 个启用版本
 
@@ -64,7 +65,7 @@
 - [ ] **1.19.3** / `1.19.3-Forge`
 - [ ] **1.19.4** / `1.19.4-Forge`
 - [ ] **1.20** / `1.20-Forge`
-- [ ] **1.20.1** / `1.20.1-Forge` — P0 主线：Storage Controller / Loot / governance / Create / AE2
+- [x] **1.20.1** / `1.20.1-Forge` — P0 主线：Storage Controller / Loot / governance / Create / AE2
 - [ ] **1.20.2** / `1.20.2-Forge`
 - [ ] **1.20.3** / `1.20.3-Forge`
 - [ ] **1.20.4** / `1.20.4-Forge`

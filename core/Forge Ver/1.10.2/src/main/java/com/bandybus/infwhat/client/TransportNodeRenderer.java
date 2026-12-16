@@ -6,6 +6,7 @@ import com.bandybus.infwhat.network.ModNetworking;
 import com.bandybus.infwhat.network.TransportNodeSnapshotMessage;
 import com.bandybus.infwhat.transport.TransportNodeTileEntity;
 import net.minecraft.client.Minecraft;
+import net.minecraft.item.ItemStack;
 import net.minecraft.client.renderer.VertexBuffer;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.Tessellator;
@@ -36,9 +37,15 @@ public final class TransportNodeRenderer {
     public void onRenderWorldLast(RenderWorldLastEvent event) {
         Minecraft minecraft = Minecraft.getMinecraft();
         boolean screenOpen = minecraft.currentScreen instanceof GuiTransportNode;
+        ItemStack mainHand = minecraft.player == null ? null
+                : minecraft.player.getHeldItemMainhand();
+        ItemStack offHand = minecraft.player == null ? null
+                : minecraft.player.getHeldItemOffhand();
         boolean holdingConnector = minecraft.player != null
-                && (minecraft.player.getHeldItemMainhand().getItem() == ModItems.NODE_CONNECTOR
-                || minecraft.player.getHeldItemOffhand().getItem() == ModItems.NODE_CONNECTOR);
+                && ((mainHand != null && mainHand.stackSize > 0
+                    && mainHand.getItem() == ModItems.NODE_CONNECTOR)
+                || (offHand != null && offHand.stackSize > 0
+                    && offHand.getItem() == ModItems.NODE_CONNECTOR));
         if (!screenOpen && !holdingConnector) {
             return;
         }

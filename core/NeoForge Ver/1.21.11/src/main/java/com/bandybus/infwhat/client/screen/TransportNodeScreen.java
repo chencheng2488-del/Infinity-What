@@ -280,8 +280,8 @@ public class TransportNodeScreen extends Screen implements MenuAccess<TransportN
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics, mouseX, mouseY, partialTick);
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(graphics, mouseX, mouseY, partialTick);
         int left = left();
         int top = top();
         int cx = left + CONTENT_X;
@@ -323,6 +323,10 @@ public class TransportNodeScreen extends Screen implements MenuAccess<TransportN
         graphics.drawString(this.font, "手持连接器可见配对光束",
                 left + CONTENT_X + 8, top + PANEL_H - 13, MUTED, false);
         drawFrame(graphics, left, top);
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 

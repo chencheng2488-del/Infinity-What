@@ -159,26 +159,48 @@ public class GuiTransportNode extends GuiScreen {
             final Page target = pages[i];
             int y = top + 44 + i * 22;
             this.buttonList.add(new NodeButton(left + 8, y, TAB_W, 19, tr("tab." + labels[i]),
-                    () -> {
-                        page = target;
-                        rebuild();
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            page = target;
+                            rebuild();
+                        }
                     }, page == target, null));
         }
         this.buttonList.add(new NodeButton(left + PANEL_W - 24, top + 8, 16, 16, "x",
-                () -> mc.displayGuiScreen(null), false, null));
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        mc.displayGuiScreen(null);
+                    }
+                }, false, null));
 
         int cx = left + CONTENT_X;
         int cy = top + 46;
 
         switch (page) {
             case RANGE:
-                this.buttonList.add(button("-", cx, cy + 58, 28, 20, () -> changeRadius(-1)));
-                this.buttonList.add(button("+", cx + 34, cy + 58, 28, 20, () -> changeRadius(1)));
+                this.buttonList.add(button("-", cx, cy + 58, 28, 20, new Runnable() {
+                    @Override
+                    public void run() {
+                        changeRadius(-1);
+                    }
+                }));
+                this.buttonList.add(button("+", cx + 34, cy + 58, 28, 20, new Runnable() {
+                    @Override
+                    public void run() {
+                        changeRadius(1);
+                    }
+                }));
                 this.buttonList.add(button(
                         tr("range.visual", onOff(snapshot != null && snapshot.visualEnabled())),
-                        cx + 72, cy + 58, CONTENT_W - 72, 20, () ->
+                        cx + 72, cy + 58, CONTENT_W - 72, 20, new Runnable() {
+                            @Override
+                            public void run() {
                                 ModNetworking.sendTransportAction(nodePos,
-                                        TransportNodeActionMessage.TOGGLE_VISUAL, nodePos, 0)));
+                                        TransportNodeActionMessage.TOGGLE_VISUAL, nodePos, 0);
+                            }
+                        }));
                 break;
             case BLOCKS: {
                 final List<TransportNodeSnapshotMessage.Entry> entries = snapshot == null
@@ -197,15 +219,22 @@ public class GuiTransportNode extends GuiScreen {
                             entry.pos().getY(), entry.pos().getZ());
                     int y = cy + 12 + i * ROW_H;
                     this.buttonList.add(new NodeButton(cx + 8, y, CONTENT_W - 48, 18,
-                            entry.name() + "  " + state, () ->
-                            ModNetworking.sendTransportAction(nodePos,
-                                    TransportNodeActionMessage.CYCLE_STATE, entry.pos(), 0),
-                            false, tooltip));
+                            entry.name() + "  " + state, new Runnable() {
+                                @Override
+                                public void run() {
+                                    ModNetworking.sendTransportAction(nodePos,
+                                            TransportNodeActionMessage.CYCLE_STATE, entry.pos(), 0);
+                                }
+                            }, false, tooltip));
                     this.buttonList.add(button(tr(entry.visible() ? "blocks.shown" : "blocks.hidden"),
-                            cx + CONTENT_W - 36, y, 36, 18, () ->
+                            cx + CONTENT_W - 36, y, 36, 18, new Runnable() {
+                                @Override
+                                public void run() {
                                     ModNetworking.sendTransportAction(nodePos,
                                             TransportNodeActionMessage.TOGGLE_BLOCK_VISUAL,
-                                            entry.pos(), 0)));
+                                            entry.pos(), 0);
+                                }
+                            }));
                 }
                 break;
             }
@@ -217,20 +246,28 @@ public class GuiTransportNode extends GuiScreen {
                 filterInput.setTextColor(TEXT);
                 filterInput.setText(previousFilter);
                 this.buttonList.add(button(tr("filter.add"), cx + CONTENT_W - 50, cy + 12, 50, 20,
-                        this::addFilter));
+                        new Runnable() {
+                            @Override
+                            public void run() {
+                                addFilter();
+                            }
+                        }));
 
                 final List<String> filters = snapshot == null
                         ? Collections.<String>emptyList() : snapshot.filter();
                 for (int i = 0; i < filters.size() && i < 5; i++) {
                     final String id = filters.get(i);
                     this.buttonList.add(button("x " + id, cx + 8, cy + 40 + i * 18,
-                            CONTENT_W - 16, 16, () -> {
-                                if (snapshot == null) {
-                                    return;
+                            CONTENT_W - 16, 16, new Runnable() {
+                                @Override
+                                public void run() {
+                                    if (snapshot == null) {
+                                        return;
+                                    }
+                                    List<String> next = new ArrayList<String>(snapshot.filter());
+                                    next.remove(id);
+                                    ModNetworking.sendTransportFilter(nodePos, next);
                                 }
-                                List<String> next = new ArrayList<String>(snapshot.filter());
-                                next.remove(id);
-                                ModNetworking.sendTransportFilter(nodePos, next);
                             }));
                 }
                 break;
@@ -239,13 +276,21 @@ public class GuiTransportNode extends GuiScreen {
                 boolean fluid = snapshot != null && snapshot.fluidEnabled();
                 boolean energy = snapshot != null && snapshot.energyEnabled();
                 this.buttonList.add(button(tr("channels.fluid", onOff(fluid)),
-                        cx + 8, cy + 34, CONTENT_W - 16, 22, () ->
+                        cx + 8, cy + 34, CONTENT_W - 16, 22, new Runnable() {
+                            @Override
+                            public void run() {
                                 ModNetworking.sendTransportAction(nodePos,
-                                        TransportNodeActionMessage.TOGGLE_FLUID, nodePos, 0)));
+                                        TransportNodeActionMessage.TOGGLE_FLUID, nodePos, 0);
+                            }
+                        }));
                 this.buttonList.add(button(tr("channels.energy", onOff(energy)),
-                        cx + 8, cy + 64, CONTENT_W - 16, 22, () ->
+                        cx + 8, cy + 64, CONTENT_W - 16, 22, new Runnable() {
+                            @Override
+                            public void run() {
                                 ModNetworking.sendTransportAction(nodePos,
-                                        TransportNodeActionMessage.TOGGLE_ENERGY, nodePos, 0)));
+                                        TransportNodeActionMessage.TOGGLE_ENERGY, nodePos, 0);
+                            }
+                        }));
                 break;
             }
             case RATES: {
@@ -255,12 +300,24 @@ public class GuiTransportNode extends GuiScreen {
                 itemRateInput = rateInput(cx + 50, cy + 14, item);
                 fluidRateInput = rateInput(cx + 50, cy + 54, fluid);
                 energyRateInput = rateInput(cx + 50, cy + 94, energy);
-                this.buttonList.add(button(tr("rates.set"), cx + 154, cy + 14, 46, 20, () ->
-                        applyRate(TransportNodeActionMessage.SET_ITEM_RATE, itemRateInput)));
-                this.buttonList.add(button(tr("rates.set"), cx + 154, cy + 54, 46, 20, () ->
-                        applyRate(TransportNodeActionMessage.SET_FLUID_RATE, fluidRateInput)));
-                this.buttonList.add(button(tr("rates.set"), cx + 154, cy + 94, 46, 20, () ->
-                        applyRate(TransportNodeActionMessage.SET_ENERGY_RATE, energyRateInput)));
+                this.buttonList.add(button(tr("rates.set"), cx + 154, cy + 14, 46, 20, new Runnable() {
+                    @Override
+                    public void run() {
+                        applyRate(TransportNodeActionMessage.SET_ITEM_RATE, itemRateInput);
+                    }
+                }));
+                this.buttonList.add(button(tr("rates.set"), cx + 154, cy + 54, 46, 20, new Runnable() {
+                    @Override
+                    public void run() {
+                        applyRate(TransportNodeActionMessage.SET_FLUID_RATE, fluidRateInput);
+                    }
+                }));
+                this.buttonList.add(button(tr("rates.set"), cx + 154, cy + 94, 46, 20, new Runnable() {
+                    @Override
+                    public void run() {
+                        applyRate(TransportNodeActionMessage.SET_ENERGY_RATE, energyRateInput);
+                    }
+                }));
                 break;
             }
             case OVERVIEW:

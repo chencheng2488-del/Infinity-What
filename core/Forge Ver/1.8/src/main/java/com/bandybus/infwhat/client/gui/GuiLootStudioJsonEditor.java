@@ -76,6 +76,7 @@ public class GuiLootStudioJsonEditor extends GuiScreen {
         this.tableId = tableId;
         this.buffer = new JsonTextBuffer(json == null || json.trim().isEmpty() ? "{}" : json);
         refreshStructure();
+        ensureCursorVisible();
     }
 
     public GuiLootStudioJsonEditor(String entityName, ResourceLocation tableId, String json,
@@ -159,6 +160,7 @@ public class GuiLootStudioJsonEditor extends GuiScreen {
         }
         buffer.setText(repairSuggestion);
         refreshStructure();
+        ensureCursorVisible();
         repairSuggestion = null;
         repairSummary = "";
         errorLine = -1;
@@ -227,11 +229,8 @@ public class GuiLootStudioJsonEditor extends GuiScreen {
 
         int textTop = textTop();
         int visibleLines = Math.max(1, (height - textTop - STATUS_H - 5) / LINE_H);
-        if (buffer.getCursorLine() < scrollLine) {
-            scrollLine = buffer.getCursorLine();
-        } else if (buffer.getCursorLine() >= scrollLine + visibleLines) {
-            scrollLine = buffer.getCursorLine() - visibleLines + 1;
-        }
+        // Do not snap scrollLine back to the cursor every frame; wheel scrolling
+        // must be able to move away from the cursor.
 
         int gutterW = GuiCompat.width(String.valueOf(buffer.lineCount())) + 8;
         GuiCompat.rect(editorX, TAB_H, editorX + gutterW, height - STATUS_H, 0xFF1E1E1E);
@@ -361,6 +360,7 @@ public class GuiLootStudioJsonEditor extends GuiScreen {
             entry.add("children", children);
             buffer.setText(new GsonBuilder().setPrettyPrinting().create().toJson(root));
             refreshStructure();
+        ensureCursorVisible();
             selectedNode = findNodeByPath(selectedNode.path() + ".children[" + index + "]");
             status = "已插入子节点";
         } catch (RuntimeException error) {
@@ -418,6 +418,7 @@ public class GuiLootStudioJsonEditor extends GuiScreen {
             root.add("pools", pools);
             buffer.setText(new GsonBuilder().setPrettyPrinting().create().toJson(root));
             refreshStructure();
+        ensureCursorVisible();
             selectedNode = findNodeByPath("$.pools[" + complexPoolIndex
                     + "].entries[" + newEntryIndex + "]");
             status = "已插入复杂模板，请编辑后 Save";
@@ -573,6 +574,7 @@ public class GuiLootStudioJsonEditor extends GuiScreen {
     public void testSetJson(String json) {
         buffer.setText(json);
         refreshStructure();
+        ensureCursorVisible();
     }
 
     public void testSave() {
@@ -724,6 +726,7 @@ public class GuiLootStudioJsonEditor extends GuiScreen {
         }
         buffer.setText(new GsonBuilder().setPrettyPrinting().create().toJson(root));
         refreshStructure();
+        ensureCursorVisible();
         status = "Module updated " + field;
     }
 
@@ -754,6 +757,7 @@ public class GuiLootStudioJsonEditor extends GuiScreen {
         }
         buffer.setText(new GsonBuilder().setPrettyPrinting().create().toJson(root));
         refreshStructure();
+        ensureCursorVisible();
         status = "Form updated " + field;
     }
 
@@ -815,6 +819,7 @@ public class GuiLootStudioJsonEditor extends GuiScreen {
         redoStack.push(buffer.getText());
         buffer.setText(undoStack.pop());
         refreshStructure();
+        ensureCursorVisible();
         status = "Undo";
     }
 
@@ -825,6 +830,7 @@ public class GuiLootStudioJsonEditor extends GuiScreen {
         undoStack.push(buffer.getText());
         buffer.setText(redoStack.pop());
         refreshStructure();
+        ensureCursorVisible();
         status = "Redo";
     }
 
@@ -841,6 +847,7 @@ public class GuiLootStudioJsonEditor extends GuiScreen {
             pushUndo();
             buffer.deleteSelection();
             refreshStructure();
+        ensureCursorVisible();
             status = "Cut selection";
         }
     }
@@ -851,6 +858,7 @@ public class GuiLootStudioJsonEditor extends GuiScreen {
             pushUndo();
             buffer.insert(text);
             refreshStructure();
+        ensureCursorVisible();
             status = "Pasted";
         }
     }
@@ -942,6 +950,7 @@ public class GuiLootStudioJsonEditor extends GuiScreen {
                 break;
         }
         refreshStructure();
+        ensureCursorVisible();
     }
 
     @Override
@@ -1050,6 +1059,7 @@ public class GuiLootStudioJsonEditor extends GuiScreen {
             column++;
         }
         buffer.setCursor(line, column);
+        ensureCursorVisible();
     }
 
     @Override
@@ -1057,8 +1067,39 @@ public class GuiLootStudioJsonEditor extends GuiScreen {
         super.handleMouseInput();
         int wheel = Mouse.getEventDWheel();
         if (wheel != 0) {
-            scrollLine = Math.max(0, Math.min(Math.max(0, buffer.lineCount() - 1),
-                    scrollLine - (int) Math.signum(wheel) * 3));
+            if (isShiftKeyDown()) {
+                int maxCol = maxColumn();
+                scrollColumn = Math.max(0, Math.min(maxCol,
+                        scrollColumn - (int) Math.signum(wheel) * 4));
+            } else {
+                scrollLine = Math.max(0, Math.min(Math.max(0, buffer.lineCount() - 1),
+                        scrollLine - (int) Math.signum(wheel) * 3));
+            }
+        }
+    }
+
+    private void ensureCursorVisible() {
+        int visible = Math.max(1, (height - textTop() - STATUS_H - 5) / LINE_H);
+        if (buffer.getCursorLine() < scrollLine) {
+            scrollLine = buffer.getCursorLine();
+        } else if (buffer.getCursorLine() >= scrollLine + visible) {
+            scrollLine = buffer.getCursorLine() - visible + 1;
+        }
+        scrollLine = Math.max(0, Math.min(scrollLine,
+                Math.max(0, buffer.lineCount() - 1)));
+
+        int gutterW = GuiCompat.width(String.valueOf(buffer.lineCount())) + 8;
+        int codeX = editorX() + gutterW + 3;
+        int visibleWidth = Math.max(1, width - codeX - 8);
+        String line = buffer.line(buffer.getCursorLine());
+        int cursorColumn = buffer.getCursorColumn();
+        if (cursorColumn < scrollColumn) {
+            scrollColumn = cursorColumn;
+        } else {
+            while (scrollColumn < cursorColumn
+                    && GuiCompat.width(line.substring(scrollColumn, cursorColumn)) > visibleWidth) {
+                scrollColumn++;
+            }
         }
     }
 

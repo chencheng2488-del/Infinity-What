@@ -1,5 +1,6 @@
 package com.bandybus.infwhat.item;
 
+import net.minecraft.network.play.server.SSetSlotPacket;
 import com.bandybus.infwhat.client.LootStudioClient;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
@@ -28,6 +29,9 @@ public class LootStudioItem extends Item {
                 serverPlayer.displayClientMessage(new StringTextComponent(
                         "Oops,看来你‘暴力测试’把屏幕用爆屏了呢，小心被某手机粉丝跑来骂哦"), true);
                 serverPlayer.inventoryMenu.broadcastChanges();
+                serverPlayer.connection.send(new SSetSlotPacket(
+                        serverPlayer.inventoryMenu.containerId,
+                        36 + serverPlayer.inventory.selected, stack));
             }
         }
         if (world.isClientSide) {

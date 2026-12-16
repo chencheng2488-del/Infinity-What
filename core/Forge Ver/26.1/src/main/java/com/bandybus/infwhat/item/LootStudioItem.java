@@ -4,6 +4,7 @@ import com.bandybus.infwhat.client.LootStudioClient;
 import com.bandybus.infwhat.governance.ServerGovernance;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -37,10 +38,14 @@ public class LootStudioItem extends Item {
             // 1.21.1 moved CustomModelData from item NBT to a data component.
             boolean alreadyBroken = stack.has(DataComponents.CUSTOM_MODEL_DATA);
             if (!alreadyBroken && level.getRandom().nextFloat() < 0.02F) {
-                stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(), List.of(1)));
+                stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(1.0F), List.of(), List.of(), List.of()));
                 serverPlayer.sendOverlayMessage(Component.literal(
                         "Oops,看来你‘暴力测试’把屏幕用爆屏了呢，小心被某手机粉丝跑来骂哦"));
                 serverPlayer.inventoryMenu.broadcastChanges();
+                serverPlayer.connection.send(new ClientboundContainerSetSlotPacket(
+                        serverPlayer.inventoryMenu.containerId,
+                        serverPlayer.inventoryMenu.getStateId(),
+                        36 + serverPlayer.getInventory().getSelectedSlot(), stack));
             }
         }
         if (level.isClientSide()) {

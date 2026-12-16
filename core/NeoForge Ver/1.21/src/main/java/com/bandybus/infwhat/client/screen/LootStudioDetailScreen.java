@@ -267,8 +267,8 @@ public class LootStudioDetailScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics, mouseX, mouseY, partialTick);
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(graphics, mouseX, mouseY, partialTick);
         graphics.fill(left - 1, top - 1, left + panelW + 1, top + panelH + 1, PANEL_BORDER);
         graphics.fill(left, top, left + panelW, top + panelH, PANEL_BG);
         graphics.drawString(this.font, Component.literal("生物掉落表编辑器 · 掉落"),
@@ -324,6 +324,10 @@ public class LootStudioDetailScreen extends Screen {
             graphics.drawString(this.font, (first + 1) + "/" + drops.size(),
                     left + panelW - 40, top + 7, TEXT_MUTED);
         }
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 

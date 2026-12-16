@@ -1,5 +1,7 @@
 package com.bandybus.infwhat.client.screen;
 
+import com.bandybus.infwhat.InfinityWhat;
+
 import com.bandybus.infwhat.menu.TransportNodeMenu;
 import com.bandybus.infwhat.network.ModNetworking;
 import com.bandybus.infwhat.network.TransportNodeActionPacket;
@@ -201,6 +203,7 @@ public class TransportNodeScreen extends Screen implements IHasContainer<Transpo
                 filterInput.setTextColor(TEXT);
                 filterInput.setValue(previous);
                 this.addWidget(filterInput);
+        this.buttons.add(filterInput);
                 this.addButton(button(tr("filter.add"),
                         cx + CONTENT_W - 50, cy + 12, 50, 20, this::addFilter));
 
@@ -238,8 +241,11 @@ public class TransportNodeScreen extends Screen implements IHasContainer<Transpo
                 fluidRateInput = rateInput(cx + 50, cy + 54, fluid);
                 energyRateInput = rateInput(cx + 50, cy + 94, energy);
                 this.addWidget(itemRateInput);
+        this.buttons.add(itemRateInput);
                 this.addWidget(fluidRateInput);
+        this.buttons.add(fluidRateInput);
                 this.addWidget(energyRateInput);
+        this.buttons.add(energyRateInput);
                 this.addButton(button(tr("rates.set"), cx + 154, cy + 14, 46, 20, () ->
                         applyRate(TransportNodeActionPacket.SET_ITEM_RATE, itemRateInput)));
                 this.addButton(button(tr("rates.set"), cx + 154, cy + 54, 46, 20, () ->
@@ -535,13 +541,13 @@ public class TransportNodeScreen extends Screen implements IHasContainer<Transpo
 
         private NodeButton(int x, int y, int w, int h, ITextComponent text, Runnable action,
                            boolean highlighted) {
-            super(w, h, x, y, text, button -> action.run());
+            super(x, y, w, h, text, button -> action.run());
             this.highlighted = highlighted;
         }
 
         private NodeButton(int x, int y, int w, int h, ITextComponent text, Runnable action,
                            boolean highlighted, ITooltip tooltip) {
-            super(w, h, x, y, text, button -> action.run(), tooltip);
+            super(x, y, w, h, text, button -> action.run(), tooltip);
             this.highlighted = highlighted;
         }
 

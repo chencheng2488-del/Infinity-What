@@ -354,6 +354,6 @@ gui.infwhat.transport.card.channels=Channels
 gui.infwhat.transport.item_always_on=ITEM always on
 gui.infwhat.transport.footer=Hold the connector to see the pair beam
 gui.infwhat.transport.tooltip.pos=%s, %s, %s
-item.infwhat.mob_loot_editor=Mob Loot Editor
+item.infwhat.mob_loot_editor.name=Mob Loot Editor
 screen.infwhat.mob_loot_editor=Mob Loot Editor
 message.infwhat.replicator.denied=You do not have permission to configure this block

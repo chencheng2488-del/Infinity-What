@@ -64,41 +64,50 @@ public final class LootStudioService {
      * so the protected {@code EntityLiving.getLootTable()} is invoked on a fresh instance.
      */
     public static ResourceLocation defaultLootTable(ResourceLocation entityId, World world) {
-        if (entityId == null || GET_LOOT_TABLE == null) {
+        if (entityId == null) {
             return null;
+        }
+        // 1.12's EntityLiving#getLootTable is protected and differs between
+        // mappings/Forge builds. Keep the reflection fast path, but never let a
+        // failed lookup hide every mob from the studio.
+        ResourceLocation fallback = new ResourceLocation(entityId.getNamespace(),
+                "entities/" + entityId.getPath());
+        if (GET_LOOT_TABLE == null) {
+            return fallback;
         }
         Class<? extends Entity> clazz = EntityList.getClass(entityId);
         if (clazz == null) {
-            return null;
+            return fallback;
         }
         Entity entity;
         try {
             entity = EntityList.newEntity(clazz, world);
         } catch (RuntimeException error) {
-            return null;
+            return fallback;
         }
         if (!(entity instanceof EntityLiving)) {
-            return null;
+            return fallback;
         }
         try {
             Object result = GET_LOOT_TABLE.invoke(entity);
             if (result instanceof ResourceLocation) {
                 ResourceLocation table = (ResourceLocation) result;
                 if (LootTableList.EMPTY.equals(table)) {
-                    return null;
+                    return fallback;
                 }
                 return table;
             }
         } catch (ReflectiveOperationException | RuntimeException ignored) {
             // Some entity states (e.g. a zombie's villager flag) cannot be resolved headlessly.
         }
-        return null;
+        return fallback;
     }
 
     public static List<ResourceLocation> listEntities(World world) {
         List<ResourceLocation> result = new ArrayList<ResourceLocation>();
         for (ResourceLocation id : EntityList.getEntityNameList()) {
-            if (defaultLootTable(id, world) != null) {
+            Class<? extends Entity> clazz = EntityList.getClass(id);
+            if (clazz != null && EntityLiving.class.isAssignableFrom(clazz)) {
                 result.add(id);
             }
         }

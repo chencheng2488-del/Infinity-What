@@ -99,7 +99,7 @@ public class StorageControllerScreen extends Screen implements IHasContainer<Sto
 
         private PanelButton(int x, int y, int w, int h, ITextComponent text, boolean accent,
                             Runnable action) {
-            super(w, h, x, y, text, button -> action.run());
+            super(x, y, w, h, text, button -> action.run());
             this.accent = accent;
         }
 

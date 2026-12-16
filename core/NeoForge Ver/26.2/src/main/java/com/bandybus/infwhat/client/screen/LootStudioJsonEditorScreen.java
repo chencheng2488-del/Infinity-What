@@ -276,7 +276,6 @@ public class LootStudioJsonEditorScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        this.extractBackground(graphics, mouseX, mouseY, partialTick);
         graphics.fill(0, 0, width, height, BG);
         graphics.fill(0, 0, ACTIVITY_W, height, ACTIVITY_BG);
         int sidebarW = sidebarWidth();
@@ -1293,7 +1292,7 @@ public class LootStudioJsonEditorScreen extends Screen {
     public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
         double mouseX = event.x();
         double mouseY = event.y();
-        int button = event.button();
+        int button = switch (event.button()) { case 1 -> 0; case 3 -> 1; default -> event.button(); };
         if (mouseX >= 0 && mouseX < ACTIVITY_W) {
             if (mouseY >= 4 && mouseY < 26) {
                 view = View.JSON;

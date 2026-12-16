@@ -124,4 +124,9 @@ public class InfItemGeneratorBlock extends ContainerBlock {
         }
         super.onReplaced(state, world, pos, newState, isMoving);
     }
+
+    @Override
+    public BlockRenderType getRenderShape(BlockState state) {
+        return BlockRenderType.MODEL;
+    }
 }

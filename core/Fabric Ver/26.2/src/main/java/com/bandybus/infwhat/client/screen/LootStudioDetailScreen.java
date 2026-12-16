@@ -21,6 +21,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import org.lwjgl.glfw.GLFW;
@@ -30,6 +31,7 @@ import java.util.List;
 
 /** Drop editor for one entity: left model, right drop list, bottom CRUD fields. */
 public class LootStudioDetailScreen extends Screen {
+    private int nextPreviewId = -1;
 
     private static final int PANEL_W = 260;
     private static final int PANEL_H = 190;
@@ -119,8 +121,12 @@ public class LootStudioDetailScreen extends Screen {
 
     private LivingEntity createPreview() {
         try {
-            Entity entity = entityType.create(Minecraft.getInstance().level, EntitySpawnReason.MOB_SUMMONED);
-            return entity instanceof LivingEntity living ? living : null;
+            Entity entity = entityType.create(Minecraft.getInstance().level, new EntitySpawnRequest(EntitySpawnReason.MOB_SUMMONED, true));
+            if (!(entity instanceof LivingEntity living)) {
+                return null;
+            }
+            living.setId(nextPreviewId--);
+            return living;
         } catch (RuntimeException ignored) {
             return null;
         }
@@ -272,30 +278,8 @@ public class LootStudioDetailScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
-        graphics.fill(left - 1, top - 1, left + panelW + 1, top + panelH + 1, PANEL_BORDER);
-        graphics.fill(left, top, left + panelW, top + panelH, PANEL_BG);
         graphics.text(this.font, Component.literal("生物掉落表编辑器 · 掉落"),
                 left + 8, top + 7, TEXT_ACCENT);
-        if (preview != null) {
-            int modelScale = previewScale(preview, 24);
-            preview.tickCount = 0;
-            preview.setDeltaMovement(0, 0, 0);
-            preview.setYRot(0);
-            preview.setXRot(0);
-            preview.yHeadRot = 0;
-            preview.yBodyRot = 0;
-            preview.walkAnimation.setSpeed(0);
-            graphics.enableScissor(left + 4, top + 42, left + 92, top + 140);
-            try {
-                InventoryScreen.extractEntityInInventoryFollowsMouse(
-                        graphics, left + 4, top + 42, left + 92, top + 140, modelScale,
-                        0.0F, (float) mouseX, (float) mouseY, preview);
-            } catch (RuntimeException ignored) {
-                // Animated/block renderers may require a live level; skip preview only.
-            } finally {
-                graphics.disableScissor();
-            }
-        }
         graphics.text(this.font, entityType.getDescription().getString(),
                 left + 6, top + 22, TEXT);
         graphics.text(this.font, tableId.toString(), left + 6, top + 34, TEXT_MUTED);
@@ -336,7 +320,7 @@ public class LootStudioDetailScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mouseX = event.x();
         double mouseY = event.y();
-        int button = event.button();
+        int button = switch (event.button()) { case 1 -> 0; case 3 -> 1; default -> event.button(); };
         if (button == 0) {
             int index = rowAt(mouseX, mouseY);
             if (index >= 0) {
@@ -417,5 +401,28 @@ public class LootStudioDetailScreen extends Screen {
         // 1.20.2+ Screen.render paints a background automatically. This screen keeps the
         // 1.20.1 reference ordering (background first, content, then widgets) and thus
         // suppresses the automatic background here.
+        graphics.fill(left - 1, top - 1, left + panelW + 1, top + panelH + 1, PANEL_BORDER);
+        graphics.fill(left, top, left + panelW, top + panelH, PANEL_BG);
+        if (preview != null) {
+            int modelScale = previewScale(preview, 24);
+            preview.tickCount = 0;
+            preview.setDeltaMovement(0, 0, 0);
+            preview.setYRot(0);
+            preview.setXRot(0);
+            preview.yHeadRot = 0;
+            preview.yBodyRot = 0;
+            preview.walkAnimation.setSpeed(0);
+            graphics.enableScissor(left + 4, top + 42, left + 92, top + 140);
+            try {
+                InventoryScreen.extractEntityInInventoryFollowsMouse(
+                        graphics, left + 4, top + 42, left + 92, top + 140, modelScale,
+                        0.0F, (float) mouseX, (float) mouseY, preview);
+            } catch (RuntimeException ignored) {
+                // Animated/block renderers may require a live level; skip preview only.
+            } finally {
+                graphics.disableScissor();
+            }
+        }
+
     }
 }

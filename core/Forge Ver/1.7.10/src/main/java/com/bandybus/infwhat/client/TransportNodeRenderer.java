@@ -145,7 +145,11 @@ public final class TransportNodeRenderer {
                                 double cameraX, double cameraY, double cameraZ) {
         Vec3 start = center(from);
         Vec3 end = center(to);
-        Vec3 delta = end.subtract(start);
+        // Old Minecraft Vec3.subtract has other-this operand order; compute it explicitly.
+        Vec3 delta = Vec3.createVectorHelper(
+                end.xCoord - start.xCoord,
+                end.yCoord - start.yCoord,
+                end.zCoord - start.zCoord);
         if (lengthSq(delta) < 0.0001D) {
             return;
         }
@@ -200,7 +204,10 @@ public final class TransportNodeRenderer {
                                       double cameraX, double cameraY, double cameraZ) {
         Vec3 start = center(node);
         Vec3 end = center(block);
-        Vec3 delta = end.subtract(start);
+        Vec3 delta = Vec3.createVectorHelper(
+                end.xCoord - start.xCoord,
+                end.yCoord - start.yCoord,
+                end.zCoord - start.zCoord);
         if (lengthSq(delta) < 0.0001D) {
             return;
         }

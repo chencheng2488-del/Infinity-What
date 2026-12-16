@@ -1,5 +1,7 @@
 package com.bandybus.infwhat.item;
 
+import com.bandybus.infwhat.InfinityWhat;
+
 import com.bandybus.infwhat.client.LootStudioClient;
 import com.bandybus.infwhat.governance.ServerGovernance;
 import net.minecraft.network.chat.Component;
@@ -29,12 +31,19 @@ public class LootStudioItem extends Item {
         }
         if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
             boolean alreadyBroken = stack.has(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
-            if (!alreadyBroken && level.random.nextFloat() < 0.02F) {
+            float roll = level.random.nextFloat();
+            InfinityWhat.LOGGER.info("loot egg use already={} roll={}", alreadyBroken, roll);
+            if (!alreadyBroken && roll < 0.02F) {
                 stack.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA,
                         new net.minecraft.world.item.component.CustomModelData(1));
                 serverPlayer.displayClientMessage(Component.literal(
                         "Oops,看来你‘暴力测试’把屏幕用爆屏了呢，小心被某手机粉丝跑来骂哦"), true);
                 serverPlayer.inventoryMenu.broadcastChanges();
+                serverPlayer.connection.send(new net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket(
+                        serverPlayer.inventoryMenu.containerId,
+                        serverPlayer.inventoryMenu.getStateId(),
+                        36 + serverPlayer.getInventory().selected,
+                        stack));
             }
         }
         if (level.isClientSide) {

@@ -354,6 +354,6 @@ gui.infwhat.transport.card.channels=通道
 gui.infwhat.transport.item_always_on=ITEM 始终开启
 gui.infwhat.transport.footer=手持连接器可见配对光束
 gui.infwhat.transport.tooltip.pos=%s, %s, %s
-item.infwhat.mob_loot_editor=生物掉落表编辑器
+item.infwhat.mob_loot_editor.name=生物掉落表编辑器
 screen.infwhat.mob_loot_editor=生物掉落表编辑器
 message.infwhat.replicator.denied=你没有权限配置这个方块

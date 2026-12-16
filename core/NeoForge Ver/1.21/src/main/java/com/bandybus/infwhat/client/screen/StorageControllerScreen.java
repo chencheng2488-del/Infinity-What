@@ -45,8 +45,8 @@ public class StorageControllerScreen extends Screen implements MenuAccess<Storag
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics, mouseX, mouseY, partialTick);
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(graphics, mouseX, mouseY, partialTick);
         graphics.fill(left, top, left + W, top + H, BG);
         graphics.fill(left + 1, top + 1, left + W - 1, top + H - 1, PANEL);
         graphics.fill(left, top, left + W, top + 2, ACCENT);
@@ -70,6 +70,10 @@ public class StorageControllerScreen extends Screen implements MenuAccess<Storag
         graphics.drawString(this.font, Component.translatable("gui.infwhat.storage.types",
                         menu.data().get(4)), left + 150, top + 130, MUTED, false);
 
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 

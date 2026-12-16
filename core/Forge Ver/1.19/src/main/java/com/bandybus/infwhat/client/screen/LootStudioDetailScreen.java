@@ -1,5 +1,7 @@
 package com.bandybus.infwhat.client.screen;
 
+import org.lwjgl.opengl.GL11;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.bandybus.infwhat.loot.LootStudioService;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
@@ -42,6 +44,10 @@ public class LootStudioDetailScreen extends Screen {
 
     @Override
     protected void init() {
+        if (Minecraft.getInstance().getConnection() != null) {
+            com.bandybus.infwhat.network.ModNetworking.sendLootStudioAction("read", entityId(), "", "", 0, 1, 1, 1);
+        }
+
         panelW = Math.min(260, width - 8);
         panelH = Math.max(120, height - 8);
         panelLeft = (width - panelW) / 2;
@@ -171,8 +177,9 @@ public class LootStudioDetailScreen extends Screen {
         font.draw(matrixStack, type.getDescription().getString(), left + 8, top + 24, 0xFFF0F5F7);
         font.draw(matrixStack, table.toString(), left + 8, top + 35, 0xFF7A8A92);
         if (preview != null) {
-            InventoryScreen.renderEntityInInventory(left + 45, top + 105, 24,
-                    (float) (left + 45) - mouseX, (float) (top + 105) - mouseY, preview);
+            drawEntityClipped(left + 45, top + 105, previewScale(preview, 24),
+                    (float) (left + 45) - mouseX, (float) (top + 105) - mouseY, preview,
+                    left + 4, top + 42, left + 92, top + 140);
         }
         font.draw(matrixStack, status, left + 8, top + panelH - 66, 0xFF7A8A92);
         for (int i = 0; i < Math.min(drops.size(), 3); i++) {
@@ -184,5 +191,26 @@ public class LootStudioDetailScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    private static int previewScale(LivingEntity entity, int base) {
+        float height = Math.max(0.5F, entity.getBbHeight());
+        float factor = Math.min(1.0F, 1.8F / height);
+        return Math.max(2, Math.round(base * factor));
+    }
+
+    private static void drawEntityClipped(int x, int y, int scale,
+                                          float mouseX, float mouseY, LivingEntity entity,
+                                          int x1, int y1, int x2, int y2) {
+        Minecraft mc = Minecraft.getInstance();
+        int guiScale = (int) mc.getWindow().getGuiScale();
+        int fbHeight = mc.getWindow().getHeight();
+        GL11.glEnable(GL11.GL_SCISSOR_TEST);
+        GL11.glScissor(x1 * guiScale, fbHeight - y2 * guiScale,
+                (x2 - x1) * guiScale, (y2 - y1) * guiScale);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        InventoryScreen.renderEntityInInventory(x, y, scale, mouseX, mouseY, entity);
+        GL11.glDisable(GL11.GL_SCISSOR_TEST);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 }

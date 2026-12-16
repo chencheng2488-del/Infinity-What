@@ -1,5 +1,7 @@
 package com.bandybus.infwhat.client.screen;
 
+import org.lwjgl.opengl.GL11;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.loot.LootStudioService;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -247,8 +249,9 @@ public class LootStudioScreen extends Screen {
             EntityType<?> type = entities.get(i);
             Entity entity = type.create(Minecraft.getInstance().level);
             if (entity instanceof LivingEntity) {
-                InventoryScreen.renderEntityInInventoryFollowsMouse(matrixStack, left + 16, y + 22, 11,
-                        (float) (left + 16) - mouseX, (float) (y + 22) - mouseY, (LivingEntity) entity);
+                drawEntityClipped(matrixStack, left + 16, y + 22, previewScale((LivingEntity) entity, 11),
+                        (float) (left + 16) - mouseX, (float) (y + 22) - mouseY, (LivingEntity) entity,
+                        left + 2, y + 1, left + 32, y + ROW_H - 3);
             }
             font.draw(matrixStack, type.getDescription().getString(), left + 36, y + 4, 0xFFF0F5F7);
             ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(type);
@@ -299,5 +302,26 @@ public class LootStudioScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    private static int previewScale(LivingEntity entity, int base) {
+        float height = Math.max(0.5F, entity.getBbHeight());
+        float factor = Math.min(1.0F, 1.8F / height);
+        return Math.max(2, Math.round(base * factor));
+    }
+
+    private static void drawEntityClipped(PoseStack pose, int x, int y, int scale,
+                                          float mouseX, float mouseY, LivingEntity entity,
+                                          int x1, int y1, int x2, int y2) {
+        Minecraft mc = Minecraft.getInstance();
+        int guiScale = (int) mc.getWindow().getGuiScale();
+        int fbHeight = mc.getWindow().getHeight();
+        GL11.glEnable(GL11.GL_SCISSOR_TEST);
+        GL11.glScissor(x1 * guiScale, fbHeight - y2 * guiScale,
+                (x2 - x1) * guiScale, (y2 - y1) * guiScale);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        InventoryScreen.renderEntityInInventoryFollowsMouse(pose, x, y, scale, mouseX, mouseY, entity);
+        GL11.glDisable(GL11.GL_SCISSOR_TEST);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 }

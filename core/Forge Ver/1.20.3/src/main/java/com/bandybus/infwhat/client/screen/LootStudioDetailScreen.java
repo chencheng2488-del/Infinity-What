@@ -95,7 +95,7 @@ public class LootStudioDetailScreen extends Screen {
                         Minecraft.getInstance().setScreen(new LootStudioScreen()))
                 .bounds(left + 196, buttonY, 58, 18).build());
         if (Minecraft.getInstance().getConnection() != null) {
-            ModNetworking.sendLootStudioAction("read", EntityType.getKey(entityType).toString(),
+            com.bandybus.infwhat.network.ModNetworking.sendLootStudioAction("read", EntityType.getKey(entityType).toString(),
                     "", "", 0, 0, 0);
         }
     }

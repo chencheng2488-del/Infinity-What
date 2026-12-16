@@ -5,6 +5,8 @@ import com.bandybus.infwhat.network.ModNetworking;
 import com.google.gson.JsonParser;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -43,6 +45,7 @@ public class LootStudioJsonEditorScreen extends GuiScreen {
     private final Deque<String> undoStack = new ArrayDeque<String>();
     private final Deque<String> redoStack = new ArrayDeque<String>();
     private int scrollLine;
+    private int scrollColumn;
     private String status = "Ctrl+S save | Esc back";
     private boolean error;
 
@@ -84,6 +87,20 @@ public class LootStudioJsonEditorScreen extends GuiScreen {
             scrollLine = cursorLine - visible + 1;
         }
         scrollLine = Math.max(0, Math.min(scrollLine, Math.max(0, buffer.lineCount() - visible)));
+        ensureColumnVisible();
+    }
+
+    private void ensureColumnVisible() {
+        String line = buffer.line(buffer.getCursorLine());
+        int cursor = Math.min(buffer.getCursorColumn(), line.length());
+        int usable = Math.max(20, width - TEXT_LEFT - 8);
+        scrollColumn = Math.max(0, Math.min(scrollColumn, cursor));
+        while (scrollColumn < cursor && fontRendererObj.getStringWidth(line.substring(scrollColumn, cursor)) > usable) {
+            scrollColumn++;
+        }
+        while (scrollColumn > 0 && fontRendererObj.getStringWidth(line.substring(scrollColumn, cursor)) > usable - 8) {
+            scrollColumn--;
+        }
     }
 
     private void pushUndo() {
@@ -138,7 +155,6 @@ public class LootStudioJsonEditorScreen extends GuiScreen {
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         drawRect(0, 0, width, height, BG);
         fontRendererObj.drawString("Loot Studio JSON - " + entity, 6, 8, TEXT);
-        adjustScroll();
         int visible = visibleLines();
         int cursorLine = buffer.getCursorLine();
         for (int row = 0; row < visible; row++) {
@@ -157,7 +173,8 @@ public class LootStudioJsonEditorScreen extends GuiScreen {
             fontRendererObj.drawString(clip(line, width - TEXT_LEFT - 6), TEXT_LEFT, y, TEXT);
             if (lineIndex == cursorLine) {
                 int column = Math.min(buffer.getCursorColumn(), line.length());
-                int cursorX = TEXT_LEFT + fontRendererObj.getStringWidth(line.substring(0, column));
+                int start = Math.min(scrollColumn, line.length());
+                    int cursorX = TEXT_LEFT + fontRendererObj.getStringWidth(line.substring(start, Math.max(start, column)));
                 drawRect(cursorX, y - 1, cursorX + 1, y + LINE_H - 1, 0xFFFFD700);
             }
         }
@@ -293,6 +310,7 @@ public class LootStudioJsonEditorScreen extends GuiScreen {
         }
         error = false;
         status = buffer.isDirty() ? "Modified" : status;
+        adjustScroll();
     }
 
     @Override
@@ -328,4 +346,21 @@ public class LootStudioJsonEditorScreen extends GuiScreen {
     public boolean doesGuiPauseGame() {
         return false;
     }
+    @Override
+    public void handleMouseInput() {
+        super.handleMouseInput();
+        int wheel = Mouse.getEventDWheel();
+        if (wheel != 0) {
+            boolean shift = Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)
+                    || Keyboard.isKeyDown(Keyboard.KEY_RSHIFT);
+            if (shift) {
+                scrollColumn = Math.max(0, scrollColumn - (int) Math.signum(wheel) * 4);
+            } else {
+                scrollLine = Math.max(0, Math.min(Math.max(0, buffer.lineCount() - 1),
+                        scrollLine - (int) Math.signum(wheel) * 3));
+            }
+        }
+    }
+
 }
+

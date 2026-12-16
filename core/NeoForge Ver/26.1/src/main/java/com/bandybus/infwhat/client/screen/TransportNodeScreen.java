@@ -281,7 +281,6 @@ public class TransportNodeScreen extends Screen implements MenuAccess<TransportN
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        this.extractBackground(graphics, mouseX, mouseY, partialTick);
         int left = left();
         int top = top();
         int cx = left + CONTENT_X;

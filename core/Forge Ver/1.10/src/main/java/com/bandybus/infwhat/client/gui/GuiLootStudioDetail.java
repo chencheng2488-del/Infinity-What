@@ -248,8 +248,10 @@ public class GuiLootStudioDetail extends GuiScreen {
         GuiCompat.text(displayName == null ? entityName : displayName, left + 8, top + 24, 0xFFF0F5F7);
         GuiCompat.text(tableId == null ? "?" : tableId.toString(), left + 8, top + 35, 0xFF7A8A92);
         if (preview != null) {
-            GuiInventory.drawEntityOnScreen(left + 45, top + 105, 24,
-                    (float) (left + 45) - mouseX, (float) (top + 105) - mouseY, preview);
+            LootStudioEntityRenderer.drawClipped(left + 45, top + 105,
+                    LootStudioEntityRenderer.previewScale(preview, 24),
+                    (float) (left + 45) - mouseX, (float) (top + 105) - mouseY,
+                    preview, left + 4, top + 42, 88, 98);
         }
         GuiCompat.text(status, left + 8, top + panelH - 66, 0xFF7A8A92);
         for (int i = 0; i < Math.min(drops.size(), VISIBLE_DROPS); i++) {

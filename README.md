@@ -1,5 +1,7 @@
 # Infinity What
 
+> **Infinity What 2.3.5** — unified release. One release archive contains every supported Forge / Fabric / NeoForge version jar; each version branch holds its standalone project.
+
 简体中文 | [English](#english)
 
 ---
@@ -20,7 +22,7 @@
 - **物品与流体 ID 过滤** —— 通过 `config/infwhat.toml` 按类别独立设置黑名单或白名单，精确控制每台机器接受什么。管道、漏斗、存储总线以及 GUI 内手动放入的物品/流体都受此限制。
 - **创造模式标签页** —— 所有物品集中展示在独立的 `Infinity What` 标签页中。
 
-> 红石控制、批量输出、速率单位切换和复制器多模式已随 2.2.0 覆盖全部支持版本。
+> 红石控制、批量输出、速率单位切换和复制器多模式已随 2.3.5 覆盖全部支持版本。
 
 ### 支持的版本
 
@@ -162,9 +164,9 @@ Fabric 行的版本号是 **Fabric API** 版本；Fabric Loader 统一要求 0.1
 
 上表覆盖全部发行构建；jar 请从 Releases 页面下载。
 
-### 2.2.0 发布状态
+### 2.3.5 发布状态
 
-2.2.0 已发布：上表所有版本都包含红石、脉冲、比较器、批量输出与复制器多模式。
+2.3.5 已发布：上表所有版本都包含红石、脉冲、比较器、批量输出与复制器多模式。
 
 > 功能差异：Fabric 1.14–1.15.2 与 1.17.0 没有可用的通用流体/物品能力，主动输出仅支持原版炼药锅（1.17.0 的物品机仅支持原版容器）；1.16+ 的 Fabric 版本使用 Fabric Transfer API，可对接其他模组的储罐与管道。
 
@@ -243,7 +245,7 @@ Infinity What adds two generator machines plus a config-copying tool. Feed a gen
 - **Item & fluid ID filters** — blacklist or whitelist exactly what each machine accepts, per category, through `config/infwhat.toml`. Filters apply to pipes, hoppers, storage buses and manual GUI insertion alike.
 - **Creative tab** — all items collected in a dedicated `Infinity What` tab.
 
-> Redstone control, batch output, rate units and replicator modes are available on every supported version in 2.2.0.
+> Redstone control, batch output, rate units and replicator modes are available on every supported version in 2.3.5.
 
 ### Supported versions
 
@@ -385,9 +387,9 @@ The 26.3 NeoForge project lives on the repository's default branch `main`; every
 
 The table above covers all release builds; download jars from the Releases page.
 
-### 2.2.0 status
+### 2.3.5 status
 
-2.2.0 is released: every version above includes redstone, pulse, comparator, batch output and replicator modes.
+2.3.5 is released: every version above includes redstone, pulse, comparator, batch output and replicator modes.
 
 > Capability note: Fabric 1.14–1.15.2 and 1.17.0 have no general-purpose fluid/item capability, so active output only supports vanilla cauldrons (the 1.17.0 item generator only supports vanilla containers). Fabric 1.16+ uses the Fabric Transfer API and interoperates with other mods' tanks and pipes.
 
