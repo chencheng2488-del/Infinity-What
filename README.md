@@ -26,7 +26,7 @@
 
 ### 支持的版本
 
-本仓库的每个分支都是一个**对应单个 Minecraft 版本的完整独立工程**。选择与你的游戏版本匹配的分支进行构建，或直接从 Releases 页面下载 jar。
+`main` 是包含 `core/`、`ci/` 与 `.github/` 的**全版本主仓库**，负责统一 CI 与发布；每个 Minecraft 版本另外保留一个**同名独立工程分支**（如 `1.16.5-Forge`、`1.18.2-Forge`、`1.21.1-NeoForge`、`26.3-NeoForge`），用于单独构建该版本 jar。所有版本的 2.3.5 成品统一放在一个 Release。
 
 | Minecraft | 加载器 | 加载器版本 |
 |---|---|---|
@@ -160,13 +160,13 @@
 
 Fabric 行的版本号是 **Fabric API** 版本；Fabric Loader 统一要求 0.16 及以上（实测 0.20.1）。NeoForge 行是 NeoForge 版本。Fabric 1.14–1.14.3 需使用旧版 API（0.2.7 / 0.3.0），0.28.5+1.14 只适用于 1.14.4。
 
-`26.3` 的 NeoForge 工程位于仓库默认分支 `main`，其余版本各自对应同名分支。
+`main` 存放全版本源码与 CI 矩阵；`26.3` NeoForge 的独立工程位于 `26.3-NeoForge` 分支，其余版本各自对应同名分支。
 
-上表覆盖全部发行构建；jar 请从 Releases 页面下载。
+上表覆盖全部发行构建；2.3.5 的全部 jar 统一从 [Infinity What 2.3.5 Release](https://github.com/chencheng2488-del/Infinity-What/releases/tag/v2.3.5) 下载。
 
 ### 2.3.5 发布状态
 
-2.3.5 已发布：上表所有版本都包含红石、脉冲、比较器、批量输出与复制器多模式。
+2.3.5 已作为单一统一 Release 发布：上表所有版本都包含红石、脉冲、比较器、批量输出与复制器多模式。
 
 > 功能差异：Fabric 1.14–1.15.2 与 1.17.0 没有可用的通用流体/物品能力，主动输出仅支持原版炼药锅（1.17.0 的物品机仅支持原版容器）；1.16+ 的 Fabric 版本使用 Fabric Transfer API，可对接其他模组的储罐与管道。
 
@@ -249,7 +249,7 @@ Infinity What adds two generator machines plus a config-copying tool. Feed a gen
 
 ### Supported versions
 
-Every branch of this repository is a **complete, standalone project for one Minecraft version**. Pick the branch matching your game version, build it, or grab the jar from the Releases page.
+`main` is the **full-version monorepo** (`core/`, `ci/`, `.github/`). Each Minecraft version keeps its own **standalone engineering branch** (for example `1.16.5-Forge`, `1.18.2-Forge`, `1.21.1-NeoForge`, `26.3-NeoForge`). Pick the branch matching your game version, build it, or grab the jar from the Releases page.
 
 | Minecraft | Loader | Loader version |
 |---|---|---|
@@ -385,7 +385,7 @@ The version shown for Fabric rows is the **Fabric API** version; Fabric Loader 0
 
 The 26.3 NeoForge project lives on the repository's default branch `main`; every other version has its own same-named branch.
 
-The table above covers all release builds; download jars from the Releases page.
+The table above covers all release builds. All 2.3.5 jars are published together in the [Infinity What 2.3.5 Release](https://github.com/chencheng2488-del/Infinity-What/releases/tag/v2.3.5).
 
 ### 2.3.5 status
 
