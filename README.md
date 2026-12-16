@@ -37,27 +37,17 @@
 | 1.8.9 | Forge | 11.15.1.2318 |
 | 1.9 | Forge | 12.16.1.1887 |
 | 1.9.4 | Forge | 12.17.0.2317 |
+| 1.10 | Forge | 12.18.3.2511 |
 | 1.10.2 | Forge | 12.18.3.2511 |
 | 1.11 | Forge | 13.19.1.2199 |
 | 1.11.2 | Forge | 13.20.1.2386 |
 | 1.12 | Forge | 14.21.1.2443 |
 | 1.12.1 | Forge | 14.22.1.2485 |
 | 1.12.2 | Forge | 14.23.5.2860 |
-| 1.13.2 | Forge | 25.0.223 |
-| 1.14 | Fabric | 0.2.7 / 0.3.0（旧版） |
-| 1.14.1 | Fabric | 0.2.7 / 0.3.0（旧版） |
-| 1.14.2 | Forge | 26.0.63 |
-| 1.14.2 | Fabric | 0.2.7 / 0.3.0（旧版） |
-| 1.14.3 | Forge | 27.0.60 |
-| 1.14.3 | Fabric | 0.2.7 / 0.3.0（旧版） |
 | 1.14.4 | Forge | 28.2.30 |
-| 1.14.4 | Fabric | 0.28.5+1.14 |
 | 1.15 | Forge | 29.0.4 |
-| 1.15 | Fabric | 0.28.5+1.15 |
 | 1.15.1 | Forge | 30.0.51 |
-| 1.15.1 | Fabric | 0.28.5+1.15 |
 | 1.15.2 | Forge | 31.2.62 |
-| 1.15.2 | Fabric | 0.28.5+1.15 |
 | 1.16 | Fabric | 0.42.0+1.16 |
 | 1.16.1 | Forge | 32.0.108 |
 | 1.16.1 | Fabric | 0.42.0+1.16 |
@@ -69,7 +59,6 @@
 | 1.16.4 | Fabric | 0.42.0+1.16 |
 | 1.16.5 | Forge | 36.2.42 |
 | 1.16.5 | Fabric | 0.42.0+1.16 |
-| 1.17 | Fabric | 0.36.0+1.17 |
 | 1.17.1 | Forge | 37.1.1 |
 | 1.17.1 | Fabric | 0.46.1+1.17 |
 | 1.18 | Forge | 38.0.17 |
@@ -217,11 +206,7 @@ Forge / NeoForge 版无需前置；Fabric 版需要 **Fabric API**（按下表�
 产物位于 `build/libs/`。各分支所需的 JDK：
 
 | Minecraft | JDK |
-|---|---|
-| Forge 1.6.4 – 1.16.5 | 8 |
-| Forge 1.17.1 – 1.20.4、NeoForge 1.20.1 – 1.20.4 | 17 |
-| Forge 1.20.6+、NeoForge 1.20.5+、Fabric 全系 | 21 |
-| 26.x | 25 |
+|---|---|---|
 
 ### 许可证
 
@@ -266,21 +251,10 @@ Infinity What adds two generator machines plus a config-copying tool. Feed a gen
 | 1.12 | Forge | 14.21.1.2443 |
 | 1.12.1 | Forge | 14.22.1.2485 |
 | 1.12.2 | Forge | 14.23.5.2860 |
-| 1.13.2 | Forge | 25.0.223 |
-| 1.14 | Fabric | 0.2.7 / 0.3.0（旧版） |
-| 1.14.1 | Fabric | 0.2.7 / 0.3.0（旧版） |
-| 1.14.2 | Forge | 26.0.63 |
-| 1.14.2 | Fabric | 0.2.7 / 0.3.0（旧版） |
-| 1.14.3 | Forge | 27.0.60 |
-| 1.14.3 | Fabric | 0.2.7 / 0.3.0（旧版） |
 | 1.14.4 | Forge | 28.2.30 |
-| 1.14.4 | Fabric | 0.28.5+1.14 |
 | 1.15 | Forge | 29.0.4 |
-| 1.15 | Fabric | 0.28.5+1.15 |
 | 1.15.1 | Forge | 30.0.51 |
-| 1.15.1 | Fabric | 0.28.5+1.15 |
 | 1.15.2 | Forge | 31.2.62 |
-| 1.15.2 | Fabric | 0.28.5+1.15 |
 | 1.16 | Fabric | 0.42.0+1.16 |
 | 1.16.1 | Forge | 32.0.108 |
 | 1.16.1 | Fabric | 0.42.0+1.16 |
@@ -292,7 +266,6 @@ Infinity What adds two generator machines plus a config-copying tool. Feed a gen
 | 1.16.4 | Fabric | 0.42.0+1.16 |
 | 1.16.5 | Forge | 36.2.42 |
 | 1.16.5 | Fabric | 0.42.0+1.16 |
-| 1.17 | Fabric | 0.36.0+1.17 |
 | 1.17.1 | Forge | 37.1.1 |
 | 1.17.1 | Fabric | 0.46.1+1.17 |
 | 1.18 | Forge | 38.0.17 |
@@ -440,11 +413,7 @@ Pick the branch for the version you need and run:
 The jar lands in `build/libs/`. Java version required per branch:
 
 | Minecraft | JDK |
-|---|---|
-| Forge 1.6.4 – 1.16.5 | 8 |
-| Forge 1.17.1 – 1.20.4, NeoForge 1.20.1 – 1.20.4 | 17 |
-| Forge 1.20.6+, NeoForge 1.20.5+, all Fabric | 21 |
-| 26.x | 25 |
+|---|---|---|
 
 ### License
 
