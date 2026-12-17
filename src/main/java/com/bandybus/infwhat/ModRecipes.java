@@ -43,6 +43,6 @@ public final class ModRecipes {
     
         GameRegistry.addRecipe(new ItemStack(ModItems.LOOT_STUDIO),
                 "DRD", "ENE", "DRD",
-                'D', Items.diamond, 'R', Items.redstone, 'E', Items.ender_pearl, 'N', Items.nether_star);
+                'D', Items.DIAMOND, 'R', Items.REDSTONE, 'E', Items.ENDER_PEARL, 'N', Items.NETHER_STAR);
 }
 }
