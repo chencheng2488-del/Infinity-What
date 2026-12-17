@@ -29,6 +29,18 @@ THAUMCRAFT = {
         "url": "https://mediafilez.forgecdn.net/files/2227/552/Thaumcraft-1.7.10-4.2.3.5.jar",
         "url_env": "",
     },
+    "1.12": {
+        "file": "Thaumcraft-1.12.2-6.1.BETA26.jar",
+        "sha256": "0451821e4c1027828c31f62eec2324d6688357156402313778cfe60aca6ee5ef",
+        "url": "https://mediafilez.forgecdn.net/files/2628/773/Thaumcraft-1.12.2-6.1.BETA26.jar",
+        "url_env": "",
+    },
+    "1.12.1": {
+        "file": "Thaumcraft-1.12.2-6.1.BETA26.jar",
+        "sha256": "0451821e4c1027828c31f62eec2324d6688357156402313778cfe60aca6ee5ef",
+        "url": "https://mediafilez.forgecdn.net/files/2628/773/Thaumcraft-1.12.2-6.1.BETA26.jar",
+        "url_env": "",
+    },
     "1.12.2": {
         "file": "Thaumcraft-1.12.2-6.1.BETA26.jar",
         "sha256": "0451821e4c1027828c31f62eec2324d6688357156402313778cfe60aca6ee5ef",
