@@ -40,5 +40,9 @@ public final class ModRecipes {
         GameRegistry.addRecipe(new ItemStack(ModItems.NODE_CONNECTOR),
                 "  Q", " S ", "S  ",
                 'Q', Items.QUARTZ, 'S', Items.STICK);
-    }
+    
+        GameRegistry.addRecipe(new ItemStack(ModItems.LOOT_STUDIO),
+                "DRD", "ENE", "DRD",
+                'D', Items.diamond, 'R', Items.redstone, 'E', Items.ender_pearl, 'N', Items.nether_star);
+}
 }
