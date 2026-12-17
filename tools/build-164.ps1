@@ -78,5 +78,6 @@ Pop-Location
 & "$jdk\bin\jar.exe" cf $finalJar -C $stage .
 if ($LASTEXITCODE -ne 0) { throw 'final jar failed' }
 
-$hash = (Get-FileHash -Algorithm SHA256 $finalJar)
-Write-Output ("{0}  {1} bytes  SHA256 {2}" -f $finalJar, (Get-Item $finalJar).Length, $hash.Hash)
+$hashLines = @(certutil -hashfile $finalJar SHA256)
+$hash = ($hashLines | Select-Object -Skip 1 -First 1).Trim()
+Write-Output ("{0}  {1} bytes  SHA256 {2}" -f $finalJar, (Get-Item $finalJar).Length, $hash)
