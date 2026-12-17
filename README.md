@@ -4,6 +4,8 @@
 
 简体中文 | [English](#english)
 
+[AI 使用声明 / AI Usage Disclosure](AI_DISCLOSURE.md)
+
 ---
 
 ## 简体中文
