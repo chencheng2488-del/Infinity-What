@@ -14,6 +14,14 @@
 
 本模组新增两种无限源与一个配置复制工具。往无限源里放入一桶流体或一个物品，打开无限源开关，它就会永远产出。输出速率、输出方向、允许进入的内容，全部可配置。
 
+### AI 使用声明
+
+本项目在开发过程中广泛使用 AI / LLM 工具作为辅助，包括代码草稿、文档整理和测试辅助等。
+
+AI 输出由维护者审查、编译和测试后再合并，维护者对最终提交内容负责。若发现与第三方代码或许可证冲突，请通过 Issue 指出。
+
+完整说明见 [AI_DISCLOSURE.md](AI_DISCLOSURE.md)。
+
 ### 功能
 
 - **无限流体发生器** —— 放入任意允许的流体一次，储罐即变为无限源。输出速率可自由设置，输出可按面单独开启或关闭，并支持红石控制与批量输出。
@@ -248,6 +256,14 @@ Forge / NeoForge 版无需前置；Fabric 版需要 **Fabric API**（按下表�
 Infinite resources, zero farming.
 
 Infinity What adds two generator machines plus a config-copying tool. Feed a generator a single bucket or a single item, flip its infinite-source switch, and it produces forever. Every knob — output rate, output sides, what may enter — is configurable.
+
+### AI Usage Disclosure
+
+AI / LLM tools are used extensively as development assistants in this project, including code drafts, documentation, and test support.
+
+AI-assisted output is reviewed, compiled, and tested by the maintainer before being merged. The maintainer is responsible for the final committed content. If you find a conflict with third-party code or licenses, please open an issue.
+
+See [AI_DISCLOSURE.md](AI_DISCLOSURE.md) for the full disclosure.
 
 ### Features
 
