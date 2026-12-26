@@ -58,7 +58,7 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
             setChanged();
         }
     };
-    private final ItemStackHandler upgrade = new ItemStackHandler(1) {
+    private final ItemStackHandler upgrade = new LargeStackHandler(1) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             return BotanyPlugins.accepts(stack);
