@@ -4,6 +4,7 @@ import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.botany.SeedAdapter;
 import com.bandybus.infwhat.botany.SeedAdapterRegistry;
 import com.bandybus.infwhat.botany.BotanyPlugins;
+import com.bandybus.infwhat.botany.LargeStackHandler;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.item.ModItems;
 import com.bandybus.infwhat.menu.InfBotanyChamberMenu;
@@ -40,7 +41,7 @@ import java.util.List;
 
 /** Initial B3 machine: one virtual seed row and a 9-slot output buffer. */
 public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProvider {
-    private final ItemStackHandler seeds = new ItemStackHandler(9) {
+    private final ItemStackHandler seeds = new LargeStackHandler(9) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             return SeedAdapterRegistry.find(stack).isPresent();
@@ -54,7 +55,7 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
             setChanged();
         }
     };
-    private final ItemStackHandler outputs = new ItemStackHandler(9) {
+    private final ItemStackHandler outputs = new LargeStackHandler(9) {
         @Override
         protected void onContentsChanged(int slot) {
             setChanged();
@@ -205,8 +206,8 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
             }
 
             @Override
-            public int getSlotLimit(int slot) {
-                return 64;
+        public int getSlotLimit(int slot) {
+            return Integer.MAX_VALUE;
             }
 
             @Override
@@ -308,7 +309,7 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
     }
 
     private boolean canAccept(List<ItemStack> drops) {
-        ItemStackHandler temporary = new ItemStackHandler(outputs.getSlots());
+        ItemStackHandler temporary = new LargeStackHandler(outputs.getSlots());
         for (int i = 0; i < outputs.getSlots(); i++) {
             temporary.setStackInSlot(i, outputs.getStackInSlot(i).copy());
         }
