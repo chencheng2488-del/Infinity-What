@@ -12,6 +12,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.Direction;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -22,6 +23,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.items.ItemStackHandler;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -47,6 +52,7 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
     };
     private int progress;
     private ItemStack growing = ItemStack.EMPTY;
+    private LazyOptional<IItemHandler> automation = LazyOptional.of(this::createAutomationHandler);
 
     public InfBotanyChamberBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.INF_BOTANY_CHAMBER.get(), pos, state);
@@ -62,6 +68,60 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
 
     public int getProgress() {
         return progress;
+    }
+
+    private IItemHandler createAutomationHandler() {
+        return new IItemHandler() {
+            @Override
+            public int getSlots() {
+                return 10;
+            }
+
+            @Override
+            public ItemStack getStackInSlot(int slot) {
+                return slot == 0 ? seeds.getStackInSlot(0) : outputs.getStackInSlot(slot - 1);
+            }
+
+            @Override
+            public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+                return slot == 0 ? seeds.insertItem(0, stack, simulate) : stack;
+            }
+
+            @Override
+            public ItemStack extractItem(int slot, int amount, boolean simulate) {
+                return slot == 0 ? ItemStack.EMPTY : outputs.extractItem(slot - 1, amount, simulate);
+            }
+
+            @Override
+            public int getSlotLimit(int slot) {
+                return 64;
+            }
+
+            @Override
+            public boolean isItemValid(int slot, ItemStack stack) {
+                return slot == 0 && seeds.isItemValid(0, stack);
+            }
+        };
+    }
+
+    @Override
+    public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side) {
+        if (cap == ForgeCapabilities.ITEM_HANDLER) {
+            return automation.cast();
+        }
+        return super.getCapability(cap, side);
+    }
+
+    @Override
+    public void invalidateCaps() {
+        super.invalidateCaps();
+        automation.invalidate();
+    }
+
+    @Override
+    public void reviveCaps() {
+        super.reviveCaps();
+        automation = LazyOptional.of(this::createAutomationHandler);
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state,
