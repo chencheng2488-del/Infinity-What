@@ -51,6 +51,11 @@ public class InfSuperBrewingStandBlockEntity extends BlockEntity implements Menu
     };
     private final ItemStackHandler transformInput = new ItemStackHandler(1) {
         @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return PotionFormRules.priority(stack) >= 0;
+        }
+
+        @Override
         protected void onContentsChanged(int slot) {
             setChanged();
         }
@@ -68,17 +73,32 @@ public class InfSuperBrewingStandBlockEntity extends BlockEntity implements Menu
     };
     private final ItemStackHandler mixInputA = new ItemStackHandler(1) {
         @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return PotionFormRules.priority(stack) >= 0;
+        }
+
+        @Override
         protected void onContentsChanged(int slot) {
             setChanged();
         }
     };
     private final ItemStackHandler mixInputB = new ItemStackHandler(1) {
         @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return PotionFormRules.priority(stack) >= 0;
+        }
+
+        @Override
         protected void onContentsChanged(int slot) {
             setChanged();
         }
     };
     private final ItemStackHandler mixOutput = new ItemStackHandler(1) {
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return false;
+        }
+
         @Override
         protected void onContentsChanged(int slot) {
             setChanged();
