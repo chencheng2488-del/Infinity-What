@@ -2,6 +2,7 @@ package com.bandybus.infwhat.block.entity;
 
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.block.RedstoneMode;
+import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.menu.InfEnergyGeneratorMenu;
 import net.minecraft.core.BlockPos;
@@ -94,8 +95,9 @@ public class InfEnergyGeneratorBlockEntity extends BlockEntity implements MenuPr
 
     public InfEnergyGeneratorBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.INF_ENERGY_GENERATOR.get(), pos, state);
-        Arrays.fill(sideRates, DEFAULT_OUTPUT_RATE);
-        Arrays.fill(lastNonZeroRates, DEFAULT_OUTPUT_RATE);
+        int defaultRate = InfinityWhatConfig.energyGeneratorDefaultSideRate();
+        Arrays.fill(sideRates, defaultRate);
+        Arrays.fill(lastNonZeroRates, defaultRate);
         for (Direction direction : Direction.values()) {
             int index = direction.get3DDataValue();
             energyHandlers[index] = new EnergyHandler(direction);
