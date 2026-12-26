@@ -10,7 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Pure B4 effect-union rules. Potion/item integration is not implemented yet. */
+/** Pure B4 effect-union rules used by PotionMixer, including hidden-effect chains. */
 public final class PotionEffectMerger {
     private static final Field HIDDEN_EFFECT = findHiddenEffect();
 
