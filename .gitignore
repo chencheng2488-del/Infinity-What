@@ -24,3 +24,10 @@ runs
 run-data
 
 repo
+
+# local test and logging artifacts
+run-client/
+run-server/
+*.err
+__pycache__/
+*.pyc
