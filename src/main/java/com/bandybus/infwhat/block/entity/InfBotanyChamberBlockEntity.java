@@ -29,6 +29,10 @@ import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.energy.IEnergyStorage;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.capability.templates.FluidTank;
+import net.minecraft.world.level.material.Fluids;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -58,11 +62,19 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
             return stack.is(ModItems.BOTANY_SPEED_UPGRADE.get());
         }
     };
+    private final FluidTank water = new FluidTank(InfinityWhatConfig.botanyWaterCapacity(),
+            stack -> stack.getFluid() == Fluids.WATER) {
+        @Override
+        protected void onContentsChanged() {
+            setChanged();
+        }
+    };
     private int progress;
     private int energyStored;
     private ItemStack growing = ItemStack.EMPTY;
     private LazyOptional<IItemHandler> automation = LazyOptional.of(this::createAutomationHandler);
     private LazyOptional<IEnergyStorage> energy = LazyOptional.of(this::createEnergyHandler);
+    private LazyOptional<IFluidHandler> fluidHandler = LazyOptional.of(() -> water);
 
     public InfBotanyChamberBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.INF_BOTANY_CHAMBER.get(), pos, state);
@@ -78,6 +90,10 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
 
     public ItemStackHandler getUpgrade() {
         return upgrade;
+    }
+
+    public IFluidHandler getFluidHandler() {
+        return water;
     }
 
     public int getProgress() {
@@ -171,6 +187,9 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
         if (cap == ForgeCapabilities.ENERGY) {
             return energy.cast();
         }
+        if (cap == ForgeCapabilities.FLUID_HANDLER) {
+            return fluidHandler.cast();
+        }
         return super.getCapability(cap, side);
     }
 
@@ -179,6 +198,7 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
         super.invalidateCaps();
         automation.invalidate();
         energy.invalidate();
+        fluidHandler.invalidate();
     }
 
     @Override
@@ -186,6 +206,7 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
         super.reviveCaps();
         automation = LazyOptional.of(this::createAutomationHandler);
         energy = LazyOptional.of(this::createEnergyHandler);
+        fluidHandler = LazyOptional.of(() -> water);
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state,
@@ -223,7 +244,15 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
             if (energyStored < cost) {
                 return;
             }
+            int waterCost = InfinityWhatConfig.botanyWaterPerTick();
+            if (waterCost > 0 && (water.getFluidAmount() < waterCost
+                    || water.getFluid().getFluid() != Fluids.WATER)) {
+                return;
+            }
             energyStored -= cost;
+            if (waterCost > 0) {
+                water.drain(waterCost, IFluidHandler.FluidAction.EXECUTE);
+            }
             progress++;
         }
         if (progress < required) {
@@ -286,6 +315,7 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
         super.saveAdditional(tag);
         tag.putInt("Progress", progress);
         tag.putInt("Energy", energyStored);
+        tag.putInt("WaterAmount", water.getFluidAmount());
         ItemStack seed = seeds.getStackInSlot(0);
         if (!seed.isEmpty()) {
             tag.put("Seed", seed.save(new CompoundTag()));
@@ -305,6 +335,12 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
         progress = tag.getInt("Progress");
         energyStored = Math.max(0, Math.min(tag.getInt("Energy"),
                 InfinityWhatConfig.botanyEnergyCapacity()));
+        water.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE);
+        int waterAmount = Math.min(Math.max(0, tag.getInt("WaterAmount")),
+                InfinityWhatConfig.botanyWaterCapacity());
+        if (waterAmount > 0) {
+            water.fill(new FluidStack(Fluids.WATER, waterAmount), IFluidHandler.FluidAction.EXECUTE);
+        }
         seeds.setStackInSlot(0, tag.contains("Seed")
                 ? ItemStack.of(tag.getCompound("Seed")) : ItemStack.EMPTY);
         for (int i = 0; i < outputs.getSlots(); i++) {
