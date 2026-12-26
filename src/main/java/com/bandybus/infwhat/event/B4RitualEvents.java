@@ -124,6 +124,9 @@ public final class B4RitualEvents {
     }
 
     private static boolean hasAdjacentWater(ServerLevel level, BlockPos pos) {
+        if (level.getFluidState(pos).is(FluidTags.WATER)) {
+            return true;
+        }
         for (Direction direction : Direction.values()) {
             if (level.getFluidState(pos.relative(direction)).is(FluidTags.WATER)) {
                 return true;
