@@ -12,6 +12,7 @@ public final class SeedAdapterRegistry {
 
     static {
         register(new VanillaSeedAdapter());
+        register(new ModCropSeedAdapter());
     }
 
     private SeedAdapterRegistry() {
