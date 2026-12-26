@@ -23,6 +23,7 @@ import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.ItemHandlerHelper;
 import javax.annotation.Nullable;
 import java.util.UUID;
 
@@ -192,6 +193,47 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
         }
         if (processed > 0) {
             setChanged();
+        }
+        pushOutputs();
+    }
+
+    /** Actively pushes finished outputs into adjacent item handlers only. */
+    private void pushOutputs() {
+        if (level == null || level.isClientSide || outputs.isEmpty()) {
+            return;
+        }
+        for (Direction direction : Direction.values()) {
+            if (outputs.isEmpty()) {
+                return;
+            }
+            BlockPos targetPos = worldPosition.relative(direction);
+            if (!level.isLoaded(targetPos)) {
+                continue;
+            }
+            BlockEntity targetEntity = level.getBlockEntity(targetPos);
+            IItemHandler target = targetEntity == null ? null
+                    : targetEntity.getCapability(ForgeCapabilities.ITEM_HANDLER,
+                    direction.getOpposite()).resolve().orElse(null);
+            if (target == null) {
+                continue;
+            }
+            for (int i = outputs.size() - 1; i >= 0; i--) {
+                ItemStack offered = outputs.getStack(i).copy();
+                if (offered.isEmpty()) {
+                    continue;
+                }
+                ItemStack remainder = ItemHandlerHelper.insertItemStacked(target, offered, true);
+                int accepted = offered.getCount() - remainder.getCount();
+                if (accepted <= 0) {
+                    continue;
+                }
+                ItemStack moved = outputs.extract(i, accepted, false);
+                ItemStack notInserted = ItemHandlerHelper.insertItemStacked(target, moved, false);
+                if (!notInserted.isEmpty()) {
+                    outputs.insert(notInserted, false);
+                }
+                setChanged();
+            }
         }
     }
 
