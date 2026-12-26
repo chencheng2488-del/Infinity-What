@@ -1,5 +1,7 @@
 # Infinity What 2.3.5 — 全版本 CI 实施文档
 
+> **已归档，不要使用。** 本文记录的是 2026-12-14 前后 `core/` monorepo 时期的旧 CI（`ci/versions.json`、`ci/prepare_ci.py`、`.github/workflows/ci.yml`）；这些脚本已不在当前 `main`。当前按版本分支构建的 CI 见 [ci/README-branch-matrix.md](../../../ci/README-branch-matrix.md)。
+
 > 状态：CI 工作流、版本矩阵、本地构建脚本已建立；部分旧版本/加载器的 2.3 特性仍在移植。
 
 ## 1. 目标

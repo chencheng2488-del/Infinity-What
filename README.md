@@ -36,7 +36,7 @@ AI 输出由维护者审查、编译和测试后再合并，维护者对最终�
 
 ### 支持的版本
 
-`main` 是包含 `core/`、`ci/` 与 `.github/` 的**全版本主仓库**，负责统一 CI 与发布；每个 Minecraft 版本另外保留一个**同名独立工程分支**（如 `1.16.5-Forge`、`1.18.2-Forge`、`1.21.1-NeoForge`、`26.3-NeoForge`），用于单独构建该版本 jar。所有版本的 2.3.5 成品统一放在一个 Release。
+当前 `main` 是独立的 **26.3 NeoForge** 工程。其他 Minecraft 版本各自在 `<版本>-<加载器>` 分支维护（如 `1.16.5-Forge`、`1.20.1-Forge`、`1.21.1-NeoForge`），每个版本分支都是完整独立工程；仓库另有 `26.3-NeoForge` 分支。主仓里的 `core/` 只是被 `.gitignore` 忽略的本地跨版本工作副本，不是 `main` 的源码。所有版本的 2.3.5 成品统一放在一个 Release。
 
 | Minecraft | 加载器 | 加载器版本 | 2.3.5 |
 |---|---|---|---|
@@ -174,7 +174,7 @@ AI 输出由维护者审查、编译和测试后再合并，维护者对最终�
 
 Fabric 行的版本号是 **Fabric API** 版本；Fabric Loader 统一要求 0.16 及以上（实测 0.20.1）。NeoForge 行是 NeoForge 版本。Fabric 1.14–1.14.3 需使用旧版 API（0.2.7 / 0.3.0），0.28.5+1.14 只适用于 1.14.4。
 
-`main` 存放全版本源码与 CI 矩阵；`26.3` NeoForge 的独立工程位于 `26.3-NeoForge` 分支，其余版本各自对应同名分支。
+全版本源码按版本分散保存在各自的独立分支；`main` 只保存其中 26.3 NeoForge 这一支。`ci/branches.json` 目前也把这个构建项指向 `main`；其余版本各自对应同名分支（如 `1.20.1-Forge`、`1.21.1-NeoForge`）。
 
 上表覆盖全部发行构建；2.3.5 的全部 jar 统一从 [Infinity What 2.3.5 Release](https://github.com/chencheng2488-del/Infinity-What/releases/tag/v2.3.5) 下载。
 
@@ -279,7 +279,7 @@ See [AI_DISCLOSURE.md](AI_DISCLOSURE.md) for the full disclosure.
 
 ### Supported versions
 
-`main` is the **full-version monorepo** (`core/`, `ci/`, `.github/`). Each Minecraft version keeps its own **standalone engineering branch** (for example `1.16.5-Forge`, `1.18.2-Forge`, `1.21.1-NeoForge`, `26.3-NeoForge`). Pick the branch matching your game version, build it, or grab the jar from the Releases page.
+`main` is the standalone **26.3 NeoForge** project. Every other Minecraft version lives on its own **standalone `<version>-<loader>` branch** (for example `1.16.5-Forge`, `1.20.1-Forge`, `1.21.1-NeoForge`); there is also a `26.3-NeoForge` branch. The local `core/` tree is an ignored working copy, not tracked source on `main`. Pick the branch matching your game version, build it, or grab the jar from the Releases page.
 
 | Minecraft | Loader | Loader version |
 |---|---|---|

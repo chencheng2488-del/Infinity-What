@@ -1,5 +1,7 @@
 # Infinity What 全版本 CI 阻塞审计
 
+> **已归档，不要使用。** 这是 2026-12-14 19:04 的一次性审计快照，涉及已不存在的 `core/` monorepo 跟踪方式和旧 `ci/` 脚本。当前 CI 说明见 [ci/README-branch-matrix.md](../../../ci/README-branch-matrix.md)。
+
 - 审计时间：2026-12-14 19:04（Asia/Shanghai）
 - 范围：`core/` 下 128 个适配器、构建配置、当前 git 状态，以及审计期间新增的 `ci/` 和 `.github/workflows/ci.yml`。
 - 性质：只读审计。本次只写入 `ci/versions.json` 与本报告，未修改 source、gradle、workflow、launcher。

@@ -1,5 +1,7 @@
 # Infinity What 2.3.5 — 全版本 CI 与 2.3 平台移植
 
+> **已归档，不要使用。** 本文是 2.3.5 发布前的过程快照：它引用的 `ci/versions.json`、旧 CI 工作流和“尚未 push / tag / release”均已过时，不能代表 2.3.5 的最终发布状态或当前仓库结构。当前 CI 见 [ci/README-branch-matrix.md](../../../ci/README-branch-matrix.md)。
+
 ## 本版本目标
 
 - 把 `core/` 的 Forge / Fabric / NeoForge 全部适配器纳入 2.3.5 构建与 CI。

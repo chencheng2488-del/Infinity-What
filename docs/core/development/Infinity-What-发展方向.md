@@ -2,6 +2,8 @@
 
 ## Infinity What 的发展方向与产品边界
 
+> **已归档，不要使用。** 本文是早期产品方向讨论，含已过时的版本数量、维护矩阵和 2.4 Profiles 路线图；当前 2.4 口径以 [内容与机制基线](InfinityWhat-2.4-待加内容.md) 为准。仅保留作背景。
+
 > **一句话定位：One source. Any resource. Zero dependencies.**
 >
 > 一个无限源，任意资源，零前置。
