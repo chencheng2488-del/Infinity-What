@@ -124,6 +124,9 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
             growing = seed.copyWithCount(1);
             progress = 0;
         }
+        if (level.getRawBrightness(worldPosition.above(), level.getSkyDarken()) < 8) {
+            return;
+        }
         int required = Math.max(1, (int) Math.round(
                 adapter.baseGrowthTicks(seed) / InfinityWhatConfig.botanyGrowthMultiplier()));
         if (progress < required) {
