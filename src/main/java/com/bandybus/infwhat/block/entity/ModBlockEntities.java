@@ -34,6 +34,13 @@ public class ModBlockEntities {
                             ModBlocks.INF_ENERGY_GENERATOR.get()
                     ).build(null));
 
+    public static final RegistryObject<BlockEntityType<InfFastFurnaceBlockEntity>> INF_FAST_FURNACE =
+            BLOCK_ENTITIES.register("inf_fast_furnace", () ->
+                    BlockEntityType.Builder.of(
+                            InfFastFurnaceBlockEntity::new,
+                            ModBlocks.INF_FAST_FURNACE.get()
+                    ).build(null));
+
     public static final RegistryObject<BlockEntityType<TransportNodeBlockEntity>> TRANSPORT_NODE =
             BLOCK_ENTITIES.register("transport_node", () ->
                     BlockEntityType.Builder.of(

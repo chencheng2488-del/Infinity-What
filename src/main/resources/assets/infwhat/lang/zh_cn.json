@@ -247,5 +247,8 @@
   "gui.infwhat.energy.output.off": "输出：关闭",
   "gui.infwhat.energy.auto.on": "自动充能：开",
   "gui.infwhat.energy.auto.off": "自动充能：关",
-  "gui.infwhat.energy.total_rate": "总速率：%s FE/t"
+  "gui.infwhat.energy.total_rate": "总速率：%s FE/t",
+  "block.infwhat.inf_fast_furnace": "极速熔炉",
+  "container.infwhat.inf_fast_furnace": "极速熔炉",
+  "gui.infwhat.fast_furnace.note": "初版：单组输入输出；动态列表待实现"
 }
