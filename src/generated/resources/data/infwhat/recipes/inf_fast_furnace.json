@@ -1,0 +1,12 @@
+﻿{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {"item": "minecraft:iron_block"},
+    "N": {"item": "minecraft:nether_star"},
+    "R": {"item": "minecraft:redstone_block"}
+  },
+  "pattern": ["IRI", "RNR", "IRI"],
+  "result": {"item": "infwhat:inf_fast_furnace"},
+  "show_notification": true
+}
