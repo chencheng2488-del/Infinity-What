@@ -47,6 +47,7 @@ docs/
 - [Infinity What 2.4 待加内容](core/development/InfinityWhat-2.4-待加内容.md)：经机制问答收敛的 2.4 内容与机制基线，含 A1/A2、B1–B4、C1 的机制口径；实现进行中，尚未发布。
 - [Infinity What 2.4 实施计划](core/development/InfinityWhat-2.4-实施计划.md)：已批准执行的实施计划。基于远端 1.20.1 Forge / 1.21.1 NeoForge 的 2.3.5 源码，包含 API spike、P0–P8 分阶段工作、测试门槛、风险和通用抽象层取舍；当前进度见文首。
 - [2.4 P0 基线构建记录](core/verification/2.4-P0-基线构建.md)：两目标版本基线构建、无 AE2 的专用服务器启动、C1 配方 Jar 核对和实际执行的限制。
+- [2.4 P8 clean build 中间快照](core/verification/2.4-P8-clean-build-中间快照.md)：round 189 两版 `clean build --offline` 成功记录与 jar SHA-256；只是构建清洁性检查，不是 P8 完成。
 - [2.4 C1 中间记录](core/verification/2.4-C1-中间记录.md)：两条 AE2 简化处理器配方与 1.20.1 Forge 生产服务器（AE2 15.4.12 + GuideME 20.1.15）启动验证；未进行实际 AE2 合成。
 - [2.4 A1 中间验收记录](core/verification/2.4-A1-验收记录.md)：不朽图腾两版实现、构建/加载结果、Curios 反射适配、获取配方和尚未完成的行为级验收。
 - [2.4 A2 中间记录](core/verification/2.4-A2-中间记录.md)：Relics 升级数据层、可选编译依赖、八级/六级物品、获取配方、库存/Curios 选择界面（含当前等级 XP/材料费用显示）、网络入口、冷却与可配置材料费；1.21.1/1.20.1 生产 Relics 服务端探针都已过材料不足/成功扣费，实际玩家界面操作仍未完成。
