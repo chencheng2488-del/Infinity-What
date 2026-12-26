@@ -33,6 +33,8 @@
 > 进度（round 212）：修正 `DynamicItemList.replaceSlot` 与 `DynamicSeedRows.replaceSlot`：替换可见槽时若 replacement 是同一 key 或未出现在其它条目的新 key，就在原 index 原位替换，不再删除后 append 导致行移动/订单重排；若 replacement 与其它条目同 key 才移出并合并到已有条目（B3 保存另一行 progress，新 key 行 progress 归零）。两版 `8fffa840`/`a64d82b8`，只编译，无新探针。
 >
 > 进度（round 215）：`DynamicItemHandlerView.isItemValid` 增加 `slot>=0 && slot<getSlots()` 范围检查，避免对越界槽（外部模组/管道误传索引）仍返回 true；两版 `7d295349`/`9a79a5db`，只编译，无新探针。
+>
+> 进度（round 218）：发现并修复 B3 收获时 `sendBlockUpdated` 与 metadata-only `getUpdateTag` 的冲突：块更新会让客户端清空本地动态列表（种子栈又没变，菜单可能不会重发），已移除 B3 tick 的块更新广播；两版 `85b2188c`/`9e8f9f7f`，只编译。真实客户端菜单同步仍未验证。
 
 ## 现状与问题
 
