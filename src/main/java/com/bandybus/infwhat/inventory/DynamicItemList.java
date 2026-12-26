@@ -106,12 +106,29 @@ public final class DynamicItemList {
         if (index < 0 || index > stacks.size()) {
             return false;
         }
-        if (index < stacks.size()) {
+        boolean empty = replacement == null || replacement.isEmpty();
+        if (index == stacks.size()) {
+            if (!empty) {
+                insert(replacement, false);
+            }
+            return true;
+        }
+        if (empty) {
             stacks.remove(index);
+            return true;
         }
-        if (replacement != null && !replacement.isEmpty()) {
-            insert(replacement, false);
+        if (sameItem(stacks.get(index), replacement)) {
+            stacks.set(index, replacement.copy());
+            return true;
         }
+        for (int i = 0; i < stacks.size(); i++) {
+            if (i != index && sameItem(stacks.get(i), replacement)) {
+                stacks.remove(index);
+                insert(replacement, false);
+                return true;
+            }
+        }
+        stacks.set(index, replacement.copy());
         return true;
     }
 
