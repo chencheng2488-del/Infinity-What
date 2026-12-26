@@ -28,6 +28,10 @@ public class ModMenuTypes {
             MENUS.register("inf_fast_furnace",
                     () -> IMenuTypeExtension.create(InfFastFurnaceMenu::new));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<InfSuperBrewingStandMenu>> INF_SUPER_BREWING_STAND =
+            MENUS.register("inf_super_brewing_stand",
+                    () -> IMenuTypeExtension.create(InfSuperBrewingStandMenu::new));
+
     public static final DeferredHolder<MenuType<?>, MenuType<TransportNodeMenu>> TRANSPORT_NODE =
             MENUS.register("transport_node",
                     () -> IMenuTypeExtension.create(TransportNodeMenu::new));
