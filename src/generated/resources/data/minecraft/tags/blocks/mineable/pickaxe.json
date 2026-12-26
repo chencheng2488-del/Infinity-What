@@ -3,6 +3,12 @@
     "infwhat:inf_fluid_generator",
     "infwhat:inf_item_generator",
     "infwhat:transport_node",
-    "infwhat:storage_controller"
+    "infwhat:storage_controller",
+    "infwhat:inf_energy_generator",
+    "infwhat:inf_fast_furnace",
+    "infwhat:inf_botany_chamber",
+    "infwhat:inf_super_brewing_stand",
+    "infwhat:inf_super_brewing_stand_ii",
+    "infwhat:inf_super_brewing_stand_iii"
   ]
 }
