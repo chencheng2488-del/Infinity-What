@@ -23,5 +23,9 @@ public class InfBotanyChamberScreen extends AbstractContainerScreen<InfBotanyCha
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
+        graphics.drawString(this.font, Component.literal(menu.getEnergyStored() + " FE"),
+                leftPos + 120, topPos + 18, 0xFFC0C0C0);
+        graphics.drawString(this.font, Component.literal(menu.getWaterAmount() + " mB"),
+                leftPos + 120, topPos + 34, 0xFFC0C0C0);
     }
 }
