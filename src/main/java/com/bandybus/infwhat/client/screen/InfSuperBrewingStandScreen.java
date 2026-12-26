@@ -27,6 +27,11 @@ public class InfSuperBrewingStandScreen extends AbstractContainerScreen<InfSuper
                         .bounds(leftPos + 104, topPos + 18 + i * 18, 28, 16).build());
             }
         }
+        if (menu.getBlockEntity().tier() >= 3) {
+            addRenderableWidget(Button.builder(Component.literal("Mix"),
+                    button -> ModNetworking.sendSuperBrewingMix())
+                    .bounds(leftPos + 8, topPos + 55, 40, 16).build());
+        }
     }
 
     @Override
@@ -38,9 +43,11 @@ public class InfSuperBrewingStandScreen extends AbstractContainerScreen<InfSuper
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        boolean tier2 = menu.getBlockEntity().tier() >= 2;
-        graphics.drawString(this.font, Component.translatable(tier2
-                        ? "gui.infwhat.super_brewing.tier2_note" : "gui.infwhat.super_brewing.note"),
-                leftPos + 8, topPos + 66, 0xFFA0A0A0);
+        int tier = menu.getBlockEntity().tier();
+        String key = tier >= 3 ? "gui.infwhat.super_brewing.tier3_note"
+                : tier == 2 ? "gui.infwhat.super_brewing.tier2_note"
+                : "gui.infwhat.super_brewing.note";
+        graphics.drawString(this.font, Component.translatable(key),
+                leftPos + 8, topPos + (tier >= 3 ? 76 : 66), 0xFFA0A0A0);
     }
 }

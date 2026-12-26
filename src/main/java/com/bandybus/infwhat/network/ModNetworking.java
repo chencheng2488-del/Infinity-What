@@ -63,6 +63,8 @@ public final class ModNetworking {
                 ModNetworking::handleFastFurnaceTakeXp);
         registrar.playToServer(SuperBrewingTransformPayload.TYPE, SuperBrewingTransformPayload.STREAM_CODEC,
                 ModNetworking::handleSuperBrewingTransform);
+        registrar.playToServer(SuperBrewingMixPayload.TYPE, SuperBrewingMixPayload.STREAM_CODEC,
+                ModNetworking::handleSuperBrewingMix);
     }
 
     public static void sendOutputRate(int containerId, boolean fluidGenerator, long amount) {
@@ -99,12 +101,26 @@ public final class ModNetworking {
         PacketDistributor.sendToServer(new SuperBrewingTransformPayload(targetPriority));
     }
 
+    public static void sendSuperBrewingMix() {
+        PacketDistributor.sendToServer(new SuperBrewingMixPayload());
+    }
+
     private static void handleSuperBrewingTransform(SuperBrewingTransformPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player
                     && player.containerMenu instanceof InfSuperBrewingStandMenu menu
                     && menu.stillValid(player)) {
                 menu.getBlockEntity().transformTo(payload.targetPriority());
+            }
+        });
+    }
+
+    private static void handleSuperBrewingMix(SuperBrewingMixPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player
+                    && player.containerMenu instanceof InfSuperBrewingStandMenu menu
+                    && menu.stillValid(player)) {
+                menu.getBlockEntity().mixPotions();
             }
         });
     }
@@ -676,6 +692,18 @@ public final class ModNetworking {
         public static final StreamCodec<RegistryFriendlyByteBuf, SuperBrewingTransformPayload> STREAM_CODEC =
                 StreamCodec.composite(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, SuperBrewingTransformPayload::targetPriority,
                         SuperBrewingTransformPayload::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record SuperBrewingMixPayload() implements CustomPacketPayload {
+        public static final Type<SuperBrewingMixPayload> TYPE = new Type<>(
+                ResourceLocation.fromNamespaceAndPath(InfinityWhat.MOD_ID, "super_brewing_mix"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, SuperBrewingMixPayload> STREAM_CODEC =
+                StreamCodec.unit(new SuperBrewingMixPayload());
 
         @Override
         public Type<? extends CustomPacketPayload> type() {

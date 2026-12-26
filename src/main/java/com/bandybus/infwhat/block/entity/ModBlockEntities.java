@@ -48,7 +48,8 @@ public class ModBlockEntities {
                     BlockEntityType.Builder.of(
                             InfSuperBrewingStandBlockEntity::new,
                             ModBlocks.INF_SUPER_BREWING_STAND.get(),
-                            ModBlocks.INF_SUPER_BREWING_STAND_II.get()
+                            ModBlocks.INF_SUPER_BREWING_STAND_II.get(),
+                            ModBlocks.INF_SUPER_BREWING_STAND_III.get()
                     ).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<InfBotanyChamberBlockEntity>> INF_BOTANY_CHAMBER =
