@@ -1,0 +1,190 @@
+package com.bandybus.infwhat.block.entity;
+
+import com.bandybus.infwhat.InfinityWhat;
+import com.bandybus.infwhat.botany.SeedAdapter;
+import com.bandybus.infwhat.botany.SeedAdapterRegistry;
+import com.bandybus.infwhat.menu.InfBotanyChamberMenu;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.items.ItemStackHandler;
+
+import javax.annotation.Nullable;
+import java.util.List;
+
+/** Initial B3 machine: one virtual seed row and a 9-slot output buffer. */
+public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProvider {
+    private final ItemStackHandler seeds = new ItemStackHandler(1) {
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return SeedAdapterRegistry.find(stack).isPresent();
+        }
+
+        @Override
+        protected void onContentsChanged(int slot) {
+            setChanged();
+        }
+    };
+    private final ItemStackHandler outputs = new ItemStackHandler(9) {
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return false;
+        }
+
+        @Override
+        protected void onContentsChanged(int slot) {
+            setChanged();
+        }
+    };
+    private int progress;
+    private ItemStack growing = ItemStack.EMPTY;
+
+    public InfBotanyChamberBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.INF_BOTANY_CHAMBER.get(), pos, state);
+    }
+
+    public ItemStackHandler getSeeds() {
+        return seeds;
+    }
+
+    public ItemStackHandler getOutputs() {
+        return outputs;
+    }
+
+    public int getProgress() {
+        return progress;
+    }
+
+    public static void serverTick(Level level, BlockPos pos, BlockState state,
+                                  InfBotanyChamberBlockEntity blockEntity) {
+        blockEntity.tick();
+    }
+
+    private void tick() {
+        if (level == null || level.isClientSide) {
+            return;
+        }
+        ItemStack seed = seeds.getStackInSlot(0);
+        SeedAdapter adapter = SeedAdapterRegistry.find(seed).orElse(null);
+        if (adapter == null) {
+            if (progress != 0 || !growing.isEmpty()) {
+                progress = 0;
+                growing = ItemStack.EMPTY;
+                setChanged();
+            }
+            return;
+        }
+        if (!ItemStack.isSameItemSameTags(seed, growing)) {
+            growing = seed.copy();
+            growing.setCount(1);
+            progress = 0;
+        }
+        int required = Math.max(1, adapter.baseGrowthTicks(seed) / 2);
+        if (progress < required) {
+            progress++;
+        }
+        if (progress < required) {
+            return;
+        }
+        List<ItemStack> drops = adapter.rollOutputs((ServerLevel) level, seed);
+        if (canAccept(drops)) {
+            accept(drops);
+            progress = 0;
+            setChanged();
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
+        }
+    }
+
+    private boolean canAccept(List<ItemStack> drops) {
+        ItemStackHandler temporary = new ItemStackHandler(outputs.getSlots());
+        for (int i = 0; i < outputs.getSlots(); i++) {
+            temporary.setStackInSlot(i, outputs.getStackInSlot(i).copy());
+        }
+        for (ItemStack drop : drops) {
+            if (drop.isEmpty()) {
+                continue;
+            }
+            for (int i = 0; i < temporary.getSlots() && !drop.isEmpty(); i++) {
+                drop = temporary.insertItem(i, drop, false);
+            }
+            if (!drop.isEmpty()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void accept(List<ItemStack> drops) {
+        for (ItemStack drop : drops) {
+            if (drop.isEmpty()) {
+                continue;
+            }
+            for (int i = 0; i < outputs.getSlots() && !drop.isEmpty(); i++) {
+                drop = outputs.insertItem(i, drop, false);
+            }
+        }
+    }
+
+    @Override
+    public Component getDisplayName() {
+        return Component.translatable("container." + InfinityWhat.MOD_ID + ".inf_botany_chamber");
+    }
+
+    @Nullable
+    @Override
+    public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
+        return new InfBotanyChamberMenu(containerId, inventory, this);
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        tag.putInt("Progress", progress);
+        ItemStack seed = seeds.getStackInSlot(0);
+        if (!seed.isEmpty()) {
+            tag.put("Seed", seed.save(new CompoundTag()));
+        }
+        for (int i = 0; i < outputs.getSlots(); i++) {
+            ItemStack stack = outputs.getStackInSlot(i);
+            if (!stack.isEmpty()) {
+                tag.put("Output" + i, stack.save(new CompoundTag()));
+            }
+        }
+    }
+
+    @Override
+    public void load(CompoundTag tag) {
+        super.load(tag);
+        progress = tag.getInt("Progress");
+        seeds.setStackInSlot(0, tag.contains("Seed")
+                ? ItemStack.of(tag.getCompound("Seed")) : ItemStack.EMPTY);
+        for (int i = 0; i < outputs.getSlots(); i++) {
+            outputs.setStackInSlot(i, tag.contains("Output" + i)
+                    ? ItemStack.of(tag.getCompound("Output" + i)) : ItemStack.EMPTY);
+        }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag() {
+        return saveWithoutMetadata();
+    }
+
+    @Nullable
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+}

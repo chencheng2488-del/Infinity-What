@@ -48,6 +48,13 @@ public class ModBlockEntities {
                             ModBlocks.INF_SUPER_BREWING_STAND.get()
                     ).build(null));
 
+    public static final RegistryObject<BlockEntityType<InfBotanyChamberBlockEntity>> INF_BOTANY_CHAMBER =
+            BLOCK_ENTITIES.register("inf_botany_chamber", () ->
+                    BlockEntityType.Builder.of(
+                            InfBotanyChamberBlockEntity::new,
+                            ModBlocks.INF_BOTANY_CHAMBER.get()
+                    ).build(null));
+
     public static final RegistryObject<BlockEntityType<TransportNodeBlockEntity>> TRANSPORT_NODE =
             BLOCK_ENTITIES.register("transport_node", () ->
                     BlockEntityType.Builder.of(
