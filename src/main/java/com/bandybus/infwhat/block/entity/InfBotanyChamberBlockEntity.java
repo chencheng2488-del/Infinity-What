@@ -40,7 +40,7 @@ import java.util.List;
 
 /** Initial B3 machine: one virtual seed row and a 9-slot output buffer. */
 public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProvider {
-    private final ItemStackHandler seeds = new ItemStackHandler(1) {
+    private final ItemStackHandler seeds = new ItemStackHandler(9) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             return SeedAdapterRegistry.find(stack).isPresent();
@@ -48,6 +48,9 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
 
         @Override
         protected void onContentsChanged(int slot) {
+            if (slot >= 0 && slot < progress.length) {
+                progress[slot] = 0;
+            }
             setChanged();
         }
     };
@@ -70,9 +73,8 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
             setChanged();
         }
     };
-    private int progress;
+    private final int[] progress = new int[9];
     private int energyStored;
-    private ItemStack growing = ItemStack.EMPTY;
     private LazyOptional<IItemHandler> automation = LazyOptional.of(this::createAutomationHandler);
     private LazyOptional<IEnergyStorage> energy = LazyOptional.of(this::createEnergyHandler);
     private LazyOptional<IFluidHandler> fluidHandler = LazyOptional.of(() -> water);
@@ -102,11 +104,22 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
     }
 
     public int getProgress() {
-        return progress;
+        return getProgress(0);
+    }
+
+    public int getProgress(int slot) {
+        return slot >= 0 && slot < progress.length ? progress[slot] : 0;
     }
 
     public int getRequiredTicks() {
-        ItemStack seed = seeds.getStackInSlot(0);
+        return getRequiredTicks(0);
+    }
+
+    public int getRequiredTicks(int slot) {
+        if (slot < 0 || slot >= seeds.getSlots()) {
+            return 0;
+        }
+        ItemStack seed = seeds.getStackInSlot(slot);
         SeedAdapter adapter = SeedAdapterRegistry.find(seed).orElse(null);
         if (adapter == null) {
             return 0;
@@ -165,22 +178,25 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
         return new IItemHandler() {
             @Override
             public int getSlots() {
-                return 10;
+                return 18;
             }
 
             @Override
             public ItemStack getStackInSlot(int slot) {
-                return slot == 0 ? seeds.getStackInSlot(0) : outputs.getStackInSlot(slot - 1);
+                if (slot >= 0 && slot < 9) {
+                    return seeds.getStackInSlot(slot);
+                }
+                return slot >= 9 && slot < 18 ? outputs.getStackInSlot(slot - 9) : ItemStack.EMPTY;
             }
 
             @Override
             public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-                return slot == 0 ? seeds.insertItem(0, stack, simulate) : stack;
+                return slot >= 0 && slot < 9 ? seeds.insertItem(slot, stack, simulate) : stack;
             }
 
             @Override
             public ItemStack extractItem(int slot, int amount, boolean simulate) {
-                return slot == 0 ? ItemStack.EMPTY : outputs.extractItem(slot - 1, amount, simulate);
+                return slot >= 9 && slot < 18 ? outputs.extractItem(slot - 9, amount, simulate) : ItemStack.EMPTY;
             }
 
             @Override
@@ -190,7 +206,7 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
 
             @Override
             public boolean isItemValid(int slot, ItemStack stack) {
-                return slot == 0 && seeds.isItemValid(0, stack);
+                return slot >= 0 && slot < 9 && seeds.isItemValid(slot, stack);
             }
         };
     }
@@ -234,52 +250,52 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
         if (level == null || level.isClientSide) {
             return;
         }
-        ItemStack seed = seeds.getStackInSlot(0);
-        SeedAdapter adapter = SeedAdapterRegistry.find(seed).orElse(null);
-        if (adapter == null) {
-            if (progress != 0 || !growing.isEmpty()) {
-                progress = 0;
-                growing = ItemStack.EMPTY;
-                setChanged();
-            }
-            return;
-        }
-        if (!ItemStack.isSameItemSameTags(seed, growing)) {
-            growing = seed.copy();
-            growing.setCount(1);
-            progress = 0;
-        }
         if (level.getRawBrightness(worldPosition.above(), level.getSkyDarken()) < 8) {
             return;
         }
         double upgradeMultiplier = BotanyPlugins.growthMultiplier(upgrade.getStackInSlot(0));
-        int required = Math.max(1, (int) Math.round(adapter.baseGrowthTicks(seed)
-                / (InfinityWhatConfig.botanyGrowthMultiplier() * upgradeMultiplier)));
-        if (progress < required) {
-            int cost = InfinityWhatConfig.botanyEnergyPerTick();
-            if (energyStored < cost) {
-                return;
+        int cost = InfinityWhatConfig.botanyEnergyPerTick();
+        int waterCost = InfinityWhatConfig.botanyWaterPerTick();
+        boolean changed = false;
+        for (int slot = 0; slot < seeds.getSlots(); slot++) {
+            ItemStack seed = seeds.getStackInSlot(slot);
+            SeedAdapter adapter = SeedAdapterRegistry.find(seed).orElse(null);
+            if (adapter == null) {
+                if (progress[slot] != 0) {
+                    progress[slot] = 0;
+                    changed = true;
+                }
+                continue;
             }
-            int waterCost = InfinityWhatConfig.botanyWaterPerTick();
-            if (waterCost > 0 && (water.getFluidAmount() < waterCost
-                    || water.getFluid().getFluid() != Fluids.WATER)) {
-                return;
+            int required = Math.max(1, (int) Math.round(adapter.baseGrowthTicks(seed)
+                    / (InfinityWhatConfig.botanyGrowthMultiplier() * upgradeMultiplier)));
+            if (progress[slot] < required) {
+                if (energyStored < cost) {
+                    continue;
+                }
+                if (waterCost > 0 && (water.getFluidAmount() < waterCost
+                        || water.getFluid().getFluid() != Fluids.WATER)) {
+                    continue;
+                }
+                energyStored -= cost;
+                if (waterCost > 0) {
+                    water.drain(waterCost, IFluidHandler.FluidAction.EXECUTE);
+                }
+                progress[slot]++;
+                changed = true;
             }
-            energyStored -= cost;
-            if (waterCost > 0) {
-                water.drain(waterCost, IFluidHandler.FluidAction.EXECUTE);
+            if (progress[slot] >= required) {
+                List<ItemStack> drops = adapter.rollOutputs((ServerLevel) level, seed);
+                if (canAccept(drops)) {
+                    accept(drops);
+                    progress[slot] = 0;
+                    changed = true;
+                    level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
+                }
             }
-            progress++;
         }
-        if (progress < required) {
-            return;
-        }
-        List<ItemStack> drops = adapter.rollOutputs((ServerLevel) level, seed);
-        if (canAccept(drops)) {
-            accept(drops);
-            progress = 0;
+        if (changed) {
             setChanged();
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
         }
     }
 
@@ -329,12 +345,20 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
-        tag.putInt("Progress", progress);
+        tag.putInt("Progress", progress[0]);
+        for (int i = 0; i < progress.length; i++) {
+            tag.putInt("Progress" + i, progress[i]);
+        }
         tag.putInt("Energy", energyStored);
         tag.putInt("WaterAmount", water.getFluidAmount());
-        ItemStack seed = seeds.getStackInSlot(0);
-        if (!seed.isEmpty()) {
-            tag.put("Seed", seed.save(new CompoundTag()));
+        for (int i = 0; i < seeds.getSlots(); i++) {
+            ItemStack seed = seeds.getStackInSlot(i);
+            if (!seed.isEmpty()) {
+                tag.put("Seed" + i, seed.save(new CompoundTag()));
+                if (i == 0) {
+                    tag.put("Seed", seed.save(new CompoundTag()));
+                }
+            }
         }
         for (int i = 0; i < outputs.getSlots(); i++) {
             ItemStack stack = outputs.getStackInSlot(i);
@@ -348,7 +372,6 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
-        progress = tag.getInt("Progress");
         energyStored = Math.max(0, Math.min(tag.getInt("Energy"),
                 InfinityWhatConfig.botanyEnergyCapacity()));
         water.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE);
@@ -357,8 +380,15 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
         if (waterAmount > 0) {
             water.fill(new FluidStack(Fluids.WATER, waterAmount), IFluidHandler.FluidAction.EXECUTE);
         }
-        seeds.setStackInSlot(0, tag.contains("Seed")
-                ? ItemStack.of(tag.getCompound("Seed")) : ItemStack.EMPTY);
+        for (int i = 0; i < seeds.getSlots(); i++) {
+            String key = i == 0 && !tag.contains("Seed0") ? "Seed" : "Seed" + i;
+            seeds.setStackInSlot(i, tag.contains(key)
+                    ? ItemStack.of(tag.getCompound(key)) : ItemStack.EMPTY);
+        }
+        for (int i = 0; i < progress.length; i++) {
+            String key = i == 0 && !tag.contains("Progress0") ? "Progress" : "Progress" + i;
+            progress[i] = Math.max(0, tag.getInt(key));
+        }
         for (int i = 0; i < outputs.getSlots(); i++) {
             outputs.setStackInSlot(i, tag.contains("Output" + i)
                     ? ItemStack.of(tag.getCompound("Output" + i)) : ItemStack.EMPTY);
