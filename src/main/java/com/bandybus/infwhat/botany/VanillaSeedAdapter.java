@@ -41,6 +41,7 @@ public final class VanillaSeedAdapter implements SeedAdapter {
         CROPS.put(Items.COCOA_BEANS, Blocks.COCOA);
         CROPS.put(Items.PUMPKIN_SEEDS, Blocks.PUMPKIN);
         CROPS.put(Items.MELON_SEEDS, Blocks.MELON);
+        CROPS.put(Items.PITCHER_POD, Blocks.PITCHER_PLANT);
     }
 
     @Override
@@ -69,6 +70,8 @@ public final class VanillaSeedAdapter implements SeedAdapter {
         } else if (block == Blocks.COCOA) {
             mature = block.defaultBlockState().setValue(CocoaBlock.AGE, 2);
         } else if (block == Blocks.PUMPKIN || block == Blocks.MELON) {
+            mature = block.defaultBlockState();
+        } else if (block == Blocks.PITCHER_PLANT) {
             mature = block.defaultBlockState();
         } else if (block instanceof CropBlock crop) {
             mature = crop.getStateForAge(crop.getMaxAge());
