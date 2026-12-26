@@ -37,17 +37,47 @@ import java.util.Arrays;
 /** Initial B4 tier 1 super brewing stand. Bottle slots are infinite potion templates. */
 public class InfSuperBrewingStandBlockEntity extends BlockEntity implements MenuProvider {
     private final ItemStack[] bottles = new ItemStack[3];
-    private final ItemStackHandler ingredient = new ItemStackHandler(1);
-    private final ItemStackHandler transformInput = new ItemStackHandler(1);
+    private final ItemStackHandler ingredient = new ItemStackHandler(1) {
+        @Override
+        protected void onContentsChanged(int slot) {
+            setChanged();
+        }
+    };
+    private final ItemStackHandler transformInput = new ItemStackHandler(1) {
+        @Override
+        protected void onContentsChanged(int slot) {
+            setChanged();
+        }
+    };
     private final ItemStackHandler formEssence = new ItemStackHandler(1) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             return stack.is(ModItems.FORM_ESSENCE.get());
         }
+
+        @Override
+        protected void onContentsChanged(int slot) {
+            setChanged();
+        }
     };
-    private final ItemStackHandler mixInputA = new ItemStackHandler(1);
-    private final ItemStackHandler mixInputB = new ItemStackHandler(1);
-    private final ItemStackHandler mixOutput = new ItemStackHandler(1);
+    private final ItemStackHandler mixInputA = new ItemStackHandler(1) {
+        @Override
+        protected void onContentsChanged(int slot) {
+            setChanged();
+        }
+    };
+    private final ItemStackHandler mixInputB = new ItemStackHandler(1) {
+        @Override
+        protected void onContentsChanged(int slot) {
+            setChanged();
+        }
+    };
+    private final ItemStackHandler mixOutput = new ItemStackHandler(1) {
+        @Override
+        protected void onContentsChanged(int slot) {
+            setChanged();
+        }
+    };
 
     public InfSuperBrewingStandBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.INF_SUPER_BREWING_STAND.get(), pos, state);
