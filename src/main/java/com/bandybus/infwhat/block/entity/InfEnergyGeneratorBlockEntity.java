@@ -46,6 +46,8 @@ public class InfEnergyGeneratorBlockEntity extends BlockEntity implements MenuPr
     public static final int ACTION_SET_UNIFORM_RATE = 2;
     public static final int ACTION_TOGGLE_AUTO_CHARGE = 3;
     public static final int ACTION_CYCLE_REDSTONE = 4;
+    public static final int ACTION_SET_PULSE_ON = 5;
+    public static final int ACTION_SET_PULSE_OFF = 6;
 
     private static final String KEY_OUTPUT_ENABLED = "OutputEnabled";
     private static final String KEY_OUTPUT_SIDES = "OutputSides";
@@ -248,6 +250,14 @@ public class InfEnergyGeneratorBlockEntity extends BlockEntity implements MenuPr
         return true;
     }
 
+    public boolean setPulseOnTicks(int ticks) {
+        return ticks >= MIN_PULSE_TICKS && ticks <= MAX_PULSE_TICKS && setPulseTicks(ticks, pulseOffTicks);
+    }
+
+    public boolean setPulseOffTicks(int ticks) {
+        return ticks >= MIN_PULSE_TICKS && ticks <= MAX_PULSE_TICKS && setPulseTicks(pulseOnTicks, ticks);
+    }
+
     public boolean isRedstoneAllowed() {
         if (level == null) {
             return redstoneMode == RedstoneMode.ALWAYS;
@@ -434,6 +444,8 @@ public class InfEnergyGeneratorBlockEntity extends BlockEntity implements MenuPr
                 RedstoneMode[] modes = RedstoneMode.values();
                 setRedstoneMode(modes[(redstoneMode.ordinal() + 1) % modes.length]);
             }
+            case ACTION_SET_PULSE_ON -> setPulseOnTicks(value);
+            case ACTION_SET_PULSE_OFF -> setPulseOffTicks(value);
             default -> {
             }
         }
