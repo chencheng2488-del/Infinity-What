@@ -9,6 +9,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.NetherWartBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
@@ -31,6 +33,8 @@ public final class VanillaSeedAdapter implements SeedAdapter {
         CROPS.put(Items.CARROT, Blocks.CARROTS);
         CROPS.put(Items.POTATO, Blocks.POTATOES);
         CROPS.put(Items.BEETROOT_SEEDS, Blocks.BEETROOTS);
+        CROPS.put(Items.NETHER_WART, Blocks.NETHER_WART);
+        CROPS.put(Items.TORCHFLOWER_SEEDS, Blocks.TORCHFLOWER_CROP);
     }
 
     @Override
@@ -51,11 +55,16 @@ public final class VanillaSeedAdapter implements SeedAdapter {
     @Override
     public List<ItemStack> rollOutputs(ServerLevel level, ItemStack seed) {
         Block block = CROPS.get(seed.getItem());
-        if (!(block instanceof CropBlock crop)) {
+        BlockState mature;
+        if (block == Blocks.NETHER_WART) {
+            mature = block.defaultBlockState().setValue(NetherWartBlock.AGE, 3);
+        } else if (block instanceof CropBlock crop) {
+            mature = crop.getStateForAge(crop.getMaxAge());
+        } else {
             return List.of();
         }
         LootParams params = new LootParams.Builder(level)
-                .withParameter(LootContextParams.BLOCK_STATE, crop.getStateForAge(crop.getMaxAge()))
+                .withParameter(LootContextParams.BLOCK_STATE, mature)
                 .withParameter(LootContextParams.ORIGIN, Vec3.atLowerCornerOf(BlockPos.ZERO))
                 .withParameter(LootContextParams.TOOL, ItemStack.EMPTY)
                 .create(LootContextParamSets.BLOCK);
