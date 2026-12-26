@@ -21,6 +21,8 @@
 > 进度（round 204）：B2 菜单分页已接入（两版 `d5c8119d`/`467755b5`）：ContainerData 5项、DynamicListSlot 页 supplier、C2S 分页包、屏幕 `<`/`>` 与页码文字；1.21.1 开发服务器 `TempB2PageProbe` 验证12种时页数2、切页后槽45从 wheat 变 apple、越界页钳制到1。探针已清理。仍缺 quickMove 跨页、旧NBT运行探针、动态版 giveOutputs 重测和真实客户端/网络/1.20.1运行；B3 尚未接入。
 >
 > 进度（round 205）：两版 `quickMoveStack` 对玩家背包→输入槽的 shift-click 在服务端改为直接调用 `isValidInput` + `inputs.insert`，支持跨页新种类（`aa27e1a1`/`26f6783c`）；客户端仍用页面槽预测。两版编译通过，未跑 shift-click 探针。
+>
+> 进度（round 206）：1.21.1 `TempB2LegacyProbe` 验证旧 `Input0/Output0` NBT 回退迁移（BEEF×2、COOKED_BEEF×5、XP3.5 保留），并向动态 outputs 加 CARROT×3 后 `giveOutputs(mode2)` 总共移出8个且 outputs 空；探针已清理。1.20.1 未跑；旧格式无数字别名/其它索引与真实存档重开仍未测。
 
 ## 现状与问题
 
