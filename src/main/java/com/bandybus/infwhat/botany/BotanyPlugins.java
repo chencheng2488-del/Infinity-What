@@ -45,12 +45,15 @@ public final class BotanyPlugins {
     }
 
     public static double growthMultiplier(ItemStack stack) {
+        double multiplier = 1.0D;
+        boolean matched = false;
         for (BotanyPlugin plugin : PLUGINS) {
             if (plugin.accepts(stack)) {
-                return plugin.growthMultiplier(stack);
+                matched = true;
+                multiplier *= plugin.growthMultiplier(stack);
             }
         }
-        return 1.0D;
+        return matched ? multiplier : 1.0D;
     }
 
     public static boolean catalystConditions(Level level, BlockPos pos, ItemStack stack) {
