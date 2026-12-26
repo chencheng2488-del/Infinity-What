@@ -65,6 +65,8 @@ public class InfinityWhatConfig {
         public final ModConfigSpec.DoubleValue botanyGrowthMultiplier;
         public final ModConfigSpec.IntValue botanyEnergyCapacity;
         public final ModConfigSpec.IntValue botanyEnergyPerTick;
+        public final ModConfigSpec.IntValue botanyWaterCapacity;
+        public final ModConfigSpec.IntValue botanyWaterPerTick;
 
         public Common(ModConfigSpec.Builder builder) {
             builder.comment("Balance options for the Infinity generators.").push("balance");
@@ -186,6 +188,12 @@ public class InfinityWhatConfig {
             this.botanyEnergyPerTick = builder
                     .comment("FE consumed by B3 per growth tick; 0 disables the FE requirement.")
                     .defineInRange("energyPerTick", 100, 0, 1000000);
+            this.botanyWaterCapacity = builder
+                    .comment("B3 initial internal water buffer capacity in mB. Provisional, not IF-calibrated.")
+                    .defineInRange("waterCapacity", 1000, 0, 1000000);
+            this.botanyWaterPerTick = builder
+                    .comment("Water in mB consumed by B3 per growth tick; 0 disables the water requirement.")
+                    .defineInRange("waterPerTick", 1, 0, 100000);
             builder.pop();
         }
     }
@@ -272,6 +280,14 @@ public class InfinityWhatConfig {
 
     public static int botanyEnergyPerTick() {
         return COMMON.botanyEnergyPerTick.get();
+    }
+
+    public static int botanyWaterCapacity() {
+        return COMMON.botanyWaterCapacity.get();
+    }
+
+    public static int botanyWaterPerTick() {
+        return COMMON.botanyWaterPerTick.get();
     }
 
     /** Whether the given item id may be inserted into the item generator. */
