@@ -1,6 +1,7 @@
 package com.bandybus.infwhat.botany;
 
 import com.bandybus.infwhat.item.ModItems;
+import com.bandybus.infwhat.config.InfinityWhatConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -21,7 +22,8 @@ public final class BotanyPlugins {
 
             @Override
             public double growthMultiplier(ItemStack stack) {
-                return accepts(stack) ? 1.0D + 0.5D * stack.getCount() : 1.0D;
+                return accepts(stack)
+                        ? 1.0D + InfinityWhatConfig.botanySpeedUpgradeBonus() * stack.getCount() : 1.0D;
             }
         });
     }
