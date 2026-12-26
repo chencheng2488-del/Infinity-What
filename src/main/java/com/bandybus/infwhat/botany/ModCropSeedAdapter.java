@@ -8,12 +8,13 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 
+import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Set;
 
@@ -22,6 +23,18 @@ public final class ModCropSeedAdapter implements SeedAdapter {
     private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("infwhat", "mod_crop_blocks");
     private static final Set<String> SUPPORTED_NAMESPACES = Set.of(
             "mysticalagriculture", "ars_nouveau", "industrialforegoing", "cobblemon");
+    private static final Method GET_DROPS = resolveGetDrops();
+
+    private static Method resolveGetDrops() {
+        try {
+            Method method = BlockBehaviour.class.getDeclaredMethod(
+                    "getDrops", BlockState.class, LootParams.Builder.class);
+            method.setAccessible(true);
+            return method;
+        } catch (ReflectiveOperationException error) {
+            return null;
+        }
+    }
 
     @Override
     public ResourceLocation id() {
@@ -52,11 +65,21 @@ public final class ModCropSeedAdapter implements SeedAdapter {
         }
         Block block = crop;
         BlockState mature = crop.getStateForAge(crop.getMaxAge());
-        LootParams params = new LootParams.Builder(level)
+        LootParams.Builder builder = new LootParams.Builder(level)
                 .withParameter(LootContextParams.BLOCK_STATE, mature)
                 .withParameter(LootContextParams.ORIGIN, Vec3.atLowerCornerOf(BlockPos.ZERO))
-                .withParameter(LootContextParams.TOOL, ItemStack.EMPTY)
-                .create(LootContextParamSets.BLOCK);
-        return level.getServer().getLootData().getLootTable(block.getLootTable()).getRandomItems(params);
+                .withParameter(LootContextParams.TOOL, ItemStack.EMPTY);
+        if (GET_DROPS == null) {
+            return List.of();
+        }
+        try {
+            Object result = GET_DROPS.invoke(block, mature, builder);
+            if (result instanceof List<?> list) {
+                return list.stream().filter(ItemStack.class::isInstance)
+                        .map(ItemStack.class::cast).toList();
+            }
+        } catch (ReflectiveOperationException ignored) {
+        }
+        return List.of();
     }
 }
