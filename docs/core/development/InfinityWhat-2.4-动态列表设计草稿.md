@@ -3,6 +3,8 @@
 > 用途：把 B2/B3 仍缺的“真动态输入/输出列表”从零散固定槽推进到可实现设计。以下是设计提案，不是已实现功能，也不能作为验收记录。
 
 > 进度（round 196）：仅新增了两版相同的 `com.bandybus.infwhat.inventory.DynamicItemList` 独立存储类（完整物品/组件 key、按 key 合并到 `Integer.MAX_VALUE` 饱和、插入/抽取/快照/NBT 保存/`replaceAll` 的初始代码），两版编译通过；**还没有接入 B2/B3 的 BE、菜单、自动化或旧 NBT 迁移，也没有跑运行探针**。该类目前没有被任何机器使用。
+>
+> 进度（round 197）：1.21.1 开发服务器一次性 `TempDynamicListProbe`（`Done (4.497s)!`）验证 `DynamicItemList`：小麦10+小麦5合并后 size=2、小麦count=15；模拟插入小麦1后仍15；模拟提取4返回4且count仍15；NBT save/load 后 size=2、小麦15；实际提取15返回15、剩余size=1。探针/监听行和 run 已清理、重建成功。1.20.1 仍未跑该探针；该类仍未接入任何机器。
 
 ## 现状与问题
 
