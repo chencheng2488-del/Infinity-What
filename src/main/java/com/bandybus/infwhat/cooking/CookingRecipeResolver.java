@@ -10,6 +10,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
 import java.util.Optional;
+import java.util.List;
 
 /**
  * Deterministic B2 recipe priority for the four vanilla cooking recipe types only.
@@ -17,7 +18,7 @@ import java.util.Optional;
  * shortest cooking time, then higher experience, then recipe id.
  */
 public final class CookingRecipeResolver {
-    public record Match(ResourceLocation id, ItemStack result, float experience,
+    public record Match(ResourceLocation id, ItemStack result, List<ItemStack> remainders, float experience,
                         int cookingTime, int priority) {
     }
 
@@ -39,7 +40,11 @@ public final class CookingRecipeResolver {
                 continue;
             }
             ItemStack result = cooking.getResultItem(level.registryAccess()).copy();
-            Match candidate = new Match(recipe.getId(), result, cooking.getExperience(),
+            List<ItemStack> remainders = cooking.getRemainingItems(recipeInput).stream()
+                    .filter(stack -> !stack.isEmpty())
+                    .map(ItemStack::copy)
+                    .toList();
+            Match candidate = new Match(recipe.getId(), result, remainders, cooking.getExperience(),
                     cooking.getCookingTime(), priority);
             if (best == null || compare(candidate, best) < 0) {
                 best = candidate;
