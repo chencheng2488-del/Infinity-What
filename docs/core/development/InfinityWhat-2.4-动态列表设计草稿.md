@@ -11,6 +11,8 @@
 > 进度（round 199）：确认 B2 现有 `InfFastFurnaceBlockEntity.getInventory()` 被菜单/迁移与多个旧探针直接当作 `ItemStackHandler` 使用，tick 与 `giveOutputs` 也按9+9固定索引读写；直接替换字段会同时影响菜单槽位、自动化和旧探针，因此应先完成菜单 `DynamicSlot` 适配与临时兼容层，再做 BE 替换，不能只改库存数组。尚未开始替换。
 >
 > 进度（round 200）：两版 `DynamicItemList` 增加 `replaceSlot(index,replacement)` 菜单写回辅助：删除目标条目后把非空 replacement 通过 `insert` 重新并入，从而保持“一键一条目”的 key 唯一约束（这一过程可能改变条目顺序，菜单需在变更后刷新当前页）。两版编译通过；仍无任何机器/菜单接入或该方法的运行探针。
+>
+> 进度（round 201）：两版新增 `DynamicListSlot extends Slot` 适配器：页大小9、页号由 `IntSupplier` 提供，`getItem/hasItem` 读动态列表并返回副本；输入槽按 predicate `mayPlace`、输出槽禁止放入；`getMaxStackSize` 为 int 上限；`set/remove` 通过 `replaceSlot`/`extract` 写回并回调 changed。两版编译通过；仍未挂入任何菜单，未做 GUI/网络验证。
 
 ## 现状与问题
 
