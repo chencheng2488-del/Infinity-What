@@ -50,6 +50,12 @@ public final class ModCropSeedAdapter implements SeedAdapter {
             return List.of();
         }
         Block block = blockItem.getBlock();
+        if (BuiltInRegistries.ITEM.getKey(seed.getItem()).getNamespace().equals("cobblemon")) {
+            List<ItemStack> berries = cobblemonBaseYield(level, block);
+            if (!berries.isEmpty()) {
+                return berries;
+            }
+        }
         BlockState mature = matureState(block);
         if (mature == null) {
             return List.of();
@@ -71,6 +77,29 @@ public final class ModCropSeedAdapter implements SeedAdapter {
                 .withParameter(LootContextParams.TOOL, ItemStack.EMPTY);
         List<ItemStack> drops = block.getDrops(state, builder);
         return drops == null ? List.of() : drops;
+    }
+
+    private static List<ItemStack> cobblemonBaseYield(ServerLevel level, Block block) {
+        try {
+            Object berry = block.getClass().getMethod("berry").invoke(block);
+            if (berry == null) {
+                return List.of();
+            }
+            Object item = berry.getClass().getMethod("item").invoke(berry);
+            if (!(item instanceof net.minecraft.world.item.Item berryItem)) {
+                return List.of();
+            }
+            Object range = berry.getClass().getMethod("getBaseYield").invoke(berry);
+            int min = (int) range.getClass().getMethod("getFirst").invoke(range);
+            int max = (int) range.getClass().getMethod("getLast").invoke(range);
+            if (max < min || max <= 0) {
+                return List.of();
+            }
+            int count = min + level.getRandom().nextInt(max - min + 1);
+            return count <= 0 ? List.of() : List.of(new ItemStack(berryItem, count));
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            return List.of();
+        }
     }
 
     /** CropBlock first; otherwise accept an explicit age-valued plant block (e.g. mod berry bushes). */
