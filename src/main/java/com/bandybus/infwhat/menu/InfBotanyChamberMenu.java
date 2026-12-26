@@ -34,16 +34,21 @@ public class InfBotanyChamberMenu extends AbstractContainerMenu {
         super(ModMenuTypes.INF_BOTANY_CHAMBER.get(), containerId);
         this.blockEntity = (InfBotanyChamberBlockEntity) blockEntity;
         this.level = inventory.player.level();
-        this.data = this.level.isClientSide ? new SimpleContainerData(6) : new ContainerData() {
+        this.data = this.level.isClientSide ? new SimpleContainerData(22) : new ContainerData() {
             @Override
             public int get(int index) {
+                if (index >= 4 && index < 4 + SEED_COUNT) {
+                    return InfBotanyChamberMenu.this.blockEntity.getProgress(index - 4);
+                }
+                if (index >= 4 + SEED_COUNT && index < 4 + 2 * SEED_COUNT) {
+                    return InfBotanyChamberMenu.this.blockEntity.getRequiredTicks(index - 4 - SEED_COUNT);
+                }
                 return switch (index) {
                     case 0 -> InfBotanyChamberMenu.this.blockEntity.getEnergyStored();
                     case 1 -> InfinityWhatConfig.botanyEnergyCapacity();
                     case 2 -> InfBotanyChamberMenu.this.blockEntity.getWaterAmount();
                     case 3 -> InfinityWhatConfig.botanyWaterCapacity();
-                    case 4 -> InfBotanyChamberMenu.this.blockEntity.getProgress();
-                    default -> InfBotanyChamberMenu.this.blockEntity.getRequiredTicks();
+                    default -> 0;
                 };
             }
 
@@ -53,7 +58,7 @@ public class InfBotanyChamberMenu extends AbstractContainerMenu {
 
             @Override
             public int getCount() {
-                return 6;
+                return 22;
             }
         };
         this.addDataSlots(this.data);
@@ -102,11 +107,19 @@ public class InfBotanyChamberMenu extends AbstractContainerMenu {
     }
 
     public int getProgressTicks() {
-        return data.get(4);
+        return getProgressTicks(0);
+    }
+
+    public int getProgressTicks(int row) {
+        return row >= 0 && row < SEED_COUNT ? data.get(4 + row) : 0;
     }
 
     public int getRequiredTicks() {
-        return data.get(5);
+        return getRequiredTicks(0);
+    }
+
+    public int getRequiredTicks(int row) {
+        return row >= 0 && row < SEED_COUNT ? data.get(4 + SEED_COUNT + row) : 0;
     }
 
     @Override
