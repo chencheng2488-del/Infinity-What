@@ -3,6 +3,7 @@ package com.bandybus.infwhat.block.entity;
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.botany.SeedAdapter;
 import com.bandybus.infwhat.botany.SeedAdapterRegistry;
+import com.bandybus.infwhat.botany.BotanyPlugins;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.item.ModItems;
 import com.bandybus.infwhat.menu.InfBotanyChamberMenu;
@@ -56,7 +57,7 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
     private final ItemStackHandler upgrade = new ItemStackHandler(1) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return stack.is(ModItems.BOTANY_SPEED_UPGRADE.get());
+            return BotanyPlugins.accepts(stack);
         }
     };
     private final FluidTank water = new FluidTank(InfinityWhatConfig.botanyWaterCapacity(),
@@ -205,7 +206,7 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
         if (level.getRawBrightness(worldPosition.above(), level.getSkyDarken()) < 8) {
             return;
         }
-        double upgradeMultiplier = 1.0 + 0.5D * upgrade.getStackInSlot(0).getCount();
+        double upgradeMultiplier = BotanyPlugins.growthMultiplier(upgrade.getStackInSlot(0));
         int required = Math.max(1, (int) Math.round(adapter.baseGrowthTicks(seed)
                 / (InfinityWhatConfig.botanyGrowthMultiplier() * upgradeMultiplier)));
         if (progress < required) {
