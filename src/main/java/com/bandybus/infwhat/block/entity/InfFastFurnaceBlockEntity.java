@@ -145,6 +145,34 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
         return points;
     }
 
+    /** Moves one, one normal stack, or every stored output item at a time to the player. */
+    public void giveOutputs(net.minecraft.world.entity.player.Player player, int mode) {
+        if (level == null || level.isClientSide || mode < 0 || mode > 2) {
+            return;
+        }
+        boolean changed = false;
+        for (int i = 0; i < 9; i++) {
+            ItemStack output = inventory.getStackInSlot(9 + i);
+            if (output.isEmpty()) {
+                continue;
+            }
+            int amount = mode == 0 ? 1 : mode == 1
+                    ? Math.min(output.getCount(), output.getMaxStackSize()) : output.getCount();
+            ItemStack moved = inventory.extractItem(9 + i, amount, false);
+            if (moved.isEmpty()) {
+                continue;
+            }
+            changed = true;
+            player.getInventory().add(moved);
+            if (!moved.isEmpty()) {
+                player.drop(moved, false);
+            }
+        }
+        if (changed) {
+            setChanged();
+        }
+    }
+
     public static void serverTick(Level level, BlockPos pos, BlockState state,
                                   InfFastFurnaceBlockEntity blockEntity) {
         blockEntity.tick();
