@@ -63,6 +63,8 @@ public class InfinityWhatConfig {
         public final ModConfigSpec.ConfigValue<String> relicUpgradeMaterial;
         public final ModConfigSpec.IntValue relicUpgradeMaterialCount;
         public final ModConfigSpec.DoubleValue botanyGrowthMultiplier;
+        public final ModConfigSpec.IntValue botanyEnergyCapacity;
+        public final ModConfigSpec.IntValue botanyEnergyPerTick;
 
         public Common(ModConfigSpec.Builder builder) {
             builder.comment("Balance options for the Infinity generators.").push("balance");
@@ -178,6 +180,12 @@ public class InfinityWhatConfig {
             this.botanyGrowthMultiplier = builder
                     .comment("B3 growth speed multiplier; 2.0 doubles the adapter base speed.")
                     .defineInRange("growthMultiplier", 2.0, 0.01, 100.0);
+            this.botanyEnergyCapacity = builder
+                    .comment("B3 initial internal FE buffer capacity.")
+                    .defineInRange("energyCapacity", 10000, 0, Integer.MAX_VALUE);
+            this.botanyEnergyPerTick = builder
+                    .comment("FE consumed by B3 per growth tick; 0 disables the FE requirement.")
+                    .defineInRange("energyPerTick", 100, 0, 1000000);
             builder.pop();
         }
     }
@@ -256,6 +264,14 @@ public class InfinityWhatConfig {
 
     public static double botanyGrowthMultiplier() {
         return COMMON.botanyGrowthMultiplier.get();
+    }
+
+    public static int botanyEnergyCapacity() {
+        return COMMON.botanyEnergyCapacity.get();
+    }
+
+    public static int botanyEnergyPerTick() {
+        return COMMON.botanyEnergyPerTick.get();
     }
 
     /** Whether the given item id may be inserted into the item generator. */
