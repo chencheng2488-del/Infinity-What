@@ -13,6 +13,7 @@ import com.bandybus.infwhat.transport.TransportNodeBlockEntity;
 import com.bandybus.infwhat.menu.InfFluidGeneratorMenu;
 import com.bandybus.infwhat.menu.InfItemGeneratorMenu;
 import com.bandybus.infwhat.menu.InfEnergyGeneratorMenu;
+import com.bandybus.infwhat.menu.InfFastFurnaceMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -57,6 +58,8 @@ public final class ModNetworking {
                 ModNetworking::handleRelicUpgradeSelect);
         registrar.playToServer(EnergyGeneratorActionPayload.TYPE, EnergyGeneratorActionPayload.STREAM_CODEC,
                 ModNetworking::handleEnergyGeneratorAction);
+        registrar.playToServer(FastFurnaceTakeXpPayload.TYPE, FastFurnaceTakeXpPayload.STREAM_CODEC,
+                ModNetworking::handleFastFurnaceTakeXp);
     }
 
     public static void sendOutputRate(int containerId, boolean fluidGenerator, long amount) {
@@ -83,6 +86,20 @@ public final class ModNetworking {
 
     public static void sendEnergyGeneratorAction(int action, int value) {
         PacketDistributor.sendToServer(new EnergyGeneratorActionPayload(action, value));
+    }
+
+    public static void sendFastFurnaceTakeXp() {
+        PacketDistributor.sendToServer(new FastFurnaceTakeXpPayload());
+    }
+
+    private static void handleFastFurnaceTakeXp(FastFurnaceTakeXpPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player
+                    && player.containerMenu instanceof InfFastFurnaceMenu menu
+                    && menu.stillValid(player)) {
+                menu.getBlockEntity().takeStoredExperience(player);
+            }
+        });
     }
 
     private static void handleEnergyGeneratorAction(EnergyGeneratorActionPayload payload, IPayloadContext context) {
@@ -617,6 +634,18 @@ public final class ModNetworking {
                     buffer.writeUtf(payload.key(), 64);
                     buffer.writeVarInt(payload.tier());
                 }, buffer -> new RelicUpgradeSelectPayload(buffer.readUtf(64), buffer.readVarInt()));
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record FastFurnaceTakeXpPayload() implements CustomPacketPayload {
+        public static final Type<FastFurnaceTakeXpPayload> TYPE = new Type<>(
+                ResourceLocation.fromNamespaceAndPath(InfinityWhat.MOD_ID, "fast_furnace_take_xp"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, FastFurnaceTakeXpPayload> STREAM_CODEC =
+                StreamCodec.unit(new FastFurnaceTakeXpPayload());
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
