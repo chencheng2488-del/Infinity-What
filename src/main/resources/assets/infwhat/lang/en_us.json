@@ -263,5 +263,8 @@
   "item.infwhat.form_essence": "Form Essence",
   "block.infwhat.inf_super_brewing_stand": "Super Brewing Stand I",
   "container.infwhat.inf_super_brewing_stand": "Super Brewing Stand I",
-  "gui.infwhat.super_brewing.note": "Initial: three infinite potion templates, vanilla brewing only"
+  "gui.infwhat.super_brewing.note": "Initial: three infinite potion templates, vanilla brewing only",
+  "block.infwhat.inf_super_brewing_stand_ii": "Super Brewing Stand II",
+  "container.infwhat.inf_super_brewing_stand_ii": "Super Brewing Stand II",
+  "gui.infwhat.super_brewing.tier2_note": "II: 1 form essence transforms whole stack (N/S/L)"
 }

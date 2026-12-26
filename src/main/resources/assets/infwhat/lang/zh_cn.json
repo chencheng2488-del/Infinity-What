@@ -263,5 +263,8 @@
   "item.infwhat.form_essence": "形态精华",
   "block.infwhat.inf_super_brewing_stand": "超级酿造台 I",
   "container.infwhat.inf_super_brewing_stand": "超级酿造台 I",
-  "gui.infwhat.super_brewing.note": "初版：三格无限药水模板，仅原版酿造"
+  "gui.infwhat.super_brewing.note": "初版：三格无限药水模板，仅原版酿造",
+  "block.infwhat.inf_super_brewing_stand_ii": "超级酿造台 II",
+  "container.infwhat.inf_super_brewing_stand_ii": "超级酿造台 II",
+  "gui.infwhat.super_brewing.tier2_note": "II：1 形态精华转换整摞 N/S/L"
 }

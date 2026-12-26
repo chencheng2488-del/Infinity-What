@@ -64,6 +64,13 @@ public class ModBlocks {
                     .strength(3.0F, 8.0F)
                     .sound(SoundType.STONE)));
 
+    public static final DeferredHolder<Block, Block> INF_SUPER_BREWING_STAND_II = registerBlock("inf_super_brewing_stand_ii",
+            () -> new InfSuperBrewingStandBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(4.0F, 12.0F)
+                    .sound(SoundType.METAL)
+                    .requiresCorrectToolForDrops(), 2));
+
     public static final DeferredHolder<Block, Block> TRANSPORT_NODE = registerBlock("transport_node",
             () -> new TransportNodeBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)

@@ -14,6 +14,7 @@ import com.bandybus.infwhat.menu.InfFluidGeneratorMenu;
 import com.bandybus.infwhat.menu.InfItemGeneratorMenu;
 import com.bandybus.infwhat.menu.InfEnergyGeneratorMenu;
 import com.bandybus.infwhat.menu.InfFastFurnaceMenu;
+import com.bandybus.infwhat.menu.InfSuperBrewingStandMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -60,6 +61,8 @@ public final class ModNetworking {
                 ModNetworking::handleEnergyGeneratorAction);
         registrar.playToServer(FastFurnaceTakeXpPayload.TYPE, FastFurnaceTakeXpPayload.STREAM_CODEC,
                 ModNetworking::handleFastFurnaceTakeXp);
+        registrar.playToServer(SuperBrewingTransformPayload.TYPE, SuperBrewingTransformPayload.STREAM_CODEC,
+                ModNetworking::handleSuperBrewingTransform);
     }
 
     public static void sendOutputRate(int containerId, boolean fluidGenerator, long amount) {
@@ -90,6 +93,20 @@ public final class ModNetworking {
 
     public static void sendFastFurnaceTakeXp() {
         PacketDistributor.sendToServer(new FastFurnaceTakeXpPayload());
+    }
+
+    public static void sendSuperBrewingTransform(int targetPriority) {
+        PacketDistributor.sendToServer(new SuperBrewingTransformPayload(targetPriority));
+    }
+
+    private static void handleSuperBrewingTransform(SuperBrewingTransformPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player
+                    && player.containerMenu instanceof InfSuperBrewingStandMenu menu
+                    && menu.stillValid(player)) {
+                menu.getBlockEntity().transformTo(payload.targetPriority());
+            }
+        });
     }
 
     private static void handleFastFurnaceTakeXp(FastFurnaceTakeXpPayload payload, IPayloadContext context) {
@@ -646,6 +663,19 @@ public final class ModNetworking {
                 ResourceLocation.fromNamespaceAndPath(InfinityWhat.MOD_ID, "fast_furnace_take_xp"));
         public static final StreamCodec<RegistryFriendlyByteBuf, FastFurnaceTakeXpPayload> STREAM_CODEC =
                 StreamCodec.unit(new FastFurnaceTakeXpPayload());
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record SuperBrewingTransformPayload(int targetPriority) implements CustomPacketPayload {
+        public static final Type<SuperBrewingTransformPayload> TYPE = new Type<>(
+                ResourceLocation.fromNamespaceAndPath(InfinityWhat.MOD_ID, "super_brewing_transform"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, SuperBrewingTransformPayload> STREAM_CODEC =
+                StreamCodec.composite(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, SuperBrewingTransformPayload::targetPriority,
+                        SuperBrewingTransformPayload::new);
 
         @Override
         public Type<? extends CustomPacketPayload> type() {

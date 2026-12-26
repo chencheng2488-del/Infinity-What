@@ -22,9 +22,19 @@ import javax.annotation.Nullable;
 /** Initial B4 tier 1 super brewing stand. */
 public class InfSuperBrewingStandBlock extends BaseEntityBlock {
     public static final MapCodec<InfSuperBrewingStandBlock> CODEC = simpleCodec(InfSuperBrewingStandBlock::new);
+    private final int tier;
 
     public InfSuperBrewingStandBlock(Properties properties) {
+        this(properties, 1);
+    }
+
+    public InfSuperBrewingStandBlock(Properties properties, int tier) {
         super(properties);
+        this.tier = tier;
+    }
+
+    public int tier() {
+        return tier;
     }
 
     @Override
