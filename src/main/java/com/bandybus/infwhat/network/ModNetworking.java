@@ -14,6 +14,7 @@ import com.bandybus.infwhat.menu.InfFluidGeneratorMenu;
 import com.bandybus.infwhat.menu.InfItemGeneratorMenu;
 import com.bandybus.infwhat.menu.InfEnergyGeneratorMenu;
 import com.bandybus.infwhat.menu.InfFastFurnaceMenu;
+import com.bandybus.infwhat.menu.InfBotanyChamberMenu;
 import com.bandybus.infwhat.menu.InfSuperBrewingStandMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -68,6 +69,8 @@ public final class ModNetworking {
                 ModNetworking::handleFastFurnaceTakeOutputs);
         registrar.playToServer(FastFurnaceSetPagePayload.TYPE, FastFurnaceSetPagePayload.STREAM_CODEC,
                 ModNetworking::handleFastFurnaceSetPage);
+        registrar.playToServer(BotanySetPagePayload.TYPE, BotanySetPagePayload.STREAM_CODEC,
+                ModNetworking::handleBotanySetPage);
         registrar.playToServer(SuperBrewingTransformPayload.TYPE, SuperBrewingTransformPayload.STREAM_CODEC,
                 ModNetworking::handleSuperBrewingTransform);
         registrar.playToServer(SuperBrewingMixPayload.TYPE, SuperBrewingMixPayload.STREAM_CODEC,
@@ -111,6 +114,10 @@ public final class ModNetworking {
 
     public static void sendFastFurnacePage(boolean inputSide, int page) {
         PacketDistributor.sendToServer(new FastFurnaceSetPagePayload(inputSide, page));
+    }
+
+    public static void sendBotanyPage(boolean inputSide, int page) {
+        PacketDistributor.sendToServer(new BotanySetPagePayload(inputSide, page));
     }
 
     public static void sendSuperBrewingTransform(int targetPriority) {
@@ -165,6 +172,16 @@ public final class ModNetworking {
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player
                     && player.containerMenu instanceof InfFastFurnaceMenu menu
+                    && menu.stillValid(player)) {
+                menu.setPage(payload.inputSide(), payload.page());
+            }
+        });
+    }
+
+    private static void handleBotanySetPage(BotanySetPagePayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player
+                    && player.containerMenu instanceof InfBotanyChamberMenu menu
                     && menu.stillValid(player)) {
                 menu.setPage(payload.inputSide(), payload.page());
             }
@@ -745,6 +762,21 @@ public final class ModNetworking {
                     buffer.writeBoolean(payload.inputSide());
                     buffer.writeVarInt(payload.page());
                 }, buffer -> new FastFurnaceSetPagePayload(buffer.readBoolean(), buffer.readVarInt()));
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record BotanySetPagePayload(boolean inputSide, int page) implements CustomPacketPayload {
+        public static final Type<BotanySetPagePayload> TYPE = new Type<>(
+                ResourceLocation.fromNamespaceAndPath(InfinityWhat.MOD_ID, "botany_set_page"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, BotanySetPagePayload> STREAM_CODEC =
+                StreamCodec.of((buffer, payload) -> {
+                    buffer.writeBoolean(payload.inputSide());
+                    buffer.writeVarInt(payload.page());
+                }, buffer -> new BotanySetPagePayload(buffer.readBoolean(), buffer.readVarInt()));
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
