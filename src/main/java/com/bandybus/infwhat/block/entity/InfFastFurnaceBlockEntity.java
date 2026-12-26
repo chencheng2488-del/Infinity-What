@@ -29,7 +29,15 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
     private final ItemStackHandler inventory = new ItemStackHandler(18) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return slot < 9;
+            if (slot >= 9) {
+                return false;
+            }
+            if (level != null && !level.isClientSide) {
+                return CookingRecipeResolver.select(level, stack)
+                        .map(match -> !match.result().isEmpty())
+                        .orElse(false);
+            }
+            return true;
         }
 
         @Override
@@ -124,20 +132,24 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
         int processed = 0;
         while (processed < 256) {
             int inputSlot = -1;
+            CookingRecipeResolver.Match match = null;
             for (int slot = 0; slot < 9; slot++) {
-                if (!inventory.getStackInSlot(slot).isEmpty()) {
+                ItemStack candidate = inventory.getStackInSlot(slot);
+                if (candidate.isEmpty()) {
+                    continue;
+                }
+                CookingRecipeResolver.Match candidateMatch =
+                        CookingRecipeResolver.select(level, candidate).orElse(null);
+                if (candidateMatch != null && !candidateMatch.result().isEmpty()) {
                     inputSlot = slot;
+                    match = candidateMatch;
                     break;
                 }
             }
-            if (inputSlot < 0) {
+            if (inputSlot < 0 || match == null) {
                 break;
             }
             ItemStack input = inventory.getStackInSlot(inputSlot);
-            var match = CookingRecipeResolver.select(level, input).orElse(null);
-            if (match == null || match.result().isEmpty()) {
-                break;
-            }
             if (!tryAddOutputs(match)) {
                 notifyBlocked();
                 break;
