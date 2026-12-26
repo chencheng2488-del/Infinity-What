@@ -7,6 +7,8 @@
 > 进度（round 197）：1.21.1 开发服务器一次性 `TempDynamicListProbe`（`Done (4.497s)!`）验证 `DynamicItemList`：小麦10+小麦5合并后 size=2、小麦count=15；模拟插入小麦1后仍15；模拟提取4返回4且count仍15；NBT save/load 后 size=2、小麦15；实际提取15返回15、剩余size=1。探针/监听行和 run 已清理、重建成功。1.20.1 仍未跑该探针；该类仍未接入任何机器。
 >
 > 进度（round 198）：两版新增自动化视图 `DynamicItemHandlerView`（实现对应加载器的 `IItemHandler`）：`getSlots()` 动态取 list.size，可配置只抽取或限制插入 predicate，插入/抽取调用 DynamicItemList，真实变更时回调标脏，返回栈副本且 getSlotLimit 返回 int 上限。两版编译通过；仍未接到任何 BE/菜单，未跑探针。
+>
+> 进度（round 199）：确认 B2 现有 `InfFastFurnaceBlockEntity.getInventory()` 被菜单/迁移与多个旧探针直接当作 `ItemStackHandler` 使用，tick 与 `giveOutputs` 也按9+9固定索引读写；直接替换字段会同时影响菜单槽位、自动化和旧探针，因此应先完成菜单 `DynamicSlot` 适配与临时兼容层，再做 BE 替换，不能只改库存数组。尚未开始替换。
 
 ## 现状与问题
 
