@@ -23,14 +23,14 @@ import net.minecraftforge.event.level.ExplosionEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Server-side B4 rituals triggered by the end of a falling anvil's lifecycle. */
 public final class B4RitualEvents {
-    private static final Map<UUID, Double> FALLING_ANVIL_STARTS = new HashMap<>();
+    private static final Map<UUID, Double> FALLING_ANVIL_STARTS = new ConcurrentHashMap<>();
 
     private B4RitualEvents() {
     }
