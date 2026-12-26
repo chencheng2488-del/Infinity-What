@@ -20,6 +20,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.minecraft.core.Direction;
 import javax.annotation.Nullable;
 import java.util.UUID;
@@ -181,6 +183,45 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
         }
         if (processed > 0) {
             setChanged();
+        }
+        pushOutputs();
+    }
+
+    /** Actively pushes finished outputs into adjacent item handlers only. */
+    private void pushOutputs() {
+        if (level == null || level.isClientSide || outputs.isEmpty()) {
+            return;
+        }
+        for (Direction direction : Direction.values()) {
+            if (outputs.isEmpty()) {
+                return;
+            }
+            BlockPos targetPos = worldPosition.relative(direction);
+            if (!level.isLoaded(targetPos)) {
+                continue;
+            }
+            IItemHandler target = level.getCapability(Capabilities.ItemHandler.BLOCK, targetPos,
+                    direction.getOpposite());
+            if (target == null) {
+                continue;
+            }
+            for (int i = outputs.size() - 1; i >= 0; i--) {
+                ItemStack offered = outputs.getStack(i).copy();
+                if (offered.isEmpty()) {
+                    continue;
+                }
+                ItemStack remainder = ItemHandlerHelper.insertItemStacked(target, offered, true);
+                int accepted = offered.getCount() - remainder.getCount();
+                if (accepted <= 0) {
+                    continue;
+                }
+                ItemStack moved = outputs.extract(i, accepted, false);
+                ItemStack notInserted = ItemHandlerHelper.insertItemStacked(target, moved, false);
+                if (!notInserted.isEmpty()) {
+                    outputs.insert(notInserted, false);
+                }
+                setChanged();
+            }
         }
     }
 
