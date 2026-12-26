@@ -1,6 +1,7 @@
 package com.bandybus.infwhat.block.entity;
 
 import com.bandybus.infwhat.InfinityWhat;
+import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.cooking.CookingRecipeResolver;
 import com.bandybus.infwhat.menu.InfFastFurnaceMenu;
 import net.minecraft.core.BlockPos;
@@ -154,7 +155,8 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
             return;
         }
         int processed = 0;
-        while (processed < 256) {
+        int maxOperations = Math.max(1, InfinityWhatConfig.fastFurnaceOpsPerTick());
+        while (processed < maxOperations) {
             int inputSlot = -1;
             CookingRecipeResolver.Match match = null;
             boolean blocked = false;

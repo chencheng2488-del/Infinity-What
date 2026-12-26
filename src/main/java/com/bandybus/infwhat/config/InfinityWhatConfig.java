@@ -62,6 +62,7 @@ public class InfinityWhatConfig {
         public final ModConfigSpec.IntValue relicUpgradeCooldownTicks;
         public final ModConfigSpec.ConfigValue<String> relicUpgradeMaterial;
         public final ModConfigSpec.IntValue relicUpgradeMaterialCount;
+        public final ModConfigSpec.IntValue fastFurnaceOpsPerTick;
         public final ModConfigSpec.DoubleValue botanyGrowthMultiplier;
         public final ModConfigSpec.IntValue botanyEnergyCapacity;
         public final ModConfigSpec.IntValue botanyEnergyPerTick;
@@ -178,6 +179,12 @@ public class InfinityWhatConfig {
                     .comment("Number of the configured material consumed per successful relic upgrade.")
                     .defineInRange("materialCount", 1, 0, 4096);
             builder.pop();
+
+            builder.comment("Fast furnace batching settings.").push("fast_furnace");
+            this.fastFurnaceOpsPerTick = builder
+                    .comment("Maximum one-item cooking operations processed per furnace tick; the server thread never runs unbounded.")
+                    .defineInRange("opsPerTick", 256, 1, 10000);
+            builder.pop();
             builder.comment("Super hydroponic chamber settings.").push("botany_chamber");
             this.botanyGrowthMultiplier = builder
                     .comment("B3 growth speed multiplier; 2.0 doubles the adapter base speed.")
@@ -268,6 +275,10 @@ public class InfinityWhatConfig {
 
     public static int relicUpgradeMaterialCount() {
         return COMMON.relicUpgradeMaterialCount.get();
+    }
+
+    public static int fastFurnaceOpsPerTick() {
+        return COMMON.fastFurnaceOpsPerTick.get();
     }
 
     public static double botanyGrowthMultiplier() {
