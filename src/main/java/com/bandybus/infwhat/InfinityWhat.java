@@ -74,6 +74,7 @@ public class InfinityWhat {
         MinecraftForge.EVENT_BUS.addListener(B4RitualEvents::onEntityLeave);
         MinecraftForge.EVENT_BUS.addListener(B4RitualEvents::onEntityJoin);
         MinecraftForge.EVENT_BUS.addListener(B4RitualEvents::onExplosionDetonate);
+        MinecraftForge.EVENT_BUS.addListener(B4RitualEvents::onServerStopping);
         modEventBus.addListener(this::commonSetup);
     }
 
