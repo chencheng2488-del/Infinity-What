@@ -224,6 +224,9 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
         if (level.getRawBrightness(worldPosition.above(), level.getSkyDarken()) < 8) {
             return;
         }
+        if (!BotanyPlugins.catalystConditions(level, worldPosition, upgrade.getStackInSlot(0))) {
+            return;
+        }
         double upgradeMultiplier = BotanyPlugins.growthMultiplier(upgrade.getStackInSlot(0));
         int cost = InfinityWhatConfig.botanyEnergyPerTick();
         int waterCost = InfinityWhatConfig.botanyWaterPerTick();
