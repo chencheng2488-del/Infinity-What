@@ -2,6 +2,7 @@ package com.bandybus.infwhat.menu;
 
 import com.bandybus.infwhat.block.ModBlocks;
 import com.bandybus.infwhat.block.entity.InfFastFurnaceBlockEntity;
+import com.bandybus.infwhat.inventory.DynamicListSlot;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -13,7 +14,6 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.items.SlotItemHandler;
 
 /** Nine input slots and nine output slots plus the player inventory. */
 public class InfFastFurnaceMenu extends AbstractContainerMenu {
@@ -56,12 +56,14 @@ public class InfFastFurnaceMenu extends AbstractContainerMenu {
             addSlot(new Slot(inventory, col, 8 + col * 18, 142));
         }
         for (int i = 0; i < 9; i++) {
-            addSlot(new SlotItemHandler(this.blockEntity.getInventory(), i,
-                    8 + (i % 3) * 18, 18 + (i / 3) * 18));
+            addSlot(new DynamicListSlot(this.blockEntity.getInputs(), () -> 0, i,
+                    8 + (i % 3) * 18, 18 + (i / 3) * 18, true,
+                    this.blockEntity::isValidInput, this.blockEntity::setChanged));
         }
         for (int i = 0; i < 9; i++) {
-            addSlot(new SlotItemHandler(this.blockEntity.getInventory(), i + 9,
-                    92 + (i % 3) * 18, 18 + (i / 3) * 18));
+            addSlot(new DynamicListSlot(this.blockEntity.getOutputs(), () -> 0, i,
+                    92 + (i % 3) * 18, 18 + (i / 3) * 18, false,
+                    stack -> false, this.blockEntity::setChanged));
         }
     }
 

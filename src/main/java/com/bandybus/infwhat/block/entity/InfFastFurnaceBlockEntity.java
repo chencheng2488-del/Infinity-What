@@ -3,6 +3,8 @@ package com.bandybus.infwhat.block.entity;
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.cooking.CookingRecipeResolver;
+import com.bandybus.infwhat.inventory.DynamicItemHandlerView;
+import com.bandybus.infwhat.inventory.DynamicItemList;
 import com.bandybus.infwhat.menu.InfFastFurnaceMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,71 +23,20 @@ import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemStackHandler;
 import javax.annotation.Nullable;
 import java.util.UUID;
 
-/** Initial B2 machine: nine fixed input stacks and nine fixed output stacks. */
+/** B2 machine with dynamic per-type input/output lists. */
 public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvider {
-    private final ItemStackHandler inventory = new ItemStackHandler(18) {
-        @Override
-        public int getSlotLimit(int slot) {
-            return Integer.MAX_VALUE;
-        }
-
-        @Override
-        protected int getStackLimit(int slot, ItemStack stack) {
-            return Integer.MAX_VALUE;
-        }
-
-        @Override
-        public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            if (amount <= 0) {
-                return ItemStack.EMPTY;
-            }
-            validateSlotIndex(slot);
-            ItemStack existing = this.stacks.get(slot);
-            if (existing.isEmpty()) {
-                return ItemStack.EMPTY;
-            }
-            int toExtract = Math.min(amount, existing.getCount());
-            if (existing.getCount() <= toExtract) {
-                if (!simulate) {
-                    this.stacks.set(slot, ItemStack.EMPTY);
-                    onContentsChanged(slot);
-                }
-                return existing;
-            }
-            if (!simulate) {
-                this.stacks.set(slot, existing.copyWithCount(existing.getCount() - toExtract));
-                onContentsChanged(slot);
-            }
-            return existing.copyWithCount(toExtract);
-        }
-
-        @Override
-        public boolean isItemValid(int slot, ItemStack stack) {
-            if (slot >= 9) {
-                return false;
-            }
-            if (level != null && !level.isClientSide) {
-                return CookingRecipeResolver.select(level, stack)
-                        .map(match -> !match.result().isEmpty())
-                        .orElse(false);
-            }
-            return true;
-        }
-
-        @Override
-        protected void onContentsChanged(int slot) {
-            setChanged();
-        }
-    };
+    private final DynamicItemList inputs = new DynamicItemList();
+    private final DynamicItemList outputs = new DynamicItemList();
     private double storedExperience;
     private UUID owner;
     private long lastBlockedMessageTick = Long.MIN_VALUE;
-    private final IItemHandler topInput = new AutomationHandler(true);
-    private final IItemHandler bottomOutput = new AutomationHandler(false);
+    private final IItemHandler topInput = new DynamicItemHandlerView(inputs, false,
+            this::isValidInput, this::setChanged);
+    private final IItemHandler bottomOutput = new DynamicItemHandlerView(outputs, true,
+            stack -> false, this::setChanged);
     private final LazyOptional<IItemHandler> topInputOptional = LazyOptional.of(() -> topInput);
     private final LazyOptional<IItemHandler> bottomOutputOptional = LazyOptional.of(() -> bottomOutput);
 
@@ -93,8 +44,21 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
         super(ModBlockEntities.INF_FAST_FURNACE.get(), pos, state);
     }
 
-    public ItemStackHandler getInventory() {
-        return inventory;
+    public DynamicItemList getInputs() {
+        return inputs;
+    }
+
+    public DynamicItemList getOutputs() {
+        return outputs;
+    }
+
+    public boolean isValidInput(ItemStack stack) {
+        if (level != null && !level.isClientSide) {
+            return CookingRecipeResolver.select(level, stack)
+                    .map(match -> !match.result().isEmpty())
+                    .orElse(false);
+        }
+        return true;
     }
 
     public double getStoredExperience() {
@@ -144,14 +108,14 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
             return;
         }
         boolean changed = false;
-        for (int i = 0; i < 9; i++) {
-            ItemStack output = inventory.getStackInSlot(9 + i);
+        for (int i = outputs.size() - 1; i >= 0; i--) {
+            ItemStack output = outputs.getStack(i);
             if (output.isEmpty()) {
                 continue;
             }
             int amount = mode == 0 ? 1 : mode == 1
                     ? Math.min(output.getCount(), output.getMaxStackSize()) : output.getCount();
-            ItemStack moved = inventory.extractItem(9 + i, amount, false);
+            ItemStack moved = outputs.extract(i, amount, false);
             if (moved.isEmpty()) {
                 continue;
             }
@@ -199,8 +163,8 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
             int inputSlot = -1;
             CookingRecipeResolver.Match match = null;
             boolean blocked = false;
-            for (int slot = 0; slot < 9; slot++) {
-                ItemStack candidate = inventory.getStackInSlot(slot);
+            for (int slot = 0; slot < inputs.size(); slot++) {
+                ItemStack candidate = inputs.getStack(slot);
                 if (candidate.isEmpty()) {
                     continue;
                 }
@@ -222,11 +186,7 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
                 }
                 break;
             }
-            ItemStack input = inventory.getStackInSlot(inputSlot);
-            input.shrink(1);
-            if (input.isEmpty()) {
-                inventory.setStackInSlot(inputSlot, ItemStack.EMPTY);
-            }
+            inputs.extract(inputSlot, 1, false);
             storedExperience += match.experience();
             processed++;
         }
@@ -235,45 +195,20 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
         }
     }
 
-    /** Atomically adds the main result and any recipe container remainders to the nine output slots. */
+    /** Atomically adds the main result and any recipe container remainders to the dynamic output list. */
     private boolean tryAddOutputs(CookingRecipeResolver.Match match) {
-        ItemStack[] outputs = new ItemStack[9];
-        for (int i = 0; i < 9; i++) {
-            outputs[i] = inventory.getStackInSlot(i + 9).copy();
-        }
-        if (!addOutput(outputs, match.result())) {
+        DynamicItemList trial = new DynamicItemList();
+        trial.replaceAll(outputs.snapshot());
+        if (!trial.insert(match.result(), false).isEmpty()) {
             return false;
         }
         for (ItemStack remainder : match.remainders()) {
-            if (!addOutput(outputs, remainder)) {
+            if (!trial.insert(remainder, false).isEmpty()) {
                 return false;
             }
         }
-        for (int i = 0; i < 9; i++) {
-            inventory.setStackInSlot(i + 9, outputs[i]);
-        }
+        outputs.replaceAll(trial.snapshot());
         return true;
-    }
-
-    private static boolean addOutput(ItemStack[] outputs, ItemStack addition) {
-        ItemStack leftover = addition.copy();
-        for (int i = 0; i < outputs.length && !leftover.isEmpty(); i++) {
-            ItemStack existing = outputs[i];
-            if (existing.isEmpty()) {
-                outputs[i] = leftover.copy();
-                return true;
-            }
-            if (ItemStack.isSameItemSameTags(existing, leftover)) {
-                int limit = Integer.MAX_VALUE;
-                int room = limit - existing.getCount();
-                if (room > 0) {
-                    int moved = Math.min(room, leftover.getCount());
-                    existing.grow(moved);
-                    leftover.shrink(moved);
-                }
-            }
-        }
-        return leftover.isEmpty();
     }
 
     @Override
@@ -289,18 +224,8 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
-        for (int i = 0; i < 9; i++) {
-            ItemStack input = inventory.getStackInSlot(i);
-            if (!input.isEmpty()) {
-                tag.put("Input" + i, input.save(new CompoundTag()));
-            }
-        }
-        for (int i = 0; i < 9; i++) {
-            ItemStack output = inventory.getStackInSlot(i + 9);
-            if (!output.isEmpty()) {
-                tag.put("Output" + i, output.save(new CompoundTag()));
-            }
-        }
+        tag.put("InputItems", inputs.save());
+        tag.put("OutputItems", outputs.save());
         tag.putDouble("StoredExperience", storedExperience);
         if (owner != null) {
             tag.putUUID("Owner", owner);
@@ -310,62 +235,41 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
-        for (int i = 0; i < 9; i++) {
-            String key = i == 0 && tag.contains("Input") ? "Input" : "Input" + i;
-            inventory.setStackInSlot(i, tag.contains(key)
-                    ? ItemStack.of(tag.getCompound(key)) : ItemStack.EMPTY);
+        if (tag.contains("InputItems")) {
+            inputs.load(tag.getCompound("InputItems"));
+        } else {
+            inputs.clear();
+            for (int i = 0; i < 9; i++) {
+                String key = i == 0 && tag.contains("Input") ? "Input" : "Input" + i;
+                if (tag.contains(key)) {
+                    inputs.insert(ItemStack.of(tag.getCompound(key)), false);
+                }
+            }
         }
-        for (int i = 0; i < 9; i++) {
-            String key = i == 0 && tag.contains("Output") ? "Output" : "Output" + i;
-            inventory.setStackInSlot(i + 9, tag.contains(key)
-                    ? ItemStack.of(tag.getCompound(key)) : ItemStack.EMPTY);
+        if (tag.contains("OutputItems")) {
+            outputs.load(tag.getCompound("OutputItems"));
+        } else {
+            outputs.clear();
+            for (int i = 0; i < 9; i++) {
+                String key = i == 0 && tag.contains("Output") ? "Output" : "Output" + i;
+                if (tag.contains(key)) {
+                    outputs.insert(ItemStack.of(tag.getCompound(key)), false);
+                }
+            }
         }
         storedExperience = Math.max(0.0D, tag.getDouble("StoredExperience"));
         owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
         lastBlockedMessageTick = Long.MIN_VALUE;
     }
 
-    private final class AutomationHandler implements IItemHandler {
-        private final boolean inputOnly;
-
-        private AutomationHandler(boolean inputOnly) {
-            this.inputOnly = inputOnly;
+    @Override
+    public CompoundTag getUpdateTag() {
+        CompoundTag tag = new CompoundTag();
+        tag.putDouble("StoredExperience", storedExperience);
+        if (owner != null) {
+            tag.putUUID("Owner", owner);
         }
-
-        @Override
-        public int getSlots() {
-            return 9;
-        }
-
-        @Override
-        public ItemStack getStackInSlot(int slot) {
-            return inventory.getStackInSlot(inputOnly ? slot : slot + 9);
-        }
-
-        @Override
-        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            if (inputOnly && slot >= 0 && slot < 9) {
-                return inventory.insertItem(slot, stack, simulate);
-            }
-            return stack;
-        }
-
-        @Override
-        public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            if (!inputOnly && slot >= 0 && slot < 9) {
-                return inventory.extractItem(slot + 9, amount, simulate);
-            }
-            return ItemStack.EMPTY;
-        }
-
-        @Override
-        public int getSlotLimit(int slot) {
-            return inventory.getSlotLimit(inputOnly ? slot : slot + 9);
-        }
-
-        @Override
-        public boolean isItemValid(int slot, ItemStack stack) {
-            return inputOnly && slot >= 0 && slot < 9 && inventory.isItemValid(slot, stack);
-        }
+        return tag;
     }
+
 }
