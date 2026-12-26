@@ -28,6 +28,7 @@ public final class ModCreativeTabs {
                         output.accept(ModBlocks.TRANSPORT_NODE.get());
                         output.accept(ModItems.NODE_CONNECTOR.get());
                         output.accept(ModBlocks.STORAGE_CONTROLLER.get());
+                        output.accept(ModItems.IMMORTAL_TOTEM.get());
                     })
                     .build());
 

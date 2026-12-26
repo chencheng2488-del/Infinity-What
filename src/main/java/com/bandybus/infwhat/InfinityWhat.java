@@ -3,6 +3,9 @@ package com.bandybus.infwhat;
 import com.bandybus.infwhat.block.ModBlocks;
 import com.bandybus.infwhat.block.entity.ModBlockEntities;
 import com.bandybus.infwhat.command.InfWhatCommand;
+import com.bandybus.infwhat.compat.CuriosCompat;
+import com.bandybus.infwhat.effect.ModMobEffects;
+import com.bandybus.infwhat.event.ImmortalTotemEvents;
 import com.bandybus.infwhat.governance.RecipeGovernance;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.creative.ModCreativeTabs;
@@ -50,6 +53,7 @@ public class InfinityWhat {
 
         ModBlocks.register(modEventBus);
         ModItems.register(modEventBus);
+        ModMobEffects.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
         ModBlockEntities.register(modEventBus);
         ModMenuTypes.register(modEventBus);
@@ -59,11 +63,15 @@ public class InfinityWhat {
 
         MinecraftForge.EVENT_BUS.addListener(InfWhatCommand::register);
         MinecraftForge.EVENT_BUS.addListener(RecipeGovernance::onServerStarted);
+        MinecraftForge.EVENT_BUS.addListener(ImmortalTotemEvents::onPlayerTick);
+        MinecraftForge.EVENT_BUS.addListener(ImmortalTotemEvents::onLivingDeath);
+        MinecraftForge.EVENT_BUS.addListener(ImmortalTotemEvents::onPlayerLoggedOut);
         modEventBus.addListener(this::commonSetup);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
+            CuriosCompat.register(ModItems.IMMORTAL_TOTEM.get());
             StringBuilder detected = new StringBuilder();
             for (String id : OPTIONAL_FLUID_MODS) {
                 if (ModList.get().isLoaded(id)) {

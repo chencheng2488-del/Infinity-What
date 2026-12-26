@@ -221,5 +221,10 @@
   "message.infwhat.transport.block_connected": "方块已作为 NEUTRAL 连接；请在节点 GUI 中设置方向",
   "message.infwhat.transport.no_permission": "你无权修改该节点",
   "message.infwhat.transport.warning_self": "注意！你的修改导致节点输入/输出受阻！",
-  "message.infwhat.transport.warning_other": "你的网络已被人修改导致阻塞！修改玩家：%s"
+  "message.infwhat.transport.warning_other": "你的网络已被人修改导致阻塞！修改玩家：%s",
+  "item.infwhat.immortal_totem": "不朽图腾",
+  "effect.infwhat.flight": "中国人能飞~中国人能飞~",
+  "effect.infwhat.immortality": "不朽",
+  "message.infwhat.immortal_totem.saved": "%s血量归零了！但他撑住了！",
+  "message.infwhat.immortal_totem.saved_repeat": "%s血量归零了%s次！但他还是撑住了！"
 }

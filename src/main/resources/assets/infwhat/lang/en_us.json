@@ -221,5 +221,10 @@
   "message.infwhat.transport.block_connected": "Block connected as NEUTRAL; set direction in the node GUI",
   "message.infwhat.transport.no_permission": "You cannot modify this node",
   "message.infwhat.transport.warning_self": "Warning! Your change blocked the node input/output!",
-  "message.infwhat.transport.warning_other": "Your network was modified by %s and is now blocked!"
+  "message.infwhat.transport.warning_other": "Your network was modified by %s and is now blocked!",
+  "item.infwhat.immortal_totem": "Immortal Totem",
+  "effect.infwhat.flight": "Flight",
+  "effect.infwhat.immortality": "Immortality",
+  "message.infwhat.immortal_totem.saved": "%s's health hit zero! But they held on!",
+  "message.infwhat.immortal_totem.saved_repeat": "%s's health hit zero %s times! But they still held on!"
 }
