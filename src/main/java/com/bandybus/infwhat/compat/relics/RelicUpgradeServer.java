@@ -29,6 +29,10 @@ public final class RelicUpgradeServer {
     private RelicUpgradeServer() {
     }
 
+    public static int experienceLevelCost(int tier) {
+        return tier >= 1 && tier < XP_LEVEL_COSTS.length ? XP_LEVEL_COSTS[tier] : 0;
+    }
+
     public static void open(ServerPlayer player, int tier) {
         if (!ModList.get().isLoaded("relics")) {
             player.sendSystemMessage(Component.translatable("message.infwhat.relic_upgrade.no_relics"));
