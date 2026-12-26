@@ -2,6 +2,9 @@ package com.bandybus.infwhat.brewing;
 
 import com.bandybus.infwhat.InfinityWhat;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.LingeringPotionItem;
+import net.minecraft.world.item.PotionItem;
+import net.minecraft.world.item.SplashPotionItem;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.lang.reflect.Field;
@@ -38,6 +41,9 @@ public final class ModPotionStackSizes {
     }
 
     private static boolean isPotionLike(Item item) {
+        if (item instanceof PotionItem || item instanceof SplashPotionItem || item instanceof LingeringPotionItem) {
+            return true;
+        }
         for (Class<?> type = item.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
             String name = type.getSimpleName().toLowerCase();
             if (name.contains("potion") && !name.contains("arrow")) {
