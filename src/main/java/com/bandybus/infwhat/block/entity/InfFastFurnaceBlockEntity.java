@@ -98,24 +98,8 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
             if (match == null || match.result().isEmpty()) {
                 break;
             }
-            ItemStack result = match.result();
-            int outputSlot = -1;
-            for (int slot = 9; slot < inventory.getSlots(); slot++) {
-                ItemStack output = inventory.getStackInSlot(slot);
-                if (output.isEmpty() || (ItemStack.isSameItemSameComponents(output, result)
-                        && output.getCount() + result.getCount() <= result.getMaxStackSize())) {
-                    outputSlot = slot;
-                    break;
-                }
-            }
-            if (outputSlot < 0) {
+            if (!tryAddOutputs(match)) {
                 break;
-            }
-            ItemStack output = inventory.getStackInSlot(outputSlot);
-            if (output.isEmpty()) {
-                inventory.setStackInSlot(outputSlot, result.copy());
-            } else {
-                output.grow(result.getCount());
             }
             input.shrink(1);
             if (input.isEmpty()) {
@@ -127,6 +111,47 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
         if (processed > 0) {
             setChanged();
         }
+    }
+
+    /** Atomically adds the main result and any recipe container remainders to the nine output slots. */
+    private boolean tryAddOutputs(CookingRecipeResolver.Match match) {
+        ItemStack[] outputs = new ItemStack[9];
+        for (int i = 0; i < 9; i++) {
+            outputs[i] = inventory.getStackInSlot(i + 9).copy();
+        }
+        if (!addOutput(outputs, match.result())) {
+            return false;
+        }
+        for (ItemStack remainder : match.remainders()) {
+            if (!addOutput(outputs, remainder)) {
+                return false;
+            }
+        }
+        for (int i = 0; i < 9; i++) {
+            inventory.setStackInSlot(i + 9, outputs[i]);
+        }
+        return true;
+    }
+
+    private static boolean addOutput(ItemStack[] outputs, ItemStack addition) {
+        ItemStack leftover = addition.copy();
+        for (int i = 0; i < outputs.length && !leftover.isEmpty(); i++) {
+            ItemStack existing = outputs[i];
+            if (existing.isEmpty()) {
+                outputs[i] = leftover.copy();
+                return true;
+            }
+            if (ItemStack.isSameItemSameComponents(existing, leftover)) {
+                int limit = Math.min(existing.getMaxStackSize(), leftover.getMaxStackSize());
+                int room = limit - existing.getCount();
+                if (room > 0) {
+                    int moved = Math.min(room, leftover.getCount());
+                    existing.grow(moved);
+                    leftover.shrink(moved);
+                }
+            }
+        }
+        return leftover.isEmpty();
     }
 
     @Override
