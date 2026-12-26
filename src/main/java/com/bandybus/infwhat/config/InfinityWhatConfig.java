@@ -65,6 +65,8 @@ public class InfinityWhatConfig {
         public final ForgeConfigSpec.DoubleValue botanyGrowthMultiplier;
         public final ForgeConfigSpec.IntValue botanyEnergyCapacity;
         public final ForgeConfigSpec.IntValue botanyEnergyPerTick;
+        public final ForgeConfigSpec.IntValue botanyWaterCapacity;
+        public final ForgeConfigSpec.IntValue botanyWaterPerTick;
 
         public Common(ForgeConfigSpec.Builder builder) {
             builder.comment("Balance options for the Infinity generators.").push("balance");
@@ -186,6 +188,12 @@ public class InfinityWhatConfig {
             this.botanyEnergyPerTick = builder
                     .comment("FE consumed by B3 per growth tick; 0 disables the FE requirement.")
                     .defineInRange("energyPerTick", 100, 0, 1000000);
+            this.botanyWaterCapacity = builder
+                    .comment("B3 initial internal water buffer capacity in mB. Provisional, not IF-calibrated.")
+                    .defineInRange("waterCapacity", 1000, 0, 1000000);
+            this.botanyWaterPerTick = builder
+                    .comment("Water in mB consumed by B3 per growth tick; 0 disables the water requirement.")
+                    .defineInRange("waterPerTick", 1, 0, 100000);
             builder.pop();
         }
     }
@@ -252,6 +260,14 @@ public class InfinityWhatConfig {
 
     public static int botanyEnergyPerTick() {
         return COMMON.botanyEnergyPerTick.get();
+    }
+
+    public static int botanyWaterCapacity() {
+        return COMMON.botanyWaterCapacity.get();
+    }
+
+    public static int botanyWaterPerTick() {
+        return COMMON.botanyWaterPerTick.get();
     }
 
     public static int finiteCapacity() {
