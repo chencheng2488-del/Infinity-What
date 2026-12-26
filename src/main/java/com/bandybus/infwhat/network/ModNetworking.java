@@ -66,6 +66,8 @@ public final class ModNetworking {
                 ModNetworking::handleFastFurnaceTakeXp);
         registrar.playToServer(FastFurnaceTakeOutputsPayload.TYPE, FastFurnaceTakeOutputsPayload.STREAM_CODEC,
                 ModNetworking::handleFastFurnaceTakeOutputs);
+        registrar.playToServer(FastFurnaceSetPagePayload.TYPE, FastFurnaceSetPagePayload.STREAM_CODEC,
+                ModNetworking::handleFastFurnaceSetPage);
         registrar.playToServer(SuperBrewingTransformPayload.TYPE, SuperBrewingTransformPayload.STREAM_CODEC,
                 ModNetworking::handleSuperBrewingTransform);
         registrar.playToServer(SuperBrewingMixPayload.TYPE, SuperBrewingMixPayload.STREAM_CODEC,
@@ -105,6 +107,10 @@ public final class ModNetworking {
 
     public static void sendFastFurnaceTakeOutputs(int mode) {
         PacketDistributor.sendToServer(new FastFurnaceTakeOutputsPayload(mode));
+    }
+
+    public static void sendFastFurnacePage(boolean inputSide, int page) {
+        PacketDistributor.sendToServer(new FastFurnaceSetPagePayload(inputSide, page));
     }
 
     public static void sendSuperBrewingTransform(int targetPriority) {
@@ -151,6 +157,16 @@ public final class ModNetworking {
                     && player.containerMenu instanceof InfFastFurnaceMenu menu
                     && menu.stillValid(player)) {
                 menu.getBlockEntity().giveOutputs(player, payload.mode());
+            }
+        });
+    }
+
+    private static void handleFastFurnaceSetPage(FastFurnaceSetPagePayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player
+                    && player.containerMenu instanceof InfFastFurnaceMenu menu
+                    && menu.stillValid(player)) {
+                menu.setPage(payload.inputSide(), payload.page());
             }
         });
     }
@@ -714,6 +730,21 @@ public final class ModNetworking {
         public static final StreamCodec<RegistryFriendlyByteBuf, FastFurnaceTakeOutputsPayload> STREAM_CODEC =
                 StreamCodec.composite(net.minecraft.network.codec.ByteBufCodecs.VAR_INT,
                         FastFurnaceTakeOutputsPayload::mode, FastFurnaceTakeOutputsPayload::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record FastFurnaceSetPagePayload(boolean inputSide, int page) implements CustomPacketPayload {
+        public static final Type<FastFurnaceSetPagePayload> TYPE = new Type<>(
+                ResourceLocation.fromNamespaceAndPath(InfinityWhat.MOD_ID, "fast_furnace_set_page"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, FastFurnaceSetPagePayload> STREAM_CODEC =
+                StreamCodec.of((buffer, payload) -> {
+                    buffer.writeBoolean(payload.inputSide());
+                    buffer.writeVarInt(payload.page());
+                }, buffer -> new FastFurnaceSetPagePayload(buffer.readBoolean(), buffer.readVarInt()));
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
