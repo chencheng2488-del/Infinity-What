@@ -31,6 +31,18 @@ public class InfFastFurnaceScreen extends AbstractContainerScreen<InfFastFurnace
         addRenderableWidget(Button.builder(Component.translatable("gui.infwhat.fast_furnace.take_all"),
                 button -> ModNetworking.sendFastFurnaceTakeOutputs(2))
                 .bounds(leftPos + 208, topPos + 62, 66, 18).build());
+        addRenderableWidget(Button.builder(Component.literal("<"),
+                button -> ModNetworking.sendFastFurnacePage(true, menu.getInputPage() - 1))
+                .bounds(leftPos + 8, topPos + 70, 18, 12).build());
+        addRenderableWidget(Button.builder(Component.literal(">"),
+                button -> ModNetworking.sendFastFurnacePage(true, menu.getInputPage() + 1))
+                .bounds(leftPos + 54, topPos + 70, 18, 12).build());
+        addRenderableWidget(Button.builder(Component.literal("<"),
+                button -> ModNetworking.sendFastFurnacePage(false, menu.getOutputPage() - 1))
+                .bounds(leftPos + 92, topPos + 70, 18, 12).build());
+        addRenderableWidget(Button.builder(Component.literal(">"),
+                button -> ModNetworking.sendFastFurnacePage(false, menu.getOutputPage() + 1))
+                .bounds(leftPos + 136, topPos + 70, 18, 12).build());
     }
 
     @Override
@@ -44,6 +56,12 @@ public class InfFastFurnaceScreen extends AbstractContainerScreen<InfFastFurnace
         super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawString(this.font, "XP: " + menu.getStoredExperiencePoints(),
                 leftPos + 146, topPos + 44, 0xFFFFFF);
+        graphics.drawString(this.font,
+                (menu.getInputPage() + 1) + "/" + menu.getInputPageCount(),
+                leftPos + 32, topPos + 71, 0xFFFFFF);
+        graphics.drawString(this.font,
+                (menu.getOutputPage() + 1) + "/" + menu.getOutputPageCount(),
+                leftPos + 114, topPos + 71, 0xFFFFFF);
     }
 
 }

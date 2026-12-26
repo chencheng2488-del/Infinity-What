@@ -22,6 +22,8 @@ public class InfFastFurnaceMenu extends AbstractContainerMenu {
     private final InfFastFurnaceBlockEntity blockEntity;
     private final Level level;
     private final ContainerData data;
+    private int inputPage;
+    private int outputPage;
 
     public InfFastFurnaceMenu(int containerId, Inventory inventory, FriendlyByteBuf data) {
         this(containerId, inventory, inventory.player.level().getBlockEntity(data.readBlockPos()));
@@ -31,10 +33,17 @@ public class InfFastFurnaceMenu extends AbstractContainerMenu {
         super(ModMenuTypes.INF_FAST_FURNACE.get(), containerId);
         this.blockEntity = (InfFastFurnaceBlockEntity) blockEntity;
         this.level = inventory.player.level();
-        this.data = this.level.isClientSide ? new SimpleContainerData(1) : new ContainerData() {
+        this.data = this.level.isClientSide ? new SimpleContainerData(5) : new ContainerData() {
             @Override
             public int get(int index) {
-                return (int) Math.floor(InfFastFurnaceMenu.this.blockEntity.getStoredExperience());
+                return switch (index) {
+                    case 0 -> (int) Math.floor(InfFastFurnaceMenu.this.blockEntity.getStoredExperience());
+                    case 1 -> getInputPage();
+                    case 2 -> getOutputPage();
+                    case 3 -> pageCount(InfFastFurnaceMenu.this.blockEntity.getInputs().size());
+                    case 4 -> pageCount(InfFastFurnaceMenu.this.blockEntity.getOutputs().size());
+                    default -> 0;
+                };
             }
 
             @Override
@@ -43,7 +52,7 @@ public class InfFastFurnaceMenu extends AbstractContainerMenu {
 
             @Override
             public int getCount() {
-                return 1;
+                return 5;
             }
         };
         this.addDataSlots(this.data);
@@ -56,12 +65,12 @@ public class InfFastFurnaceMenu extends AbstractContainerMenu {
             addSlot(new Slot(inventory, col, 8 + col * 18, 142));
         }
         for (int i = 0; i < 9; i++) {
-            addSlot(new DynamicListSlot(this.blockEntity.getInputs(), () -> 0, i,
+            addSlot(new DynamicListSlot(this.blockEntity.getInputs(), this::getInputPage, i,
                     8 + (i % 3) * 18, 18 + (i / 3) * 18, true,
                     this.blockEntity::isValidInput, this.blockEntity::setChanged));
         }
         for (int i = 0; i < 9; i++) {
-            addSlot(new DynamicListSlot(this.blockEntity.getOutputs(), () -> 0, i,
+            addSlot(new DynamicListSlot(this.blockEntity.getOutputs(), this::getOutputPage, i,
                     92 + (i % 3) * 18, 18 + (i / 3) * 18, false,
                     stack -> false, this.blockEntity::setChanged));
         }
@@ -73,6 +82,48 @@ public class InfFastFurnaceMenu extends AbstractContainerMenu {
 
     public int getStoredExperiencePoints() {
         return data.get(0);
+    }
+
+    public int getInputPage() {
+        if (level.isClientSide) {
+            return data.get(1);
+        }
+        inputPage = Math.min(inputPage, pageCount(blockEntity.getInputs().size()) - 1);
+        return inputPage;
+    }
+
+    public int getOutputPage() {
+        if (level.isClientSide) {
+            return data.get(2);
+        }
+        outputPage = Math.min(outputPage, pageCount(blockEntity.getOutputs().size()) - 1);
+        return outputPage;
+    }
+
+    public int getInputPageCount() {
+        return level.isClientSide ? data.get(3) : pageCount(blockEntity.getInputs().size());
+    }
+
+    public int getOutputPageCount() {
+        return level.isClientSide ? data.get(4) : pageCount(blockEntity.getOutputs().size());
+    }
+
+    public void setPage(boolean inputSide, int requestedPage) {
+        if (level.isClientSide) {
+            return;
+        }
+        int count = inputSide ? blockEntity.getInputs().size() : blockEntity.getOutputs().size();
+        int page = Math.max(0, Math.min(requestedPage, pageCount(count) - 1));
+        if (inputSide) {
+            inputPage = page;
+        } else {
+            outputPage = page;
+        }
+        broadcastChanges();
+    }
+
+    private static int pageCount(int entries) {
+        return Math.max(1, (entries + 8) / 9);
     }
 
     @Override
