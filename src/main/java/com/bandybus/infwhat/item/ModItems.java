@@ -8,6 +8,9 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import java.util.List;
+import java.util.stream.IntStream;
+
 public class ModItems {
     public static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(ForgeRegistries.ITEMS, InfinityWhat.MOD_ID);
@@ -27,6 +30,12 @@ public class ModItems {
     public static final RegistryObject<Item> IMMORTAL_TOTEM = ITEMS.register(
             "immortal_totem",
             () -> new ImmortalTotemItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+
+    public static final List<RegistryObject<Item>> RELIC_UPGRADE_TOTEMS =
+            IntStream.rangeClosed(1, 6).mapToObj(tier -> ITEMS.register(
+                    "relic_upgrade_totem_" + tier,
+                    () -> (Item) new RelicUpgradeTotemItem(
+                            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC), tier))).toList();
 
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);

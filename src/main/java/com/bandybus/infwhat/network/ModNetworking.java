@@ -27,6 +27,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 import java.util.function.Supplier;
+import java.util.List;
 
 /** Server-authoritative packets for GUI rates, including their save acknowledgements. */
 public final class ModNetworking {
@@ -71,6 +72,12 @@ public final class ModNetworking {
         CHANNEL.registerMessage(10, TransportNodeFilterPacket.class,
                 TransportNodeFilterPacket::encode, TransportNodeFilterPacket::decode,
                 TransportNodeFilterPacket::handle);
+        CHANNEL.registerMessage(11, RelicUpgradeOpenPacket.class,
+                RelicUpgradeOpenPacket::encode, RelicUpgradeOpenPacket::decode,
+                RelicUpgradeOpenPacket::handle);
+        CHANNEL.registerMessage(12, RelicUpgradeSelectPacket.class,
+                RelicUpgradeSelectPacket::encode, RelicUpgradeSelectPacket::decode,
+                RelicUpgradeSelectPacket::handle);
     }
 
     public static void sendTransportFilter(net.minecraft.core.BlockPos nodePos,
@@ -80,6 +87,16 @@ public final class ModNetworking {
 
     public static void requestTransportSnapshot(net.minecraft.core.BlockPos pos) {
         CHANNEL.sendToServer(new TransportNodeRequestPacket(pos));
+    }
+
+    public static void sendRelicUpgradeOpen(ServerPlayer player, int tier,
+                                            List<RelicUpgradeOpenPacket.Candidate> candidates) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new RelicUpgradeOpenPacket(tier, candidates));
+    }
+
+    public static void sendRelicUpgradeSelect(String key, int tier) {
+        CHANNEL.sendToServer(new RelicUpgradeSelectPacket(key, tier));
     }
 
     public static void sendTransportAction(net.minecraft.core.BlockPos nodePos, int action,

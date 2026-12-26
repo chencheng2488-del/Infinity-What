@@ -226,5 +226,19 @@
   "effect.infwhat.flight": "中国人能飞~中国人能飞~",
   "effect.infwhat.immortality": "不朽",
   "message.infwhat.immortal_totem.saved": "%s血量归零了！但他撑住了！",
-  "message.infwhat.immortal_totem.saved_repeat": "%s血量归零了%s次！但他还是撑住了！"
+  "message.infwhat.immortal_totem.saved_repeat": "%s血量归零了%s次！但他还是撑住了！",
+  "item.infwhat.relic_upgrade_totem_1": "遗物升级图腾 I",
+  "item.infwhat.relic_upgrade_totem_2": "遗物升级图腾 II",
+  "item.infwhat.relic_upgrade_totem_3": "遗物升级图腾 III",
+  "item.infwhat.relic_upgrade_totem_4": "遗物升级图腾 IV",
+  "item.infwhat.relic_upgrade_totem_5": "遗物升级图腾 V",
+  "item.infwhat.relic_upgrade_totem_6": "遗物升级图腾 VI",
+  "screen.infwhat.relic_upgrade.title": "遗物升级图腾 %s",
+  "screen.infwhat.relic_upgrade.hint": "点击高亮的遗物，只处理这一件",
+  "message.infwhat.relic_upgrade.no_relics": "未安装 Relics。",
+  "message.infwhat.relic_upgrade.no_change": "没有可被这个图腾提升的遗物。",
+  "message.infwhat.relic_upgrade.no_xp": "经验等级不足（需要 %s 级）。",
+  "message.infwhat.relic_upgrade.no_totem": "背包中已没有对应的升级图腾。",
+  "message.infwhat.relic_upgrade.success": "已升级：%s。",
+  "message.infwhat.relic_upgrade.cooldown": "升级图腾还需冷却 %s tick。"
 }
