@@ -3,6 +3,9 @@ package com.bandybus.infwhat.brewing;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.LingeringPotionItem;
+import net.minecraft.world.item.PotionItem;
+import net.minecraft.world.item.SplashPotionItem;
 import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
 
 /** B4: all potion items with potion contents become stackable to 128; arrows are excluded. */
@@ -19,6 +22,8 @@ public final class ModPotionStackSizes {
         if (item == Items.TIPPED_ARROW) {
             return false;
         }
-        return item.components().get(DataComponents.POTION_CONTENTS) != null;
+        return item instanceof PotionItem || item instanceof SplashPotionItem
+                || item instanceof LingeringPotionItem
+                || item.components().get(DataComponents.POTION_CONTENTS) != null;
     }
 }
