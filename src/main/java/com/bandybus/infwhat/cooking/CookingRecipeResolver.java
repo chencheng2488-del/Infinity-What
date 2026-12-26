@@ -10,6 +10,8 @@ import net.minecraft.world.level.Level;
 
 import java.util.Optional;
 import java.util.List;
+import java.util.IdentityHashMap;
+import java.util.Map;
 
 /**
  * Deterministic B2 recipe priority for the four vanilla cooking recipe types only.
@@ -21,13 +23,36 @@ public final class CookingRecipeResolver {
                         int cookingTime, int priority) {
     }
 
+    private record Cached(ItemStack key, Optional<Match> value) {
+    }
+
+    private static final Map<ItemStack, Cached> CACHE = new IdentityHashMap<>();
+
     private CookingRecipeResolver() {
+    }
+
+    /** Called after a data pack / recipe reload so cached matches are never stale. */
+    public static void clearCache() {
+        CACHE.clear();
     }
 
     public static Optional<Match> select(Level level, ItemStack input) {
         if (input.isEmpty() || level.getServer() == null) {
             return Optional.empty();
         }
+        Cached cached = CACHE.get(input);
+        if (cached != null && ItemStack.isSameItemSameComponents(cached.key(), input)) {
+            return cached.value();
+        }
+        Optional<Match> value = selectUncached(level, input);
+        if (CACHE.size() >= 4096) {
+            CACHE.clear();
+        }
+        CACHE.put(input, new Cached(input.copyWithCount(1), value));
+        return value;
+    }
+
+    private static Optional<Match> selectUncached(Level level, ItemStack input) {
         SingleRecipeInput recipeInput = new SingleRecipeInput(input);
         Match best = null;
         for (RecipeHolder<?> holder : level.getServer().getRecipeManager().getRecipes()) {
