@@ -4,6 +4,7 @@ import com.bandybus.infwhat.block.ModBlocks;
 import com.bandybus.infwhat.block.entity.ModBlockEntities;
 import com.bandybus.infwhat.command.InfWhatCommand;
 import com.bandybus.infwhat.compat.CuriosCompat;
+import com.bandybus.infwhat.brewing.ModPotionStackSizes;
 import com.bandybus.infwhat.effect.ModMobEffects;
 import com.bandybus.infwhat.event.ImmortalTotemEvents;
 import com.bandybus.infwhat.governance.RecipeGovernance;
@@ -66,6 +67,7 @@ public class InfinityWhat {
         NeoForge.EVENT_BUS.addListener(ImmortalTotemEvents::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(ImmortalTotemEvents::onLivingDeath);
         NeoForge.EVENT_BUS.addListener(ImmortalTotemEvents::onPlayerLoggedOut);
+        modEventBus.addListener(ModPotionStackSizes::onModifyDefaultComponents);
         modEventBus.addListener(this::commonSetup);
     }
 
