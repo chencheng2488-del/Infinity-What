@@ -1,0 +1,130 @@
+[2612月2026 18:53:42.806] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserveruserdev, --gameDir, ., --fml.forgeVersion, 47.4.10, --fml.mcVersion, 1.20.1, --fml.forgeGroup, net.minecraftforge, --fml.mcpVersion, 20230612.114412, --nogui]
+[2612月2026 18:53:42.812] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: ModLauncher 10.0.10+10.0.10+main.22f00f84 starting: java version 17.0.12 by Oracle Corporation; OS Windows 11 arch amd64 version 10.0
+[2612月2026 18:53:42.951] [main/WARN] [net.minecraftforge.fml.loading.FMLConfig/CORE]: Configuration file D:\JavaYY\InfWh Transplant\drafts\worktrees\2.4-1.20.1-Forge\run\config\fml.toml is not correct. Correcting
+[2612月2026 18:53:42.952] [main/INFO] [net.minecraftforge.fml.loading.FMLConfig/CORE]: Incorrect key [earlyWindowSkipGLVersions] was corrected from null to []
+[2612月2026 18:53:42.952] [main/INFO] [net.minecraftforge.fml.loading.FMLConfig/CORE]: Incorrect key [earlyWindowLogHelpMessage] was corrected from null to true
+[2612月2026 18:53:42.952] [main/INFO] [net.minecraftforge.fml.loading.FMLConfig/CORE]: Incorrect key [earlyWindowSquir] was corrected from null to false
+[2612月2026 18:53:42.953] [main/INFO] [net.minecraftforge.fml.loading.FMLConfig/CORE]: Incorrect key [earlyWindowShowCPU] was corrected from null to false
+[2612月2026 18:53:42.969] [main/INFO] [net.minecraftforge.fml.loading.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserveruserdev
+[2612月2026 18:53:43.037] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.5 Source=union:/D:/GradleHome/caches/modules-2/files-2.1/org.spongepowered/mixin/0.8.5/9d1c0c3a304ae6697ecd477218fa61b850bf57fc/mixin-0.8.5.jar%23141!/ Service=ModLauncher Env=SERVER
+[2612月2026 18:53:43.324] [main/WARN] [net.minecraftforge.fml.loading.moddiscovery.ModFileParser/LOADING]: Mod file D:\GradleHome\caches\modules-2\files-2.1\net.minecraftforge\fmlcore\1.20.1-47.4.10\94dae566be650566ea9115a1414ab76bfcf5a804\fmlcore-1.20.1-47.4.10.jar is missing mods.toml file
+[2612月2026 18:53:43.328] [main/WARN] [net.minecraftforge.fml.loading.moddiscovery.ModFileParser/LOADING]: Mod file D:\GradleHome\caches\modules-2\files-2.1\net.minecraftforge\javafmllanguage\1.20.1-47.4.10\ccc533c7dd67e0983217197d7549c8b49e7ab453\javafmllanguage-1.20.1-47.4.10.jar is missing mods.toml file
+[2612月2026 18:53:43.330] [main/WARN] [net.minecraftforge.fml.loading.moddiscovery.ModFileParser/LOADING]: Mod file D:\GradleHome\caches\modules-2\files-2.1\net.minecraftforge\lowcodelanguage\1.20.1-47.4.10\e9a2879fe3612ea34b9728ec2633304a1e67d480\lowcodelanguage-1.20.1-47.4.10.jar is missing mods.toml file
+[2612月2026 18:53:43.331] [main/WARN] [net.minecraftforge.fml.loading.moddiscovery.ModFileParser/LOADING]: Mod file D:\GradleHome\caches\modules-2\files-2.1\net.minecraftforge\mclanguage\1.20.1-47.4.10\ec5cefbbc65c67302b8fac317010faab85fa14b9\mclanguage-1.20.1-47.4.10.jar is missing mods.toml file
+[2612月2026 18:53:43.583] [main/INFO] [net.minecraftforge.fml.loading.moddiscovery.JarInJarDependencyLocator/]: No dependencies to load found. Skipping!
+[2612月2026 18:53:45.185] [main/INFO] [cpw.mods.modlauncher.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserveruserdev' with arguments [--gameDir, ., --nogui]
+[2612月2026 18:53:51.678] [modloading-worker-0/INFO] [net.minecraftforge.common.ForgeMod/FORGEMOD]: Forge mod loading, version 47.4.10, for MC 1.20.1 with MCP 20230612.114412
+[2612月2026 18:53:51.682] [modloading-worker-0/INFO] [net.minecraftforge.common.MinecraftForge/FORGE]: MinecraftForge v47.4.10 Initialized
+[2612月2026 18:53:52.065] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Configuration file D:\JavaYY\InfWh Transplant\drafts\worktrees\2.4-1.20.1-Forge\run\config\infwhat.toml is not correct. Correcting
+[2612月2026 18:53:52.067] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key balance was corrected from null to its default, SimpleCommentedConfig:{}. 
+[2612月2026 18:53:52.067] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key balance.enableInfiniteSource was corrected from null to its default, true. 
+[2612月2026 18:53:52.067] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key balance.finiteTankCapacity was corrected from null to its default, 16000. 
+[2612月2026 18:53:52.067] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key limits was corrected from null to its default, SimpleCommentedConfig:{}. 
+[2612月2026 18:53:52.068] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key limits.maxItemRatePerSide was corrected from null to its default, 2147483647. 
+[2612月2026 18:53:52.068] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key limits.maxItemTotalRate was corrected from null to its default, 12884901882. 
+[2612月2026 18:53:52.068] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key limits.maxFluidRatePerSideMb was corrected from null to its default, 2147483647000. 
+[2612月2026 18:53:52.068] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key limits.maxFluidTotalRateMb was corrected from null to its default, 12884901882000. 
+[2612月2026 18:53:52.068] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key transport_rates was corrected from null to its default, SimpleCommentedConfig:{}. 
+[2612月2026 18:53:52.068] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key transport_rates.maxItemRate was corrected from null to its default, 64. 
+[2612月2026 18:53:52.068] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key transport_rates.maxFluidRate was corrected from null to its default, 100000. 
+[2612月2026 18:53:52.068] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key transport_rates.maxEnergyRate was corrected from null to its default, 100000. 
+[2612月2026 18:53:52.071] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key item_filter was corrected from null to its default, SimpleCommentedConfig:{}. 
+[2612月2026 18:53:52.071] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key item_filter.mode was corrected from null to its default, BLACKLIST. 
+[2612月2026 18:53:52.071] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key item_filter.list was corrected from null to its default, []. 
+[2612月2026 18:53:52.072] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key fluid_filter was corrected from null to its default, SimpleCommentedConfig:{}. 
+[2612月2026 18:53:52.072] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key fluid_filter.mode was corrected from null to its default, BLACKLIST. 
+[2612月2026 18:53:52.073] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key fluid_filter.list was corrected from null to its default, []. 
+[2612月2026 18:53:52.073] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key governance was corrected from null to its default, SimpleCommentedConfig:{}. 
+[2612月2026 18:53:52.073] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key governance.requireOp was corrected from null to its default, false. 
+[2612月2026 18:53:52.073] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key governance.dedicatedServerInfinite was corrected from null to its default, false. 
+[2612月2026 18:53:52.073] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key governance.dimensionBlacklist was corrected from null to its default, []. 
+[2612月2026 18:53:52.073] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key governance.dimensionWhitelist was corrected from null to its default, []. 
+[2612月2026 18:53:52.074] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key governance.auditEnabled was corrected from null to its default, true. 
+[2612月2026 18:53:52.074] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key governance.disableRecipes was corrected from null to its default, false. 
+[2612月2026 18:53:52.091] [main/INFO] [InfinityWhat/]: Infinity What: no optional fluid/pipe mods detected. The Infinity Fluid Generator still works through the generic Forge fluid capability.
+[2612月2026 18:53:52.453] [Forge Version Check/INFO] [net.minecraftforge.fml.VersionChecker/]: [forge] Starting version check at https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json
+[2612月2026 18:53:53.085] [main/ERROR] [net.minecraft.server.dedicated.Settings/]: Failed to load properties from file: server.properties
+java.nio.file.NoSuchFileException: server.properties
+	at sun.nio.fs.WindowsException.translateToIOException(WindowsException.java:85) ~[?:?]
+	at sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:103) ~[?:?]
+	at sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:108) ~[?:?]
+	at sun.nio.fs.WindowsFileSystemProvider.newByteChannel(WindowsFileSystemProvider.java:236) ~[?:?]
+	at java.nio.file.Files.newByteChannel(Files.java:380) ~[?:?]
+	at java.nio.file.Files.newByteChannel(Files.java:432) ~[?:?]
+	at java.nio.file.spi.FileSystemProvider.newInputStream(FileSystemProvider.java:422) ~[?:?]
+	at java.nio.file.Files.newInputStream(Files.java:160) ~[?:?]
+	at net.minecraft.server.dedicated.Settings.loadFromFile(Settings.java:36) ~[forge-1.20.1-47.4.10.jar:?]
+	at net.minecraft.server.dedicated.DedicatedServerProperties.fromFile(DedicatedServerProperties.java:122) ~[forge-1.20.1-47.4.10.jar:?]
+	at net.minecraft.server.dedicated.DedicatedServerSettings.<init>(DedicatedServerSettings.java:12) ~[forge-1.20.1-47.4.10.jar:?]
+	at net.minecraft.server.Main.main(Main.java:126) ~[forge-1.20.1-47.4.10.jar:?]
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:?]
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[?:?]
+	at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:?]
+	at java.lang.reflect.Method.invoke(Method.java:568) ~[?:?]
+	at net.minecraftforge.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:111) ~[fmlloader-1.20.1-47.4.10.jar:?]
+	at net.minecraftforge.fml.loading.targets.CommonLaunchHandler.serverService(CommonLaunchHandler.java:103) ~[fmlloader-1.20.1-47.4.10.jar:?]
+	at net.minecraftforge.fml.loading.targets.ForgeServerUserdevLaunchHandler.devService(ForgeServerUserdevLaunchHandler.java:16) ~[fmlloader-1.20.1-47.4.10.jar:?]
+	at net.minecraftforge.fml.loading.targets.CommonDevLaunchHandler.lambda$makeService$7(CommonDevLaunchHandler.java:135) ~[fmlloader-1.20.1-47.4.10.jar:?]
+	at cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) ~[modlauncher-10.0.10.jar:?]
+	at cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) ~[modlauncher-10.0.10.jar:?]
+	at cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) ~[modlauncher-10.0.10.jar:?]
+	at cpw.mods.modlauncher.Launcher.run(Launcher.java:108) ~[modlauncher-10.0.10.jar:?]
+	at cpw.mods.modlauncher.Launcher.main(Launcher.java:78) ~[modlauncher-10.0.10.jar:?]
+	at cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) ~[modlauncher-10.0.10.jar:?]
+	at cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) ~[modlauncher-10.0.10.jar:?]
+	at cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:141) ~[bootstraplauncher-1.1.2.jar:?]
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:?]
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[?:?]
+	at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:?]
+	at java.lang.reflect.Method.invoke(Method.java:568) ~[?:?]
+	at net.neoforged.devlaunch.Main.main(Main.java:57) ~[?:?]
+[2612月2026 18:53:53.128] [main/INFO] [com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService/]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[2612月2026 18:53:53.169] [main/WARN] [net.minecraft.server.packs.VanillaPackResourcesBuilder/]: Assets URL 'union:/D:/JavaYY/InfWh%20Transplant/drafts/worktrees/2.4-1.20.1-Forge/build/moddev/artifacts/forge-1.20.1-47.4.10.jar%23143!/assets/.mcassetsroot' uses unexpected schema
+[2612月2026 18:53:53.169] [main/WARN] [net.minecraft.server.packs.VanillaPackResourcesBuilder/]: Assets URL 'union:/D:/JavaYY/InfWh%20Transplant/drafts/worktrees/2.4-1.20.1-Forge/build/moddev/artifacts/forge-1.20.1-47.4.10.jar%23143!/data/.mcassetsroot' uses unexpected schema
+[2612月2026 18:53:54.601] [main/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Skipping loading recipe infwhat:ae2_logic_processor_simple as it's serializer returned null
+[2612月2026 18:53:54.603] [main/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Skipping loading recipe infwhat:ae2_calculation_processor_simple as it's serializer returned null
+[2612月2026 18:53:54.604] [main/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Skipping loading recipe infwhat:ae2_engineering_processor_simple as it's serializer returned null
+[2612月2026 18:53:54.608] [main/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Loaded 7 recipes
+[2612月2026 18:53:54.683] [main/INFO] [net.minecraft.advancements.AdvancementList/]: Loaded 1277 advancements
+[2612月2026 18:53:54.965] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Starting minecraft server version 1.20.1
+[2612月2026 18:53:54.965] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Loading properties
+[2612月2026 18:53:54.965] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Default game type: SURVIVAL
+[2612月2026 18:53:54.965] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Generating keypair
+[2612月2026 18:53:55.012] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Starting Minecraft server on *:25565
+[2612月2026 18:53:55.031] [Server thread/INFO] [net.minecraft.server.network.ServerConnectionListener/]: Using default channel type
+[2612月2026 18:53:55.249] [Server thread/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Configuration file .\world\serverconfig\forge-server.toml is not correct. Correcting
+[2612月2026 18:53:55.250] [Server thread/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key server was corrected from null to its default, SimpleCommentedConfig:{}. 
+[2612月2026 18:53:55.250] [Server thread/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringBlockEntities was corrected from null to its default, false. 
+[2612月2026 18:53:55.250] [Server thread/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringEntities was corrected from null to its default, false. 
+[2612月2026 18:53:55.250] [Server thread/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key server.fullBoundingBoxLadders was corrected from null to its default, false. 
+[2612月2026 18:53:55.250] [Server thread/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key server.zombieBaseSummonChance was corrected from null to its default, 0.1. 
+[2612月2026 18:53:55.250] [Server thread/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key server.zombieBabyChance was corrected from null to its default, 0.05. 
+[2612月2026 18:53:55.250] [Server thread/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key server.permissionHandler was corrected from null to its default, forge:default_handler. 
+[2612月2026 18:53:55.250] [Server thread/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key server.advertiseDedicatedServerToLan was corrected from null to its default, true. 
+[2612月2026 18:53:55.250] [Server thread/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key server.useItemWithDurationZero was corrected from null to its default, false. 
+[2612月2026 18:53:55.279] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Preparing level "world"
+[2612月2026 18:53:57.820] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Preparing start region for dimension minecraft:overworld
+[2612月2026 18:53:58.264] [Worker-Main-3/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 0%
+[2612月2026 18:53:58.342] [Worker-Main-14/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 0%
+[2612月2026 18:53:58.904] [Worker-Main-4/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 0%
+[2612月2026 18:53:59.424] [Worker-Main-9/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 0%
+[2612月2026 18:53:59.943] [Worker-Main-9/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 1%
+[2612月2026 18:54:00.321] [Worker-Main-24/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 4%
+[2612月2026 18:54:00.823] [Worker-Main-28/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 5%
+[2612月2026 18:54:01.321] [Worker-Main-30/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 9%
+[2612月2026 18:54:01.821] [Worker-Main-10/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 15%
+[2612月2026 18:54:02.321] [Worker-Main-10/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 22%
+[2612月2026 18:54:02.822] [Worker-Main-13/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 28%
+[2612月2026 18:54:03.327] [Worker-Main-2/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 35%
+[2612月2026 18:54:03.821] [Worker-Main-17/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 44%
+[2612月2026 18:54:04.324] [Worker-Main-3/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 51%
+[2612月2026 18:54:04.821] [Worker-Main-10/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 59%
+[2612月2026 18:54:05.324] [Worker-Main-22/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 69%
+[2612月2026 18:54:05.821] [Worker-Main-18/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 75%
+[2612月2026 18:54:06.323] [Worker-Main-2/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 84%
+[2612月2026 18:54:06.821] [Worker-Main-13/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 94%
+[2612月2026 18:54:07.040] [Forge Version Check/INFO] [net.minecraftforge.fml.VersionChecker/]: [forge] Found status: OUTDATED Current: 47.4.10 Target: 47.4.32
+[2612月2026 18:54:07.086] [Server thread/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Time elapsed: 9266 ms
+[2612月2026 18:54:07.087] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (11.840s)! For help, type "help"
+[2612月2026 18:54:07.105] [Server thread/INFO] [net.minecraftforge.gametest.ForgeGameTestHooks/]: Enabled Gametest Namespaces: [infwhat]
+[2612月2026 18:54:07.110] [Server thread/INFO] [net.minecraftforge.server.permission.PermissionAPI/]: Successfully initialized permission handler forge:default_handler

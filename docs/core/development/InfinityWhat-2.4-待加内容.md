@@ -4,7 +4,7 @@
 >
 > 首版目标：**Minecraft 1.20.1 Forge、Minecraft 1.21.1 NeoForge**。
 >
-> 实施安排与未证实的 API 风险见：[Infinity What 2.4 实施计划](InfinityWhat-2.4-实施计划.md)。计划未获批准前不开始实现。
+> 实施安排与未证实的 API 风险见：[Infinity What 2.4 实施计划](InfinityWhat-2.4-实施计划.md)。维护者已于 2026-12-26 批准开工，当前进度以实施计划文首和验收记录为准。
 
 ## 一、新物品
 
