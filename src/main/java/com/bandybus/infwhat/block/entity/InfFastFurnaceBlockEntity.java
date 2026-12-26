@@ -53,6 +53,18 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
         return storedExperience;
     }
 
+    /** Gives all whole experience points accumulated by the machine to the player. */
+    public int takeStoredExperience(net.minecraft.world.entity.player.Player player) {
+        int points = (int) Math.floor(storedExperience);
+        if (points <= 0) {
+            return 0;
+        }
+        storedExperience -= points;
+        player.giveExperiencePoints(points);
+        setChanged();
+        return points;
+    }
+
     @Override
     public <T> LazyOptional<T> getCapability(Capability<T> capability, @Nullable Direction side) {
         if (capability == ForgeCapabilities.ITEM_HANDLER && side == Direction.UP) {

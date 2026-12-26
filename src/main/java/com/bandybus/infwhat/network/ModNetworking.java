@@ -81,6 +81,9 @@ public final class ModNetworking {
         CHANNEL.registerMessage(13, EnergyGeneratorActionPacket.class,
                 EnergyGeneratorActionPacket::encode, EnergyGeneratorActionPacket::decode,
                 EnergyGeneratorActionPacket::handle);
+        CHANNEL.registerMessage(14, FastFurnaceTakeXpPacket.class,
+                FastFurnaceTakeXpPacket::encode, FastFurnaceTakeXpPacket::decode,
+                FastFurnaceTakeXpPacket::handle);
     }
 
     public static void sendTransportFilter(net.minecraft.core.BlockPos nodePos,
@@ -104,6 +107,10 @@ public final class ModNetworking {
 
     public static void sendEnergyGeneratorAction(int action, int value) {
         CHANNEL.sendToServer(new EnergyGeneratorActionPacket(action, value));
+    }
+
+    public static void sendFastFurnaceTakeXp() {
+        CHANNEL.sendToServer(new FastFurnaceTakeXpPacket());
     }
 
     public static void sendTransportAction(net.minecraft.core.BlockPos nodePos, int action,
