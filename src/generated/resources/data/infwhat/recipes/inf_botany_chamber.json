@@ -1,0 +1,12 @@
+﻿{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {"item": "minecraft:amethyst_block"},
+    "E": {"item": "minecraft:emerald_block"},
+    "G": {"item": "minecraft:glowstone"}
+  },
+  "pattern": ["GEG", "EAE", "GEG"],
+  "result": {"item": "infwhat:inf_botany_chamber"},
+  "show_notification": true
+}
