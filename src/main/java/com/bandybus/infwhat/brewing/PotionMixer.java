@@ -27,12 +27,7 @@ public final class PotionMixer {
         List<MobEffectInstance> merged = PotionEffectMerger.merge(firstEffects, secondEffects);
         ItemStack chosen = firstPriority >= secondPriority ? first : second;
         PotionContents chosenContents = chosen.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
-        Item outputItem = switch (Math.max(firstPriority, secondPriority)) {
-            case PotionFormRules.SPLASH -> Items.SPLASH_POTION;
-            case PotionFormRules.LINGERING -> Items.LINGERING_POTION;
-            default -> Items.POTION;
-        };
-        ItemStack result = new ItemStack(outputItem, 1);
+        ItemStack result = new ItemStack(chosen.getItem(), 1);
         result.applyComponents(chosen.getComponentsPatch());
         result.set(DataComponents.POTION_CONTENTS,
                 new PotionContents(Optional.empty(), chosenContents.customColor(), merged));
