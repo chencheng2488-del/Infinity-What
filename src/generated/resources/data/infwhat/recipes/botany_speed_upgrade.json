@@ -1,0 +1,12 @@
+﻿{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": {"item": "minecraft:emerald"},
+    "G": {"item": "minecraft:glowstone_dust"},
+    "S": {"item": "minecraft:sugar"}
+  },
+  "pattern": ["GSG", "SES", "GSG"],
+  "result": {"item": "infwhat:botany_speed_upgrade"},
+  "show_notification": true
+}
