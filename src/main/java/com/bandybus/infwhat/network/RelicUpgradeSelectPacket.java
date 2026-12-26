@@ -11,19 +11,22 @@ import java.util.function.Supplier;
 public final class RelicUpgradeSelectPacket {
     private final String key;
     private final int tier;
+    private final long sequence;
 
-    public RelicUpgradeSelectPacket(String key, int tier) {
+    public RelicUpgradeSelectPacket(String key, int tier, long sequence) {
         this.key = key;
         this.tier = tier;
+        this.sequence = sequence;
     }
 
     public static void encode(RelicUpgradeSelectPacket packet, FriendlyByteBuf buffer) {
         buffer.writeUtf(packet.key, 64);
         buffer.writeVarInt(packet.tier);
+        buffer.writeLong(packet.sequence);
     }
 
     public static RelicUpgradeSelectPacket decode(FriendlyByteBuf buffer) {
-        return new RelicUpgradeSelectPacket(buffer.readUtf(64), buffer.readVarInt());
+        return new RelicUpgradeSelectPacket(buffer.readUtf(64), buffer.readVarInt(), buffer.readLong());
     }
 
     public static void handle(RelicUpgradeSelectPacket packet, Supplier<NetworkEvent.Context> supplier) {
@@ -31,7 +34,7 @@ public final class RelicUpgradeSelectPacket {
         context.enqueueWork(() -> {
             ServerPlayer player = context.getSender();
             if (player != null) {
-                RelicUpgradeServer.select(player, packet.key, packet.tier);
+                RelicUpgradeServer.select(player, packet.key, packet.tier, packet.sequence);
             }
         });
         context.setPacketHandled(true);

@@ -31,6 +31,8 @@ import java.util.List;
 
 /** Server-authoritative packets for GUI rates, including their save acknowledgements. */
 public final class ModNetworking {
+    private static final java.util.concurrent.atomic.AtomicLong RELIC_REQUEST_SEQUENCE =
+            new java.util.concurrent.atomic.AtomicLong(System.nanoTime());
     private static final String PROTOCOL = "5";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(InfinityWhat.MOD_ID, "main"),
@@ -111,7 +113,8 @@ public final class ModNetworking {
     }
 
     public static void sendRelicUpgradeSelect(String key, int tier) {
-        CHANNEL.sendToServer(new RelicUpgradeSelectPacket(key, tier));
+        CHANNEL.sendToServer(new RelicUpgradeSelectPacket(key, tier,
+                RELIC_REQUEST_SEQUENCE.incrementAndGet()));
     }
 
     public static void sendEnergyGeneratorAction(int action, int value) {
