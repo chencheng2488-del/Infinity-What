@@ -81,6 +81,7 @@ public class InfEnergyGeneratorBlockEntity extends BlockEntity implements MenuPr
 
         @Override
         protected void onContentsChanged(int slot) {
+            setChanged();
             chargeHeldItem();
         }
     };
