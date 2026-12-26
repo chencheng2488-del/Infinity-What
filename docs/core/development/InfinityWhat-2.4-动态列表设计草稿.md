@@ -31,6 +31,8 @@
 > 进度（round 209）：1.21.1 `TempB3LegacyProbe` 验证旧 `Seed0/Progress0`、`Seed1/Progress1`、`Output0/Output5`、Energy/Water 迁移：seedsSize=2、p0=5/p1=7、outputsSize=2、o0=4/o1=6、energy123/water456。探针已清理。1.20.1 未跑，别名/重复合并/存档重开/真实客户端与网络仍未测。
 >
 > 进度（round 212）：修正 `DynamicItemList.replaceSlot` 与 `DynamicSeedRows.replaceSlot`：替换可见槽时若 replacement 是同一 key 或未出现在其它条目的新 key，就在原 index 原位替换，不再删除后 append 导致行移动/订单重排；若 replacement 与其它条目同 key 才移出并合并到已有条目（B3 保存另一行 progress，新 key 行 progress 归零）。两版 `8fffa840`/`a64d82b8`，只编译，无新探针。
+>
+> 进度（round 215）：`DynamicItemHandlerView.isItemValid` 增加 `slot>=0 && slot<getSlots()` 范围检查，避免对越界槽（外部模组/管道误传索引）仍返回 true；两版 `7d295349`/`9a79a5db`，只编译，无新探针。
 
 ## 现状与问题
 
