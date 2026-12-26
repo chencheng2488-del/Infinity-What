@@ -144,6 +144,18 @@ public class InfFastFurnaceMenu extends AbstractContainerMenu {
             if (!moveItemStackTo(stack, 0, 36, false)) {
                 return ItemStack.EMPTY;
             }
+        } else if (!level.isClientSide) {
+            if (!blockEntity.isValidInput(stack)) {
+                return ItemStack.EMPTY;
+            }
+            ItemStack remainder = blockEntity.getInputs().insert(stack, false);
+            if (remainder.getCount() == stack.getCount()) {
+                return ItemStack.EMPTY;
+            }
+            slot.set(remainder);
+            slot.setChanged();
+            blockEntity.setChanged();
+            return copy;
         } else if (!moveItemStackTo(stack, INPUT_SLOT, INPUT_SLOT + 9, false)) {
             return ItemStack.EMPTY;
         }
