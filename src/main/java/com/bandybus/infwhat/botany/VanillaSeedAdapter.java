@@ -34,7 +34,7 @@ public final class VanillaSeedAdapter implements SeedAdapter {
         CROPS.put(Items.POTATO, Blocks.POTATOES);
         CROPS.put(Items.BEETROOT_SEEDS, Blocks.BEETROOTS);
         CROPS.put(Items.NETHER_WART, Blocks.NETHER_WART);
-        CROPS.put(Items.TORCHFLOWER_SEEDS, Blocks.TORCHFLOWER_CROP);
+        CROPS.put(Items.TORCHFLOWER_SEEDS, Blocks.TORCHFLOWER);
     }
 
     @Override
@@ -60,6 +60,10 @@ public final class VanillaSeedAdapter implements SeedAdapter {
             mature = block.defaultBlockState().setValue(NetherWartBlock.AGE, 3);
         } else if (block instanceof CropBlock crop) {
             mature = crop.getStateForAge(crop.getMaxAge());
+        } else if (block == Blocks.TORCHFLOWER) {
+            // The vanilla crop block always drops only seeds; the harvestable flower is
+            // the separate torchflower block that replaces the crop at maturity.
+            mature = block.defaultBlockState();
         } else {
             return List.of();
         }
