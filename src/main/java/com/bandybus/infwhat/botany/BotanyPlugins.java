@@ -1,7 +1,9 @@
 package com.bandybus.infwhat.botany;
 
 import com.bandybus.infwhat.item.ModItems;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -47,5 +49,14 @@ public final class BotanyPlugins {
             }
         }
         return 1.0D;
+    }
+
+    public static boolean catalystConditions(Level level, BlockPos pos, ItemStack stack) {
+        for (BotanyPlugin plugin : PLUGINS) {
+            if (plugin.accepts(stack) && !plugin.catalystConditions(level, pos, stack)) {
+                return false;
+            }
+        }
+        return true;
     }
 }
