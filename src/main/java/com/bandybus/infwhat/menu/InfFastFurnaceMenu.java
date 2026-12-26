@@ -13,10 +13,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.items.SlotItemHandler;
 
-/** One input slot and nine output slots plus the player inventory. */
+/** Nine input slots and nine output slots plus the player inventory. */
 public class InfFastFurnaceMenu extends AbstractContainerMenu {
     public static final int INPUT_SLOT = 36;
-    public static final int OUTPUT_SLOT = 37;
+    public static final int OUTPUT_SLOT = 45;
     private final InfFastFurnaceBlockEntity blockEntity;
     private final Level level;
 
@@ -36,9 +36,12 @@ public class InfFastFurnaceMenu extends AbstractContainerMenu {
         for (int col = 0; col < 9; col++) {
             addSlot(new Slot(inventory, col, 8 + col * 18, 142));
         }
-        addSlot(new SlotItemHandler(this.blockEntity.getInventory(), 0, 52, 35));
         for (int i = 0; i < 9; i++) {
-            addSlot(new SlotItemHandler(this.blockEntity.getInventory(), i + 1,
+            addSlot(new SlotItemHandler(this.blockEntity.getInventory(), i,
+                    8 + (i % 3) * 18, 18 + (i / 3) * 18));
+        }
+        for (int i = 0; i < 9; i++) {
+            addSlot(new SlotItemHandler(this.blockEntity.getInventory(), i + 9,
                     92 + (i % 3) * 18, 18 + (i / 3) * 18));
         }
     }
@@ -65,7 +68,7 @@ public class InfFastFurnaceMenu extends AbstractContainerMenu {
             if (!moveItemStackTo(stack, 0, 36, false)) {
                 return ItemStack.EMPTY;
             }
-        } else if (!moveItemStackTo(stack, INPUT_SLOT, INPUT_SLOT + 1, false)) {
+        } else if (!moveItemStackTo(stack, INPUT_SLOT, INPUT_SLOT + 9, false)) {
             return ItemStack.EMPTY;
         }
         if (stack.isEmpty()) {

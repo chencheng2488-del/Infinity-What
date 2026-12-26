@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 public class InfFastFurnaceScreen extends AbstractContainerScreen<InfFastFurnaceMenu> {
     public InfFastFurnaceScreen(InfFastFurnaceMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        this.imageWidth = 176;
+        this.imageWidth = 204;
         this.imageHeight = 166;
     }
 
@@ -21,7 +21,7 @@ public class InfFastFurnaceScreen extends AbstractContainerScreen<InfFastFurnace
         super.init();
         addRenderableWidget(Button.builder(Component.translatable("gui.infwhat.fast_furnace.take_xp"),
                 button -> ModNetworking.sendFastFurnaceTakeXp())
-                .bounds(leftPos + 8, topPos + 58, 76, 18).build());
+                .bounds(leftPos + 146, topPos + 20, 54, 18).build());
     }
 
     @Override

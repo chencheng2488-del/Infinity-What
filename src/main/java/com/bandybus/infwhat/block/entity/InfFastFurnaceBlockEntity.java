@@ -22,12 +22,12 @@ import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 import javax.annotation.Nullable;
 
-/** Initial B2 machine: one input stack and nine fixed output stacks. */
+/** Initial B2 machine: nine fixed input stacks and nine fixed output stacks. */
 public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvider {
-    private final ItemStackHandler inventory = new ItemStackHandler(10) {
+    private final ItemStackHandler inventory = new ItemStackHandler(18) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return slot == 0;
+            return slot < 9;
         }
 
         @Override
@@ -94,17 +94,24 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
         }
         int processed = 0;
         while (processed < 256) {
-            ItemStack input = inventory.getStackInSlot(0);
-            if (input.isEmpty()) {
+            int inputSlot = -1;
+            for (int slot = 0; slot < 9; slot++) {
+                if (!inventory.getStackInSlot(slot).isEmpty()) {
+                    inputSlot = slot;
+                    break;
+                }
+            }
+            if (inputSlot < 0) {
                 break;
             }
+            ItemStack input = inventory.getStackInSlot(inputSlot);
             var match = CookingRecipeResolver.select(level, input).orElse(null);
             if (match == null || match.result().isEmpty()) {
                 break;
             }
             ItemStack result = match.result();
             int outputSlot = -1;
-            for (int slot = 1; slot < inventory.getSlots(); slot++) {
+            for (int slot = 9; slot < inventory.getSlots(); slot++) {
                 ItemStack output = inventory.getStackInSlot(slot);
                 if (output.isEmpty() || (ItemStack.isSameItemSameTags(output, result)
                         && output.getCount() + result.getCount() <= result.getMaxStackSize())) {
@@ -123,7 +130,7 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
             }
             input.shrink(1);
             if (input.isEmpty()) {
-                inventory.setStackInSlot(0, ItemStack.EMPTY);
+                inventory.setStackInSlot(inputSlot, ItemStack.EMPTY);
             }
             storedExperience += match.experience();
             processed++;
@@ -146,12 +153,14 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
-        ItemStack input = inventory.getStackInSlot(0);
-        if (!input.isEmpty()) {
-            tag.put("Input", input.save(new CompoundTag()));
+        for (int i = 0; i < 9; i++) {
+            ItemStack input = inventory.getStackInSlot(i);
+            if (!input.isEmpty()) {
+                tag.put("Input" + i, input.save(new CompoundTag()));
+            }
         }
         for (int i = 0; i < 9; i++) {
-            ItemStack output = inventory.getStackInSlot(i + 1);
+            ItemStack output = inventory.getStackInSlot(i + 9);
             if (!output.isEmpty()) {
                 tag.put("Output" + i, output.save(new CompoundTag()));
             }
@@ -162,10 +171,14 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
-        inventory.setStackInSlot(0, tag.contains("Input") ? ItemStack.of(tag.getCompound("Input")) : ItemStack.EMPTY);
+        for (int i = 0; i < 9; i++) {
+            String key = i == 0 && tag.contains("Input") ? "Input" : "Input" + i;
+            inventory.setStackInSlot(i, tag.contains(key)
+                    ? ItemStack.of(tag.getCompound(key)) : ItemStack.EMPTY);
+        }
         for (int i = 0; i < 9; i++) {
             String key = i == 0 && tag.contains("Output") ? "Output" : "Output" + i;
-            inventory.setStackInSlot(i + 1, tag.contains(key)
+            inventory.setStackInSlot(i + 9, tag.contains(key)
                     ? ItemStack.of(tag.getCompound(key)) : ItemStack.EMPTY);
         }
         storedExperience = Math.max(0.0D, tag.getDouble("StoredExperience"));
@@ -180,18 +193,18 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
 
         @Override
         public int getSlots() {
-            return inputOnly ? 1 : 9;
+            return 9;
         }
 
         @Override
         public ItemStack getStackInSlot(int slot) {
-            return inventory.getStackInSlot(inputOnly ? 0 : slot + 1);
+            return inventory.getStackInSlot(inputOnly ? slot : slot + 9);
         }
 
         @Override
         public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            if (inputOnly && slot == 0) {
-                return inventory.insertItem(0, stack, simulate);
+            if (inputOnly && slot >= 0 && slot < 9) {
+                return inventory.insertItem(slot, stack, simulate);
             }
             return stack;
         }
@@ -199,19 +212,19 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
         @Override
         public ItemStack extractItem(int slot, int amount, boolean simulate) {
             if (!inputOnly && slot >= 0 && slot < 9) {
-                return inventory.extractItem(slot + 1, amount, simulate);
+                return inventory.extractItem(slot + 9, amount, simulate);
             }
             return ItemStack.EMPTY;
         }
 
         @Override
         public int getSlotLimit(int slot) {
-            return inventory.getSlotLimit(inputOnly ? 0 : slot + 1);
+            return inventory.getSlotLimit(inputOnly ? slot : slot + 9);
         }
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return inputOnly && slot == 0 && inventory.isItemValid(0, stack);
+            return inputOnly && slot >= 0 && slot < 9 && inventory.isItemValid(slot, stack);
         }
     }
 }
