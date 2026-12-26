@@ -5,6 +5,7 @@ import com.bandybus.infwhat.client.screen.InfFluidGeneratorScreen;
 import com.bandybus.infwhat.client.screen.InfItemGeneratorScreen;
 import com.bandybus.infwhat.client.screen.StorageControllerScreen;
 import com.bandybus.infwhat.client.screen.TransportNodeScreen;
+import com.bandybus.infwhat.client.screen.InfEnergyGeneratorScreen;
 import com.bandybus.infwhat.client.RelicUpgradeClient;
 import com.bandybus.infwhat.client.network.TransportNodeClientHandler;
 import com.bandybus.infwhat.client.network.ClientRateResultHandler;
@@ -28,6 +29,7 @@ public class ModClientEvents {
         event.register(ModMenuTypes.INF_ITEM_GENERATOR.get(), InfItemGeneratorScreen::new);
         event.register(ModMenuTypes.TRANSPORT_NODE.get(), TransportNodeScreen::new);
         event.register(ModMenuTypes.STORAGE_CONTROLLER.get(), StorageControllerScreen::new);
+        event.register(ModMenuTypes.INF_ENERGY_GENERATOR.get(), InfEnergyGeneratorScreen::new);
     }
 
     @SubscribeEvent

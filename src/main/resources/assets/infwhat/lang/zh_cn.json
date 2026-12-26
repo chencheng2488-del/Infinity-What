@@ -244,5 +244,12 @@
   "message.infwhat.relic_upgrade.no_xp": "经验等级不足（需要 %s 级）。",
   "message.infwhat.relic_upgrade.no_totem": "背包中已没有对应的升级图腾。",
   "message.infwhat.relic_upgrade.success": "已升级：%s。",
-  "message.infwhat.relic_upgrade.cooldown": "升级图腾还需冷却 %s tick。"
+  "message.infwhat.relic_upgrade.cooldown": "升级图腾还需冷却 %s tick。",
+  "block.infwhat.inf_energy_generator": "无限 FE 发生器",
+  "container.infwhat.inf_energy_generator": "无限 FE 发生器",
+  "gui.infwhat.energy.output.on": "输出：开启",
+  "gui.infwhat.energy.output.off": "输出：关闭",
+  "gui.infwhat.energy.auto.on": "自动充能：开",
+  "gui.infwhat.energy.auto.off": "自动充能：关",
+  "gui.infwhat.energy.total_rate": "总速率：%s FE/t"
 }

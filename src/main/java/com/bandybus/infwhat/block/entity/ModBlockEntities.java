@@ -29,6 +29,13 @@ public class ModBlockEntities {
                             ModBlocks.INF_ITEM_GENERATOR.get()
                     ).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<InfEnergyGeneratorBlockEntity>> INF_ENERGY_GENERATOR =
+            BLOCK_ENTITIES.register("inf_energy_generator", () ->
+                    BlockEntityType.Builder.of(
+                            InfEnergyGeneratorBlockEntity::new,
+                            ModBlocks.INF_ENERGY_GENERATOR.get()
+                    ).build(null));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TransportNodeBlockEntity>> TRANSPORT_NODE =
             BLOCK_ENTITIES.register("transport_node", () ->
                     BlockEntityType.Builder.of(
@@ -52,6 +59,10 @@ public class ModBlockEntities {
                 (blockEntity, side) -> blockEntity.getFluidHandler());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, INF_ITEM_GENERATOR.get(),
                 (blockEntity, side) -> blockEntity.getCapabilityHandler());
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, INF_ENERGY_GENERATOR.get(),
+                (blockEntity, side) -> blockEntity.getEnergyHandler(side));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, INF_ENERGY_GENERATOR.get(),
+                (blockEntity, side) -> blockEntity.getChargeHandler());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, STORAGE_CONTROLLER.get(),
                 (blockEntity, side) -> blockEntity.getItemHandler());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, STORAGE_CONTROLLER.get(),

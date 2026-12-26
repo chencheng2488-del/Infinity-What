@@ -244,5 +244,12 @@
   "message.infwhat.relic_upgrade.no_xp": "Not enough experience levels (need %s).",
   "message.infwhat.relic_upgrade.no_totem": "The matching upgrade totem is no longer in your inventory.",
   "message.infwhat.relic_upgrade.success": "Upgraded %s.",
-  "message.infwhat.relic_upgrade.cooldown": "The upgrade totem needs %s more ticks to cool down."
+  "message.infwhat.relic_upgrade.cooldown": "The upgrade totem needs %s more ticks to cool down.",
+  "block.infwhat.inf_energy_generator": "Infinite FE Generator",
+  "container.infwhat.inf_energy_generator": "Infinite FE Generator",
+  "gui.infwhat.energy.output.on": "Output: ON",
+  "gui.infwhat.energy.output.off": "Output: OFF",
+  "gui.infwhat.energy.auto.on": "Auto: ON",
+  "gui.infwhat.energy.auto.off": "Auto: OFF",
+  "gui.infwhat.energy.total_rate": "Total: %s FE/t"
 }

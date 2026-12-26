@@ -12,6 +12,7 @@ import com.bandybus.infwhat.loot.LootStudioService;
 import com.bandybus.infwhat.transport.TransportNodeBlockEntity;
 import com.bandybus.infwhat.menu.InfFluidGeneratorMenu;
 import com.bandybus.infwhat.menu.InfItemGeneratorMenu;
+import com.bandybus.infwhat.menu.InfEnergyGeneratorMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -54,6 +55,8 @@ public final class ModNetworking {
                 TransportNodeFilterPacket::handle);
         registrar.playToServer(RelicUpgradeSelectPayload.TYPE, RelicUpgradeSelectPayload.STREAM_CODEC,
                 ModNetworking::handleRelicUpgradeSelect);
+        registrar.playToServer(EnergyGeneratorActionPayload.TYPE, EnergyGeneratorActionPayload.STREAM_CODEC,
+                ModNetworking::handleEnergyGeneratorAction);
     }
 
     public static void sendOutputRate(int containerId, boolean fluidGenerator, long amount) {
@@ -76,6 +79,20 @@ public final class ModNetworking {
 
     public static void sendRelicUpgradeSelect(String key, int tier) {
         PacketDistributor.sendToServer(new RelicUpgradeSelectPayload(key, tier));
+    }
+
+    public static void sendEnergyGeneratorAction(int action, int value) {
+        PacketDistributor.sendToServer(new EnergyGeneratorActionPayload(action, value));
+    }
+
+    private static void handleEnergyGeneratorAction(EnergyGeneratorActionPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player
+                    && player.containerMenu instanceof InfEnergyGeneratorMenu menu
+                    && menu.stillValid(player)) {
+                menu.getBlockEntity().applyAction(payload.action(), payload.value());
+            }
+        });
     }
 
     public static void sendRelicUpgradeOpen(ServerPlayer player, int tier,
@@ -600,6 +617,21 @@ public final class ModNetworking {
                     buffer.writeUtf(payload.key(), 64);
                     buffer.writeVarInt(payload.tier());
                 }, buffer -> new RelicUpgradeSelectPayload(buffer.readUtf(64), buffer.readVarInt()));
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record EnergyGeneratorActionPayload(int action, int value) implements CustomPacketPayload {
+        public static final Type<EnergyGeneratorActionPayload> TYPE = new Type<>(
+                ResourceLocation.fromNamespaceAndPath(InfinityWhat.MOD_ID, "energy_generator_action"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, EnergyGeneratorActionPayload> STREAM_CODEC =
+                StreamCodec.of((buffer, payload) -> {
+                    buffer.writeVarInt(payload.action());
+                    buffer.writeVarInt(payload.value());
+                }, buffer -> new EnergyGeneratorActionPayload(buffer.readVarInt(), buffer.readVarInt()));
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
