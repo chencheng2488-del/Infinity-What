@@ -41,11 +41,6 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
     };
     private final ItemStackHandler outputs = new ItemStackHandler(9) {
         @Override
-        public boolean isItemValid(int slot, ItemStack stack) {
-            return false;
-        }
-
-        @Override
         protected void onContentsChanged(int slot) {
             setChanged();
         }
@@ -113,10 +108,11 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
         for (int i = 0; i < outputs.getSlots(); i++) {
             temporary.setStackInSlot(i, outputs.getStackInSlot(i).copy());
         }
-        for (ItemStack drop : drops) {
-            if (drop.isEmpty()) {
+        for (ItemStack source : drops) {
+            if (source.isEmpty()) {
                 continue;
             }
+            ItemStack drop = source.copy();
             for (int i = 0; i < temporary.getSlots() && !drop.isEmpty(); i++) {
                 drop = temporary.insertItem(i, drop, false);
             }
@@ -128,10 +124,11 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
     }
 
     private void accept(List<ItemStack> drops) {
-        for (ItemStack drop : drops) {
-            if (drop.isEmpty()) {
+        for (ItemStack source : drops) {
+            if (source.isEmpty()) {
                 continue;
             }
+            ItemStack drop = source.copy();
             for (int i = 0; i < outputs.getSlots() && !drop.isEmpty(); i++) {
                 drop = outputs.insertItem(i, drop, false);
             }

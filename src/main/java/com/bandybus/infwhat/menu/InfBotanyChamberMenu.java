@@ -39,7 +39,12 @@ public class InfBotanyChamberMenu extends AbstractContainerMenu {
         addSlot(new SlotItemHandler(this.blockEntity.getSeeds(), 0, 26, 22));
         for (int i = 0; i < 9; i++) {
             addSlot(new SlotItemHandler(this.blockEntity.getOutputs(), i,
-                    62 + (i % 3) * 18, 18 + (i / 3) * 18));
+                    62 + (i % 3) * 18, 18 + (i / 3) * 18) {
+                @Override
+                public boolean mayPlace(ItemStack stack) {
+                    return false;
+                }
+            });
         }
     }
 
