@@ -7,6 +7,8 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -19,6 +21,7 @@ public class InfFastFurnaceMenu extends AbstractContainerMenu {
     public static final int OUTPUT_SLOT = 45;
     private final InfFastFurnaceBlockEntity blockEntity;
     private final Level level;
+    private final ContainerData data;
 
     public InfFastFurnaceMenu(int containerId, Inventory inventory, FriendlyByteBuf data) {
         this(containerId, inventory, inventory.player.level().getBlockEntity(data.readBlockPos()));
@@ -28,6 +31,22 @@ public class InfFastFurnaceMenu extends AbstractContainerMenu {
         super(ModMenuTypes.INF_FAST_FURNACE.get(), containerId);
         this.blockEntity = (InfFastFurnaceBlockEntity) blockEntity;
         this.level = inventory.player.level();
+        this.data = this.level.isClientSide ? new SimpleContainerData(1) : new ContainerData() {
+            @Override
+            public int get(int index) {
+                return (int) Math.floor(InfFastFurnaceMenu.this.blockEntity.getStoredExperience());
+            }
+
+            @Override
+            public void set(int index, int value) {
+            }
+
+            @Override
+            public int getCount() {
+                return 1;
+            }
+        };
+        this.addDataSlots(this.data);
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
@@ -48,6 +67,10 @@ public class InfFastFurnaceMenu extends AbstractContainerMenu {
 
     public InfFastFurnaceBlockEntity getBlockEntity() {
         return blockEntity;
+    }
+
+    public int getStoredExperiencePoints() {
+        return data.get(0);
     }
 
     @Override
