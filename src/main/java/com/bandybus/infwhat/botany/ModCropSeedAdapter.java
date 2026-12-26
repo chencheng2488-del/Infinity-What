@@ -68,22 +68,33 @@ public final class ModCropSeedAdapter implements SeedAdapter {
         if (mature == null) {
             return List.of();
         }
+        List<ItemStack> drops = dropsAt(level, block, mature);
+        if (drops.isEmpty() && !(block instanceof CropBlock)) {
+            BlockState initial = block.defaultBlockState();
+            if (!initial.equals(mature)) {
+                drops = dropsAt(level, block, initial);
+            }
+        }
+        return drops;
+    }
+
+    private static List<ItemStack> dropsAt(ServerLevel level, Block block, BlockState state) {
         LootParams.Builder builder = new LootParams.Builder(level)
-                .withParameter(LootContextParams.BLOCK_STATE, mature)
+                .withParameter(LootContextParams.BLOCK_STATE, state)
                 .withParameter(LootContextParams.ORIGIN, Vec3.atLowerCornerOf(BlockPos.ZERO))
                 .withParameter(LootContextParams.TOOL, ItemStack.EMPTY);
         if (GET_DROPS == null) {
-            return List.of();
+            return java.util.Collections.emptyList();
         }
         try {
-            Object result = GET_DROPS.invoke(block, mature, builder);
+            Object result = GET_DROPS.invoke(block, state, builder);
             if (result instanceof List<?> list) {
                 return list.stream().filter(ItemStack.class::isInstance)
                         .map(ItemStack.class::cast).toList();
             }
         } catch (ReflectiveOperationException ignored) {
         }
-        return List.of();
+        return java.util.Collections.emptyList();
     }
 
     /** CropBlock first; otherwise accept an explicit age-valued plant block (e.g. mod berry bushes). */
