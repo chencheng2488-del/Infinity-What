@@ -23,7 +23,7 @@ public final class DynamicItemHandlerView implements IItemHandler {
 
     @Override
     public int getSlots() {
-        return list.size();
+        return extractOnly ? list.size() : list.size() + 1;
     }
 
     @Override
@@ -46,6 +46,9 @@ public final class DynamicItemHandlerView implements IItemHandler {
 
     @Override
     public ItemStack extractItem(int slot, int amount, boolean simulate) {
+        if (!extractOnly) {
+            return ItemStack.EMPTY;
+        }
         ItemStack extracted = list.extract(slot, amount, simulate);
         if (!simulate && !extracted.isEmpty()) {
             changed.run();

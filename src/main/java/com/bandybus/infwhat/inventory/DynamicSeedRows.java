@@ -44,6 +44,15 @@ public final class DynamicSeedRows {
         rows.clear();
     }
 
+    public int indexOf(ItemStack source) {
+        for (int i = 0; i < rows.size(); i++) {
+            if (sameItem(rows.get(i).seed, source)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     public ItemStack insert(ItemStack source, boolean simulate) {
         if (source == null || source.isEmpty()) {
             return ItemStack.EMPTY;
