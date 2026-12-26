@@ -41,6 +41,7 @@ public class InfinityWhatConfig {
 
     public static class Common {
         public final ModConfigSpec.BooleanValue enableInfiniteSource;
+        public final ModConfigSpec.IntValue energyGeneratorDefaultSideRate;
         public final ModConfigSpec.IntValue finiteTankCapacity;
         public final ModConfigSpec.LongValue maxItemRatePerSide;
         public final ModConfigSpec.LongValue maxItemTotalRate;
@@ -78,6 +79,9 @@ public class InfinityWhatConfig {
                             "Fluid generator: if false it behaves like a normal tank limited to finiteTankCapacity.",
                             "Item generator: if false it never becomes an unlimited item source.")
                     .define("enableInfiniteSource", true);
+            this.energyGeneratorDefaultSideRate = builder
+                    .comment("Default FE/t output rate for each face of a newly placed B1 generator.")
+                    .defineInRange("energyGeneratorDefaultSideRate", 100000, 0, Integer.MAX_VALUE);
             this.finiteTankCapacity = builder
                     .comment("Capacity in mB used when enableInfiniteSource is false.")
                     .defineInRange("finiteTankCapacity", 16000, 1, Integer.MAX_VALUE);
@@ -215,6 +219,10 @@ public class InfinityWhatConfig {
 
     public static boolean infiniteEnabled() {
         return COMMON.enableInfiniteSource.get();
+    }
+
+    public static int energyGeneratorDefaultSideRate() {
+        return COMMON.energyGeneratorDefaultSideRate.get();
     }
 
     public static int finiteCapacity() {
