@@ -255,7 +255,7 @@
   "gui.infwhat.fast_furnace.take_xp": "Take XP",
   "block.infwhat.inf_botany_chamber": "Super Hydroponic Chamber",
   "container.infwhat.inf_botany_chamber": "Super Hydroponic Chamber",
-  "gui.infwhat.botany_chamber.note": "Initial: one crop row; water, light and FE not required yet",
+  "gui.infwhat.botany_chamber.note": "Initial: one crop row; light >= 8 required; water and FE not required yet",
   "item.infwhat.form_essence": "Form Essence",
   "block.infwhat.inf_super_brewing_stand": "Super Brewing Stand I",
   "container.infwhat.inf_super_brewing_stand": "Super Brewing Stand I",
