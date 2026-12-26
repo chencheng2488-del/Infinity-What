@@ -4,6 +4,7 @@ import com.bandybus.infwhat.block.ModBlocks;
 import com.bandybus.infwhat.block.entity.ModBlockEntities;
 import com.bandybus.infwhat.command.InfWhatCommand;
 import com.bandybus.infwhat.compat.CuriosCompat;
+import com.bandybus.infwhat.brewing.ModPotionStackSizes;
 import com.bandybus.infwhat.effect.ModMobEffects;
 import com.bandybus.infwhat.event.ImmortalTotemEvents;
 import com.bandybus.infwhat.governance.RecipeGovernance;
@@ -72,6 +73,7 @@ public class InfinityWhat {
     private void commonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
             CuriosCompat.register(ModItems.IMMORTAL_TOTEM.get());
+            ModPotionStackSizes.apply();
             StringBuilder detected = new StringBuilder();
             for (String id : OPTIONAL_FLUID_MODS) {
                 if (ModList.get().isLoaded(id)) {
