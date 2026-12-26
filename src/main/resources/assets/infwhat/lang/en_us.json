@@ -266,5 +266,6 @@
   "gui.infwhat.super_brewing.tier2_note": "II: 1 form essence transforms whole stack (N/S/L)",
   "block.infwhat.inf_super_brewing_stand_iii": "Super Brewing Stand III",
   "container.infwhat.inf_super_brewing_stand_iii": "Super Brewing Stand III",
-  "gui.infwhat.super_brewing.tier3_note": "III: mix two bottles into one (A/B/out)"
+  "gui.infwhat.super_brewing.tier3_note": "III: mix two bottles into one (A/B/out)",
+  "message.infwhat.fast_furnace.output_full": "Fast Furnace outputs are full"
 }

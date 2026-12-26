@@ -266,5 +266,6 @@
   "gui.infwhat.super_brewing.tier2_note": "II：1 形态精华转换整摞 N/S/L",
   "block.infwhat.inf_super_brewing_stand_iii": "超级酿造台 III",
   "container.infwhat.inf_super_brewing_stand_iii": "超级酿造台 III",
-  "gui.infwhat.super_brewing.tier3_note": "III：两瓶混合为一瓶 A/B/出"
+  "gui.infwhat.super_brewing.tier3_note": "III：两瓶混合为一瓶 A/B/出",
+  "message.infwhat.fast_furnace.output_full": "极速熔炉输出槽已满"
 }
