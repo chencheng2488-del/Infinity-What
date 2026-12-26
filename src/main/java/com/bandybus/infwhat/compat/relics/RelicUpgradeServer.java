@@ -25,7 +25,6 @@ public final class RelicUpgradeServer {
     private static final int MAX_CANDIDATES = 64;
     private static final int[] XP_LEVEL_COSTS = {0, 1, 2, 4, 8, 16, 32};
     private static final Map<UUID, Long> LAST_SUCCESS = new HashMap<>();
-    private static final Map<UUID, Long> LAST_REQUEST = new HashMap<>();
 
     private RelicUpgradeServer() {
     }
@@ -54,12 +53,8 @@ public final class RelicUpgradeServer {
                 || tier < 1 || tier > RelicUpgradeService.MAX_TIER) {
             return;
         }
-        if (requestSequence != Long.MIN_VALUE) {
-            Long previous = LAST_REQUEST.get(player.getUUID());
-            if (previous != null && previous == requestSequence) {
-                return;
-            }
-            LAST_REQUEST.put(player.getUUID(), requestSequence);
+        if (RelicRequestTracker.isDuplicate(player.getUUID(), requestSequence)) {
+            return;
         }
         long now = player.level().getGameTime();
         int cooldown = InfinityWhatConfig.relicUpgradeCooldownTicks();
