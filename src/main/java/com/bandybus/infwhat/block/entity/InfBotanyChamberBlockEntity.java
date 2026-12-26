@@ -38,7 +38,7 @@ import net.minecraft.world.level.material.Fluids;
 import javax.annotation.Nullable;
 import java.util.List;
 
-/** Initial B3 machine: one virtual seed row and a 9-slot output buffer. */
+/** B3 machine: dynamic seed rows with per-row progress and a dynamic output list. */
 public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProvider {
     private final DynamicSeedRows seeds = new DynamicSeedRows();
     private final DynamicItemList outputs = new DynamicItemList();
