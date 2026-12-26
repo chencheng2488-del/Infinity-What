@@ -27,6 +27,8 @@
 > 进度（round 207）：两版新增 B3 动态种子行存储 `DynamicSeedRows`（每行 Hold 完整种子栈+独立 progress；同 key 合并到 int 上限、插入/抽取/替换/清除、按行读写 progress、NBT Rows 保存读取）。两版编译通过；尚未接入 B3 BE/菜单/自动化，也未跑该存储类的探针。
 >
 > 进度（round 208）：B3 已接入动态 `DynamicSeedRows`/`DynamicItemList`/`DynamicSeedSlot`、分页菜单/C2S 包/屏幕按钮（两版 `e503d74d`/`aa179df9`）。1.21.1 `TempB3DynamicProbe`：11种原版种子一次 tick 后 seedsSize=11、outputTypes=13、automationSlots=25、progressSum=0。修了 B2/B3 自动化输入视图：输入视图 `getSlots()=list.size()+1` 供 append 槽，且输入视图不再可抽取；B3 自动化槽按 seedCount+1+outputCount 动态偏移。仍缺旧NBT迁移/客户端/1.20.1运行与模组种子机器内实测；B2/B3 的动态列表基础实现已齐，下一步验证/修复边界。
+>
+> 进度（round 209）：1.21.1 `TempB3LegacyProbe` 验证旧 `Seed0/Progress0`、`Seed1/Progress1`、`Output0/Output5`、Energy/Water 迁移：seedsSize=2、p0=5/p1=7、outputsSize=2、o0=4/o1=6、energy123/water456。探针已清理。1.20.1 未跑，别名/重复合并/存档重开/真实客户端与网络仍未测。
 
 ## 现状与问题
 
