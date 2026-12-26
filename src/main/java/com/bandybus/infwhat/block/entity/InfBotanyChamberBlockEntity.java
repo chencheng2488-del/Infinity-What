@@ -28,6 +28,7 @@ import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.energy.IEnergyStorage;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -58,8 +59,10 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
         }
     };
     private int progress;
+    private int energyStored;
     private ItemStack growing = ItemStack.EMPTY;
     private LazyOptional<IItemHandler> automation = LazyOptional.of(this::createAutomationHandler);
+    private LazyOptional<IEnergyStorage> energy = LazyOptional.of(this::createEnergyHandler);
 
     public InfBotanyChamberBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.INF_BOTANY_CHAMBER.get(), pos, state);
@@ -79,6 +82,51 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
 
     public int getProgress() {
         return progress;
+    }
+
+    public int getEnergyStored() {
+        return energyStored;
+    }
+
+    private IEnergyStorage createEnergyHandler() {
+        return new IEnergyStorage() {
+            @Override
+            public int receiveEnergy(int maxReceive, boolean simulate) {
+                int capacity = InfinityWhatConfig.botanyEnergyCapacity();
+                int accepted = Math.min(Math.max(0, maxReceive),
+                        Math.max(0, capacity - energyStored));
+                if (!simulate && accepted > 0) {
+                    energyStored += accepted;
+                    setChanged();
+                }
+                return accepted;
+            }
+
+            @Override
+            public int extractEnergy(int maxExtract, boolean simulate) {
+                return 0;
+            }
+
+            @Override
+            public int getEnergyStored() {
+                return energyStored;
+            }
+
+            @Override
+            public int getMaxEnergyStored() {
+                return InfinityWhatConfig.botanyEnergyCapacity();
+            }
+
+            @Override
+            public boolean canExtract() {
+                return false;
+            }
+
+            @Override
+            public boolean canReceive() {
+                return true;
+            }
+        };
     }
 
     private IItemHandler createAutomationHandler() {
@@ -120,6 +168,9 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
         if (cap == ForgeCapabilities.ITEM_HANDLER) {
             return automation.cast();
         }
+        if (cap == ForgeCapabilities.ENERGY) {
+            return energy.cast();
+        }
         return super.getCapability(cap, side);
     }
 
@@ -127,12 +178,14 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
     public void invalidateCaps() {
         super.invalidateCaps();
         automation.invalidate();
+        energy.invalidate();
     }
 
     @Override
     public void reviveCaps() {
         super.reviveCaps();
         automation = LazyOptional.of(this::createAutomationHandler);
+        energy = LazyOptional.of(this::createEnergyHandler);
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state,
@@ -166,6 +219,11 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
         int required = Math.max(1, (int) Math.round(adapter.baseGrowthTicks(seed)
                 / (InfinityWhatConfig.botanyGrowthMultiplier() * upgradeMultiplier)));
         if (progress < required) {
+            int cost = InfinityWhatConfig.botanyEnergyPerTick();
+            if (energyStored < cost) {
+                return;
+            }
+            energyStored -= cost;
             progress++;
         }
         if (progress < required) {
@@ -227,6 +285,7 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
         tag.putInt("Progress", progress);
+        tag.putInt("Energy", energyStored);
         ItemStack seed = seeds.getStackInSlot(0);
         if (!seed.isEmpty()) {
             tag.put("Seed", seed.save(new CompoundTag()));
@@ -244,6 +303,8 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
     public void load(CompoundTag tag) {
         super.load(tag);
         progress = tag.getInt("Progress");
+        energyStored = Math.max(0, Math.min(tag.getInt("Energy"),
+                InfinityWhatConfig.botanyEnergyCapacity()));
         seeds.setStackInSlot(0, tag.contains("Seed")
                 ? ItemStack.of(tag.getCompound("Seed")) : ItemStack.EMPTY);
         for (int i = 0; i < outputs.getSlots(); i++) {
