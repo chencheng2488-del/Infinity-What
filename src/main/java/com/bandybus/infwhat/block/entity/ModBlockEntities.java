@@ -86,6 +86,8 @@ public class ModBlockEntities {
                 (blockEntity, side) -> blockEntity.getChargeHandler());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, INF_FAST_FURNACE.get(),
                 (blockEntity, side) -> blockEntity.getAutomationHandler(side));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, INF_BOTANY_CHAMBER.get(),
+                (blockEntity, side) -> blockEntity.getAutomationHandler());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, STORAGE_CONTROLLER.get(),
                 (blockEntity, side) -> blockEntity.getItemHandler());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, STORAGE_CONTROLLER.get(),

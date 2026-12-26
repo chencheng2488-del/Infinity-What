@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -63,6 +64,41 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
 
     public int getProgress() {
         return progress;
+    }
+
+    /** Automation view: slot 0 accepts seeds only; slots 1..9 are extract-only outputs. */
+    public IItemHandler getAutomationHandler() {
+        return new IItemHandler() {
+            @Override
+            public int getSlots() {
+                return 10;
+            }
+
+            @Override
+            public ItemStack getStackInSlot(int slot) {
+                return slot == 0 ? seeds.getStackInSlot(0) : outputs.getStackInSlot(slot - 1);
+            }
+
+            @Override
+            public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+                return slot == 0 ? seeds.insertItem(0, stack, simulate) : stack;
+            }
+
+            @Override
+            public ItemStack extractItem(int slot, int amount, boolean simulate) {
+                return slot == 0 ? ItemStack.EMPTY : outputs.extractItem(slot - 1, amount, simulate);
+            }
+
+            @Override
+            public int getSlotLimit(int slot) {
+                return 64;
+            }
+
+            @Override
+            public boolean isItemValid(int slot, ItemStack stack) {
+                return slot == 0 && seeds.isItemValid(0, stack);
+            }
+        };
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state,
