@@ -3,6 +3,7 @@ package com.bandybus.infwhat.block.entity;
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.botany.SeedAdapter;
 import com.bandybus.infwhat.botany.SeedAdapterRegistry;
+import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.menu.InfBotanyChamberMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -87,7 +88,8 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
             growing = seed.copyWithCount(1);
             progress = 0;
         }
-        int required = Math.max(1, adapter.baseGrowthTicks(seed) / 2);
+        int required = Math.max(1, (int) Math.round(
+                adapter.baseGrowthTicks(seed) / InfinityWhatConfig.botanyGrowthMultiplier()));
         if (progress < required) {
             progress++;
         }
