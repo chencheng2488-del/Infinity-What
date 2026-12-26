@@ -13,12 +13,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.minecraft.core.Direction;
 import javax.annotation.Nullable;
+import java.util.UUID;
 
 /** Initial B2 machine: nine fixed input stacks and nine fixed output stacks. */
 public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvider {
@@ -34,6 +36,8 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
         }
     };
     private double storedExperience;
+    private UUID owner;
+    private long lastBlockedMessageTick = Long.MIN_VALUE;
     private final IItemHandler topInput = new AutomationHandler(true);
     private final IItemHandler bottomOutput = new AutomationHandler(false);
 
@@ -58,6 +62,31 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
 
     public double getStoredExperience() {
         return storedExperience;
+    }
+
+    public void setOwner(UUID owner) {
+        this.owner = owner;
+        setChanged();
+    }
+
+    @Nullable
+    public UUID getOwner() {
+        return owner;
+    }
+
+    private void notifyBlocked() {
+        if (level == null || level.getServer() == null || owner == null) {
+            return;
+        }
+        long now = level.getGameTime();
+        if (lastBlockedMessageTick != Long.MIN_VALUE && now - lastBlockedMessageTick < 200L) {
+            return;
+        }
+        ServerPlayer player = level.getServer().getPlayerList().getPlayer(owner);
+        if (player != null) {
+            player.displayClientMessage(Component.translatable("message.infwhat.fast_furnace.output_full"), true);
+            lastBlockedMessageTick = now;
+        }
     }
 
     /** Gives all whole experience points accumulated by the machine to the player. */
@@ -99,6 +128,7 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
                 break;
             }
             if (!tryAddOutputs(match)) {
+                notifyBlocked();
                 break;
             }
             input.shrink(1);
@@ -180,6 +210,9 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
             }
         }
         tag.putDouble("StoredExperience", storedExperience);
+        if (owner != null) {
+            tag.putUUID("Owner", owner);
+        }
     }
 
     @Override
@@ -198,6 +231,8 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
                     : ItemStack.EMPTY);
         }
         storedExperience = Math.max(0.0D, tag.getDouble("StoredExperience"));
+        owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
+        lastBlockedMessageTick = Long.MIN_VALUE;
     }
 
     private final class AutomationHandler implements IItemHandler {
