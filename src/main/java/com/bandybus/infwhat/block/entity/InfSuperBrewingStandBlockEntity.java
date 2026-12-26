@@ -4,6 +4,7 @@ import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.brewing.PotionFormRules;
 import com.bandybus.infwhat.brewing.PotionMixer;
 import com.bandybus.infwhat.block.InfSuperBrewingStandBlock;
+import com.bandybus.infwhat.block.ModBlocks;
 import com.bandybus.infwhat.item.ModItems;
 import com.bandybus.infwhat.menu.InfSuperBrewingStandMenu;
 import net.minecraft.core.BlockPos;
@@ -16,6 +17,8 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -172,6 +175,9 @@ public class InfSuperBrewingStandBlockEntity extends BlockEntity implements Menu
         if (level == null || level.isClientSide) {
             return;
         }
+        if (tryLightningUpgrade()) {
+            return;
+        }
         ItemStack reagent = ingredient.getStackInSlot(0);
         if (reagent.isEmpty()) {
             return;
@@ -196,6 +202,34 @@ public class InfSuperBrewingStandBlockEntity extends BlockEntity implements Menu
             if (level != null) {
                 level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
             }
+        }
+    }
+
+    /** Tier 2 -> 3: an exposed tier-2 stand directly struck by lightning becomes tier 3. */
+    private boolean tryLightningUpgrade() {
+        if (tier() != 2 || !level.getBlockState(worldPosition.above()).isAir()) {
+            return false;
+        }
+        AABB area = new AABB(worldPosition).inflate(1.5D, 2.5D, 1.5D);
+        for (LightningBolt bolt : level.getEntitiesOfClass(LightningBolt.class, area)) {
+            BlockPos boltPos = bolt.blockPosition();
+            if (boltPos.equals(worldPosition) || boltPos.equals(worldPosition.above())) {
+                upgradeTo(ModBlocks.INF_SUPER_BREWING_STAND_III.get().defaultBlockState());
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void upgradeTo(BlockState newState) {
+        CompoundTag saved = new CompoundTag();
+        saveAdditional(saved, level.registryAccess());
+        level.setBlock(worldPosition, newState, Block.UPDATE_ALL);
+        if (level.getBlockEntity(worldPosition) instanceof InfSuperBrewingStandBlockEntity upgraded
+                && upgraded != this) {
+            upgraded.loadAdditional(saved, level.registryAccess());
+            upgraded.setChanged();
+            level.sendBlockUpdated(worldPosition, newState, newState, Block.UPDATE_ALL);
         }
     }
 
