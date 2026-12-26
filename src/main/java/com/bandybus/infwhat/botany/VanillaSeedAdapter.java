@@ -8,8 +8,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CocoaBlock;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.NetherWartBlock;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -35,6 +37,8 @@ public final class VanillaSeedAdapter implements SeedAdapter {
         CROPS.put(Items.BEETROOT_SEEDS, Blocks.BEETROOTS);
         CROPS.put(Items.NETHER_WART, Blocks.NETHER_WART);
         CROPS.put(Items.TORCHFLOWER_SEEDS, Blocks.TORCHFLOWER);
+        CROPS.put(Items.SWEET_BERRIES, Blocks.SWEET_BERRY_BUSH);
+        CROPS.put(Items.COCOA_BEANS, Blocks.COCOA);
     }
 
     @Override
@@ -58,6 +62,10 @@ public final class VanillaSeedAdapter implements SeedAdapter {
         BlockState mature;
         if (block == Blocks.NETHER_WART) {
             mature = block.defaultBlockState().setValue(NetherWartBlock.AGE, 3);
+        } else if (block == Blocks.SWEET_BERRY_BUSH) {
+            mature = block.defaultBlockState().setValue(SweetBerryBushBlock.AGE, 3);
+        } else if (block == Blocks.COCOA) {
+            mature = block.defaultBlockState().setValue(CocoaBlock.AGE, 2);
         } else if (block instanceof CropBlock crop) {
             mature = crop.getStateForAge(crop.getMaxAge());
         } else if (block == Blocks.TORCHFLOWER) {
