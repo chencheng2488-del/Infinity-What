@@ -248,6 +248,7 @@
   "gui.infwhat.energy.auto.on": "自动充能：开",
   "gui.infwhat.energy.auto.off": "自动充能：关",
   "gui.infwhat.energy.total_rate": "总速率：%s FE/t",
+  "message.infwhat.relic_upgrade.no_material": "缺少升级材料：%s × %s",
   "block.infwhat.inf_fast_furnace": "极速熔炉",
   "container.infwhat.inf_fast_furnace": "极速熔炉",
   "gui.infwhat.fast_furnace.note": "初版：单组输入输出；动态列表待实现",

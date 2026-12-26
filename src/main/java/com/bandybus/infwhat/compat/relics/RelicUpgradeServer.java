@@ -7,8 +7,11 @@ import com.bandybus.infwhat.network.ModNetworking;
 import com.bandybus.infwhat.network.RelicUpgradeOpenPacket;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraftforge.fml.ModList;
 
 import java.util.ArrayList;
@@ -64,6 +67,15 @@ public final class RelicUpgradeServer {
                     "message.infwhat.relic_upgrade.no_xp", xpCost));
             return;
         }
+        Item material = configuredMaterial();
+        int materialCount = InfinityWhatConfig.relicUpgradeMaterialCount();
+        if (material != Items.AIR && materialCount > 0
+                && countMaterial(player, material) < materialCount) {
+            player.sendSystemMessage(Component.translatable(
+                    "message.infwhat.relic_upgrade.no_material",
+                    new ItemStack(material).getHoverName(), materialCount));
+            return;
+        }
         ItemStack totem = findTotem(player, tier);
         if (totem.isEmpty()) {
             player.sendSystemMessage(Component.translatable("message.infwhat.relic_upgrade.no_totem"));
@@ -77,10 +89,61 @@ public final class RelicUpgradeServer {
         }
         totem.shrink(1);
         player.giveExperienceLevels(-xpCost);
+        if (material != Items.AIR && materialCount > 0) {
+            consumeMaterial(player, material, materialCount);
+        }
         LAST_SUCCESS.put(player.getUUID(), now);
         player.sendSystemMessage(Component.translatable(
                 "message.infwhat.relic_upgrade.success", relicName));
         player.inventoryMenu.broadcastChanges();
+    }
+
+    private static Item configuredMaterial() {
+        ResourceLocation id = ResourceLocation.tryParse(InfinityWhatConfig.relicUpgradeMaterial());
+        if (id == null) {
+            return Items.AIR;
+        }
+        Item item = BuiltInRegistries.ITEM.get(id);
+        return item == null ? Items.AIR : item;
+    }
+
+    private static int countMaterial(ServerPlayer player, Item material) {
+        int have = 0;
+        for (ItemStack stack : player.getInventory().items) {
+            if (!stack.isEmpty() && stack.is(material)) {
+                have += stack.getCount();
+            }
+        }
+        for (ItemStack stack : player.getInventory().offhand) {
+            if (!stack.isEmpty() && stack.is(material)) {
+                have += stack.getCount();
+            }
+        }
+        return have;
+    }
+
+    private static void consumeMaterial(ServerPlayer player, Item material, int amount) {
+        for (ItemStack stack : player.getInventory().items) {
+            if (amount <= 0) {
+                break;
+            }
+            if (!stack.isEmpty() && stack.is(material)) {
+                int take = Math.min(amount, stack.getCount());
+                stack.shrink(take);
+                amount -= take;
+            }
+        }
+        for (ItemStack stack : player.getInventory().offhand) {
+            if (amount <= 0) {
+                break;
+            }
+            if (!stack.isEmpty() && stack.is(material)) {
+                int take = Math.min(amount, stack.getCount());
+                stack.shrink(take);
+                amount -= take;
+            }
+        }
+        player.getInventory().setChanged();
     }
 
     private static List<RelicUpgradeOpenPacket.Candidate> candidates(ServerPlayer player, int tier) {

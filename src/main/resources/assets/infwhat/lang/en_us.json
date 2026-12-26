@@ -248,6 +248,7 @@
   "gui.infwhat.energy.auto.on": "Auto: ON",
   "gui.infwhat.energy.auto.off": "Auto: OFF",
   "gui.infwhat.energy.total_rate": "Total: %s FE/t",
+  "message.infwhat.relic_upgrade.no_material": "Missing upgrade material: %s × %s",
   "block.infwhat.inf_fast_furnace": "Fast Furnace",
   "container.infwhat.inf_fast_furnace": "Fast Furnace",
   "gui.infwhat.fast_furnace.note": "Initial single-stack I/O; dynamic lists pending",
