@@ -54,11 +54,22 @@ public final class ModCropSeedAdapter implements SeedAdapter {
         if (mature == null) {
             return List.of();
         }
+        List<ItemStack> drops = dropsAt(level, block, mature);
+        if (drops.isEmpty() && !(block instanceof CropBlock)) {
+            BlockState initial = block.defaultBlockState();
+            if (!initial.equals(mature)) {
+                drops = dropsAt(level, block, initial);
+            }
+        }
+        return drops;
+    }
+
+    private static List<ItemStack> dropsAt(ServerLevel level, Block block, BlockState state) {
         LootParams.Builder builder = new LootParams.Builder(level)
-                .withParameter(LootContextParams.BLOCK_STATE, mature)
+                .withParameter(LootContextParams.BLOCK_STATE, state)
                 .withParameter(LootContextParams.ORIGIN, Vec3.atLowerCornerOf(BlockPos.ZERO))
                 .withParameter(LootContextParams.TOOL, ItemStack.EMPTY);
-        List<ItemStack> drops = block.getDrops(mature, builder);
+        List<ItemStack> drops = block.getDrops(state, builder);
         return drops == null ? List.of() : drops;
     }
 
