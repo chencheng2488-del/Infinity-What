@@ -139,7 +139,7 @@ public final class DynamicSeedRows {
                 insert(seed, false);
                 int index = seedIndex(seed);
                 if (index >= 0) {
-                    setProgress(index, entry.getInt("Progress"));
+                    setProgress(index, Math.max(getProgress(index), Math.max(0, entry.getInt("Progress"))));
                 }
             }
         }
