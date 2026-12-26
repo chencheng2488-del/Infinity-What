@@ -28,6 +28,41 @@ import java.util.UUID;
 public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvider {
     private final ItemStackHandler inventory = new ItemStackHandler(18) {
         @Override
+        public int getSlotLimit(int slot) {
+            return Integer.MAX_VALUE;
+        }
+
+        @Override
+        protected int getStackLimit(int slot, ItemStack stack) {
+            return Integer.MAX_VALUE;
+        }
+
+        @Override
+        public ItemStack extractItem(int slot, int amount, boolean simulate) {
+            if (amount <= 0) {
+                return ItemStack.EMPTY;
+            }
+            validateSlotIndex(slot);
+            ItemStack existing = this.stacks.get(slot);
+            if (existing.isEmpty()) {
+                return ItemStack.EMPTY;
+            }
+            int toExtract = Math.min(amount, existing.getCount());
+            if (existing.getCount() <= toExtract) {
+                if (!simulate) {
+                    this.stacks.set(slot, ItemStack.EMPTY);
+                    onContentsChanged(slot);
+                }
+                return existing;
+            }
+            if (!simulate) {
+                this.stacks.set(slot, existing.copyWithCount(existing.getCount() - toExtract));
+                onContentsChanged(slot);
+            }
+            return existing.copyWithCount(toExtract);
+        }
+
+        @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             if (slot >= 9) {
                 return false;
@@ -195,7 +230,7 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
                 return true;
             }
             if (ItemStack.isSameItemSameTags(existing, leftover)) {
-                int limit = Math.min(existing.getMaxStackSize(), leftover.getMaxStackSize());
+                int limit = Integer.MAX_VALUE;
                 int room = limit - existing.getCount();
                 if (room > 0) {
                     int moved = Math.min(room, leftover.getCount());
