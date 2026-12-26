@@ -64,8 +64,8 @@ public class InfEnergyGeneratorBlockEntity extends BlockEntity implements MenuPr
     private boolean outputEnabled;
     private int outputSideMask = ALL_SIDES;
     private RedstoneMode redstoneMode = RedstoneMode.ALWAYS;
-    private int pulseOnTicks = DEFAULT_PULSE_TICKS;
-    private int pulseOffTicks = DEFAULT_PULSE_TICKS;
+    private int pulseOnTicks;
+    private int pulseOffTicks;
     private final int[] sideRates = new int[SIDE_COUNT];
     private final int[] lastNonZeroRates = new int[SIDE_COUNT];
     private final int[] extractedThisTick = new int[SIDE_COUNT];
@@ -94,6 +94,9 @@ public class InfEnergyGeneratorBlockEntity extends BlockEntity implements MenuPr
         int defaultRate = InfinityWhatConfig.energyGeneratorDefaultSideRate();
         Arrays.fill(sideRates, defaultRate);
         Arrays.fill(lastNonZeroRates, defaultRate);
+        int defaultPulse = InfinityWhatConfig.energyGeneratorDefaultPulseTicks();
+        pulseOnTicks = defaultPulse;
+        pulseOffTicks = defaultPulse;
         for (Direction direction : Direction.values()) {
             energyHandlers[direction.get3DDataValue()] = new EnergyHandler(direction);
         }
