@@ -17,6 +17,8 @@ import net.minecraftforge.items.SlotItemHandler;
 /** Three infinite potion bottles and one consumed ingredient slot. */
 public class InfSuperBrewingStandMenu extends AbstractContainerMenu {
     public static final int INGREDIENT_SLOT = 39;
+    public static final int TRANSFORM_SLOT = 40;
+    public static final int ESSENCE_SLOT = 41;
     private final InfSuperBrewingStandBlockEntity blockEntity;
     private final Level level;
     private final Container bottleContainer = new Container() {
@@ -83,6 +85,10 @@ public class InfSuperBrewingStandMenu extends AbstractContainerMenu {
             addSlot(new InfiniteBottleSlot(i, 52 + i * 18, 35));
         }
         addSlot(new SlotItemHandler(this.blockEntity.getIngredientHandler(), 0, 112, 22));
+        if (this.blockEntity.tier() >= 2) {
+            addSlot(new SlotItemHandler(this.blockEntity.getTransformInput(), 0, 140, 22));
+            addSlot(new SlotItemHandler(this.blockEntity.getFormEssence(), 0, 140, 52));
+        }
     }
 
     private final class InfiniteBottleSlot extends Slot {
@@ -122,7 +128,7 @@ public class InfSuperBrewingStandMenu extends AbstractContainerMenu {
         }
         ItemStack stack = slot.getItem();
         ItemStack copy = stack.copy();
-        if (index == INGREDIENT_SLOT) {
+        if (index >= INGREDIENT_SLOT) {
             if (!moveItemStackTo(stack, 0, 36, false)) {
                 return ItemStack.EMPTY;
             }

@@ -84,6 +84,9 @@ public final class ModNetworking {
         CHANNEL.registerMessage(14, FastFurnaceTakeXpPacket.class,
                 FastFurnaceTakeXpPacket::encode, FastFurnaceTakeXpPacket::decode,
                 FastFurnaceTakeXpPacket::handle);
+        CHANNEL.registerMessage(15, SuperBrewingTransformPacket.class,
+                SuperBrewingTransformPacket::encode, SuperBrewingTransformPacket::decode,
+                SuperBrewingTransformPacket::handle);
     }
 
     public static void sendTransportFilter(net.minecraft.core.BlockPos nodePos,
@@ -111,6 +114,10 @@ public final class ModNetworking {
 
     public static void sendFastFurnaceTakeXp() {
         CHANNEL.sendToServer(new FastFurnaceTakeXpPacket());
+    }
+
+    public static void sendSuperBrewingTransform(int targetPriority) {
+        CHANNEL.sendToServer(new SuperBrewingTransformPacket(targetPriority));
     }
 
     public static void sendTransportAction(net.minecraft.core.BlockPos nodePos, int action,

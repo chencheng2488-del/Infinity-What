@@ -1,6 +1,9 @@
 package com.bandybus.infwhat.block.entity;
 
 import com.bandybus.infwhat.InfinityWhat;
+import com.bandybus.infwhat.brewing.PotionFormRules;
+import com.bandybus.infwhat.block.InfSuperBrewingStandBlock;
+import com.bandybus.infwhat.item.ModItems;
 import com.bandybus.infwhat.menu.InfSuperBrewingStandMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -30,6 +33,13 @@ import java.util.Arrays;
 public class InfSuperBrewingStandBlockEntity extends BlockEntity implements MenuProvider {
     private final ItemStack[] bottles = new ItemStack[3];
     private final ItemStackHandler ingredient = new ItemStackHandler(1);
+    private final ItemStackHandler transformInput = new ItemStackHandler(1);
+    private final ItemStackHandler formEssence = new ItemStackHandler(1) {
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return stack.is(ModItems.FORM_ESSENCE.get());
+        }
+    };
 
     public InfSuperBrewingStandBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.INF_SUPER_BREWING_STAND.get(), pos, state);
@@ -56,6 +66,45 @@ public class InfSuperBrewingStandBlockEntity extends BlockEntity implements Menu
 
     public ItemStackHandler getIngredientHandler() {
         return ingredient;
+    }
+
+    public ItemStackHandler getTransformInput() {
+        return transformInput;
+    }
+
+    public ItemStackHandler getFormEssence() {
+        return formEssence;
+    }
+
+    public int tier() {
+        return getBlockState().getBlock() instanceof InfSuperBrewingStandBlock block ? block.tier() : 1;
+    }
+
+    /** Tier 2: consume one form essence and change a whole potion stack to the chosen form. */
+    public boolean transformTo(int targetPriority) {
+        if (tier() < 2) {
+            return false;
+        }
+        ItemStack potion = transformInput.getStackInSlot(0);
+        ItemStack essence = formEssence.getStackInSlot(0);
+        if (potion.isEmpty() || PotionFormRules.priority(potion) == targetPriority
+                || essence.isEmpty() || !essence.is(ModItems.FORM_ESSENCE.get())) {
+            return false;
+        }
+        ItemStack result = PotionFormRules.transform(potion, targetPriority);
+        if (result.isEmpty() || PotionFormRules.priority(result) != targetPriority) {
+            return false;
+        }
+        transformInput.setStackInSlot(0, result);
+        essence.shrink(1);
+        if (essence.isEmpty()) {
+            formEssence.setStackInSlot(0, ItemStack.EMPTY);
+        }
+        setChanged();
+        if (level != null) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
+        }
+        return true;
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state,
@@ -90,7 +139,8 @@ public class InfSuperBrewingStandBlockEntity extends BlockEntity implements Menu
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("container." + InfinityWhat.MOD_ID + ".inf_super_brewing_stand");
+        String suffix = tier() >= 2 ? "_ii" : "";
+        return Component.translatable("container." + InfinityWhat.MOD_ID + ".inf_super_brewing_stand" + suffix);
     }
 
     @Nullable
@@ -111,6 +161,8 @@ public class InfSuperBrewingStandBlockEntity extends BlockEntity implements Menu
         if (!stack.isEmpty()) {
             tag.put("Ingredient", stack.save(new CompoundTag()));
         }
+        saveOptional(tag, "TransformInput", transformInput.getStackInSlot(0));
+        saveOptional(tag, "FormEssence", formEssence.getStackInSlot(0));
     }
 
     @Override
@@ -122,6 +174,16 @@ public class InfSuperBrewingStandBlockEntity extends BlockEntity implements Menu
         }
         ingredient.setStackInSlot(0, tag.contains("Ingredient")
                 ? ItemStack.of(tag.getCompound("Ingredient")) : ItemStack.EMPTY);
+        transformInput.setStackInSlot(0, tag.contains("TransformInput")
+                ? ItemStack.of(tag.getCompound("TransformInput")) : ItemStack.EMPTY);
+        formEssence.setStackInSlot(0, tag.contains("FormEssence")
+                ? ItemStack.of(tag.getCompound("FormEssence")) : ItemStack.EMPTY);
+    }
+
+    private static void saveOptional(CompoundTag tag, String key, ItemStack stack) {
+        if (!stack.isEmpty()) {
+            tag.put(key, stack.save(new CompoundTag()));
+        }
     }
 
     @Override
