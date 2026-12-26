@@ -22,9 +22,9 @@ import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 import javax.annotation.Nullable;
 
-/** Initial single-slot B2 machine; dynamic lists are not implemented yet. */
+/** Initial B2 machine: one input stack and nine fixed output stacks. */
 public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvider {
-    private final ItemStackHandler inventory = new ItemStackHandler(2) {
+    private final ItemStackHandler inventory = new ItemStackHandler(10) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             return slot == 0;
@@ -103,16 +103,21 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
                 break;
             }
             ItemStack result = match.result();
-            ItemStack output = inventory.getStackInSlot(1);
-            if (!output.isEmpty() && !ItemStack.isSameItemSameTags(output, result)) {
+            int outputSlot = -1;
+            for (int slot = 1; slot < inventory.getSlots(); slot++) {
+                ItemStack output = inventory.getStackInSlot(slot);
+                if (output.isEmpty() || (ItemStack.isSameItemSameTags(output, result)
+                        && output.getCount() + result.getCount() <= result.getMaxStackSize())) {
+                    outputSlot = slot;
+                    break;
+                }
+            }
+            if (outputSlot < 0) {
                 break;
             }
-            int current = output.isEmpty() ? 0 : output.getCount();
-            if (current + result.getCount() > result.getMaxStackSize()) {
-                break;
-            }
+            ItemStack output = inventory.getStackInSlot(outputSlot);
             if (output.isEmpty()) {
-                inventory.setStackInSlot(1, result.copy());
+                inventory.setStackInSlot(outputSlot, result.copy());
             } else {
                 output.grow(result.getCount());
             }
@@ -142,12 +147,14 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
         ItemStack input = inventory.getStackInSlot(0);
-        ItemStack output = inventory.getStackInSlot(1);
         if (!input.isEmpty()) {
             tag.put("Input", input.save(new CompoundTag()));
         }
-        if (!output.isEmpty()) {
-            tag.put("Output", output.save(new CompoundTag()));
+        for (int i = 0; i < 9; i++) {
+            ItemStack output = inventory.getStackInSlot(i + 1);
+            if (!output.isEmpty()) {
+                tag.put("Output" + i, output.save(new CompoundTag()));
+            }
         }
         tag.putDouble("StoredExperience", storedExperience);
     }
@@ -156,7 +163,11 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
     public void load(CompoundTag tag) {
         super.load(tag);
         inventory.setStackInSlot(0, tag.contains("Input") ? ItemStack.of(tag.getCompound("Input")) : ItemStack.EMPTY);
-        inventory.setStackInSlot(1, tag.contains("Output") ? ItemStack.of(tag.getCompound("Output")) : ItemStack.EMPTY);
+        for (int i = 0; i < 9; i++) {
+            String key = i == 0 && tag.contains("Output") ? "Output" : "Output" + i;
+            inventory.setStackInSlot(i + 1, tag.contains(key)
+                    ? ItemStack.of(tag.getCompound(key)) : ItemStack.EMPTY);
+        }
         storedExperience = Math.max(0.0D, tag.getDouble("StoredExperience"));
     }
 
@@ -169,38 +180,38 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
 
         @Override
         public int getSlots() {
-            return 2;
+            return inputOnly ? 1 : 9;
         }
 
         @Override
         public ItemStack getStackInSlot(int slot) {
-            return inventory.getStackInSlot(slot);
+            return inventory.getStackInSlot(inputOnly ? 0 : slot + 1);
         }
 
         @Override
         public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
             if (inputOnly && slot == 0) {
-                return inventory.insertItem(slot, stack, simulate);
+                return inventory.insertItem(0, stack, simulate);
             }
             return stack;
         }
 
         @Override
         public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            if (!inputOnly && slot == 1) {
-                return inventory.extractItem(slot, amount, simulate);
+            if (!inputOnly && slot >= 0 && slot < 9) {
+                return inventory.extractItem(slot + 1, amount, simulate);
             }
             return ItemStack.EMPTY;
         }
 
         @Override
         public int getSlotLimit(int slot) {
-            return inventory.getSlotLimit(slot);
+            return inventory.getSlotLimit(inputOnly ? 0 : slot + 1);
         }
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return inputOnly && slot == 0 && inventory.isItemValid(slot, stack);
+            return inputOnly && slot == 0 && inventory.isItemValid(0, stack);
         }
     }
 }
