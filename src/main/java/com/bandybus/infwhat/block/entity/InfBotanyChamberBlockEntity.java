@@ -96,6 +96,10 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
         return water;
     }
 
+    public int getWaterAmount() {
+        return water.getFluidAmount();
+    }
+
     public int getProgress() {
         return progress;
     }

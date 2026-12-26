@@ -2,11 +2,14 @@ package com.bandybus.infwhat.menu;
 
 import com.bandybus.infwhat.block.ModBlocks;
 import com.bandybus.infwhat.block.entity.InfBotanyChamberBlockEntity;
+import com.bandybus.infwhat.config.InfinityWhatConfig;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -19,6 +22,7 @@ public class InfBotanyChamberMenu extends AbstractContainerMenu {
     public static final int OUTPUT_START = 37;
     private final InfBotanyChamberBlockEntity blockEntity;
     private final Level level;
+    private final ContainerData data;
 
     public InfBotanyChamberMenu(int containerId, Inventory inventory, FriendlyByteBuf data) {
         this(containerId, inventory, inventory.player.level().getBlockEntity(data.readBlockPos()));
@@ -28,6 +32,27 @@ public class InfBotanyChamberMenu extends AbstractContainerMenu {
         super(ModMenuTypes.INF_BOTANY_CHAMBER.get(), containerId);
         this.blockEntity = (InfBotanyChamberBlockEntity) blockEntity;
         this.level = inventory.player.level();
+        this.data = this.level.isClientSide ? new SimpleContainerData(4) : new ContainerData() {
+            @Override
+            public int get(int index) {
+                return switch (index) {
+                    case 0 -> InfBotanyChamberMenu.this.blockEntity.getEnergyStored();
+                    case 1 -> InfinityWhatConfig.botanyEnergyCapacity();
+                    case 2 -> InfBotanyChamberMenu.this.blockEntity.getWaterAmount();
+                    default -> InfinityWhatConfig.botanyWaterCapacity();
+                };
+            }
+
+            @Override
+            public void set(int index, int value) {
+            }
+
+            @Override
+            public int getCount() {
+                return 4;
+            }
+        };
+        this.addDataSlots(this.data);
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
@@ -51,6 +76,22 @@ public class InfBotanyChamberMenu extends AbstractContainerMenu {
 
     public InfBotanyChamberBlockEntity getBlockEntity() {
         return blockEntity;
+    }
+
+    public int getEnergyStored() {
+        return data.get(0);
+    }
+
+    public int getEnergyCapacity() {
+        return data.get(1);
+    }
+
+    public int getWaterAmount() {
+        return data.get(2);
+    }
+
+    public int getWaterCapacity() {
+        return data.get(3);
     }
 
     @Override
