@@ -37,6 +37,14 @@ public class ModBlocks {
                     .isRedstoneConductor((state, level, pos) -> false)
                     .requiresCorrectToolForDrops()));
 
+    public static final RegistryObject<Block> INF_ENERGY_GENERATOR = registerBlock("inf_energy_generator",
+            () -> new InfEnergyGeneratorBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.5F, 10.0F)
+                    .sound(SoundType.METAL)
+                    .isRedstoneConductor((state, level, pos) -> false)
+                    .requiresCorrectToolForDrops()));
+
     public static final RegistryObject<Block> TRANSPORT_NODE = registerBlock("transport_node",
             () -> new TransportNodeBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)

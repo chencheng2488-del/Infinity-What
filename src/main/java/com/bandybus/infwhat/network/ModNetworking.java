@@ -78,6 +78,9 @@ public final class ModNetworking {
         CHANNEL.registerMessage(12, RelicUpgradeSelectPacket.class,
                 RelicUpgradeSelectPacket::encode, RelicUpgradeSelectPacket::decode,
                 RelicUpgradeSelectPacket::handle);
+        CHANNEL.registerMessage(13, EnergyGeneratorActionPacket.class,
+                EnergyGeneratorActionPacket::encode, EnergyGeneratorActionPacket::decode,
+                EnergyGeneratorActionPacket::handle);
     }
 
     public static void sendTransportFilter(net.minecraft.core.BlockPos nodePos,
@@ -97,6 +100,10 @@ public final class ModNetworking {
 
     public static void sendRelicUpgradeSelect(String key, int tier) {
         CHANNEL.sendToServer(new RelicUpgradeSelectPacket(key, tier));
+    }
+
+    public static void sendEnergyGeneratorAction(int action, int value) {
+        CHANNEL.sendToServer(new EnergyGeneratorActionPacket(action, value));
     }
 
     public static void sendTransportAction(net.minecraft.core.BlockPos nodePos, int action,

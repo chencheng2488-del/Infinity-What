@@ -27,6 +27,13 @@ public class ModBlockEntities {
                             ModBlocks.INF_ITEM_GENERATOR.get()
                     ).build(null));
 
+    public static final RegistryObject<BlockEntityType<InfEnergyGeneratorBlockEntity>> INF_ENERGY_GENERATOR =
+            BLOCK_ENTITIES.register("inf_energy_generator", () ->
+                    BlockEntityType.Builder.of(
+                            InfEnergyGeneratorBlockEntity::new,
+                            ModBlocks.INF_ENERGY_GENERATOR.get()
+                    ).build(null));
+
     public static final RegistryObject<BlockEntityType<TransportNodeBlockEntity>> TRANSPORT_NODE =
             BLOCK_ENTITIES.register("transport_node", () ->
                     BlockEntityType.Builder.of(
