@@ -126,8 +126,10 @@ public class InfSuperBrewingStandMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(ContainerLevelAccess.create(level, blockEntity.getBlockPos()),
-                player, ModBlocks.INF_SUPER_BREWING_STAND.get());
+        ContainerLevelAccess access = ContainerLevelAccess.create(level, blockEntity.getBlockPos());
+        return stillValid(access, player, ModBlocks.INF_SUPER_BREWING_STAND.get())
+                || stillValid(access, player, ModBlocks.INF_SUPER_BREWING_STAND_II.get())
+                || stillValid(access, player, ModBlocks.INF_SUPER_BREWING_STAND_III.get());
     }
 
     @Override
