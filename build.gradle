@@ -33,6 +33,17 @@ neoForge {
     mods { infwhat { sourceSet(sourceSets.main) } }
 }
 configurations { runtimeClasspath.extendsFrom localRuntime }
+repositories {
+    maven { url = "https://api.modrinth.com/maven" }
+    maven { url = "https://maven.theillusivec4.top/" }
+    maven { url = "https://maven.shatterbyte.com/releases" }
+}
+dependencies {
+    // Optional integrations: compiled against, never packaged or required at runtime.
+    compileOnly("maven.modrinth:relics-mod:0.12.13") { transitive = false }
+    compileOnly("top.theillusivec4.curios:curios-neoforge:9.4.2+1.21.1") { transitive = false }
+    compileOnly("it.hurts.octostudios.octolib:octolib-neoforge:0.6.3.3+1.21") { transitive = false }
+}
 def generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
     def replaceProperties = [
         minecraft_version:minecraft_version, minecraft_version_range:minecraft_version_range,
