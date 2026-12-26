@@ -1,7 +1,9 @@
 package com.bandybus.infwhat.client.screen;
 
 import com.bandybus.infwhat.menu.InfBotanyChamberMenu;
+import com.bandybus.infwhat.network.ModNetworking;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -12,6 +14,23 @@ public class InfBotanyChamberScreen extends AbstractContainerScreen<InfBotanyCha
         super(menu, inventory, title);
         this.imageWidth = 176;
         this.imageHeight = 184;
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        addRenderableWidget(Button.builder(Component.literal("<"),
+                button -> ModNetworking.sendBotanyPage(true, menu.getInputPage() - 1))
+                .bounds(leftPos + 24, topPos + 74, 16, 12).build());
+        addRenderableWidget(Button.builder(Component.literal(">"),
+                button -> ModNetworking.sendBotanyPage(true, menu.getInputPage() + 1))
+                .bounds(leftPos + 68, topPos + 74, 16, 12).build());
+        addRenderableWidget(Button.builder(Component.literal("<"),
+                button -> ModNetworking.sendBotanyPage(false, menu.getOutputPage() - 1))
+                .bounds(leftPos + 120, topPos + 74, 16, 12).build());
+        addRenderableWidget(Button.builder(Component.literal(">"),
+                button -> ModNetworking.sendBotanyPage(false, menu.getOutputPage() + 1))
+                .bounds(leftPos + 156, topPos + 74, 16, 12).build());
     }
 
     @Override
@@ -33,8 +52,14 @@ public class InfBotanyChamberScreen extends AbstractContainerScreen<InfBotanyCha
                 && this.hoveredSlot.index < InfBotanyChamberMenu.SEED_SLOT + InfBotanyChamberMenu.SEED_COUNT) {
             row = this.hoveredSlot.index - InfBotanyChamberMenu.SEED_SLOT;
         }
-        graphics.drawString(this.font, Component.literal("R" + (row + 1) + " "
+        graphics.drawString(this.font, Component.literal("R" + (menu.getInputPage() * 9 + row + 1) + " "
                         + menu.getProgressTicks(row) + "/" + menu.getRequiredTicks(row)),
                 leftPos + 120, topPos + 50, 0xFFC0C0C0);
+        graphics.drawString(this.font,
+                Component.literal((menu.getInputPage() + 1) + "/" + menu.getInputPageCount()),
+                leftPos + 44, topPos + 77, 0xFFFFFFFF);
+        graphics.drawString(this.font,
+                Component.literal((menu.getOutputPage() + 1) + "/" + menu.getOutputPageCount()),
+                leftPos + 138, topPos + 77, 0xFFFFFFFF);
     }
 }

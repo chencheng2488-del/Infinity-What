@@ -98,6 +98,9 @@ public final class ModNetworking {
     CHANNEL.registerMessage(18, FastFurnaceSetPagePacket.class,
             FastFurnaceSetPagePacket::encode, FastFurnaceSetPagePacket::decode,
             FastFurnaceSetPagePacket::handle);
+    CHANNEL.registerMessage(19, BotanySetPagePacket.class,
+            BotanySetPagePacket::encode, BotanySetPagePacket::decode,
+            BotanySetPagePacket::handle);
     }
 
     public static void sendTransportFilter(net.minecraft.core.BlockPos nodePos,
@@ -134,6 +137,10 @@ public final class ModNetworking {
 
     public static void sendFastFurnacePage(boolean inputSide, int page) {
         CHANNEL.sendToServer(new FastFurnaceSetPagePacket(inputSide, page));
+    }
+
+    public static void sendBotanyPage(boolean inputSide, int page) {
+        CHANNEL.sendToServer(new BotanySetPagePacket(inputSide, page));
     }
 
     public static void sendSuperBrewingTransform(int targetPriority) {
