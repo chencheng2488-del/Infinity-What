@@ -1,6 +1,8 @@
 package com.bandybus.infwhat.client.screen;
 
 import com.bandybus.infwhat.network.ModNetworking;
+import com.bandybus.infwhat.compat.relics.RelicUpgradeServer;
+import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.network.RelicUpgradeOpenPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -46,7 +48,7 @@ public class RelicUpgradeScreen extends Screen {
     }
 
     private int panelHeight() {
-        return 58 + Math.max(1, (entries.size() + COLUMNS - 1) / COLUMNS) * CELL;
+        return 68 + Math.max(1, (entries.size() + COLUMNS - 1) / COLUMNS) * CELL;
     }
 
     @Override
@@ -64,9 +66,23 @@ public class RelicUpgradeScreen extends Screen {
         graphics.drawCenteredString(this.font,
                 Component.translatable("screen.infwhat.relic_upgrade.hint"),
                 x + panelWidth() / 2, y + 22, 0xFFA0A0A0);
+        int xpCost = RelicUpgradeServer.experienceLevelCost(tier);
+        int materialCount = InfinityWhatConfig.relicUpgradeMaterialCount();
+        ResourceLocation materialId = ResourceLocation.tryParse(InfinityWhatConfig.relicUpgradeMaterial());
+        Item material = materialId == null ? null : BuiltInRegistries.ITEM.get(materialId);
+        if (materialCount > 0 && material != null && material != net.minecraft.world.item.Items.AIR) {
+            graphics.drawCenteredString(this.font,
+                    Component.literal("XP " + xpCost + "  |  ")
+                            .append(new ItemStack(material).getHoverName())
+                            .append(" x " + materialCount),
+                    x + panelWidth() / 2, y + 33, 0xFFE0C080);
+        } else {
+            graphics.drawCenteredString(this.font, Component.literal("XP " + xpCost),
+                    x + panelWidth() / 2, y + 33, 0xFFE0C080);
+        }
 
         int gridLeft = x + (panelWidth() - COLUMNS * CELL) / 2;
-        int gridTop = y + 38;
+        int gridTop = y + 48;
         Entry hovered = null;
         for (int i = 0; i < entries.size(); i++) {
             Entry entry = entries.get(i);
@@ -91,7 +107,7 @@ public class RelicUpgradeScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
             int gridLeft = left() + (panelWidth() - COLUMNS * CELL) / 2;
-            int gridTop = top() + 38;
+            int gridTop = top() + 48;
             for (int i = 0; i < entries.size(); i++) {
                 Entry entry = entries.get(i);
                 int ix = gridLeft + (i % COLUMNS) * CELL;
