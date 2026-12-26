@@ -27,7 +27,14 @@ public class InfBotanyChamberScreen extends AbstractContainerScreen<InfBotanyCha
                 leftPos + 120, topPos + 18, 0xFFC0C0C0);
         graphics.drawString(this.font, Component.literal(menu.getWaterAmount() + " mB"),
                 leftPos + 120, topPos + 34, 0xFFC0C0C0);
-        graphics.drawString(this.font, Component.literal(menu.getProgressTicks() + "/" + menu.getRequiredTicks()),
+        int row = 0;
+        if (this.hoveredSlot != null
+                && this.hoveredSlot.index >= InfBotanyChamberMenu.SEED_SLOT
+                && this.hoveredSlot.index < InfBotanyChamberMenu.SEED_SLOT + InfBotanyChamberMenu.SEED_COUNT) {
+            row = this.hoveredSlot.index - InfBotanyChamberMenu.SEED_SLOT;
+        }
+        graphics.drawString(this.font, Component.literal("R" + (row + 1) + " "
+                        + menu.getProgressTicks(row) + "/" + menu.getRequiredTicks(row)),
                 leftPos + 120, topPos + 50, 0xFFC0C0C0);
     }
 }
