@@ -39,6 +39,11 @@ public class InfSuperBrewingStandBlockEntity extends BlockEntity implements Menu
     private final ItemStack[] bottles = new ItemStack[3];
     private final ItemStackHandler ingredient = new ItemStackHandler(1) {
         @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return level == null || level.isClientSide || PotionBrewing.isIngredient(stack);
+        }
+
+        @Override
         protected void onContentsChanged(int slot) {
             setChanged();
         }
