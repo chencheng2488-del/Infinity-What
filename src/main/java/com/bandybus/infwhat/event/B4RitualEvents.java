@@ -87,20 +87,23 @@ public final class B4RitualEvents {
             List<ItemEntity> ritualItems = level.getEntitiesOfClass(ItemEntity.class,
                     new AABB(pos).inflate(4.0D));
             int essence = 0, gunpowder = 0, breath = 0;
+            List<ItemEntity> protectedItems = new ArrayList<>();
             for (ItemEntity itemEntity : ritualItems) {
                 ItemStack stack = itemEntity.getItem();
                 if (stack.is(ModItems.FORM_ESSENCE.get())) {
                     essence += stack.getCount();
+                    protectedItems.add(itemEntity);
                 } else if (stack.is(Items.GUNPOWDER)) {
                     gunpowder += stack.getCount();
+                    protectedItems.add(itemEntity);
                 } else if (stack.is(Items.DRAGON_BREATH)) {
                     breath += stack.getCount();
+                    protectedItems.add(itemEntity);
                 }
             }
             if (essence < 1 || gunpowder < 1 || breath < 1) {
                 continue;
             }
-            List<ItemEntity> protectedItems = new ArrayList<>();
             consumeOne(ritualItems, ModItems.FORM_ESSENCE.get(), protectedItems);
             consumeOne(ritualItems, Items.GUNPOWDER, protectedItems);
             consumeOne(ritualItems, Items.DRAGON_BREATH, protectedItems);
