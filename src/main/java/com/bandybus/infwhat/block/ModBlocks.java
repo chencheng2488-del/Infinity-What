@@ -52,6 +52,13 @@ public class ModBlocks {
                     .sound(SoundType.METAL)
                     .requiresCorrectToolForDrops()));
 
+    public static final RegistryObject<Block> INF_SUPER_BREWING_STAND = registerBlock("inf_super_brewing_stand",
+            () -> new InfSuperBrewingStandBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.5F, 10.0F)
+                    .sound(SoundType.METAL)
+                    .requiresCorrectToolForDrops()));
+
     public static final RegistryObject<Block> TRANSPORT_NODE = registerBlock("transport_node",
             () -> new TransportNodeBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)

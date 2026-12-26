@@ -41,6 +41,13 @@ public class ModBlockEntities {
                             ModBlocks.INF_FAST_FURNACE.get()
                     ).build(null));
 
+    public static final RegistryObject<BlockEntityType<InfSuperBrewingStandBlockEntity>> INF_SUPER_BREWING_STAND =
+            BLOCK_ENTITIES.register("inf_super_brewing_stand", () ->
+                    BlockEntityType.Builder.of(
+                            InfSuperBrewingStandBlockEntity::new,
+                            ModBlocks.INF_SUPER_BREWING_STAND.get()
+                    ).build(null));
+
     public static final RegistryObject<BlockEntityType<TransportNodeBlockEntity>> TRANSPORT_NODE =
             BLOCK_ENTITIES.register("transport_node", () ->
                     BlockEntityType.Builder.of(

@@ -7,6 +7,7 @@ import com.bandybus.infwhat.client.screen.StorageControllerScreen;
 import com.bandybus.infwhat.client.screen.TransportNodeScreen;
 import com.bandybus.infwhat.client.screen.InfEnergyGeneratorScreen;
 import com.bandybus.infwhat.client.screen.InfFastFurnaceScreen;
+import com.bandybus.infwhat.client.screen.InfSuperBrewingStandScreen;
 import com.bandybus.infwhat.menu.ModMenuTypes;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraftforge.api.distmarker.Dist;
@@ -33,6 +34,9 @@ public class ModClientEvents {
             MenuScreens.register(
                     ModMenuTypes.INF_FAST_FURNACE.get(),
                     InfFastFurnaceScreen::new);
+            MenuScreens.register(
+                    ModMenuTypes.INF_SUPER_BREWING_STAND.get(),
+                    InfSuperBrewingStandScreen::new);
             MenuScreens.register(
                     ModMenuTypes.TRANSPORT_NODE.get(),
                     TransportNodeScreen::new);

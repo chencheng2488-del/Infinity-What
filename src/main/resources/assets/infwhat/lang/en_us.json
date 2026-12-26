@@ -252,5 +252,8 @@
   "block.infwhat.inf_fast_furnace": "Fast Furnace",
   "container.infwhat.inf_fast_furnace": "Fast Furnace",
   "gui.infwhat.fast_furnace.note": "Initial single-stack I/O; dynamic lists pending",
-  "item.infwhat.form_essence": "Form Essence"
+  "item.infwhat.form_essence": "Form Essence",
+  "block.infwhat.inf_super_brewing_stand": "Super Brewing Stand I",
+  "container.infwhat.inf_super_brewing_stand": "Super Brewing Stand I",
+  "gui.infwhat.super_brewing.note": "Initial: three infinite potion templates, vanilla brewing only"
 }

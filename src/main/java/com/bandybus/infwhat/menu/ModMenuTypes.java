@@ -28,6 +28,10 @@ public class ModMenuTypes {
             MENUS.register("inf_fast_furnace",
                     () -> IForgeMenuType.create(InfFastFurnaceMenu::new));
 
+    public static final RegistryObject<MenuType<InfSuperBrewingStandMenu>> INF_SUPER_BREWING_STAND =
+            MENUS.register("inf_super_brewing_stand",
+                    () -> IForgeMenuType.create(InfSuperBrewingStandMenu::new));
+
     public static final RegistryObject<MenuType<TransportNodeMenu>> TRANSPORT_NODE =
             MENUS.register("transport_node",
                     () -> IForgeMenuType.create(TransportNodeMenu::new));
