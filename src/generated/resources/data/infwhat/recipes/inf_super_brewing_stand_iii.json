@@ -1,0 +1,12 @@
+﻿{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {"item": "minecraft:gold_block"},
+    "N": {"item": "minecraft:nether_star"},
+    "S": {"item": "infwhat:inf_super_brewing_stand_ii"}
+  },
+  "pattern": ["GNG","NSN","GNG"],
+  "result": {"item":"infwhat:inf_super_brewing_stand_iii"},
+  "show_notification": true
+}

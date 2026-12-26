@@ -1,0 +1,12 @@
+﻿{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [{"condition": "minecraft:survives_explosion"}],
+      "entries": [{"type": "minecraft:item", "name": "infwhat:inf_super_brewing_stand_iii"}],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "infwhat:blocks/inf_super_brewing_stand_iii"
+}
