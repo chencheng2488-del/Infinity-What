@@ -99,6 +99,17 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
         return progress;
     }
 
+    public int getRequiredTicks() {
+        ItemStack seed = seeds.getStackInSlot(0);
+        SeedAdapter adapter = SeedAdapterRegistry.find(seed).orElse(null);
+        if (adapter == null) {
+            return 0;
+        }
+        double upgradeMultiplier = BotanyPlugins.growthMultiplier(upgrade.getStackInSlot(0));
+        return Math.max(1, (int) Math.round(adapter.baseGrowthTicks(seed)
+                / (InfinityWhatConfig.botanyGrowthMultiplier() * upgradeMultiplier)));
+    }
+
     public int getEnergyStored() {
         return energyStored;
     }

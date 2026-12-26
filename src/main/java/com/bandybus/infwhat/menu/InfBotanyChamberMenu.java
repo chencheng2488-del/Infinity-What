@@ -32,14 +32,16 @@ public class InfBotanyChamberMenu extends AbstractContainerMenu {
         super(ModMenuTypes.INF_BOTANY_CHAMBER.get(), containerId);
         this.blockEntity = (InfBotanyChamberBlockEntity) blockEntity;
         this.level = inventory.player.level();
-        this.data = this.level.isClientSide ? new SimpleContainerData(4) : new ContainerData() {
+        this.data = this.level.isClientSide ? new SimpleContainerData(6) : new ContainerData() {
             @Override
             public int get(int index) {
                 return switch (index) {
                     case 0 -> InfBotanyChamberMenu.this.blockEntity.getEnergyStored();
                     case 1 -> InfinityWhatConfig.botanyEnergyCapacity();
                     case 2 -> InfBotanyChamberMenu.this.blockEntity.getWaterAmount();
-                    default -> InfinityWhatConfig.botanyWaterCapacity();
+                    case 3 -> InfinityWhatConfig.botanyWaterCapacity();
+                    case 4 -> InfBotanyChamberMenu.this.blockEntity.getProgress();
+                    default -> InfBotanyChamberMenu.this.blockEntity.getRequiredTicks();
                 };
             }
 
@@ -49,7 +51,7 @@ public class InfBotanyChamberMenu extends AbstractContainerMenu {
 
             @Override
             public int getCount() {
-                return 4;
+                return 6;
             }
         };
         this.addDataSlots(this.data);
@@ -92,6 +94,14 @@ public class InfBotanyChamberMenu extends AbstractContainerMenu {
 
     public int getWaterCapacity() {
         return data.get(3);
+    }
+
+    public int getProgressTicks() {
+        return data.get(4);
+    }
+
+    public int getRequiredTicks() {
+        return data.get(5);
     }
 
     @Override
