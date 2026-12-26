@@ -261,6 +261,7 @@
   "container.infwhat.inf_botany_chamber": "超级无土栽培室",
   "gui.infwhat.botany_chamber.note": "初版：单行作物；需要光照 ≥ 8；暂不需要水和 FE",
   "item.infwhat.form_essence": "形态精华",
+  "item.infwhat.botany_speed_upgrade": "栽培室速效插件",
   "block.infwhat.inf_super_brewing_stand": "超级酿造台 I",
   "container.infwhat.inf_super_brewing_stand": "超级酿造台 I",
   "gui.infwhat.super_brewing.note": "初版：三格无限药水模板，仅原版酿造",

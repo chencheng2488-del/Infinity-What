@@ -4,6 +4,7 @@ import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.botany.SeedAdapter;
 import com.bandybus.infwhat.botany.SeedAdapterRegistry;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
+import com.bandybus.infwhat.item.ModItems;
 import com.bandybus.infwhat.menu.InfBotanyChamberMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -47,6 +48,12 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
             setChanged();
         }
     };
+    private final ItemStackHandler upgrade = new ItemStackHandler(1) {
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return stack.is(ModItems.BOTANY_SPEED_UPGRADE.get());
+        }
+    };
     private int progress;
     private ItemStack growing = ItemStack.EMPTY;
 
@@ -60,6 +67,10 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
 
     public ItemStackHandler getOutputs() {
         return outputs;
+    }
+
+    public ItemStackHandler getUpgrade() {
+        return upgrade;
     }
 
     public int getProgress() {
@@ -127,8 +138,9 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
         if (level.getRawBrightness(worldPosition.above(), level.getSkyDarken()) < 8) {
             return;
         }
-        int required = Math.max(1, (int) Math.round(
-                adapter.baseGrowthTicks(seed) / InfinityWhatConfig.botanyGrowthMultiplier()));
+        double upgradeMultiplier = 1.0 + 0.5D * upgrade.getStackInSlot(0).getCount();
+        int required = Math.max(1, (int) Math.round(adapter.baseGrowthTicks(seed)
+                / (InfinityWhatConfig.botanyGrowthMultiplier() * upgradeMultiplier)));
         if (progress < required) {
             progress++;
         }
@@ -201,6 +213,7 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
                 tag.put("Output" + i, stack.save(registries));
             }
         }
+        saveOptional(tag, "Upgrade", upgrade.getStackInSlot(0), registries);
     }
 
     @Override
@@ -215,6 +228,15 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
             outputs.setStackInSlot(i, tag.contains("Output" + i)
                     ? ItemStack.parse(registries, tag.getCompound("Output" + i)).orElse(ItemStack.EMPTY)
                     : ItemStack.EMPTY);
+        }
+        upgrade.setStackInSlot(0, tag.contains("Upgrade")
+                ? ItemStack.parse(registries, tag.getCompound("Upgrade")).orElse(ItemStack.EMPTY)
+                : ItemStack.EMPTY);
+    }
+
+    private static void saveOptional(CompoundTag tag, String key, ItemStack stack, HolderLookup.Provider registries) {
+        if (!stack.isEmpty()) {
+            tag.put(key, stack.save(registries));
         }
     }
 
