@@ -1,0 +1,66 @@
+package com.bandybus.infwhat.botany;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Initial vanilla crop adapter. It reads the real vanilla block loot table at
+ * the mature age; other vanilla crops and modded adapters are not covered yet.
+ */
+public final class VanillaSeedAdapter implements SeedAdapter {
+    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("infwhat", "vanilla_crops");
+    private static final Map<Item, Block> CROPS = new LinkedHashMap<>();
+
+    static {
+        CROPS.put(Items.WHEAT_SEEDS, Blocks.WHEAT);
+        CROPS.put(Items.CARROT, Blocks.CARROTS);
+        CROPS.put(Items.POTATO, Blocks.POTATOES);
+        CROPS.put(Items.BEETROOT_SEEDS, Blocks.BEETROOTS);
+    }
+
+    @Override
+    public ResourceLocation id() {
+        return ID;
+    }
+
+    @Override
+    public boolean supports(ItemStack seed) {
+        return !seed.isEmpty() && CROPS.containsKey(seed.getItem());
+    }
+
+    @Override
+    public int baseGrowthTicks(ItemStack seed) {
+        return 1200;
+    }
+
+    @Override
+    public List<ItemStack> rollOutputs(ServerLevel level, ItemStack seed) {
+        Block block = CROPS.get(seed.getItem());
+        if (!(block instanceof CropBlock crop)) {
+            return List.of();
+        }
+        LootParams params = new LootParams.Builder(level)
+                .withParameter(LootContextParams.BLOCK_STATE, crop.getStateForAge(crop.getMaxAge()))
+                .withParameter(LootContextParams.ORIGIN, Vec3.atLowerCornerOf(BlockPos.ZERO))
+                .withParameter(LootContextParams.TOOL, ItemStack.EMPTY)
+                .create(LootContextParamSets.BLOCK);
+        return level.getServer().reloadableRegistries()
+                .getLootTable(block.getLootTable())
+                .getRandomItems(params);
+    }
+}
