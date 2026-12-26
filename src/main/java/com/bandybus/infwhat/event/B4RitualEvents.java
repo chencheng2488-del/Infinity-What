@@ -5,7 +5,10 @@ import com.bandybus.infwhat.block.entity.InfSuperBrewingStandBlockEntity;
 import com.bandybus.infwhat.item.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
@@ -15,6 +18,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.AnvilBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
@@ -31,6 +35,8 @@ import java.util.concurrent.ConcurrentHashMap;
 /** Server-side B4 rituals triggered by the end of a falling anvil's lifecycle. */
 public final class B4RitualEvents {
     private static final Map<UUID, Double> FALLING_ANVIL_STARTS = new ConcurrentHashMap<>();
+    private static final TagKey<Fluid> HARMLESS_RITUAL_FLUIDS = TagKey.create(
+            Registries.FLUID, ResourceLocation.fromNamespaceAndPath("infwhat", "harmless_ritual_fluids"));
 
     private B4RitualEvents() {
     }
@@ -124,15 +130,20 @@ public final class B4RitualEvents {
     }
 
     private static boolean hasAdjacentWater(ServerLevel level, BlockPos pos) {
-        if (level.getFluidState(pos).is(FluidTags.WATER)) {
+        if (isHarmlessFluid(level, pos)) {
             return true;
         }
         for (Direction direction : Direction.values()) {
-            if (level.getFluidState(pos.relative(direction)).is(FluidTags.WATER)) {
+            if (isHarmlessFluid(level, pos.relative(direction))) {
                 return true;
             }
         }
         return false;
+    }
+
+    private static boolean isHarmlessFluid(ServerLevel level, BlockPos pos) {
+        var fluid = level.getFluidState(pos);
+        return fluid.is(FluidTags.WATER) || fluid.is(HARMLESS_RITUAL_FLUIDS);
     }
 
     private static void consumeOne(List<ItemEntity> items, net.minecraft.world.item.Item item,
