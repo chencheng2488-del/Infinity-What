@@ -32,7 +32,9 @@ public final class BotanyPlugins {
     }
 
     public static void register(BotanyPlugin plugin) {
-        PLUGINS.add(plugin);
+        if (plugin != null && !PLUGINS.contains(plugin)) {
+            PLUGINS.add(plugin);
+        }
     }
 
     public static boolean accepts(ItemStack stack) {
