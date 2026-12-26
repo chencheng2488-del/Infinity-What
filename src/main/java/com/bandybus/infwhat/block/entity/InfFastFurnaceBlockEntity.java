@@ -4,6 +4,7 @@ import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.cooking.CookingRecipeResolver;
 import com.bandybus.infwhat.menu.InfFastFurnaceMenu;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
@@ -14,7 +15,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
+import javax.annotation.Nullable;
 
 /** Initial single-slot B2 machine; dynamic lists are not implemented yet. */
 public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvider {
@@ -30,6 +36,10 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
         }
     };
     private double storedExperience;
+    private final IItemHandler topInput = new AutomationHandler(true);
+    private final IItemHandler bottomOutput = new AutomationHandler(false);
+    private final LazyOptional<IItemHandler> topInputOptional = LazyOptional.of(() -> topInput);
+    private final LazyOptional<IItemHandler> bottomOutputOptional = LazyOptional.of(() -> bottomOutput);
 
     public InfFastFurnaceBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.INF_FAST_FURNACE.get(), pos, state);
@@ -41,6 +51,24 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
 
     public double getStoredExperience() {
         return storedExperience;
+    }
+
+    @Override
+    public <T> LazyOptional<T> getCapability(Capability<T> capability, @Nullable Direction side) {
+        if (capability == ForgeCapabilities.ITEM_HANDLER && side == Direction.UP) {
+            return topInputOptional.cast();
+        }
+        if (capability == ForgeCapabilities.ITEM_HANDLER && side == Direction.DOWN) {
+            return bottomOutputOptional.cast();
+        }
+        return super.getCapability(capability, side);
+    }
+
+    @Override
+    public void invalidateCaps() {
+        super.invalidateCaps();
+        topInputOptional.invalidate();
+        bottomOutputOptional.invalidate();
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state,
@@ -118,5 +146,49 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
         inventory.setStackInSlot(0, tag.contains("Input") ? ItemStack.of(tag.getCompound("Input")) : ItemStack.EMPTY);
         inventory.setStackInSlot(1, tag.contains("Output") ? ItemStack.of(tag.getCompound("Output")) : ItemStack.EMPTY);
         storedExperience = Math.max(0.0D, tag.getDouble("StoredExperience"));
+    }
+
+    private final class AutomationHandler implements IItemHandler {
+        private final boolean inputOnly;
+
+        private AutomationHandler(boolean inputOnly) {
+            this.inputOnly = inputOnly;
+        }
+
+        @Override
+        public int getSlots() {
+            return 2;
+        }
+
+        @Override
+        public ItemStack getStackInSlot(int slot) {
+            return inventory.getStackInSlot(slot);
+        }
+
+        @Override
+        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+            if (inputOnly && slot == 0) {
+                return inventory.insertItem(slot, stack, simulate);
+            }
+            return stack;
+        }
+
+        @Override
+        public ItemStack extractItem(int slot, int amount, boolean simulate) {
+            if (!inputOnly && slot == 1) {
+                return inventory.extractItem(slot, amount, simulate);
+            }
+            return ItemStack.EMPTY;
+        }
+
+        @Override
+        public int getSlotLimit(int slot) {
+            return inventory.getSlotLimit(slot);
+        }
+
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return inputOnly && slot == 0 && inventory.isItemValid(slot, stack);
+        }
     }
 }
