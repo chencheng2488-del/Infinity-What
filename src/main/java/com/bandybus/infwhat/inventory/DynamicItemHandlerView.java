@@ -63,6 +63,6 @@ public final class DynamicItemHandlerView implements IItemHandler {
 
     @Override
     public boolean isItemValid(int slot, ItemStack stack) {
-        return !extractOnly && insertRule.test(stack);
+        return !extractOnly && slot >= 0 && slot < getSlots() && insertRule.test(stack);
     }
 }
