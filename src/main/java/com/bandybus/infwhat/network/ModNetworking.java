@@ -35,6 +35,9 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /** Server-authoritative packets for GUI rates, including their save acknowledgements. */
 public final class ModNetworking {
+    private static final java.util.concurrent.atomic.AtomicLong RELIC_REQUEST_SEQUENCE =
+            new java.util.concurrent.atomic.AtomicLong(System.nanoTime());
+
     private ModNetworking() {}
 
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
@@ -88,7 +91,8 @@ public final class ModNetworking {
     }
 
     public static void sendRelicUpgradeSelect(String key, int tier) {
-        PacketDistributor.sendToServer(new RelicUpgradeSelectPayload(key, tier));
+        PacketDistributor.sendToServer(new RelicUpgradeSelectPayload(key, tier,
+                RELIC_REQUEST_SEQUENCE.incrementAndGet()));
     }
 
     public static void sendEnergyGeneratorAction(int action, int value) {
@@ -169,7 +173,7 @@ public final class ModNetworking {
     private static void handleRelicUpgradeSelect(RelicUpgradeSelectPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
-                RelicUpgradeServer.select(player, payload.key(), payload.tier());
+                RelicUpgradeServer.select(player, payload.key(), payload.tier(), payload.sequence());
             }
         });
     }
@@ -675,14 +679,16 @@ public final class ModNetworking {
         }
     }
 
-    public record RelicUpgradeSelectPayload(String key, int tier) implements CustomPacketPayload {
+    public record RelicUpgradeSelectPayload(String key, int tier, long sequence) implements CustomPacketPayload {
         public static final Type<RelicUpgradeSelectPayload> TYPE = new Type<>(
                 ResourceLocation.fromNamespaceAndPath(InfinityWhat.MOD_ID, "relic_upgrade_select"));
         public static final StreamCodec<RegistryFriendlyByteBuf, RelicUpgradeSelectPayload> STREAM_CODEC =
                 StreamCodec.of((buffer, payload) -> {
                     buffer.writeUtf(payload.key(), 64);
                     buffer.writeVarInt(payload.tier());
-                }, buffer -> new RelicUpgradeSelectPayload(buffer.readUtf(64), buffer.readVarInt()));
+                    buffer.writeLong(payload.sequence());
+                }, buffer -> new RelicUpgradeSelectPayload(buffer.readUtf(64), buffer.readVarInt(),
+                        buffer.readLong()));
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
