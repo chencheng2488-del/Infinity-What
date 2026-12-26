@@ -8,6 +8,7 @@ import com.bandybus.infwhat.client.screen.TransportNodeScreen;
 import com.bandybus.infwhat.client.screen.InfEnergyGeneratorScreen;
 import com.bandybus.infwhat.client.screen.InfFastFurnaceScreen;
 import com.bandybus.infwhat.client.screen.InfSuperBrewingStandScreen;
+import com.bandybus.infwhat.client.screen.InfBotanyChamberScreen;
 import com.bandybus.infwhat.client.RelicUpgradeClient;
 import com.bandybus.infwhat.client.network.TransportNodeClientHandler;
 import com.bandybus.infwhat.client.network.ClientRateResultHandler;
@@ -34,6 +35,7 @@ public class ModClientEvents {
         event.register(ModMenuTypes.INF_ENERGY_GENERATOR.get(), InfEnergyGeneratorScreen::new);
         event.register(ModMenuTypes.INF_FAST_FURNACE.get(), InfFastFurnaceScreen::new);
         event.register(ModMenuTypes.INF_SUPER_BREWING_STAND.get(), InfSuperBrewingStandScreen::new);
+        event.register(ModMenuTypes.INF_BOTANY_CHAMBER.get(), InfBotanyChamberScreen::new);
     }
 
     @SubscribeEvent

@@ -58,6 +58,12 @@ public class ModBlocks {
                     .sound(SoundType.METAL)
                     .requiresCorrectToolForDrops()));
 
+    public static final DeferredHolder<Block, Block> INF_BOTANY_CHAMBER = registerBlock("inf_botany_chamber",
+            () -> new InfBotanyChamberBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.PLANT)
+                    .strength(3.0F, 8.0F)
+                    .sound(SoundType.STONE)));
+
     public static final DeferredHolder<Block, Block> TRANSPORT_NODE = registerBlock("transport_node",
             () -> new TransportNodeBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
