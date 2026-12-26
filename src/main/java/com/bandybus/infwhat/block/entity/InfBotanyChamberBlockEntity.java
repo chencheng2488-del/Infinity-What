@@ -296,7 +296,6 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
                     accept(drops);
                     seeds.setProgress(slot, 0);
                     changed = true;
-                    level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
                 }
             }
         }
