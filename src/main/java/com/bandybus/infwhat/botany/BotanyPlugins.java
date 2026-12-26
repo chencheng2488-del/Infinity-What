@@ -1,0 +1,51 @@
+package com.bandybus.infwhat.botany;
+
+import com.bandybus.infwhat.item.ModItems;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Built-in and addon registration point for initial B3 speed plugins. */
+public final class BotanyPlugins {
+    private static final List<BotanyPlugin> PLUGINS = new ArrayList<>();
+
+    static {
+        register(new BotanyPlugin() {
+            @Override
+            public boolean accepts(ItemStack stack) {
+                return !stack.isEmpty() && stack.is(ModItems.BOTANY_SPEED_UPGRADE.get());
+            }
+
+            @Override
+            public double growthMultiplier(ItemStack stack) {
+                return accepts(stack) ? 1.0D + 0.5D * stack.getCount() : 1.0D;
+            }
+        });
+    }
+
+    private BotanyPlugins() {
+    }
+
+    public static void register(BotanyPlugin plugin) {
+        PLUGINS.add(plugin);
+    }
+
+    public static boolean accepts(ItemStack stack) {
+        for (BotanyPlugin plugin : PLUGINS) {
+            if (plugin.accepts(stack)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static double growthMultiplier(ItemStack stack) {
+        for (BotanyPlugin plugin : PLUGINS) {
+            if (plugin.accepts(stack)) {
+                return plugin.growthMultiplier(stack);
+            }
+        }
+        return 1.0D;
+    }
+}
