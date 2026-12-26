@@ -101,6 +101,20 @@ public final class DynamicItemList {
         return true;
     }
 
+    /** Replaces one visible entry while keeping the one-entry-per-key invariant. */
+    public boolean replaceSlot(int index, ItemStack replacement) {
+        if (index < 0 || index > stacks.size()) {
+            return false;
+        }
+        if (index < stacks.size()) {
+            stacks.remove(index);
+        }
+        if (replacement != null && !replacement.isEmpty()) {
+            insert(replacement, false);
+        }
+        return true;
+    }
+
     public CompoundTag save(HolderLookup.Provider registries) {
         CompoundTag root = new CompoundTag();
         ListTag list = new ListTag();
