@@ -58,9 +58,15 @@ public final class PotionEffectMerger {
         boolean instant = incoming.getEffect().isInstantenous();
         int duration = instant ? 1 : (int) Math.min(Integer.MAX_VALUE,
                 (long) existing.getDuration() + incoming.getDuration());
-        MobEffectInstance hidden = hiddenEffect(incoming);
-        if (hidden == null) {
-            hidden = hiddenEffect(existing);
+        MobEffectInstance hiddenIncoming = hiddenEffect(incoming);
+        MobEffectInstance hiddenExisting = hiddenEffect(existing);
+        MobEffectInstance hidden = hiddenIncoming != null ? hiddenIncoming : hiddenExisting;
+        if (hiddenIncoming != null && hiddenExisting != null
+                && hiddenIncoming.getEffect().equals(hiddenExisting.getEffect())) {
+            List<MobEffectInstance> hiddenMerged = merge(List.of(hiddenExisting), List.of(hiddenIncoming));
+            if (!hiddenMerged.isEmpty()) {
+                hidden = hiddenMerged.get(0);
+            }
         }
         merged.put(incoming.getEffect(), new MobEffectInstance(incoming.getEffect(), duration, amplifier,
                 incoming.isAmbient(), incoming.isVisible(), incoming.showIcon(), hidden,
