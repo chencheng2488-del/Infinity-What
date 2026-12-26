@@ -1,0 +1,8 @@
+﻿{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {"G":{"item":"minecraft:gold_block"},"N":{"item":"minecraft:nether_star"},"T":{"item":"minecraft:totem_of_undying"}},
+  "pattern": ["GNG","NTN","GNG"],
+  "result": {"item":"infwhat:immortal_totem"},
+  "show_notification": true
+}
