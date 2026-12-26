@@ -168,6 +168,7 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
         while (processed < 256) {
             int inputSlot = -1;
             CookingRecipeResolver.Match match = null;
+            boolean blocked = false;
             for (int slot = 0; slot < 9; slot++) {
                 ItemStack candidate = inventory.getStackInSlot(slot);
                 if (candidate.isEmpty()) {
@@ -176,19 +177,22 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
                 CookingRecipeResolver.Match candidateMatch =
                         CookingRecipeResolver.select(level, candidate).orElse(null);
                 if (candidateMatch != null && !candidateMatch.result().isEmpty()) {
+                    if (!tryAddOutputs(candidateMatch)) {
+                        blocked = true;
+                        continue;
+                    }
                     inputSlot = slot;
                     match = candidateMatch;
                     break;
                 }
             }
             if (inputSlot < 0 || match == null) {
+                if (blocked) {
+                    notifyBlocked();
+                }
                 break;
             }
             ItemStack input = inventory.getStackInSlot(inputSlot);
-            if (!tryAddOutputs(match)) {
-                notifyBlocked();
-                break;
-            }
             input.shrink(1);
             if (input.isEmpty()) {
                 inventory.setStackInSlot(inputSlot, ItemStack.EMPTY);
