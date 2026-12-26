@@ -7,6 +7,7 @@ import com.bandybus.infwhat.compat.CuriosCompat;
 import com.bandybus.infwhat.brewing.ModPotionStackSizes;
 import com.bandybus.infwhat.effect.ModMobEffects;
 import com.bandybus.infwhat.event.ImmortalTotemEvents;
+import com.bandybus.infwhat.event.B4RitualEvents;
 import com.bandybus.infwhat.governance.RecipeGovernance;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.creative.ModCreativeTabs;
@@ -67,6 +68,8 @@ public class InfinityWhat {
         MinecraftForge.EVENT_BUS.addListener(ImmortalTotemEvents::onPlayerTick);
         MinecraftForge.EVENT_BUS.addListener(ImmortalTotemEvents::onLivingDeath);
         MinecraftForge.EVENT_BUS.addListener(ImmortalTotemEvents::onPlayerLoggedOut);
+        MinecraftForge.EVENT_BUS.addListener(B4RitualEvents::onEntityLeave);
+        MinecraftForge.EVENT_BUS.addListener(B4RitualEvents::onEntityJoin);
         modEventBus.addListener(this::commonSetup);
     }
 
