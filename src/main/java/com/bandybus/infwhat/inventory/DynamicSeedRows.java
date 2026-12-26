@@ -107,12 +107,29 @@ public final class DynamicSeedRows {
         if (index < 0 || index > rows.size()) {
             return false;
         }
-        if (index < rows.size()) {
+        boolean empty = replacement == null || replacement.isEmpty();
+        if (index == rows.size()) {
+            if (!empty) {
+                insert(replacement, false);
+            }
+            return true;
+        }
+        if (empty) {
             rows.remove(index);
+            return true;
         }
-        if (replacement != null && !replacement.isEmpty()) {
-            insert(replacement, false);
+        if (sameItem(rows.get(index).seed, replacement)) {
+            rows.get(index).seed = replacement.copy();
+            return true;
         }
+        for (int i = 0; i < rows.size(); i++) {
+            if (i != index && sameItem(rows.get(i).seed, replacement)) {
+                rows.remove(index);
+                insert(replacement, false);
+                return true;
+            }
+        }
+        rows.set(index, new Row(replacement.copy(), 0));
         return true;
     }
 
