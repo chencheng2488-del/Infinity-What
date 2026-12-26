@@ -223,5 +223,10 @@
   "item.infwhat.mob_loot_editor": "Mob Loot Editor",
   "screen.infwhat.mob_loot_editor": "Mob Loot Editor",
   "message.infwhat.replicator.pasted": "Generator configuration pasted",
-  "message.infwhat.replicator.denied": "You do not have permission to configure this block"
+  "message.infwhat.replicator.denied": "You do not have permission to configure this block",
+  "item.infwhat.immortal_totem": "Immortal Totem",
+  "effect.infwhat.flight": "Flight",
+  "effect.infwhat.immortality": "Immortality",
+  "message.infwhat.immortal_totem.saved": "%s's health hit zero! But they held on!",
+  "message.infwhat.immortal_totem.saved_repeat": "%s's health hit zero %s times! But they still held on!"
 }

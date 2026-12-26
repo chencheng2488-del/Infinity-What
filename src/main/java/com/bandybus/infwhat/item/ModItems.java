@@ -2,6 +2,7 @@ package com.bandybus.infwhat.item;
 
 import com.bandybus.infwhat.InfinityWhat;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.core.registries.Registries;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.bus.api.IEventBus;
@@ -22,6 +23,10 @@ public class ModItems {
     public static final DeferredHolder<Item, Item> LOOT_STUDIO = ITEMS.register(
             "mob_loot_editor",
             () -> new LootStudioItem(new Item.Properties().stacksTo(1)));
+
+    public static final DeferredHolder<Item, Item> IMMORTAL_TOTEM = ITEMS.register(
+            "immortal_totem",
+            () -> new ImmortalTotemItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
 
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);
