@@ -60,6 +60,8 @@ public class InfinityWhatConfig {
         public final ModConfigSpec.BooleanValue auditEnabled;
         public final ModConfigSpec.BooleanValue disableRecipes;
         public final ModConfigSpec.IntValue relicUpgradeCooldownTicks;
+        public final ModConfigSpec.ConfigValue<String> relicUpgradeMaterial;
+        public final ModConfigSpec.IntValue relicUpgradeMaterialCount;
 
         public Common(ModConfigSpec.Builder builder) {
             builder.comment("Balance options for the Infinity generators.").push("balance");
@@ -164,6 +166,12 @@ public class InfinityWhatConfig {
             this.relicUpgradeCooldownTicks = builder
                     .comment("Ticks before the same player can consume another upgrade totem (0 disables).")
                     .defineInRange("cooldownTicks", 40, 0, 72000);
+            this.relicUpgradeMaterial = builder
+                    .comment("Item id consumed together with XP for a successful relic upgrade. Set an empty/invalid id or count 0 to disable.")
+                    .define("material", "minecraft:diamond");
+            this.relicUpgradeMaterialCount = builder
+                    .comment("Number of the configured material consumed per successful relic upgrade.")
+                    .defineInRange("materialCount", 1, 0, 4096);
             builder.pop();
         }
     }
@@ -230,6 +238,14 @@ public class InfinityWhatConfig {
 
     public static int relicUpgradeCooldownTicks() {
         return COMMON.relicUpgradeCooldownTicks.get();
+    }
+
+    public static String relicUpgradeMaterial() {
+        return COMMON.relicUpgradeMaterial.get();
+    }
+
+    public static int relicUpgradeMaterialCount() {
+        return COMMON.relicUpgradeMaterialCount.get();
     }
 
     /** Whether the given item id may be inserted into the item generator. */
