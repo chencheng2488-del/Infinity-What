@@ -163,6 +163,34 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
         };
     }
 
+    /** Moves one, one normal stack, or every stored output type at a time to the player. */
+    public void giveOutputs(Player player, int mode) {
+        if (level == null || level.isClientSide || mode < 0 || mode > 2) {
+            return;
+        }
+        boolean changed = false;
+        for (int i = outputs.size() - 1; i >= 0; i--) {
+            ItemStack output = outputs.getStack(i);
+            if (output.isEmpty()) {
+                continue;
+            }
+            int amount = mode == 0 ? 1 : mode == 1
+                    ? Math.min(output.getCount(), output.getMaxStackSize()) : output.getCount();
+            ItemStack moved = outputs.extract(i, amount, false);
+            if (moved.isEmpty()) {
+                continue;
+            }
+            changed = true;
+            player.getInventory().add(moved);
+            if (!moved.isEmpty()) {
+                player.drop(moved, false);
+            }
+        }
+        if (changed) {
+            setChanged();
+        }
+    }
+
     private IItemHandler createAutomationHandler() {
         return new IItemHandler() {
             @Override

@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 public class InfBotanyChamberScreen extends AbstractContainerScreen<InfBotanyChamberMenu> {
     public InfBotanyChamberScreen(InfBotanyChamberMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        this.imageWidth = 176;
+        this.imageWidth = 280;
         this.imageHeight = 184;
     }
 
@@ -31,6 +31,15 @@ public class InfBotanyChamberScreen extends AbstractContainerScreen<InfBotanyCha
         addRenderableWidget(Button.builder(Component.literal(">"),
                 button -> ModNetworking.sendBotanyPage(false, menu.getOutputPage() + 1))
                 .bounds(leftPos + 156, topPos + 74, 16, 12).build());
+        addRenderableWidget(Button.builder(Component.translatable("gui.infwhat.fast_furnace.take_one"),
+                button -> ModNetworking.sendBotanyTakeOutputs(0))
+                .bounds(leftPos + 208, topPos + 18, 66, 18).build());
+        addRenderableWidget(Button.builder(Component.translatable("gui.infwhat.fast_furnace.take_stack"),
+                button -> ModNetworking.sendBotanyTakeOutputs(1))
+                .bounds(leftPos + 208, topPos + 40, 66, 18).build());
+        addRenderableWidget(Button.builder(Component.translatable("gui.infwhat.fast_furnace.take_all"),
+                button -> ModNetworking.sendBotanyTakeOutputs(2))
+                .bounds(leftPos + 208, topPos + 62, 66, 18).build());
     }
 
     @Override

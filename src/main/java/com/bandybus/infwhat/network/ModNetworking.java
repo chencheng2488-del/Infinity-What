@@ -101,6 +101,9 @@ public final class ModNetworking {
     CHANNEL.registerMessage(19, BotanySetPagePacket.class,
             BotanySetPagePacket::encode, BotanySetPagePacket::decode,
             BotanySetPagePacket::handle);
+    CHANNEL.registerMessage(20, BotanyTakeOutputsPacket.class,
+            BotanyTakeOutputsPacket::encode, BotanyTakeOutputsPacket::decode,
+            BotanyTakeOutputsPacket::handle);
     }
 
     public static void sendTransportFilter(net.minecraft.core.BlockPos nodePos,
@@ -141,6 +144,10 @@ public final class ModNetworking {
 
     public static void sendBotanyPage(boolean inputSide, int page) {
         CHANNEL.sendToServer(new BotanySetPagePacket(inputSide, page));
+    }
+
+    public static void sendBotanyTakeOutputs(int mode) {
+        CHANNEL.sendToServer(new BotanyTakeOutputsPacket(mode));
     }
 
     public static void sendSuperBrewingTransform(int targetPriority) {
