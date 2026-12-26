@@ -65,6 +65,11 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
         public boolean isItemValid(int slot, ItemStack stack) {
             return BotanyPlugins.accepts(stack);
         }
+
+        @Override
+        protected void onContentsChanged(int slot) {
+            setChanged();
+        }
     };
     private final FluidTank water = new FluidTank(InfinityWhatConfig.botanyWaterCapacity(),
             stack -> stack.getFluid() == Fluids.WATER) {
