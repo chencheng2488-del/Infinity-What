@@ -1,5 +1,6 @@
 package com.bandybus.infwhat.botany;
 
+import com.bandybus.infwhat.config.InfinityWhatConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -56,7 +57,7 @@ public final class VanillaSeedAdapter implements SeedAdapter {
 
     @Override
     public int baseGrowthTicks(ItemStack seed) {
-        return 1200;
+        return InfinityWhatConfig.botanyBaseGrowthTicks();
     }
 
     @Override

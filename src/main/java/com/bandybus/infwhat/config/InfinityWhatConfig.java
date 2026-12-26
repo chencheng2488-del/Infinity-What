@@ -65,6 +65,7 @@ public class InfinityWhatConfig {
         public final ForgeConfigSpec.IntValue fastFurnaceOpsPerTick;
         public final ForgeConfigSpec.DoubleValue botanyGrowthMultiplier;
         public final ForgeConfigSpec.DoubleValue botanySpeedUpgradeBonus;
+        public final ForgeConfigSpec.IntValue botanyBaseGrowthTicks;
         public final ForgeConfigSpec.IntValue botanyEnergyCapacity;
         public final ForgeConfigSpec.IntValue botanyEnergyPerTick;
         public final ForgeConfigSpec.IntValue botanyWaterCapacity;
@@ -193,6 +194,9 @@ public class InfinityWhatConfig {
             this.botanySpeedUpgradeBonus = builder
                     .comment("Extra speed multiplier per speed upgrade item beyond 1.0; 0.5 means +50 percent per item.")
                     .defineInRange("speedUpgradeBonus", 0.5, 0.0, 100.0);
+            this.botanyBaseGrowthTicks = builder
+                    .comment("Base growth ticks used by B3 seed adapters before the global and plugin multipliers.")
+                    .defineInRange("baseGrowthTicks", 1200, 1, 1000000);
             this.botanyEnergyCapacity = builder
                     .comment("B3 initial internal FE buffer capacity.")
                     .defineInRange("energyCapacity", 10000, 0, Integer.MAX_VALUE);
@@ -271,6 +275,10 @@ public class InfinityWhatConfig {
 
     public static double botanySpeedUpgradeBonus() {
         return COMMON.botanySpeedUpgradeBonus.get();
+    }
+
+    public static int botanyBaseGrowthTicks() {
+        return COMMON.botanyBaseGrowthTicks.get();
     }
 
     public static int botanyEnergyCapacity() {
