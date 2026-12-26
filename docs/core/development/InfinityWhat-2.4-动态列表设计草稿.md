@@ -23,6 +23,8 @@
 > 进度（round 205）：两版 `quickMoveStack` 对玩家背包→输入槽的 shift-click 在服务端改为直接调用 `isValidInput` + `inputs.insert`，支持跨页新种类（`aa27e1a1`/`26f6783c`）；客户端仍用页面槽预测。两版编译通过，未跑 shift-click 探针。
 >
 > 进度（round 206）：1.21.1 `TempB2LegacyProbe` 验证旧 `Input0/Output0` NBT 回退迁移（BEEF×2、COOKED_BEEF×5、XP3.5 保留），并向动态 outputs 加 CARROT×3 后 `giveOutputs(mode2)` 总共移出8个且 outputs 空；探针已清理。1.20.1 未跑；旧格式无数字别名/其它索引与真实存档重开仍未测。
+>
+> 进度（round 207）：两版新增 B3 动态种子行存储 `DynamicSeedRows`（每行 Hold 完整种子栈+独立 progress；同 key 合并到 int 上限、插入/抽取/替换/清除、按行读写 progress、NBT Rows 保存读取）。两版编译通过；尚未接入 B3 BE/菜单/自动化，也未跑该存储类的探针。
 
 ## 现状与问题
 
