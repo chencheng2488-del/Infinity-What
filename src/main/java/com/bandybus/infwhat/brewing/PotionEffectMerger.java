@@ -3,6 +3,7 @@ package com.bandybus.infwhat.brewing;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -10,7 +11,30 @@ import java.util.Map;
 
 /** Pure B4 effect-union rules. Potion/item integration is not implemented yet. */
 public final class PotionEffectMerger {
+    private static final Field HIDDEN_EFFECT = findHiddenEffect();
+
     private PotionEffectMerger() {
+    }
+
+    private static Field findHiddenEffect() {
+        for (Field field : MobEffectInstance.class.getDeclaredFields()) {
+            if (field.getType() == MobEffectInstance.class) {
+                field.setAccessible(true);
+                return field;
+            }
+        }
+        return null;
+    }
+
+    private static MobEffectInstance hiddenEffect(MobEffectInstance instance) {
+        if (HIDDEN_EFFECT == null) {
+            return null;
+        }
+        try {
+            return (MobEffectInstance) HIDDEN_EFFECT.get(instance);
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            return null;
+        }
     }
 
     public static List<MobEffectInstance> merge(List<MobEffectInstance> first, List<MobEffectInstance> second) {
@@ -34,8 +58,13 @@ public final class PotionEffectMerger {
         boolean instant = incoming.getEffect().isInstantenous();
         int duration = instant ? 1 : (int) Math.min(Integer.MAX_VALUE,
                 (long) existing.getDuration() + incoming.getDuration());
+        MobEffectInstance hidden = hiddenEffect(incoming);
+        if (hidden == null) {
+            hidden = hiddenEffect(existing);
+        }
         merged.put(incoming.getEffect(), new MobEffectInstance(incoming.getEffect(), duration, amplifier,
-                incoming.isAmbient(), incoming.isVisible(), incoming.showIcon()));
+                incoming.isAmbient(), incoming.isVisible(), incoming.showIcon(), hidden,
+                incoming.getFactorData()));
     }
 
     private static int increment(int first, int second) {
