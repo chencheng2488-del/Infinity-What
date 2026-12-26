@@ -71,6 +71,8 @@ public final class ModNetworking {
                 ModNetworking::handleFastFurnaceSetPage);
         registrar.playToServer(BotanySetPagePayload.TYPE, BotanySetPagePayload.STREAM_CODEC,
                 ModNetworking::handleBotanySetPage);
+        registrar.playToServer(BotanyTakeOutputsPayload.TYPE, BotanyTakeOutputsPayload.STREAM_CODEC,
+                ModNetworking::handleBotanyTakeOutputs);
         registrar.playToServer(SuperBrewingTransformPayload.TYPE, SuperBrewingTransformPayload.STREAM_CODEC,
                 ModNetworking::handleSuperBrewingTransform);
         registrar.playToServer(SuperBrewingMixPayload.TYPE, SuperBrewingMixPayload.STREAM_CODEC,
@@ -118,6 +120,10 @@ public final class ModNetworking {
 
     public static void sendBotanyPage(boolean inputSide, int page) {
         PacketDistributor.sendToServer(new BotanySetPagePayload(inputSide, page));
+    }
+
+    public static void sendBotanyTakeOutputs(int mode) {
+        PacketDistributor.sendToServer(new BotanyTakeOutputsPayload(mode));
     }
 
     public static void sendSuperBrewingTransform(int targetPriority) {
@@ -184,6 +190,16 @@ public final class ModNetworking {
                     && player.containerMenu instanceof InfBotanyChamberMenu menu
                     && menu.stillValid(player)) {
                 menu.setPage(payload.inputSide(), payload.page());
+            }
+        });
+    }
+
+    private static void handleBotanyTakeOutputs(BotanyTakeOutputsPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player
+                    && player.containerMenu instanceof InfBotanyChamberMenu menu
+                    && menu.stillValid(player)) {
+                menu.getBlockEntity().giveOutputs(player, payload.mode());
             }
         });
     }
@@ -777,6 +793,19 @@ public final class ModNetworking {
                     buffer.writeBoolean(payload.inputSide());
                     buffer.writeVarInt(payload.page());
                 }, buffer -> new BotanySetPagePayload(buffer.readBoolean(), buffer.readVarInt()));
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record BotanyTakeOutputsPayload(int mode) implements CustomPacketPayload {
+        public static final Type<BotanyTakeOutputsPayload> TYPE = new Type<>(
+                ResourceLocation.fromNamespaceAndPath(InfinityWhat.MOD_ID, "botany_take_outputs"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, BotanyTakeOutputsPayload> STREAM_CODEC =
+                StreamCodec.composite(net.minecraft.network.codec.ByteBufCodecs.VAR_INT,
+                        BotanyTakeOutputsPayload::mode, BotanyTakeOutputsPayload::new);
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
