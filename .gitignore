@@ -1,0 +1,29 @@
+# eclipse
+bin
+*.launch
+.settings
+.metadata
+.classpath
+.project
+
+# idea
+out
+*.ipr
+*.iws
+*.iml
+.idea
+
+# gradle
+build
+.gradle
+
+# local test and logging artifacts
+eclipse
+run
+runs
+run-data
+run-client/
+run-server/
+*.err
+__pycache__/
+*.pyc
