@@ -101,6 +101,7 @@ public class InfEnergyGeneratorBlockEntity extends BlockEntity implements MenuPr
         int defaultPulse = InfinityWhatConfig.energyGeneratorDefaultPulseTicks();
         pulseOnTicks = defaultPulse;
         pulseOffTicks = defaultPulse;
+        autoChargeOwner = InfinityWhatConfig.energyGeneratorAutoChargeDefault();
         for (Direction direction : Direction.values()) {
             int index = direction.get3DDataValue();
             energyHandlers[index] = new EnergyHandler(direction);
