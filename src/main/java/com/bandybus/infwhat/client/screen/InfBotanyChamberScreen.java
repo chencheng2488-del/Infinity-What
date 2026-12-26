@@ -11,13 +11,13 @@ public class InfBotanyChamberScreen extends AbstractContainerScreen<InfBotanyCha
     public InfBotanyChamberScreen(InfBotanyChamberMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         this.imageWidth = 176;
-        this.imageHeight = 166;
+        this.imageHeight = 184;
     }
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xFF1E2822);
-        graphics.fill(leftPos + 6, topPos + 82, leftPos + 170, topPos + 160, 0xFF2C3730);
+        graphics.fill(leftPos + 6, topPos + 100, leftPos + 170, topPos + 178, 0xFF2C3730);
     }
 
     @Override

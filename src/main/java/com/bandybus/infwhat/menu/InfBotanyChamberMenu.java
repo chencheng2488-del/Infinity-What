@@ -16,10 +16,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
-/** Initial B3 menu: one seed slot and nine fixed output slots. */
+/** B3 menu: nine fixed seed rows and nine fixed output slots. */
 public class InfBotanyChamberMenu extends AbstractContainerMenu {
     public static final int SEED_SLOT = 36;
-    public static final int OUTPUT_START = 37;
+    public static final int SEED_COUNT = 9;
+    public static final int OUTPUT_START = 45;
+    public static final int UPGRADE_SLOT = 54;
     private final InfBotanyChamberBlockEntity blockEntity;
     private final Level level;
     private final ContainerData data;
@@ -57,13 +59,16 @@ public class InfBotanyChamberMenu extends AbstractContainerMenu {
         this.addDataSlots(this.data);
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+                addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, 102 + row * 18));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(inventory, col, 8 + col * 18, 142));
+            addSlot(new Slot(inventory, col, 8 + col * 18, 160));
         }
-        addSlot(new SlotItemHandler(this.blockEntity.getSeeds(), 0, 26, 22));
+        for (int i = 0; i < SEED_COUNT; i++) {
+            addSlot(new SlotItemHandler(this.blockEntity.getSeeds(), i,
+                    8 + (i % 3) * 18, 18 + (i / 3) * 18));
+        }
         for (int i = 0; i < 9; i++) {
             addSlot(new SlotItemHandler(this.blockEntity.getOutputs(), i,
                     62 + (i % 3) * 18, 18 + (i / 3) * 18) {
@@ -73,7 +78,7 @@ public class InfBotanyChamberMenu extends AbstractContainerMenu {
                 }
             });
         }
-        addSlot(new SlotItemHandler(this.blockEntity.getUpgrade(), 0, 26, 52));
+        addSlot(new SlotItemHandler(this.blockEntity.getUpgrade(), 0, 8, 76));
     }
 
     public InfBotanyChamberBlockEntity getBlockEntity() {
@@ -122,7 +127,7 @@ public class InfBotanyChamberMenu extends AbstractContainerMenu {
             if (!moveItemStackTo(stack, 0, 36, false)) {
                 return ItemStack.EMPTY;
             }
-        } else if (!moveItemStackTo(stack, SEED_SLOT, SEED_SLOT + 1, false)) {
+        } else if (!moveItemStackTo(stack, SEED_SLOT, SEED_SLOT + SEED_COUNT, false)) {
             return ItemStack.EMPTY;
         }
         if (stack.isEmpty()) {
