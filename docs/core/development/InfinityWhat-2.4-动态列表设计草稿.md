@@ -15,6 +15,8 @@
 > 进度（round 201）：两版新增 `DynamicListSlot extends Slot` 适配器：页大小9、页号由 `IntSupplier` 提供，`getItem/hasItem` 读动态列表并返回副本；输入槽按 predicate `mayPlace`、输出槽禁止放入；`getMaxStackSize` 为 int 上限；`set/remove` 通过 `replaceSlot`/`extract` 写回并回调 changed。两版编译通过；仍未挂入任何菜单，未做 GUI/网络验证。
 >
 > 进度（round 202）：核对 B2 菜单/同步接入细节：`InfFastFurnaceMenu` 目前直接创建 `SlotItemHandler` 并固定 `INPUT_SLOT`/`OUTPUT_SLOT` 槽索引，`quickMoveStack` 的移动范围也写死9槽；`giveOutputs` 必须从后往前按动态索引抽取，避免删除条目后索引前移。另 BE 不能沿用默认 `getUpdateTag` 把全部动态条目发客户端；接入前需补充只含元数据/可见窗口的同步或覆写 update tag，并保留旧 9+9 NBT 迁移测试。此轮未改代码。
+>
+> 进度（round 203）：B2 后端已经接入 `DynamicItemList`/`DynamicItemHandlerView`/`DynamicListSlot`（两版 `bc067f0a`/`482add14`），并做了1.21.1 `TempB2DynamicListProbe`：12种可烧炼物品一次 tick 后输入12→0、输出12种。现在只缺菜单分页/页码同步（当前页固定0，第10种起只能自动化访问）、`quickMoveStack`分页、旧NBT运行探针及客户端验证；旧固定9+9的 B2 文档/探针结论已被这次替换改变，详见 `2.4-B2-中间记录.md`。B3 尚未接入动态层。
 
 ## 现状与问题
 
