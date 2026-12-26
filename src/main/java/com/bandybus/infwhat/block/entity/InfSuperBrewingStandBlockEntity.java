@@ -51,7 +51,7 @@ public class InfSuperBrewingStandBlockEntity extends BlockEntity implements Menu
     private final ItemStackHandler transformInput = new ItemStackHandler(1) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return PotionFormRules.priority(stack) >= 0;
+            return PotionFormRules.canTransform(stack);
         }
 
         @Override

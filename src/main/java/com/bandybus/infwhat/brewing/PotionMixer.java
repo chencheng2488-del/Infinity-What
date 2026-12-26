@@ -22,11 +22,7 @@ public final class PotionMixer {
         List<MobEffectInstance> merged = PotionEffectMerger.merge(
                 PotionUtils.getMobEffects(first), PotionUtils.getMobEffects(second));
         ItemStack chosen = firstPriority >= secondPriority ? first : second;
-        ItemStack result = new ItemStack(switch (Math.max(firstPriority, secondPriority)) {
-            case PotionFormRules.SPLASH -> Items.SPLASH_POTION;
-            case PotionFormRules.LINGERING -> Items.LINGERING_POTION;
-            default -> Items.POTION;
-        }, 1);
+        ItemStack result = new ItemStack(chosen.getItem(), 1);
         if (chosen.getTag() != null) {
             result.setTag(chosen.getTag().copy());
         }
