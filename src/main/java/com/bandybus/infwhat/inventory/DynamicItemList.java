@@ -1,0 +1,130 @@
+package com.bandybus.infwhat.inventory;
+
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Unbounded item-type list for B2/B3 dynamic inventories. Each entry has the
+ * full item/components as its key and an int count capped at Integer.MAX_VALUE.
+ */
+public final class DynamicItemList {
+    private final List<ItemStack> stacks = new ArrayList<>();
+
+    public int size() {
+        return stacks.size();
+    }
+
+    public boolean isEmpty() {
+        return stacks.isEmpty();
+    }
+
+    public ItemStack getStack(int index) {
+        return index >= 0 && index < stacks.size() ? stacks.get(index) : ItemStack.EMPTY;
+    }
+
+    public List<ItemStack> snapshot() {
+        List<ItemStack> copy = new ArrayList<>(stacks.size());
+        for (ItemStack stack : stacks) {
+            copy.add(stack.copy());
+        }
+        return copy;
+    }
+
+    public void clear() {
+        stacks.clear();
+    }
+
+    public ItemStack insert(ItemStack source, boolean simulate) {
+        if (source == null || source.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        int remaining = source.getCount();
+        boolean matched = false;
+        for (ItemStack existing : stacks) {
+            if (!sameItem(existing, source)) {
+                continue;
+            }
+            matched = true;
+            int room = Integer.MAX_VALUE - existing.getCount();
+            if (room > 0) {
+                int moved = Math.min(room, remaining);
+                if (!simulate) {
+                    existing.grow(moved);
+                }
+                remaining -= moved;
+            }
+            if (remaining <= 0) {
+                return ItemStack.EMPTY;
+            }
+        }
+        if (remaining > 0 && !matched) {
+            if (!simulate) {
+                stacks.add(source.copyWithCount(remaining));
+            }
+            return ItemStack.EMPTY;
+        }
+        return remaining > 0 ? source.copyWithCount(remaining) : ItemStack.EMPTY;
+    }
+
+    public ItemStack extract(int index, int amount, boolean simulate) {
+        if (amount <= 0 || index < 0 || index >= stacks.size()) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack existing = stacks.get(index);
+        if (existing.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        int toExtract = Math.min(amount, existing.getCount());
+        if (toExtract >= existing.getCount()) {
+            if (!simulate) {
+                stacks.remove(index);
+            }
+            return existing.copy();
+        }
+        if (!simulate) {
+            existing.shrink(toExtract);
+        }
+        return existing.copyWithCount(toExtract);
+    }
+
+    public boolean replaceAll(List<ItemStack> replacement) {
+        stacks.clear();
+        for (ItemStack stack : replacement) {
+            insert(stack, false);
+        }
+        return true;
+    }
+
+    public CompoundTag save(HolderLookup.Provider registries) {
+        CompoundTag root = new CompoundTag();
+        ListTag list = new ListTag();
+        for (ItemStack stack : stacks) {
+            if (!stack.isEmpty()) {
+                list.add(stack.save(registries, new CompoundTag()));
+            }
+        }
+        root.put("Items", list);
+        return root;
+    }
+
+    public void load(HolderLookup.Provider registries, CompoundTag root) {
+        stacks.clear();
+        ListTag list = root.getList("Items", Tag.TAG_COMPOUND);
+        for (int i = 0; i < list.size(); i++) {
+            ItemStack parsed = ItemStack.parse(registries, list.getCompound(i)).orElse(ItemStack.EMPTY);
+            if (!parsed.isEmpty()) {
+                insert(parsed, false);
+            }
+        }
+    }
+
+    private static boolean sameItem(ItemStack first, ItemStack second) {
+        return ItemStack.isSameItemSameComponents(first, second);
+    }
+}
