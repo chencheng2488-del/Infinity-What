@@ -29,6 +29,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.NODE_CONNECTOR.get());
                         output.accept(ModBlocks.STORAGE_CONTROLLER.get());
                         output.accept(ModItems.IMMORTAL_TOTEM.get());
+                        ModItems.RELIC_UPGRADE_TOTEMS.forEach(item -> output.accept(item.get()));
                     })
                     .build());
 

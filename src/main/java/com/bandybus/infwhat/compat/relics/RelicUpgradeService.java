@@ -22,6 +22,24 @@ public final class RelicUpgradeService {
         return !stack.isEmpty() && stack.getItem() instanceof IRelicItem;
     }
 
+    /** A higher totem also performs every lower tier on the same relic. */
+    public static boolean canImproveWithTotem(Player player, ItemStack stack, int tier) {
+        for (int step = 1; step <= Math.min(tier, MAX_TIER); step++) {
+            if (canImprove(player, stack, step)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean applyWithTotem(Player player, ItemStack stack, int tier) {
+        boolean changed = false;
+        for (int step = 1; step <= Math.min(tier, MAX_TIER); step++) {
+            changed |= apply(player, stack, step);
+        }
+        return changed;
+    }
+
     public static boolean canImprove(Player player, ItemStack stack, int tier) {
         if (!isRelic(stack) || tier < 1 || tier > MAX_TIER) {
             return false;

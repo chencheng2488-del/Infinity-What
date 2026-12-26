@@ -4,11 +4,14 @@ import com.bandybus.infwhat.InfinityWhat;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.ModList;
 
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -71,6 +74,33 @@ public final class CuriosCompat {
         } catch (Throwable error) {
             InfinityWhat.LOGGER.warn("Infinity What: Curios inventory lookup failed", error);
             return false;
+        }
+    }
+
+    /** Equipped Curios stacks in the stable order exposed by Curios' flattened handler. */
+    public static List<ItemStack> equippedStacks(Player player) {
+        if (!ModList.get().isLoaded("curios")) {
+            return List.of();
+        }
+        try {
+            Object handler = unwrap(Class.forName(API)
+                    .getMethod("getCuriosInventory", LivingEntity.class).invoke(null, player));
+            if (handler == null) {
+                return List.of();
+            }
+            Object inventory = Class.forName(HANDLER)
+                    .getMethod("getEquippedCurios").invoke(handler);
+            Class<?> itemHandler = Class.forName("net.neoforged.neoforge.items.IItemHandler");
+            int slots = (Integer) itemHandler.getMethod("getSlots").invoke(inventory);
+            Method getStack = itemHandler.getMethod("getStackInSlot", int.class);
+            List<ItemStack> result = new ArrayList<>(slots);
+            for (int i = 0; i < slots; i++) {
+                result.add((ItemStack) getStack.invoke(inventory, i));
+            }
+            return result;
+        } catch (Throwable error) {
+            InfinityWhat.LOGGER.warn("Infinity What: Curios equipped-item lookup failed", error);
+            return List.of();
         }
     }
 

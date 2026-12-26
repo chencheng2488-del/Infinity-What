@@ -59,6 +59,7 @@ public class InfinityWhatConfig {
         public final ModConfigSpec.ConfigValue<List<? extends String>> dimensionWhitelist;
         public final ModConfigSpec.BooleanValue auditEnabled;
         public final ModConfigSpec.BooleanValue disableRecipes;
+        public final ModConfigSpec.IntValue relicUpgradeCooldownTicks;
 
         public Common(ModConfigSpec.Builder builder) {
             builder.comment("Balance options for the Infinity generators.").push("balance");
@@ -158,6 +159,12 @@ public class InfinityWhatConfig {
                             "Useful for public servers that only want pre-placed generators.")
                     .define("disableRecipes", false);
             builder.pop();
+
+            builder.comment("Relic upgrade totem settings.").push("relic_upgrade");
+            this.relicUpgradeCooldownTicks = builder
+                    .comment("Ticks before the same player can consume another upgrade totem (0 disables).")
+                    .defineInRange("cooldownTicks", 40, 0, 72000);
+            builder.pop();
         }
     }
 
@@ -219,6 +226,10 @@ public class InfinityWhatConfig {
 
     public static boolean disableRecipes() {
         return COMMON.disableRecipes.get();
+    }
+
+    public static int relicUpgradeCooldownTicks() {
+        return COMMON.relicUpgradeCooldownTicks.get();
     }
 
     /** Whether the given item id may be inserted into the item generator. */

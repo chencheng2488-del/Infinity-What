@@ -5,6 +5,7 @@ import com.bandybus.infwhat.client.screen.InfFluidGeneratorScreen;
 import com.bandybus.infwhat.client.screen.InfItemGeneratorScreen;
 import com.bandybus.infwhat.client.screen.StorageControllerScreen;
 import com.bandybus.infwhat.client.screen.TransportNodeScreen;
+import com.bandybus.infwhat.client.RelicUpgradeClient;
 import com.bandybus.infwhat.client.network.TransportNodeClientHandler;
 import com.bandybus.infwhat.client.network.ClientRateResultHandler;
 import com.bandybus.infwhat.menu.ModMenuTypes;
@@ -46,5 +47,9 @@ public class ModClientEvents {
                 TransportNodeSnapshotPacket.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(
                         () -> TransportNodeClientHandler.handleSnapshot(payload)));
+        registrar.playToClient(ModNetworking.RelicUpgradeOpenPayload.TYPE,
+                ModNetworking.RelicUpgradeOpenPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> RelicUpgradeClient.open(payload.tier(), payload.candidates())));
     }
 }

@@ -6,6 +6,7 @@ import com.bandybus.infwhat.block.RedstoneMode;
 import com.bandybus.infwhat.block.entity.InfFluidGeneratorBlockEntity;
 import com.bandybus.infwhat.block.entity.InfItemGeneratorBlockEntity;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
+import com.bandybus.infwhat.compat.relics.RelicUpgradeServer;
 import com.bandybus.infwhat.governance.ServerGovernance;
 import com.bandybus.infwhat.loot.LootStudioService;
 import com.bandybus.infwhat.transport.TransportNodeBlockEntity;
@@ -51,6 +52,8 @@ public final class ModNetworking {
                 TransportNodeActionPacket::handle);
         registrar.playToServer(TransportNodeFilterPacket.TYPE, TransportNodeFilterPacket.STREAM_CODEC,
                 TransportNodeFilterPacket::handle);
+        registrar.playToServer(RelicUpgradeSelectPayload.TYPE, RelicUpgradeSelectPayload.STREAM_CODEC,
+                ModNetworking::handleRelicUpgradeSelect);
     }
 
     public static void sendOutputRate(int containerId, boolean fluidGenerator, long amount) {
@@ -69,6 +72,23 @@ public final class ModNetworking {
 
     public static void sendBatch(int containerId, boolean fluidGenerator, int size) {
         PacketDistributor.sendToServer(new SetBatchPayload(containerId, fluidGenerator, size));
+    }
+
+    public static void sendRelicUpgradeSelect(String key, int tier) {
+        PacketDistributor.sendToServer(new RelicUpgradeSelectPayload(key, tier));
+    }
+
+    public static void sendRelicUpgradeOpen(ServerPlayer player, int tier,
+                                            List<RelicUpgradeOpenPayload.Candidate> candidates) {
+        PacketDistributor.sendToPlayer(player, new RelicUpgradeOpenPayload(tier, candidates));
+    }
+
+    private static void handleRelicUpgradeSelect(RelicUpgradeSelectPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                RelicUpgradeServer.select(player, payload.key(), payload.tier());
+            }
+        });
     }
 
     /** {@code side} is -1 for "all six sides", otherwise a {@link Direction} data value. */
@@ -528,6 +548,58 @@ public final class ModNetworking {
                     buffer.writeByte(payload.reason);
                 }, buffer -> new OutputRateResultPayload(buffer.readVarInt(), buffer.readBoolean(),
                         buffer.readByte(), buffer.readBoolean(), buffer.readLong(), buffer.readByte()));
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record RelicUpgradeOpenPayload(int tier, List<Candidate> candidates)
+            implements CustomPacketPayload {
+        public RelicUpgradeOpenPayload {
+            candidates = List.copyOf(candidates);
+        }
+
+        public record Candidate(String key, String itemId, boolean eligible) {
+        }
+
+        public static final Type<RelicUpgradeOpenPayload> TYPE = new Type<>(
+                ResourceLocation.fromNamespaceAndPath(InfinityWhat.MOD_ID, "relic_upgrade_open"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, RelicUpgradeOpenPayload> STREAM_CODEC =
+                StreamCodec.of((buffer, payload) -> {
+                    buffer.writeVarInt(payload.tier());
+                    buffer.writeVarInt(payload.candidates().size());
+                    for (Candidate candidate : payload.candidates()) {
+                        buffer.writeUtf(candidate.key(), 64);
+                        buffer.writeUtf(candidate.itemId(), 256);
+                        buffer.writeBoolean(candidate.eligible());
+                    }
+                }, buffer -> {
+                    int tier = buffer.readVarInt();
+                    int size = Math.min(buffer.readVarInt(), 64);
+                    List<Candidate> candidates = new ArrayList<>(size);
+                    for (int i = 0; i < size; i++) {
+                        candidates.add(new Candidate(buffer.readUtf(64), buffer.readUtf(256),
+                                buffer.readBoolean()));
+                    }
+                    return new RelicUpgradeOpenPayload(tier, candidates);
+                });
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record RelicUpgradeSelectPayload(String key, int tier) implements CustomPacketPayload {
+        public static final Type<RelicUpgradeSelectPayload> TYPE = new Type<>(
+                ResourceLocation.fromNamespaceAndPath(InfinityWhat.MOD_ID, "relic_upgrade_select"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, RelicUpgradeSelectPayload> STREAM_CODEC =
+                StreamCodec.of((buffer, payload) -> {
+                    buffer.writeUtf(payload.key(), 64);
+                    buffer.writeVarInt(payload.tier());
+                }, buffer -> new RelicUpgradeSelectPayload(buffer.readUtf(64), buffer.readVarInt()));
 
         @Override
         public Type<? extends CustomPacketPayload> type() {

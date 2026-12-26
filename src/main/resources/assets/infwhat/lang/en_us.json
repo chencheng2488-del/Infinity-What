@@ -228,5 +228,21 @@
   "effect.infwhat.flight": "Flight",
   "effect.infwhat.immortality": "Immortality",
   "message.infwhat.immortal_totem.saved": "%s's health hit zero! But they held on!",
-  "message.infwhat.immortal_totem.saved_repeat": "%s's health hit zero %s times! But they still held on!"
+  "message.infwhat.immortal_totem.saved_repeat": "%s's health hit zero %s times! But they still held on!",
+  "item.infwhat.relic_upgrade_totem_1": "Relic Upgrade Totem I",
+  "item.infwhat.relic_upgrade_totem_2": "Relic Upgrade Totem II",
+  "item.infwhat.relic_upgrade_totem_3": "Relic Upgrade Totem III",
+  "item.infwhat.relic_upgrade_totem_4": "Relic Upgrade Totem IV",
+  "item.infwhat.relic_upgrade_totem_5": "Relic Upgrade Totem V",
+  "item.infwhat.relic_upgrade_totem_6": "Relic Upgrade Totem VI",
+  "item.infwhat.relic_upgrade_totem_7": "Relic Upgrade Totem VII",
+  "item.infwhat.relic_upgrade_totem_8": "Relic Upgrade Totem VIII",
+  "screen.infwhat.relic_upgrade.title": "Relic Upgrade Totem %s",
+  "screen.infwhat.relic_upgrade.hint": "Click a highlighted relic; only that item is handled",
+  "message.infwhat.relic_upgrade.no_relics": "Relics is not installed.",
+  "message.infwhat.relic_upgrade.no_change": "No relic can be upgraded by this totem.",
+  "message.infwhat.relic_upgrade.no_xp": "Not enough experience levels (need %s).",
+  "message.infwhat.relic_upgrade.no_totem": "The matching upgrade totem is no longer in your inventory.",
+  "message.infwhat.relic_upgrade.success": "Upgraded %s.",
+  "message.infwhat.relic_upgrade.cooldown": "The upgrade totem needs %s more ticks to cool down."
 }

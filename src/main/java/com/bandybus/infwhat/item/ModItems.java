@@ -8,6 +8,9 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.util.List;
+import java.util.stream.IntStream;
+
 public class ModItems {
     public static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(Registries.ITEM, InfinityWhat.MOD_ID);
@@ -27,6 +30,12 @@ public class ModItems {
     public static final DeferredHolder<Item, Item> IMMORTAL_TOTEM = ITEMS.register(
             "immortal_totem",
             () -> new ImmortalTotemItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+
+    public static final List<DeferredHolder<Item, Item>> RELIC_UPGRADE_TOTEMS =
+            IntStream.rangeClosed(1, 8).mapToObj(tier -> ITEMS.register(
+                    "relic_upgrade_totem_" + tier,
+                    () -> (Item) new RelicUpgradeTotemItem(
+                            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC), tier))).toList();
 
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);
