@@ -1,0 +1,11 @@
+﻿{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {"item": "minecraft:gold_block"},
+    "N": {"item": "minecraft:nether_star"},
+    "R": {"item": "minecraft:redstone_block"}
+  },
+  "pattern": ["GRG", "RNR", "GRG"],
+  "result": {"count": 1, "id": "infwhat:inf_energy_generator"}
+}

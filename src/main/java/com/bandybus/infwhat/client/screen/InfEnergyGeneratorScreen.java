@@ -5,6 +5,7 @@ import com.bandybus.infwhat.menu.InfEnergyGeneratorMenu;
 import com.bandybus.infwhat.network.ModNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -14,12 +15,15 @@ public class InfEnergyGeneratorScreen extends AbstractContainerScreen<InfEnergyG
     private Button outputButton;
     private Button autoButton;
     private Button redstoneButton;
+    private EditBox rateField;
+    private EditBox pulseOnField;
+    private EditBox pulseOffField;
     private final Button[] sideButtons = new Button[InfEnergyGeneratorBlockEntity.SIDE_COUNT];
 
     public InfEnergyGeneratorScreen(InfEnergyGeneratorMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         this.imageWidth = 176;
-        this.imageHeight = 166;
+        this.imageHeight = 202;
     }
 
     @Override
@@ -46,13 +50,30 @@ public class InfEnergyGeneratorScreen extends AbstractContainerScreen<InfEnergyG
                 button -> ModNetworking.sendEnergyGeneratorAction(
                         InfEnergyGeneratorBlockEntity.ACTION_CYCLE_REDSTONE, 0))
                 .bounds(x + 118, y + 70, 52, 15).build());
+        InfEnergyGeneratorBlockEntity be = menu.getBlockEntity();
+        rateField = new EditBox(this.font, x + 90, y + 90, 50, 14, Component.literal("rate"));
+        rateField.setMaxLength(10);
+        rateField.setValue(Integer.toString(be.getUniformSideRate()));
+        addRenderableWidget(rateField);
+        addRenderableWidget(Button.builder(Component.literal("Set"), button -> applyRate())
+                .bounds(x + 144, y + 89, 26, 16).build());
+        pulseOnField = new EditBox(this.font, x + 90, y + 108, 25, 14, Component.literal("on"));
+        pulseOnField.setMaxLength(5);
+        pulseOnField.setValue(Integer.toString(be.getPulseOnTicks()));
+        addRenderableWidget(pulseOnField);
+        pulseOffField = new EditBox(this.font, x + 118, y + 108, 25, 14, Component.literal("off"));
+        pulseOffField.setMaxLength(5);
+        pulseOffField.setValue(Integer.toString(be.getPulseOffTicks()));
+        addRenderableWidget(pulseOffField);
+        addRenderableWidget(Button.builder(Component.literal("Set"), button -> applyPulse())
+                .bounds(x + 145, y + 107, 26, 16).build());
     }
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xFF20242A);
         graphics.fill(leftPos + 1, topPos + 1, leftPos + imageWidth - 1, topPos + imageHeight - 1, 0xFF313640);
-        graphics.fill(leftPos + 6, topPos + 82, leftPos + 170, topPos + 160, 0xFF252A32);
+        graphics.fill(leftPos + 6, topPos + 82, leftPos + 170, topPos + 196, 0xFF252A32);
     }
 
     @Override
@@ -73,5 +94,35 @@ public class InfEnergyGeneratorScreen extends AbstractContainerScreen<InfEnergyG
         graphics.drawString(this.font, Component.translatable("gui.infwhat.energy.total_rate",
                 be.getTotalEffectiveRate()), leftPos + 104, topPos + 34, 0xFFFFFFFF);
         graphics.drawString(this.font, Component.literal("Charge"), leftPos + 104, topPos + 48, 0xFFA0A0A0);
+        graphics.drawString(this.font, Component.literal("FE/t"), leftPos + 8, topPos + 94, 0xFFC0C0C0);
+        graphics.drawString(this.font, Component.literal("Pulse on/off"), leftPos + 8, topPos + 112, 0xFFC0C0C0);
+    }
+
+    private void applyRate() {
+        try {
+            int value = Integer.parseInt(rateField.getValue().trim());
+            if (value >= 0) {
+                ModNetworking.sendEnergyGeneratorAction(
+                        InfEnergyGeneratorBlockEntity.ACTION_SET_UNIFORM_RATE, value);
+            }
+        } catch (NumberFormatException ignored) {
+        }
+    }
+
+    private void applyPulse() {
+        try {
+            int on = Integer.parseInt(pulseOnField.getValue().trim());
+            int off = Integer.parseInt(pulseOffField.getValue().trim());
+            if (on >= InfEnergyGeneratorBlockEntity.MIN_PULSE_TICKS
+                    && on <= InfEnergyGeneratorBlockEntity.MAX_PULSE_TICKS
+                    && off >= InfEnergyGeneratorBlockEntity.MIN_PULSE_TICKS
+                    && off <= InfEnergyGeneratorBlockEntity.MAX_PULSE_TICKS) {
+                ModNetworking.sendEnergyGeneratorAction(
+                        InfEnergyGeneratorBlockEntity.ACTION_SET_PULSE_ON, on);
+                ModNetworking.sendEnergyGeneratorAction(
+                        InfEnergyGeneratorBlockEntity.ACTION_SET_PULSE_OFF, off);
+            }
+        } catch (NumberFormatException ignored) {
+        }
     }
 }
