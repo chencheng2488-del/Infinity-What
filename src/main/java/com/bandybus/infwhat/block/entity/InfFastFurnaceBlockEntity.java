@@ -1,0 +1,128 @@
+package com.bandybus.infwhat.block.entity;
+
+import com.bandybus.infwhat.InfinityWhat;
+import com.bandybus.infwhat.cooking.CookingRecipeResolver;
+import com.bandybus.infwhat.menu.InfFastFurnaceMenu;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.items.ItemStackHandler;
+
+/** Initial single-slot B2 machine; dynamic lists are not implemented yet. */
+public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvider {
+    private final ItemStackHandler inventory = new ItemStackHandler(2) {
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return slot == 0;
+        }
+
+        @Override
+        protected void onContentsChanged(int slot) {
+            setChanged();
+        }
+    };
+    private double storedExperience;
+
+    public InfFastFurnaceBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.INF_FAST_FURNACE.get(), pos, state);
+    }
+
+    public ItemStackHandler getInventory() {
+        return inventory;
+    }
+
+    public double getStoredExperience() {
+        return storedExperience;
+    }
+
+    public static void serverTick(Level level, BlockPos pos, BlockState state,
+                                  InfFastFurnaceBlockEntity blockEntity) {
+        blockEntity.tick();
+    }
+
+    private void tick() {
+        if (level == null || level.isClientSide) {
+            return;
+        }
+        int processed = 0;
+        while (processed < 256) {
+            ItemStack input = inventory.getStackInSlot(0);
+            if (input.isEmpty()) {
+                break;
+            }
+            var match = CookingRecipeResolver.select(level, input).orElse(null);
+            if (match == null || match.result().isEmpty()) {
+                break;
+            }
+            ItemStack result = match.result();
+            ItemStack output = inventory.getStackInSlot(1);
+            if (!output.isEmpty()
+                    && !ItemStack.isSameItemSameComponents(output, result)) {
+                break;
+            }
+            int current = output.isEmpty() ? 0 : output.getCount();
+            if (current + result.getCount() > result.getMaxStackSize()) {
+                break;
+            }
+            if (output.isEmpty()) {
+                inventory.setStackInSlot(1, result.copy());
+            } else {
+                output.grow(result.getCount());
+            }
+            input.shrink(1);
+            if (input.isEmpty()) {
+                inventory.setStackInSlot(0, ItemStack.EMPTY);
+            }
+            storedExperience += match.experience();
+            processed++;
+        }
+        if (processed > 0) {
+            setChanged();
+        }
+    }
+
+    @Override
+    public Component getDisplayName() {
+        return Component.translatable("container." + InfinityWhat.MOD_ID + ".inf_fast_furnace");
+    }
+
+    @Override
+    public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
+        return new InfFastFurnaceMenu(containerId, inventory, this);
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        ItemStack input = inventory.getStackInSlot(0);
+        ItemStack output = inventory.getStackInSlot(1);
+        if (!input.isEmpty()) {
+            tag.put("Input", input.save(registries));
+        }
+        if (!output.isEmpty()) {
+            tag.put("Output", output.save(registries));
+        }
+        tag.putDouble("StoredExperience", storedExperience);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        inventory.setStackInSlot(0, tag.contains("Input")
+                ? ItemStack.parse(registries, tag.getCompound("Input")).orElse(ItemStack.EMPTY)
+                : ItemStack.EMPTY);
+        inventory.setStackInSlot(1, tag.contains("Output")
+                ? ItemStack.parse(registries, tag.getCompound("Output")).orElse(ItemStack.EMPTY)
+                : ItemStack.EMPTY);
+        storedExperience = Math.max(0.0D, tag.getDouble("StoredExperience"));
+    }
+}

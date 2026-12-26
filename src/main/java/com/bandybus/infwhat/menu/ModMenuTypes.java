@@ -24,6 +24,10 @@ public class ModMenuTypes {
             MENUS.register("inf_energy_generator",
                     () -> IMenuTypeExtension.create(InfEnergyGeneratorMenu::new));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<InfFastFurnaceMenu>> INF_FAST_FURNACE =
+            MENUS.register("inf_fast_furnace",
+                    () -> IMenuTypeExtension.create(InfFastFurnaceMenu::new));
+
     public static final DeferredHolder<MenuType<?>, MenuType<TransportNodeMenu>> TRANSPORT_NODE =
             MENUS.register("transport_node",
                     () -> IMenuTypeExtension.create(TransportNodeMenu::new));

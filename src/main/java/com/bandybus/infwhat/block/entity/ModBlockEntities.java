@@ -36,6 +36,13 @@ public class ModBlockEntities {
                             ModBlocks.INF_ENERGY_GENERATOR.get()
                     ).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<InfFastFurnaceBlockEntity>> INF_FAST_FURNACE =
+            BLOCK_ENTITIES.register("inf_fast_furnace", () ->
+                    BlockEntityType.Builder.of(
+                            InfFastFurnaceBlockEntity::new,
+                            ModBlocks.INF_FAST_FURNACE.get()
+                    ).build(null));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TransportNodeBlockEntity>> TRANSPORT_NODE =
             BLOCK_ENTITIES.register("transport_node", () ->
                     BlockEntityType.Builder.of(
@@ -63,6 +70,8 @@ public class ModBlockEntities {
                 (blockEntity, side) -> blockEntity.getEnergyHandler(side));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, INF_ENERGY_GENERATOR.get(),
                 (blockEntity, side) -> blockEntity.getChargeHandler());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, INF_FAST_FURNACE.get(),
+                (blockEntity, side) -> blockEntity.getInventory());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, STORAGE_CONTROLLER.get(),
                 (blockEntity, side) -> blockEntity.getItemHandler());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, STORAGE_CONTROLLER.get(),
