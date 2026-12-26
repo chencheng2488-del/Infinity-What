@@ -1,0 +1,7 @@
+﻿{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {"A":{"item":"minecraft:amethyst_shard"},"D":{"item":"minecraft:diamond"},"N":{"item":"minecraft:nether_star"}},
+  "pattern": ["ADA","DND","ADA"],
+  "result": {"count":1,"id":"infwhat:relic_upgrade_totem_1"}
+}
