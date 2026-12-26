@@ -19,6 +19,8 @@
 > 进度（round 203）：B2 后端已经接入 `DynamicItemList`/`DynamicItemHandlerView`/`DynamicListSlot`（两版 `bc067f0a`/`482add14`），并做了1.21.1 `TempB2DynamicListProbe`：12种可烧炼物品一次 tick 后输入12→0、输出12种。现在只缺菜单分页/页码同步（当前页固定0，第10种起只能自动化访问）、`quickMoveStack`分页、旧NBT运行探针及客户端验证；旧固定9+9的 B2 文档/探针结论已被这次替换改变，详见 `2.4-B2-中间记录.md`。B3 尚未接入动态层。
 >
 > 进度（round 204）：B2 菜单分页已接入（两版 `d5c8119d`/`467755b5`）：ContainerData 5项、DynamicListSlot 页 supplier、C2S 分页包、屏幕 `<`/`>` 与页码文字；1.21.1 开发服务器 `TempB2PageProbe` 验证12种时页数2、切页后槽45从 wheat 变 apple、越界页钳制到1。探针已清理。仍缺 quickMove 跨页、旧NBT运行探针、动态版 giveOutputs 重测和真实客户端/网络/1.20.1运行；B3 尚未接入。
+>
+> 进度（round 205）：两版 `quickMoveStack` 对玩家背包→输入槽的 shift-click 在服务端改为直接调用 `isValidInput` + `inputs.insert`，支持跨页新种类（`aa27e1a1`/`26f6783c`）；客户端仍用页面槽预测。两版编译通过，未跑 shift-click 探针。
 
 ## 现状与问题
 
