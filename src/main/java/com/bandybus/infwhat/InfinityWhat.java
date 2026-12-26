@@ -74,6 +74,7 @@ public class InfinityWhat {
         NeoForge.EVENT_BUS.addListener(B4RitualEvents::onEntityLeave);
         NeoForge.EVENT_BUS.addListener(B4RitualEvents::onEntityJoin);
         NeoForge.EVENT_BUS.addListener(B4RitualEvents::onExplosionDetonate);
+        NeoForge.EVENT_BUS.addListener(B4RitualEvents::onServerStopping);
         modEventBus.addListener(ModPotionStackSizes::onModifyDefaultComponents);
         modEventBus.addListener(this::commonSetup);
     }

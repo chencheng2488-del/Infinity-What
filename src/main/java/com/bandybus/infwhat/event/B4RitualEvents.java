@@ -20,6 +20,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -35,10 +36,17 @@ public final class B4RitualEvents {
     }
 
     public static void onEntityJoin(EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide()) {
+            return;
+        }
         if (event.getEntity() instanceof FallingBlockEntity falling
                 && falling.getBlockState().getBlock() instanceof AnvilBlock) {
             FALLING_ANVIL_STARTS.put(falling.getUUID(), falling.getY());
         }
+    }
+
+    public static void onServerStopping(ServerStoppingEvent event) {
+        FALLING_ANVIL_STARTS.clear();
     }
 
     public static void onEntityLeave(EntityLeaveLevelEvent event) {
