@@ -30,4 +30,11 @@ public class InfFastFurnaceScreen extends AbstractContainerScreen<InfFastFurnace
         graphics.fill(leftPos + 6, topPos + 82, leftPos + 170, topPos + 160, 0xFF313640);
     }
 
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
+        graphics.drawString(this.font, "XP: " + menu.getStoredExperiencePoints(),
+                leftPos + 146, topPos + 44, 0xFFFFFF);
+    }
+
 }
