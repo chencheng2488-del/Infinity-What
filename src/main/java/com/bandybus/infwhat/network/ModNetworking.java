@@ -87,6 +87,9 @@ public final class ModNetworking {
         CHANNEL.registerMessage(15, SuperBrewingTransformPacket.class,
                 SuperBrewingTransformPacket::encode, SuperBrewingTransformPacket::decode,
                 SuperBrewingTransformPacket::handle);
+        CHANNEL.registerMessage(16, SuperBrewingMixPacket.class,
+                SuperBrewingMixPacket::encode, SuperBrewingMixPacket::decode,
+                SuperBrewingMixPacket::handle);
     }
 
     public static void sendTransportFilter(net.minecraft.core.BlockPos nodePos,
@@ -118,6 +121,10 @@ public final class ModNetworking {
 
     public static void sendSuperBrewingTransform(int targetPriority) {
         CHANNEL.sendToServer(new SuperBrewingTransformPacket(targetPriority));
+    }
+
+    public static void sendSuperBrewingMix() {
+        CHANNEL.sendToServer(new SuperBrewingMixPacket());
     }
 
     public static void sendTransportAction(net.minecraft.core.BlockPos nodePos, int action,

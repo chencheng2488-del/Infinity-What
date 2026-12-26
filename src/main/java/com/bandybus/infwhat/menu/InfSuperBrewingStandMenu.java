@@ -19,6 +19,9 @@ public class InfSuperBrewingStandMenu extends AbstractContainerMenu {
     public static final int INGREDIENT_SLOT = 39;
     public static final int TRANSFORM_SLOT = 40;
     public static final int ESSENCE_SLOT = 41;
+    public static final int MIX_INPUT_A_SLOT = 42;
+    public static final int MIX_INPUT_B_SLOT = 43;
+    public static final int MIX_OUTPUT_SLOT = 44;
     private final InfSuperBrewingStandBlockEntity blockEntity;
     private final Level level;
     private final Container bottleContainer = new Container() {
@@ -88,6 +91,16 @@ public class InfSuperBrewingStandMenu extends AbstractContainerMenu {
         if (this.blockEntity.tier() >= 2) {
             addSlot(new SlotItemHandler(this.blockEntity.getTransformInput(), 0, 140, 22));
             addSlot(new SlotItemHandler(this.blockEntity.getFormEssence(), 0, 140, 52));
+        }
+        if (this.blockEntity.tier() >= 3) {
+            addSlot(new SlotItemHandler(this.blockEntity.getMixInputA(), 0, 8, 16));
+            addSlot(new SlotItemHandler(this.blockEntity.getMixInputB(), 0, 30, 16));
+            addSlot(new SlotItemHandler(this.blockEntity.getMixOutput(), 0, 52, 16) {
+                @Override
+                public boolean mayPlace(ItemStack stack) {
+                    return false;
+                }
+            });
         }
     }
 

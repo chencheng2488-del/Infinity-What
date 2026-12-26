@@ -2,6 +2,7 @@ package com.bandybus.infwhat.block.entity;
 
 import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.brewing.PotionFormRules;
+import com.bandybus.infwhat.brewing.PotionMixer;
 import com.bandybus.infwhat.block.InfSuperBrewingStandBlock;
 import com.bandybus.infwhat.item.ModItems;
 import com.bandybus.infwhat.menu.InfSuperBrewingStandMenu;
@@ -40,6 +41,9 @@ public class InfSuperBrewingStandBlockEntity extends BlockEntity implements Menu
             return stack.is(ModItems.FORM_ESSENCE.get());
         }
     };
+    private final ItemStackHandler mixInputA = new ItemStackHandler(1);
+    private final ItemStackHandler mixInputB = new ItemStackHandler(1);
+    private final ItemStackHandler mixOutput = new ItemStackHandler(1);
 
     public InfSuperBrewingStandBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.INF_SUPER_BREWING_STAND.get(), pos, state);
@@ -76,6 +80,18 @@ public class InfSuperBrewingStandBlockEntity extends BlockEntity implements Menu
         return formEssence;
     }
 
+    public ItemStackHandler getMixInputA() {
+        return mixInputA;
+    }
+
+    public ItemStackHandler getMixInputB() {
+        return mixInputB;
+    }
+
+    public ItemStackHandler getMixOutput() {
+        return mixOutput;
+    }
+
     public int tier() {
         return getBlockState().getBlock() instanceof InfSuperBrewingStandBlock block ? block.tier() : 1;
     }
@@ -99,6 +115,46 @@ public class InfSuperBrewingStandBlockEntity extends BlockEntity implements Menu
         essence.shrink(1);
         if (essence.isEmpty()) {
             formEssence.setStackInSlot(0, ItemStack.EMPTY);
+        }
+        setChanged();
+        if (level != null) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
+        }
+        return true;
+    }
+
+    /** Tier 3: consume one potion from each input and add one merged potion to the output. */
+    public boolean mixPotions() {
+        if (tier() < 3) {
+            return false;
+        }
+        ItemStack first = mixInputA.getStackInSlot(0);
+        ItemStack second = mixInputB.getStackInSlot(0);
+        if (first.isEmpty() || second.isEmpty()) {
+            return false;
+        }
+        ItemStack result = PotionMixer.mix(first, second);
+        if (result.isEmpty()) {
+            return false;
+        }
+        ItemStack output = mixOutput.getStackInSlot(0);
+        if (!output.isEmpty()) {
+            if (!ItemStack.isSameItemSameTags(output, result)
+                    || output.getCount() >= output.getMaxStackSize()) {
+                return false;
+            }
+            output.grow(1);
+            mixOutput.setStackInSlot(0, output);
+        } else {
+            mixOutput.setStackInSlot(0, result);
+        }
+        first.shrink(1);
+        if (first.isEmpty()) {
+            mixInputA.setStackInSlot(0, ItemStack.EMPTY);
+        }
+        second.shrink(1);
+        if (second.isEmpty()) {
+            mixInputB.setStackInSlot(0, ItemStack.EMPTY);
         }
         setChanged();
         if (level != null) {
@@ -139,7 +195,7 @@ public class InfSuperBrewingStandBlockEntity extends BlockEntity implements Menu
 
     @Override
     public Component getDisplayName() {
-        String suffix = tier() >= 2 ? "_ii" : "";
+        String suffix = tier() >= 3 ? "_iii" : tier() == 2 ? "_ii" : "";
         return Component.translatable("container." + InfinityWhat.MOD_ID + ".inf_super_brewing_stand" + suffix);
     }
 
@@ -163,6 +219,9 @@ public class InfSuperBrewingStandBlockEntity extends BlockEntity implements Menu
         }
         saveOptional(tag, "TransformInput", transformInput.getStackInSlot(0));
         saveOptional(tag, "FormEssence", formEssence.getStackInSlot(0));
+        saveOptional(tag, "MixInputA", mixInputA.getStackInSlot(0));
+        saveOptional(tag, "MixInputB", mixInputB.getStackInSlot(0));
+        saveOptional(tag, "MixOutput", mixOutput.getStackInSlot(0));
     }
 
     @Override
@@ -178,6 +237,12 @@ public class InfSuperBrewingStandBlockEntity extends BlockEntity implements Menu
                 ? ItemStack.of(tag.getCompound("TransformInput")) : ItemStack.EMPTY);
         formEssence.setStackInSlot(0, tag.contains("FormEssence")
                 ? ItemStack.of(tag.getCompound("FormEssence")) : ItemStack.EMPTY);
+        mixInputA.setStackInSlot(0, tag.contains("MixInputA")
+                ? ItemStack.of(tag.getCompound("MixInputA")) : ItemStack.EMPTY);
+        mixInputB.setStackInSlot(0, tag.contains("MixInputB")
+                ? ItemStack.of(tag.getCompound("MixInputB")) : ItemStack.EMPTY);
+        mixOutput.setStackInSlot(0, tag.contains("MixOutput")
+                ? ItemStack.of(tag.getCompound("MixOutput")) : ItemStack.EMPTY);
     }
 
     private static void saveOptional(CompoundTag tag, String key, ItemStack stack) {

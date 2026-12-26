@@ -262,5 +262,8 @@
   "gui.infwhat.super_brewing.note": "初版：三格无限药水模板，仅原版酿造",
   "block.infwhat.inf_super_brewing_stand_ii": "超级酿造台 II",
   "container.infwhat.inf_super_brewing_stand_ii": "超级酿造台 II",
-  "gui.infwhat.super_brewing.tier2_note": "II：1 形态精华转换整摞 N/S/L"
+  "gui.infwhat.super_brewing.tier2_note": "II：1 形态精华转换整摞 N/S/L",
+  "block.infwhat.inf_super_brewing_stand_iii": "超级酿造台 III",
+  "container.infwhat.inf_super_brewing_stand_iii": "超级酿造台 III",
+  "gui.infwhat.super_brewing.tier3_note": "III：两瓶混合为一瓶 A/B/出"
 }
