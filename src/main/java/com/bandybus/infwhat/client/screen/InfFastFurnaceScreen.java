@@ -21,7 +21,7 @@ public class InfFastFurnaceScreen extends AbstractContainerScreen<InfFastFurnace
         super.init();
         addRenderableWidget(Button.builder(Component.translatable("gui.infwhat.fast_furnace.take_xp"),
                 button -> ModNetworking.sendFastFurnaceTakeXp())
-                .bounds(leftPos + 48, topPos + 58, 80, 18).build());
+                .bounds(leftPos + 8, topPos + 58, 76, 18).build());
     }
 
     @Override

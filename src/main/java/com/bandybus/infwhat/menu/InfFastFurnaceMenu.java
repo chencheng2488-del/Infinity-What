@@ -13,7 +13,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
-/** Two machine slots (input and output) plus the player inventory. */
+/** One input slot and nine output slots plus the player inventory. */
 public class InfFastFurnaceMenu extends AbstractContainerMenu {
     public static final int INPUT_SLOT = 36;
     public static final int OUTPUT_SLOT = 37;
@@ -37,7 +37,10 @@ public class InfFastFurnaceMenu extends AbstractContainerMenu {
             addSlot(new Slot(inventory, col, 8 + col * 18, 142));
         }
         addSlot(new SlotItemHandler(this.blockEntity.getInventory(), 0, 52, 35));
-        addSlot(new SlotItemHandler(this.blockEntity.getInventory(), 1, 112, 35));
+        for (int i = 0; i < 9; i++) {
+            addSlot(new SlotItemHandler(this.blockEntity.getInventory(), i + 1,
+                    92 + (i % 3) * 18, 18 + (i / 3) * 18));
+        }
     }
 
     public InfFastFurnaceBlockEntity getBlockEntity() {
