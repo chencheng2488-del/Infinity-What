@@ -29,6 +29,8 @@
 > 进度（round 208）：B3 已接入动态 `DynamicSeedRows`/`DynamicItemList`/`DynamicSeedSlot`、分页菜单/C2S 包/屏幕按钮（两版 `e503d74d`/`aa179df9`）。1.21.1 `TempB3DynamicProbe`：11种原版种子一次 tick 后 seedsSize=11、outputTypes=13、automationSlots=25、progressSum=0。修了 B2/B3 自动化输入视图：输入视图 `getSlots()=list.size()+1` 供 append 槽，且输入视图不再可抽取；B3 自动化槽按 seedCount+1+outputCount 动态偏移。仍缺旧NBT迁移/客户端/1.20.1运行与模组种子机器内实测；B2/B3 的动态列表基础实现已齐，下一步验证/修复边界。
 >
 > 进度（round 209）：1.21.1 `TempB3LegacyProbe` 验证旧 `Seed0/Progress0`、`Seed1/Progress1`、`Output0/Output5`、Energy/Water 迁移：seedsSize=2、p0=5/p1=7、outputsSize=2、o0=4/o1=6、energy123/water456。探针已清理。1.20.1 未跑，别名/重复合并/存档重开/真实客户端与网络仍未测。
+>
+> 进度（round 212）：修正 `DynamicItemList.replaceSlot` 与 `DynamicSeedRows.replaceSlot`：替换可见槽时若 replacement 是同一 key 或未出现在其它条目的新 key，就在原 index 原位替换，不再删除后 append 导致行移动/订单重排；若 replacement 与其它条目同 key 才移出并合并到已有条目（B3 保存另一行 progress，新 key 行 progress 归零）。两版 `8fffa840`/`a64d82b8`，只编译，无新探针。
 
 ## 现状与问题
 
