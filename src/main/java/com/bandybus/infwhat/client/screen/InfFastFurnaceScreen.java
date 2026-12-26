@@ -8,11 +8,11 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
-/** Minimal initial screen for the B2 furnace; dynamic lists are pending. */
+/** Initial fixed-slot screen for the B2 furnace, including bulk output take buttons. */
 public class InfFastFurnaceScreen extends AbstractContainerScreen<InfFastFurnaceMenu> {
     public InfFastFurnaceScreen(InfFastFurnaceMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        this.imageWidth = 204;
+        this.imageWidth = 280;
         this.imageHeight = 166;
     }
 
@@ -22,6 +22,15 @@ public class InfFastFurnaceScreen extends AbstractContainerScreen<InfFastFurnace
         addRenderableWidget(Button.builder(Component.translatable("gui.infwhat.fast_furnace.take_xp"),
                 button -> ModNetworking.sendFastFurnaceTakeXp())
                 .bounds(leftPos + 146, topPos + 20, 54, 18).build());
+        addRenderableWidget(Button.builder(Component.translatable("gui.infwhat.fast_furnace.take_one"),
+                button -> ModNetworking.sendFastFurnaceTakeOutputs(0))
+                .bounds(leftPos + 208, topPos + 18, 66, 18).build());
+        addRenderableWidget(Button.builder(Component.translatable("gui.infwhat.fast_furnace.take_stack"),
+                button -> ModNetworking.sendFastFurnaceTakeOutputs(1))
+                .bounds(leftPos + 208, topPos + 40, 66, 18).build());
+        addRenderableWidget(Button.builder(Component.translatable("gui.infwhat.fast_furnace.take_all"),
+                button -> ModNetworking.sendFastFurnaceTakeOutputs(2))
+                .bounds(leftPos + 208, topPos + 62, 66, 18).build());
     }
 
     @Override
