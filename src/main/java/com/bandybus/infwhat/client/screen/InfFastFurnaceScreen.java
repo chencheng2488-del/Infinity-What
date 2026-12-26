@@ -8,7 +8,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
-/** Initial fixed-slot screen for the B2 furnace, including bulk output take buttons. */
+/** Paged B2 furnace screen with bulk output take buttons. */
 public class InfFastFurnaceScreen extends AbstractContainerScreen<InfFastFurnaceMenu> {
     public InfFastFurnaceScreen(InfFastFurnaceMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);

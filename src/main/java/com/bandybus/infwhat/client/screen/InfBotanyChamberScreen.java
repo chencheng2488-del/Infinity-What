@@ -8,7 +8,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
-/** Minimal initial B3 machine screen. */
+/** B3 screen with visible-page progress and seed/output page controls. */
 public class InfBotanyChamberScreen extends AbstractContainerScreen<InfBotanyChamberMenu> {
     public InfBotanyChamberScreen(InfBotanyChamberMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);

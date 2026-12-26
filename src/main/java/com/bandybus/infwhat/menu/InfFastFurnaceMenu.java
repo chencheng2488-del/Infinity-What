@@ -15,7 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-/** Nine input slots and nine output slots plus the player inventory. */
+/** Nine visible input/output slots per page plus the player inventory. */
 public class InfFastFurnaceMenu extends AbstractContainerMenu {
     public static final int INPUT_SLOT = 36;
     public static final int OUTPUT_SLOT = 45;

@@ -19,7 +19,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.items.SlotItemHandler;
 
-/** B3 menu: nine fixed seed rows and nine fixed output slots. */
+/** B3 menu: nine visible seed/output slots mapped to dynamic lists by page. */
 public class InfBotanyChamberMenu extends AbstractContainerMenu {
     public static final int SEED_SLOT = 36;
     public static final int SEED_COUNT = 9;
