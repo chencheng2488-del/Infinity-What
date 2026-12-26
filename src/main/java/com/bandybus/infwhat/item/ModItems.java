@@ -31,6 +31,9 @@ public class ModItems {
             "immortal_totem",
             () -> new ImmortalTotemItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
 
+    public static final RegistryObject<Item> FORM_ESSENCE = ITEMS.register(
+            "form_essence", () -> new Item(new Item.Properties()));
+
     public static final List<RegistryObject<Item>> RELIC_UPGRADE_TOTEMS =
             IntStream.rangeClosed(1, 6).mapToObj(tier -> ITEMS.register(
                     "relic_upgrade_totem_" + tier,

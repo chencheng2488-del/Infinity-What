@@ -250,5 +250,6 @@
   "gui.infwhat.energy.total_rate": "Total: %s FE/t",
   "block.infwhat.inf_fast_furnace": "Fast Furnace",
   "container.infwhat.inf_fast_furnace": "Fast Furnace",
-  "gui.infwhat.fast_furnace.note": "Initial single-stack I/O; dynamic lists pending"
+  "gui.infwhat.fast_furnace.note": "Initial single-stack I/O; dynamic lists pending",
+  "item.infwhat.form_essence": "Form Essence"
 }

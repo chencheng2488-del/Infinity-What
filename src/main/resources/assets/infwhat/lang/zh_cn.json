@@ -250,5 +250,6 @@
   "gui.infwhat.energy.total_rate": "总速率：%s FE/t",
   "block.infwhat.inf_fast_furnace": "极速熔炉",
   "container.infwhat.inf_fast_furnace": "极速熔炉",
-  "gui.infwhat.fast_furnace.note": "初版：单组输入输出；动态列表待实现"
+  "gui.infwhat.fast_furnace.note": "初版：单组输入输出；动态列表待实现",
+  "item.infwhat.form_essence": "形态精华"
 }
