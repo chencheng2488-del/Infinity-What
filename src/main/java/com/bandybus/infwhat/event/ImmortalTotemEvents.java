@@ -1,6 +1,7 @@
 package com.bandybus.infwhat.event;
 
 import com.bandybus.infwhat.compat.CuriosCompat;
+import com.bandybus.infwhat.compat.relics.RelicRequestTracker;
 import com.bandybus.infwhat.effect.ModMobEffects;
 import com.bandybus.infwhat.item.ModItems;
 import net.minecraft.network.chat.Component;
@@ -70,6 +71,7 @@ public final class ImmortalTotemEvents {
 
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         STATES.remove(event.getEntity().getUUID());
+        RelicRequestTracker.clear(event.getEntity().getUUID());
     }
 
     private static boolean protect(ServerPlayer player) {
