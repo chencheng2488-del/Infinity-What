@@ -47,6 +47,7 @@ public class InfEnergyGeneratorBlockEntity extends BlockEntity implements MenuPr
     public static final int ACTION_CYCLE_REDSTONE = 4;
     public static final int ACTION_SET_PULSE_ON = 5;
     public static final int ACTION_SET_PULSE_OFF = 6;
+    public static final int ACTION_SET_SIDE_RATE_BASE = 7;
 
     private static final String KEY_OUTPUT_ENABLED = "OutputEnabled";
     private static final String KEY_OUTPUT_SIDES = "OutputSides";
@@ -388,6 +389,11 @@ public class InfEnergyGeneratorBlockEntity extends BlockEntity implements MenuPr
 
     /** Called only after a server-side menu validation. */
     public void applyAction(int action, int value) {
+        if (action >= ACTION_SET_SIDE_RATE_BASE
+                && action < ACTION_SET_SIDE_RATE_BASE + SIDE_COUNT) {
+            setSideRate(Direction.from3DDataValue(action - ACTION_SET_SIDE_RATE_BASE), value);
+            return;
+        }
         switch (action) {
             case ACTION_TOGGLE_OUTPUT -> setOutputEnabled(!outputEnabled);
             case ACTION_TOGGLE_SIDE -> {

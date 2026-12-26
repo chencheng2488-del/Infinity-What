@@ -18,11 +18,12 @@ public class InfEnergyGeneratorScreen extends AbstractContainerScreen<InfEnergyG
     private EditBox rateField;
     private EditBox pulseOnField;
     private EditBox pulseOffField;
+    private final EditBox[] sideRateFields = new EditBox[InfEnergyGeneratorBlockEntity.SIDE_COUNT];
     private final Button[] sideButtons = new Button[InfEnergyGeneratorBlockEntity.SIDE_COUNT];
 
     public InfEnergyGeneratorScreen(InfEnergyGeneratorMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        this.imageWidth = 176;
+        this.imageWidth = 320;
         this.imageHeight = 202;
     }
 
@@ -67,6 +68,17 @@ public class InfEnergyGeneratorScreen extends AbstractContainerScreen<InfEnergyG
         addRenderableWidget(pulseOffField);
         addRenderableWidget(Button.builder(Component.literal("Set"), button -> applyPulse())
                 .bounds(x + 145, y + 107, 26, 16).build());
+        for (int i = 0; i < sideRateFields.length; i++) {
+            int index = i;
+            sideRateFields[i] = new EditBox(this.font, x + 216, y + 16 + i * 17, 64, 14,
+                    Component.literal("face-rate"));
+            sideRateFields[i].setMaxLength(10);
+            sideRateFields[i].setValue(Integer.toString(
+                    be.getSideRate(net.minecraft.core.Direction.from3DDataValue(i))));
+            addRenderableWidget(sideRateFields[i]);
+            addRenderableWidget(Button.builder(Component.literal("Set"), button -> applySideRate(index))
+                    .bounds(x + 282, y + 15 + i * 17, 30, 16).build());
+        }
     }
 
     @Override
@@ -96,6 +108,12 @@ public class InfEnergyGeneratorScreen extends AbstractContainerScreen<InfEnergyG
         graphics.drawString(this.font, Component.literal("Charge"), leftPos + 104, topPos + 48, 0xFFA0A0A0);
         graphics.drawString(this.font, Component.literal("FE/t"), leftPos + 8, topPos + 94, 0xFFC0C0C0);
         graphics.drawString(this.font, Component.literal("Pulse on/off"), leftPos + 8, topPos + 112, 0xFFC0C0C0);
+        graphics.drawString(this.font, Component.literal("Face FE/t"), leftPos + 184, topPos + 4, 0xFFC0C0C0);
+        for (int i = 0; i < sideRateFields.length; i++) {
+            graphics.drawString(this.font, Component.literal(
+                            net.minecraft.core.Direction.from3DDataValue(i).getSerializedName().toUpperCase()),
+                    leftPos + 184, topPos + 20 + i * 17, 0xFFC0C0C0);
+        }
     }
 
     private void applyRate() {
@@ -121,6 +139,17 @@ public class InfEnergyGeneratorScreen extends AbstractContainerScreen<InfEnergyG
                         InfEnergyGeneratorBlockEntity.ACTION_SET_PULSE_ON, on);
                 ModNetworking.sendEnergyGeneratorAction(
                         InfEnergyGeneratorBlockEntity.ACTION_SET_PULSE_OFF, off);
+            }
+        } catch (NumberFormatException ignored) {
+        }
+    }
+
+    private void applySideRate(int index) {
+        try {
+            int value = Integer.parseInt(sideRateFields[index].getValue().trim());
+            if (value >= 0) {
+                ModNetworking.sendEnergyGeneratorAction(
+                        InfEnergyGeneratorBlockEntity.ACTION_SET_SIDE_RATE_BASE + index, value);
             }
         } catch (NumberFormatException ignored) {
         }
