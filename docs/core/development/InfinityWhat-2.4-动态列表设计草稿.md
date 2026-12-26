@@ -9,6 +9,8 @@
 > 进度（round 198）：两版新增自动化视图 `DynamicItemHandlerView`（实现对应加载器的 `IItemHandler`）：`getSlots()` 动态取 list.size，可配置只抽取或限制插入 predicate，插入/抽取调用 DynamicItemList，真实变更时回调标脏，返回栈副本且 getSlotLimit 返回 int 上限。两版编译通过；仍未接到任何 BE/菜单，未跑探针。
 >
 > 进度（round 199）：确认 B2 现有 `InfFastFurnaceBlockEntity.getInventory()` 被菜单/迁移与多个旧探针直接当作 `ItemStackHandler` 使用，tick 与 `giveOutputs` 也按9+9固定索引读写；直接替换字段会同时影响菜单槽位、自动化和旧探针，因此应先完成菜单 `DynamicSlot` 适配与临时兼容层，再做 BE 替换，不能只改库存数组。尚未开始替换。
+>
+> 进度（round 200）：两版 `DynamicItemList` 增加 `replaceSlot(index,replacement)` 菜单写回辅助：删除目标条目后把非空 replacement 通过 `insert` 重新并入，从而保持“一键一条目”的 key 唯一约束（这一过程可能改变条目顺序，菜单需在变更后刷新当前页）。两版编译通过；仍无任何机器/菜单接入或该方法的运行探针。
 
 ## 现状与问题
 
