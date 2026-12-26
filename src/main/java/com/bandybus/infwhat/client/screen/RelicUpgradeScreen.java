@@ -69,16 +69,18 @@ public class RelicUpgradeScreen extends Screen {
         int materialCount = InfinityWhatConfig.relicUpgradeMaterialCount();
         ResourceLocation materialId = ResourceLocation.tryParse(InfinityWhatConfig.relicUpgradeMaterial());
         Item material = materialId == null ? null : BuiltInRegistries.ITEM.get(materialId);
-        if (materialCount > 0 && material != null && material != net.minecraft.world.item.Items.AIR) {
-            graphics.drawCenteredString(this.font,
-                    Component.literal("XP " + xpCost + "  |  ")
-                            .append(new ItemStack(material).getHoverName())
-                            .append(" x " + materialCount),
-                    x + panelWidth() / 2, y + 33, 0xFFE0C080);
-        } else {
-            graphics.drawCenteredString(this.font, Component.literal("XP " + xpCost),
-                    x + panelWidth() / 2, y + 33, 0xFFE0C080);
+        var costLine = materialCount > 0 && material != null
+                && material != net.minecraft.world.item.Items.AIR
+                ? Component.literal("XP " + xpCost + "  |  ")
+                        .append(new ItemStack(material).getHoverName())
+                        .append(" x " + materialCount)
+                : Component.literal("XP " + xpCost);
+        int cooldownTicks = InfinityWhatConfig.relicUpgradeCooldownTicks();
+        if (cooldownTicks > 0) {
+            costLine.append(String.format(java.util.Locale.ROOT, "  |  CD %.1fs", cooldownTicks / 20.0D));
         }
+        graphics.drawCenteredString(this.font, costLine,
+                x + panelWidth() / 2, y + 33, 0xFFE0C080);
 
         int gridLeft = x + (panelWidth() - COLUMNS * CELL) / 2;
         int gridTop = y + 48;
