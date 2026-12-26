@@ -26,6 +26,7 @@ import net.minecraft.world.item.alchemy.PotionBrewing;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -222,14 +223,24 @@ public class InfSuperBrewingStandBlockEntity extends BlockEntity implements Menu
     }
 
     private void upgradeTo(BlockState newState) {
+        if (level instanceof ServerLevel serverLevel) {
+            upgradeBlock(serverLevel, worldPosition, newState);
+        }
+    }
+
+    /** Replaces the block while preserving the old stand's stored contents. */
+    public static void upgradeBlock(ServerLevel serverLevel, BlockPos pos, BlockState newState) {
+        if (!(serverLevel.getBlockEntity(pos) instanceof InfSuperBrewingStandBlockEntity old)) {
+            return;
+        }
         CompoundTag saved = new CompoundTag();
-        saveAdditional(saved, level.registryAccess());
-        level.setBlock(worldPosition, newState, Block.UPDATE_ALL);
-        if (level.getBlockEntity(worldPosition) instanceof InfSuperBrewingStandBlockEntity upgraded
-                && upgraded != this) {
-            upgraded.loadAdditional(saved, level.registryAccess());
+        old.saveAdditional(saved, serverLevel.registryAccess());
+        serverLevel.setBlock(pos, newState, Block.UPDATE_ALL);
+        if (serverLevel.getBlockEntity(pos) instanceof InfSuperBrewingStandBlockEntity upgraded
+                && upgraded != old) {
+            upgraded.loadAdditional(saved, serverLevel.registryAccess());
             upgraded.setChanged();
-            level.sendBlockUpdated(worldPosition, newState, newState, Block.UPDATE_ALL);
+            serverLevel.sendBlockUpdated(pos, newState, newState, Block.UPDATE_ALL);
         }
     }
 
