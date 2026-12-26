@@ -257,6 +257,7 @@
   "container.infwhat.inf_botany_chamber": "Super Hydroponic Chamber",
   "gui.infwhat.botany_chamber.note": "Initial: one crop row; light >= 8 required; water and FE not required yet",
   "item.infwhat.form_essence": "Form Essence",
+  "item.infwhat.botany_speed_upgrade": "Botany Speed Upgrade",
   "block.infwhat.inf_super_brewing_stand": "Super Brewing Stand I",
   "container.infwhat.inf_super_brewing_stand": "Super Brewing Stand I",
   "gui.infwhat.super_brewing.note": "Initial: three infinite potion templates, vanilla brewing only",

@@ -46,6 +46,7 @@ public class InfBotanyChamberMenu extends AbstractContainerMenu {
                 }
             });
         }
+        addSlot(new SlotItemHandler(this.blockEntity.getUpgrade(), 0, 26, 52));
     }
 
     public InfBotanyChamberBlockEntity getBlockEntity() {
@@ -66,7 +67,7 @@ public class InfBotanyChamberMenu extends AbstractContainerMenu {
         }
         ItemStack stack = slot.getItem();
         ItemStack copy = stack.copy();
-        if (index >= SEED_SLOT && index < OUTPUT_START + 9) {
+        if (index >= SEED_SLOT) {
             if (!moveItemStackTo(stack, 0, 36, false)) {
                 return ItemStack.EMPTY;
             }
