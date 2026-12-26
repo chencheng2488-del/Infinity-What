@@ -62,6 +62,7 @@ public class InfinityWhatConfig {
         public final ForgeConfigSpec.IntValue relicUpgradeCooldownTicks;
         public final ForgeConfigSpec.ConfigValue<String> relicUpgradeMaterial;
         public final ForgeConfigSpec.IntValue relicUpgradeMaterialCount;
+        public final ForgeConfigSpec.DoubleValue botanyGrowthMultiplier;
 
         public Common(ForgeConfigSpec.Builder builder) {
             builder.comment("Balance options for the Infinity generators.").push("balance");
@@ -173,6 +174,11 @@ public class InfinityWhatConfig {
                     .comment("Number of the configured material consumed per successful relic upgrade.")
                     .defineInRange("materialCount", 1, 0, 4096);
             builder.pop();
+            builder.comment("Super hydroponic chamber settings.").push("botany_chamber");
+            this.botanyGrowthMultiplier = builder
+                    .comment("B3 growth speed multiplier; 2.0 doubles the adapter base speed.")
+                    .defineInRange("growthMultiplier", 2.0, 0.01, 100.0);
+            builder.pop();
         }
     }
 
@@ -226,6 +232,10 @@ public class InfinityWhatConfig {
 
     public static int relicUpgradeMaterialCount() {
         return COMMON.relicUpgradeMaterialCount.get();
+    }
+
+    public static double botanyGrowthMultiplier() {
+        return COMMON.botanyGrowthMultiplier.get();
     }
 
     public static int finiteCapacity() {
