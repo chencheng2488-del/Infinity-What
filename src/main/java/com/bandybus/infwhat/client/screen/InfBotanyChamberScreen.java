@@ -12,6 +12,11 @@ import net.minecraft.world.item.ItemStack;
 
 /** B3 screen with visible-page progress and seed/output page controls. */
 public class InfBotanyChamberScreen extends AbstractContainerScreen<InfBotanyChamberMenu> {
+    private Button inputPrev;
+    private Button inputNext;
+    private Button outputPrev;
+    private Button outputNext;
+
     public InfBotanyChamberScreen(InfBotanyChamberMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         this.imageWidth = 280;
@@ -21,16 +26,16 @@ public class InfBotanyChamberScreen extends AbstractContainerScreen<InfBotanyCha
     @Override
     protected void init() {
         super.init();
-        addRenderableWidget(Button.builder(Component.literal("<"),
+        inputPrev = addRenderableWidget(Button.builder(Component.literal("<"),
                 button -> ModNetworking.sendBotanyPage(true, menu.getInputPage() - 1))
                 .bounds(leftPos + 24, topPos + 74, 16, 12).build());
-        addRenderableWidget(Button.builder(Component.literal(">"),
+        inputNext = addRenderableWidget(Button.builder(Component.literal(">"),
                 button -> ModNetworking.sendBotanyPage(true, menu.getInputPage() + 1))
                 .bounds(leftPos + 68, topPos + 74, 16, 12).build());
-        addRenderableWidget(Button.builder(Component.literal("<"),
+        outputPrev = addRenderableWidget(Button.builder(Component.literal("<"),
                 button -> ModNetworking.sendBotanyPage(false, menu.getOutputPage() - 1))
                 .bounds(leftPos + 120, topPos + 74, 16, 12).build());
-        addRenderableWidget(Button.builder(Component.literal(">"),
+        outputNext = addRenderableWidget(Button.builder(Component.literal(">"),
                 button -> ModNetworking.sendBotanyPage(false, menu.getOutputPage() + 1))
                 .bounds(leftPos + 156, topPos + 74, 16, 12).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.infwhat.fast_furnace.take_one"),
@@ -52,6 +57,10 @@ public class InfBotanyChamberScreen extends AbstractContainerScreen<InfBotanyCha
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        inputPrev.active = menu.getInputPage() > 0;
+        inputNext.active = menu.getInputPage() + 1 < menu.getInputPageCount();
+        outputPrev.active = menu.getOutputPage() > 0;
+        outputNext.active = menu.getOutputPage() + 1 < menu.getOutputPageCount();
         super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawString(this.font, Component.literal(menu.getEnergyStored() + " FE"),
                 leftPos + 120, topPos + 18, 0xFFC0C0C0);

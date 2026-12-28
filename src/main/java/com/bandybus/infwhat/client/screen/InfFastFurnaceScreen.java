@@ -10,6 +10,11 @@ import net.minecraft.world.entity.player.Inventory;
 
 /** Paged B2 furnace screen with bulk output take buttons. */
 public class InfFastFurnaceScreen extends AbstractContainerScreen<InfFastFurnaceMenu> {
+    private Button inputPrev;
+    private Button inputNext;
+    private Button outputPrev;
+    private Button outputNext;
+
     public InfFastFurnaceScreen(InfFastFurnaceMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         this.imageWidth = 280;
@@ -31,16 +36,16 @@ public class InfFastFurnaceScreen extends AbstractContainerScreen<InfFastFurnace
         addRenderableWidget(Button.builder(Component.translatable("gui.infwhat.fast_furnace.take_all"),
                 button -> ModNetworking.sendFastFurnaceTakeOutputs(2))
                 .bounds(leftPos + 208, topPos + 62, 66, 18).build());
-        addRenderableWidget(Button.builder(Component.literal("<"),
+        inputPrev = addRenderableWidget(Button.builder(Component.literal("<"),
                 button -> ModNetworking.sendFastFurnacePage(true, menu.getInputPage() - 1))
                 .bounds(leftPos + 8, topPos + 70, 18, 12).build());
-        addRenderableWidget(Button.builder(Component.literal(">"),
+        inputNext = addRenderableWidget(Button.builder(Component.literal(">"),
                 button -> ModNetworking.sendFastFurnacePage(true, menu.getInputPage() + 1))
                 .bounds(leftPos + 54, topPos + 70, 18, 12).build());
-        addRenderableWidget(Button.builder(Component.literal("<"),
+        outputPrev = addRenderableWidget(Button.builder(Component.literal("<"),
                 button -> ModNetworking.sendFastFurnacePage(false, menu.getOutputPage() - 1))
                 .bounds(leftPos + 92, topPos + 70, 18, 12).build());
-        addRenderableWidget(Button.builder(Component.literal(">"),
+        outputNext = addRenderableWidget(Button.builder(Component.literal(">"),
                 button -> ModNetworking.sendFastFurnacePage(false, menu.getOutputPage() + 1))
                 .bounds(leftPos + 136, topPos + 70, 18, 12).build());
     }
@@ -53,6 +58,10 @@ public class InfFastFurnaceScreen extends AbstractContainerScreen<InfFastFurnace
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        inputPrev.active = menu.getInputPage() > 0;
+        inputNext.active = menu.getInputPage() + 1 < menu.getInputPageCount();
+        outputPrev.active = menu.getOutputPage() > 0;
+        outputNext.active = menu.getOutputPage() + 1 < menu.getOutputPageCount();
         super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawString(this.font, "XP: " + menu.getStoredExperiencePoints(),
                 leftPos + 146, topPos + 44, 0xFFFFFF);
