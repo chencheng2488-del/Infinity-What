@@ -158,11 +158,12 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
         if (level == null || level.isClientSide) {
             return;
         }
-        int processed = 0;
-        int maxOperations = Math.max(1, InfinityWhatConfig.fastFurnaceOpsPerTick());
+        long processed = 0L;
+        long maxOperations = Math.max(1, InfinityWhatConfig.fastFurnaceOpsPerTick());
         while (processed < maxOperations) {
             int inputSlot = -1;
             CookingRecipeResolver.Match match = null;
+            int batch = 0;
             boolean blocked = false;
             for (int slot = 0; slot < inputs.size(); slot++) {
                 ItemStack candidate = inputs.getStack(slot);
@@ -172,24 +173,29 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
                 CookingRecipeResolver.Match candidateMatch =
                         CookingRecipeResolver.select(level, candidate).orElse(null);
                 if (candidateMatch != null && !candidateMatch.result().isEmpty()) {
-                    if (!tryAddOutputs(candidateMatch)) {
+                    int remainingBudget = (int) Math.min(Integer.MAX_VALUE,
+                            maxOperations - processed);
+                    int limit = Math.min(candidate.getCount(), remainingBudget);
+                    int accepted = tryAddOutputsBatch(candidateMatch, limit);
+                    if (accepted <= 0) {
                         blocked = true;
                         continue;
                     }
                     inputSlot = slot;
                     match = candidateMatch;
+                    batch = accepted;
                     break;
                 }
             }
-            if (inputSlot < 0 || match == null) {
+            if (inputSlot < 0 || match == null || batch <= 0) {
                 if (blocked) {
                     notifyBlocked();
                 }
                 break;
             }
-            inputs.extract(inputSlot, 1, false);
-            storedExperience += match.experience();
-            processed++;
+            inputs.extract(inputSlot, batch, false);
+            storedExperience += match.experience() * (double) batch;
+            processed += batch;
         }
         if (processed > 0) {
             setChanged();
@@ -237,20 +243,59 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
         }
     }
 
-    /** Atomically adds the main result and any recipe container remainders to the dynamic output list. */
-    private boolean tryAddOutputs(CookingRecipeResolver.Match match) {
+    /**
+     * Atomically adds up to {@code limit} whole operations of one input type. The
+     * largest output-fitting batch is found by binary search and all count math
+     * uses long before the per-type int cap is enforced.
+     */
+    private int tryAddOutputsBatch(CookingRecipeResolver.Match match, int limit) {
+        if (limit <= 0) {
+            return 0;
+        }
+        int low = 0;
+        int high = limit;
+        while (low < high) {
+            int mid = low + (high - low + 1) / 2;
+            if (canAddBatch(match, mid, null)) {
+                low = mid;
+            } else {
+                high = mid - 1;
+            }
+        }
+        if (low <= 0) {
+            return 0;
+        }
         DynamicItemList trial = new DynamicItemList();
+        if (!canAddBatch(match, low, trial)) {
+            return 0;
+        }
+        outputs.replaceAll(trial.snapshot());
+        return low;
+    }
+
+    private boolean canAddBatch(CookingRecipeResolver.Match match, int operations, DynamicItemList result) {
+        DynamicItemList trial = result == null ? new DynamicItemList() : result;
         trial.replaceAll(outputs.snapshot());
-        if (!trial.insert(match.result(), false).isEmpty()) {
+        if (!addScaledOutput(trial, match.result(), operations)) {
             return false;
         }
         for (ItemStack remainder : match.remainders()) {
-            if (!trial.insert(remainder, false).isEmpty()) {
+            if (!addScaledOutput(trial, remainder, operations)) {
                 return false;
             }
         }
-        outputs.replaceAll(trial.snapshot());
         return true;
+    }
+
+    private static boolean addScaledOutput(DynamicItemList trial, ItemStack perOperation, int operations) {
+        if (perOperation.isEmpty() || perOperation.getCount() <= 0) {
+            return true;
+        }
+        long total = (long) perOperation.getCount() * (long) operations;
+        if (total <= 0L || total > Integer.MAX_VALUE) {
+            return false;
+        }
+        return trial.insert(perOperation.copyWithCount((int) total), false).isEmpty();
     }
 
     @Override
