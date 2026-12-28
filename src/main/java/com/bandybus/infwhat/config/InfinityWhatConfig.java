@@ -199,8 +199,8 @@ public class InfinityWhatConfig {
 
             builder.comment("Fast furnace batching settings.").push("fast_furnace");
             this.fastFurnaceOpsPerTick = builder
-                    .comment("Maximum one-item cooking operations processed per furnace tick; the server thread never runs unbounded.")
-                    .defineInRange("opsPerTick", 256, 1, 10000);
+                    .comment("Maximum whole cooking operations per B2 furnace tick; one input type is settled as a batch using long arithmetic.")
+                    .defineInRange("opsPerTick", Integer.MAX_VALUE, 1, Integer.MAX_VALUE);
             builder.pop();
             builder.comment("Super hydroponic chamber settings.").push("botany_chamber");
             this.botanyGrowthMultiplier = builder
