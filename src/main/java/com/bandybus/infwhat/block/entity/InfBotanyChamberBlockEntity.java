@@ -292,8 +292,9 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
             return;
         }
         double upgradeMultiplier = BotanyPlugins.growthMultiplier(upgrade.getStackInSlot(0));
-        int cost = InfinityWhatConfig.botanyEnergyPerTick();
-        int waterCost = InfinityWhatConfig.botanyWaterPerTick();
+        int operationTicks = Math.max(1, InfinityWhatConfig.botanyOperationTicks());
+        int energyCost = InfinityWhatConfig.botanyEnergyPerOperation();
+        int waterCost = InfinityWhatConfig.botanyWaterPerOperation();
         boolean changed = false;
         for (int slot = 0; slot < seeds.size(); slot++) {
             ItemStack seed = seeds.getSeed(slot);
@@ -309,16 +310,18 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
                     / (InfinityWhatConfig.botanyGrowthMultiplier() * upgradeMultiplier)));
             int progress = seeds.getProgress(slot);
             if (progress < required) {
-                if (energyStored < cost) {
-                    continue;
-                }
-                if (waterCost > 0 && (water.getFluidAmount() < waterCost
-                        || water.getFluid().getFluid() != Fluids.WATER)) {
-                    continue;
-                }
-                energyStored -= cost;
-                if (waterCost > 0) {
-                    water.drain(waterCost, IFluidHandler.FluidAction.EXECUTE);
+                if (progress % operationTicks == 0) {
+                    if (energyStored < energyCost) {
+                        continue;
+                    }
+                    if (waterCost > 0 && (water.getFluidAmount() < waterCost
+                            || water.getFluid().getFluid() != Fluids.WATER)) {
+                        continue;
+                    }
+                    energyStored -= energyCost;
+                    if (waterCost > 0) {
+                        water.drain(waterCost, IFluidHandler.FluidAction.EXECUTE);
+                    }
                 }
                 progress++;
                 seeds.setProgress(slot, progress);

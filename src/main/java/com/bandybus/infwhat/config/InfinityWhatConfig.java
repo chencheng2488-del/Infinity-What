@@ -73,6 +73,9 @@ public class InfinityWhatConfig {
         public final ForgeConfigSpec.IntValue botanyEnergyPerTick;
         public final ForgeConfigSpec.IntValue botanyWaterCapacity;
         public final ForgeConfigSpec.IntValue botanyWaterPerTick;
+        public final ForgeConfigSpec.IntValue botanyOperationTicks;
+        public final ForgeConfigSpec.IntValue botanyEnergyPerOperation;
+        public final ForgeConfigSpec.IntValue botanyWaterPerOperation;
 
         public Common(ForgeConfigSpec.Builder builder) {
             builder.comment("Balance options for the Infinity generators.").push("balance");
@@ -213,14 +216,23 @@ public class InfinityWhatConfig {
                     .comment("B3 initial internal FE buffer capacity.")
                     .defineInRange("energyCapacity", 10000, 0, Integer.MAX_VALUE);
             this.botanyEnergyPerTick = builder
-                    .comment("FE consumed by B3 per growth tick; 0 disables the FE requirement.")
-                    .defineInRange("energyPerTick", 100, 0, 1000000);
+                    .comment("Legacy per-growth-tick FE cost kept for config compatibility; ignored by B3, use energyPerOperation.")
+                    .defineInRange("energyPerTick", 0, 0, 1000000);
             this.botanyWaterCapacity = builder
                     .comment("B3 initial internal water buffer capacity in mB. Provisional, not IF-calibrated.")
                     .defineInRange("waterCapacity", 1000, 0, 1000000);
             this.botanyWaterPerTick = builder
-                    .comment("Water in mB consumed by B3 per growth tick; 0 disables the water requirement.")
-                    .defineInRange("waterPerTick", 1, 0, 100000);
+                    .comment("Legacy per-growth-tick water cost kept for config compatibility; ignored by B3, use waterPerOperation.")
+                    .defineInRange("waterPerTick", 0, 0, 100000);
+            this.botanyOperationTicks = builder
+                    .comment("Growth ticks between B3 resource operations; Industrial Foregoing default is 100 ticks per operation.")
+                    .defineInRange("operationTicks", 100, 1, 120000);
+            this.botanyEnergyPerOperation = builder
+                    .comment("FE consumed per B3 resource operation; Industrial Foregoing default is 1000 FE per operation.")
+                    .defineInRange("energyPerOperation", 1000, 0, Integer.MAX_VALUE);
+            this.botanyWaterPerOperation = builder
+                    .comment("Water in mB consumed per B3 resource operation; Industrial Foregoing default is 10 mB per operation.")
+                    .defineInRange("waterPerOperation", 10, 0, 1000000);
             builder.pop();
         }
     }
@@ -319,6 +331,18 @@ public class InfinityWhatConfig {
 
     public static int botanyWaterPerTick() {
         return COMMON.botanyWaterPerTick.get();
+    }
+
+    public static int botanyOperationTicks() {
+        return COMMON.botanyOperationTicks.get();
+    }
+
+    public static int botanyEnergyPerOperation() {
+        return COMMON.botanyEnergyPerOperation.get();
+    }
+
+    public static int botanyWaterPerOperation() {
+        return COMMON.botanyWaterPerOperation.get();
     }
 
     public static int finiteCapacity() {
