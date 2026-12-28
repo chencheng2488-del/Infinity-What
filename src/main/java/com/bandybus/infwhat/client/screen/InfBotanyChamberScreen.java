@@ -2,11 +2,13 @@ package com.bandybus.infwhat.client.screen;
 
 import com.bandybus.infwhat.menu.InfBotanyChamberMenu;
 import com.bandybus.infwhat.network.ModNetworking;
+import com.bandybus.infwhat.botany.SeedAdapterRegistry;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 
 /** B3 screen with visible-page progress and seed/output page controls. */
 public class InfBotanyChamberScreen extends AbstractContainerScreen<InfBotanyChamberMenu> {
@@ -70,5 +72,14 @@ public class InfBotanyChamberScreen extends AbstractContainerScreen<InfBotanyCha
         graphics.drawString(this.font,
                 Component.literal((menu.getOutputPage() + 1) + "/" + menu.getOutputPageCount()),
                 leftPos + 138, topPos + 77, 0xFFFFFFFF);
+        ItemStack carried = menu.getCarried();
+        if (!carried.isEmpty() && this.hoveredSlot != null
+                && this.hoveredSlot.index >= InfBotanyChamberMenu.SEED_SLOT
+                && this.hoveredSlot.index < InfBotanyChamberMenu.SEED_SLOT + InfBotanyChamberMenu.SEED_COUNT
+                && SeedAdapterRegistry.find(carried).isEmpty()) {
+            graphics.drawString(this.font,
+                    Component.translatable("gui.infwhat.botany_chamber.invalid_seed"),
+                    leftPos + 120, topPos + 90, 0xFFFF6060);
+        }
     }
 }
