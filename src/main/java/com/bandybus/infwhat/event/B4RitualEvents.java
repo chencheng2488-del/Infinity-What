@@ -78,67 +78,58 @@ public final class B4RitualEvents {
         level.setBlock(landing, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
     }
 
-    /** Tier 2 -> 3 TNT route (provisional): harmless water adjacent, three catalyst items, one primed TNT within four blocks. */
+    /** Tier 2 -> 3 TNT route: a dropped tier-2 stand in harmless fluid plus one of each catalyst, hit by primed TNT within four blocks. */
     public static void onExplosionDetonate(ExplosionEvent.Detonate event) {
         if (!(event.getLevel() instanceof ServerLevel level)
                 || !(event.getExplosion().getDirectSourceEntity() instanceof PrimedTnt)) {
             return;
         }
         Vec3 center = event.getExplosion().getPosition();
-        int minX = (int) Math.floor(center.x - 4.0D);
-        int minY = (int) Math.floor(center.y - 4.0D);
-        int minZ = (int) Math.floor(center.z - 4.0D);
-        int maxX = (int) Math.ceil(center.x + 4.0D);
-        int maxY = (int) Math.ceil(center.y + 4.0D);
-        int maxZ = (int) Math.ceil(center.z + 4.0D);
-        for (BlockPos probe : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
-            BlockPos pos = probe.immutable();
-            if (level.getBlockState(pos).getBlock() != ModBlocks.INF_SUPER_BREWING_STAND_II.get()
-                    || center.distanceToSqr(Vec3.atCenterOf(pos)) > 16.0D
-                    || !hasAdjacentWater(level, pos)) {
+        AABB explosionBounds = new AABB(center.x - 4.0D, center.y - 4.0D, center.z - 4.0D,
+                center.x + 4.0D, center.y + 4.0D, center.z + 4.0D);
+        ItemEntity target = null;
+        for (ItemEntity candidate : level.getEntitiesOfClass(ItemEntity.class, explosionBounds,
+                entity -> !entity.isRemoved() && isHarmlessFluid(level, entity.blockPosition()))) {
+            if (!candidate.getItem().is(ModBlocks.INF_SUPER_BREWING_STAND_II.get().asItem())
+                    || center.distanceToSqr(candidate.position()) > 16.0D) {
                 continue;
             }
-            List<ItemEntity> ritualItems = level.getEntitiesOfClass(ItemEntity.class,
-                    new AABB(pos).inflate(4.0D));
-            int essence = 0, gunpowder = 0, breath = 0;
-            List<ItemEntity> protectedItems = new ArrayList<>();
-            for (ItemEntity itemEntity : ritualItems) {
-                ItemStack stack = itemEntity.getItem();
-                if (stack.is(ModItems.FORM_ESSENCE.get())) {
-                    essence += stack.getCount();
-                    protectedItems.add(itemEntity);
-                } else if (stack.is(Items.GUNPOWDER)) {
-                    gunpowder += stack.getCount();
-                    protectedItems.add(itemEntity);
-                } else if (stack.is(Items.DRAGON_BREATH)) {
-                    breath += stack.getCount();
-                    protectedItems.add(itemEntity);
-                }
+            if (target == null || center.distanceToSqr(candidate.position())
+                    < center.distanceToSqr(target.position())) {
+                target = candidate;
             }
-            if (essence < 1 || gunpowder < 1 || breath < 1) {
-                continue;
-            }
-            consumeOne(ritualItems, ModItems.FORM_ESSENCE.get(), protectedItems);
-            consumeOne(ritualItems, Items.GUNPOWDER, protectedItems);
-            consumeOne(ritualItems, Items.DRAGON_BREATH, protectedItems);
-            InfSuperBrewingStandBlockEntity.upgradeBlock(level, pos,
-                    ModBlocks.INF_SUPER_BREWING_STAND_III.get().defaultBlockState());
-            event.getAffectedBlocks().removeIf(blockPos -> blockPos.equals(pos));
-            event.getAffectedEntities().removeIf(entity -> protectedItems.contains(entity));
+        }
+        if (target == null) {
             return;
         }
-    }
-
-    private static boolean hasAdjacentWater(ServerLevel level, BlockPos pos) {
-        if (isHarmlessFluid(level, pos)) {
-            return true;
-        }
-        for (Direction direction : Direction.values()) {
-            if (isHarmlessFluid(level, pos.relative(direction))) {
-                return true;
+        List<ItemEntity> ritualItems = level.getEntitiesOfClass(ItemEntity.class,
+                new AABB(target.blockPosition()).inflate(4.0D),
+                entity -> !entity.isRemoved() && isHarmlessFluid(level, entity.blockPosition()));
+        int essence = 0, gunpowder = 0, breath = 0;
+        List<ItemEntity> protectedItems = new ArrayList<>();
+        protectedItems.add(target);
+        for (ItemEntity itemEntity : ritualItems) {
+            ItemStack stack = itemEntity.getItem();
+            if (stack.is(ModItems.FORM_ESSENCE.get())) {
+                essence += stack.getCount();
+            } else if (stack.is(Items.GUNPOWDER)) {
+                gunpowder += stack.getCount();
+            } else if (stack.is(Items.DRAGON_BREATH)) {
+                breath += stack.getCount();
             }
         }
-        return false;
+        if (essence < 1 || gunpowder < 1 || breath < 1) {
+            return;
+        }
+        consumeOne(ritualItems, ModItems.FORM_ESSENCE.get(), protectedItems);
+        consumeOne(ritualItems, Items.GUNPOWDER, protectedItems);
+        consumeOne(ritualItems, Items.DRAGON_BREATH, protectedItems);
+        ItemStack upgraded = new ItemStack(ModBlocks.INF_SUPER_BREWING_STAND_III.get().asItem());
+        if (target.getItem().hasCustomHoverName()) {
+            upgraded.setHoverName(target.getItem().getHoverName());
+        }
+        target.setItem(upgraded);
+        event.getAffectedEntities().removeIf(protectedItems::contains);
     }
 
     private static boolean isHarmlessFluid(ServerLevel level, BlockPos pos) {
