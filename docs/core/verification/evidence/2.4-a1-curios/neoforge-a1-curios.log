@@ -1,0 +1,10 @@
+﻿[021月2027 22:52:21.259] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (4.695s)! For help, type "help"
+[021月2027 22:52:25.327] [Server thread/INFO] [InfinityWhat/]: A1CURIOS21 SETUP slots=[curio=1,head=1,necklace=1,back=1,body=1,bracelet=1,hands=1,ring=1,belt=1,charm=1,] selectedSlot=charm equipped=true inventoryTotem=0 equippedStacksTotem=1 initialOk=true
+[021月2027 22:52:25.329] [Server thread/INFO] [InfinityWhat/]: A1CURIOS21 EQUIPPED_TICK flight=2147483647 immortality=-1 inventoryTotem=0 curiosEquipped=true potionDuration=200 ok=true
+[021月2027 22:52:25.345] [Server thread/INFO] [InfinityWhat/]: A1CURIOS21 DAMAGE_PROTECTED applied=true health=6.0 alive=true curiosEquipped=true inventoryTotem=0 flight=2147483647 potionDuration=200 amplifier=1 ok=true
+[021月2027 22:52:25.348] [Server thread/INFO] [InfinityWhat/]: A1CURIOS21 REMOVED_TICK removed=true health=6.0 flight=1200 immortality=100 inventoryTotem=0 potionDuration=200 ok=true
+[021月2027 22:52:25.350] [Server thread/INFO] [InfinityWhat/]: A1CURIOS21 REMOVED_GRACE applied=true health=6.0 alive=true curiosEquipped=false flight=1200 immortality=100 inventoryTotem=0 potionDuration=200 ok=true
+[021月2027 22:52:25.356] [Server thread/INFO] [InfinityWhat/]: A1CURIOS21 REEQUIPPED flight=2147483647 immortality=-1 curiosEquipped=true inventoryTotem=0 ok=true
+[021月2027 22:52:25.358] [Server thread/INFO] [InfinityWhat/]: A1CURIOS21 REEQUIPPED_PROTECTED applied=true health=6.0 alive=true curiosEquipped=true inventoryTotem=0 flight=2147483647 potionDuration=200 ok=true
+[021月2027 22:52:25.358] [Server thread/INFO] [InfinityWhat/]: A1CURIOS21 RESULT finalPass=true initialAndEquippedTickAndDamage=true removedTick=true removedGrace=true reequipped=true reequippedProtected=true
+[021月2027 22:52:25.358] [Server thread/INFO] [InfinityWhat/]: A1CURIOS21 DONE stopping dedicated server
