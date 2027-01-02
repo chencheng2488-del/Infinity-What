@@ -1,0 +1,21 @@
+﻿[021��2027 20:30:15.773] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (11.623s)! For help, type "help"
+[021��2027 20:30:22.017] [Server thread/INFO] [InfinityWhat/]: LOOTPROBE20 INITIAL entities=124 containsPig=true table=minecraft:entities/pig originalPools=true exportOk=true safeNameOk=true traversalRejected=true spaceRejected=true slashRejected=true nonObjectRejected=true missingImportRejected=true badImportRejected=true noOverrideInitially=true ok=true
+[021��2027 20:30:22.600] [Server thread/INFO] [InfinityWhat/]: LOOTPROBE20 SET waitTicks=1 override=world\datapacks\infwhat_loot_studio\data\minecraft\loot_tables\entities\pig.json fileExists=true fileMatches=true packFormatOk=true selected=true applied=true ok=true
+[021��2027 20:30:23.164] [Server thread/INFO] [InfinityWhat/]: LOOTPROBE20 ADD waitTicks=1 entries=2 first=diamond7/2..5 second=emerald3/1..2 ok=true
+[021��2027 20:30:23.659] [Server thread/INFO] [InfinityWhat/]: LOOTPROBE20 UPDATE waitTicks=1 entries=2 first=diamond7/2..5 second=gold_ingot5/1..3 ok=true
+[021��2027 20:30:24.212] [Server thread/INFO] [InfinityWhat/]: LOOTPROBE20 REMOVE waitTicks=1 entries=1 gold_ingot5/1..3 ok=true
+[021��2027 20:30:24.734] [Server thread/INFO] [InfinityWhat/]: LOOTPROBE20 CLEAR waitTicks=1 pools=0 ok=true
+[021��2027 20:30:25.241] [Server thread/INFO] [InfinityWhat/]: LOOTPROBE20 IMPORT waitTicks=1 marker=from_import entry=emerald2 ok=true
+[021��2027 20:30:25.690] [Server thread/INFO] [InfinityWhat/]: LOOTPROBE20 DIRECT waitTicks=1 marker=direct_ok poolsAdded=0 ok=true
+[021��2027 20:30:26.065] [Server thread/INFO] [InfinityWhat/]: LOOTPROBE20 RESET_TRIGGER removed=true fileGone=true
+[021��2027 20:30:26.069] [Server thread/INFO] [InfinityWhat/]: LOOTPROBE20 RESET waitTicks=1 removedFirst=true fileGone=true restoredOriginal=true ok=true
+[021��2027 20:30:26.441] [Server thread/INFO] [InfinityWhat/]: LOOTPROBE20 RESET_AGAIN waitTicks=20 removedSecond=false stillOriginal=true fileGone=true ok=true
+[021��2027 20:30:26.840] [Server thread/INFO] [InfinityWhat/]: LOOTPROBE20 COMMANDS_START auditBefore=0 nonOpResult=0 nonOpAuditUnchanged=true nonOpNoOverride=true listResult=1 listMsgOk=true setResult=1 setMsgOk=true ok=true
+[021��2027 20:30:26.842] [Server thread/INFO] [InfinityWhat/]: LOOTPROBE20 COMMAND_SET waitTicks=1 result=1 override=diamond3/2..4 ok=true
+[021��2027 20:30:27.234] [Server thread/INFO] [InfinityWhat/]: LOOTPROBE20 COMMAND_RESET_TRIGGER result=1 messageOk=true last='[infwhat] reset minecraft:entities/pig (override removed)'
+[021��2027 20:30:27.237] [Server thread/INFO] [InfinityWhat/]: LOOTPROBE20 COMMAND_RESET waitTicks=1 result=1 restoredOriginal=true ok=true
+[021��2027 20:30:27.617] [Server thread/INFO] [InfinityWhat/]: LOOTPROBE20 COMMAND_RELOAD result=1 messageOk=true last='[infwhat] loot datapack reload requested'
+[021��2027 20:30:27.663] [Server thread/INFO] [InfinityWhat/]: LOOTPROBE20 AUDIT lines=3 allJson=true probeOpActions=[loot_set:minecraft:entities/pig item=minecraft:diamond weight=3 count=2..4, loot_reset:minecraft:entities/pig, loot_reload:datapack] set=true reset=true reload=true nonOpAudited=false escapeOk=true disabledSkipped=true ok=true
+[021��2027 20:30:27.664] [Server thread/INFO] [InfinityWhat/]: LOOTPROBE20 CHECKS initial=true set=true add=true update=true remove=true clear=true import=true direct=true reset=true resetAgain=true commandStart=true commandSet=true commandReset=true commandReload=true audit=true
+[021��2027 20:30:27.665] [Server thread/INFO] [InfinityWhat/]: LOOTPROBE20 RESULT finalPass=true auditConfigRestored=true
+[021��2027 20:30:27.665] [Server thread/INFO] [InfinityWhat/]: LOOTPROBE20 DONE stopping dedicated server
