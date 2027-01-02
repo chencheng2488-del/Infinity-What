@@ -1,0 +1,6 @@
+﻿[021��2027 19:53:28.074] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (11.715s)! For help, type "help"
+[021��2027 19:53:34.065] [Server thread/INFO] [InfinityWhat/]: LEGACYGENPROBE20 SETUP infiniteCfg=true dedicatedCfg=true forceOff=false itemMode=true itemOutput=true itemRate=2 itemMask=0x3f itemStored=diamond remainderEmpty=true fluidStored=net.minecraft.world.level.material.WaterFluid$Source@1acc873b fluidAmount=1 fluidInfinite=true fluidOutput=true fluidRate=1 fluidMask=0x3f filled=1000
+[021��2027 19:53:36.047] [Server thread/INFO] [InfinityWhat/]: LEGACYGENPROBE20 ON itemDiamonds=80 fluidWaterMb=40 itemTotalEffectiveRate=12 fluidTotalEffectiveRate=6 forceOff=true
+[021��2027 19:53:38.047] [Server thread/INFO] [InfinityWhat/]: LEGACYGENPROBE20 OFF itemDiamonds=80 itemUnchanged=true fluidWaterMb=40 fluidUnchanged=true forceOff=true
+[021��2027 19:53:40.048] [Server thread/INFO] [InfinityWhat/]: LEGACYGENPROBE20 RESUMED itemDiamonds=160 itemIncreased=true fluidWaterMb=80 fluidIncreased=true forceOff=false pass=true
+[021��2027 19:53:40.050] [Server thread/INFO] [InfinityWhat/]: LEGACYGENPROBE20 DONE stopping dedicated server
