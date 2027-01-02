@@ -1,0 +1,16 @@
+﻿[021��2027 23:12:58.562] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (12.280s)! For help, type "help"
+[021��2027 23:12:58.585] [Server thread/INFO] [InfinityWhat/]: B4POTIONTRANSFORM20 CHECK tier2_be ok=true
+[021��2027 23:12:58.585] [Server thread/INFO] [InfinityWhat/]: B4POTIONTRANSFORM20 CHECK tier2_tier ok=true
+[021��2027 23:12:58.586] [Server thread/INFO] [InfinityWhat/]: B4POTIONTRANSFORM20 CHECK input_count128 ok=true
+[021��2027 23:12:58.587] [Server thread/INFO] [InfinityWhat/]: B4POTIONTRANSFORM20 CHECK input_data_baseline ok=true
+[021��2027 23:12:58.589] [Server thread/INFO] [InfinityWhat/]: B4POTIONTRANSFORM20 CHECK first_normal128_to_lingering ok=true
+[021��2027 23:12:58.589] [Server thread/INFO] [InfinityWhat/]: B4POTIONTRANSFORM20 CHECK second_lingering128_to_splash_essence_empty ok=true
+[021��2027 23:12:58.590] [Server thread/INFO] [InfinityWhat/]: B4POTIONTRANSFORM20 CHECK same_form_rejected_no_consumption ok=true
+[021��2027 23:12:58.590] [Server thread/INFO] [InfinityWhat/]: B4POTIONTRANSFORM20 CHECK invalid_targets_rejected_no_consumption ok=true
+[021��2027 23:12:58.590] [Server thread/INFO] [InfinityWhat/]: B4POTIONTRANSFORM20 CHECK non_potion_rejected_no_consumption ok=true
+[021��2027 23:12:58.590] [Server thread/INFO] [InfinityWhat/]: B4POTIONTRANSFORM20 CHECK arrow_rejected_no_consumption ok=true
+[021��2027 23:12:58.590] [Server thread/INFO] [InfinityWhat/]: B4POTIONTRANSFORM20 CHECK empty_essence_rejected_no_change ok=true
+[021��2027 23:12:58.591] [Server thread/INFO] [InfinityWhat/]: B4POTIONTRANSFORM20 CHECK tier1_be ok=true
+[021��2027 23:12:58.591] [Server thread/INFO] [InfinityWhat/]: B4POTIONTRANSFORM20 CHECK tier1_rejected_no_change ok=true
+[021��2027 23:12:58.591] [Server thread/INFO] [InfinityWhat/]: B4POTIONTRANSFORM20 RESULT finalPass=true checks=13 failed=0
+[021��2027 23:12:58.592] [Server thread/INFO] [InfinityWhat/]: B4POTIONTRANSFORM20 DONE checks=13 failed=0 stopping dedicated server

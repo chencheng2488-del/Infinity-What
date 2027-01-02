@@ -1,0 +1,16 @@
+﻿[021月2027 23:12:19.680] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (5.409s)! For help, type "help"
+[021月2027 23:12:20.129] [Server thread/INFO] [InfinityWhat/]: B4POTIONTRANSFORM21 CHECK tier2_be ok=true
+[021月2027 23:12:20.130] [Server thread/INFO] [InfinityWhat/]: B4POTIONTRANSFORM21 CHECK tier2_tier ok=true
+[021月2027 23:12:20.131] [Server thread/INFO] [InfinityWhat/]: B4POTIONTRANSFORM21 CHECK input_count128 ok=true
+[021月2027 23:12:20.132] [Server thread/INFO] [InfinityWhat/]: B4POTIONTRANSFORM21 CHECK input_data_baseline ok=true
+[021月2027 23:12:20.132] [Server thread/INFO] [InfinityWhat/]: B4POTIONTRANSFORM21 CHECK first_normal128_to_lingering ok=true
+[021月2027 23:12:20.134] [Server thread/INFO] [InfinityWhat/]: B4POTIONTRANSFORM21 CHECK second_lingering128_to_splash_essence_empty ok=true
+[021月2027 23:12:20.135] [Server thread/INFO] [InfinityWhat/]: B4POTIONTRANSFORM21 CHECK same_form_rejected_no_consumption ok=true
+[021月2027 23:12:20.135] [Server thread/INFO] [InfinityWhat/]: B4POTIONTRANSFORM21 CHECK invalid_targets_rejected_no_consumption ok=true
+[021月2027 23:12:20.135] [Server thread/INFO] [InfinityWhat/]: B4POTIONTRANSFORM21 CHECK non_potion_rejected_no_consumption ok=true
+[021月2027 23:12:20.135] [Server thread/INFO] [InfinityWhat/]: B4POTIONTRANSFORM21 CHECK arrow_rejected_no_consumption ok=true
+[021月2027 23:12:20.135] [Server thread/INFO] [InfinityWhat/]: B4POTIONTRANSFORM21 CHECK empty_essence_rejected_no_change ok=true
+[021月2027 23:12:20.135] [Server thread/INFO] [InfinityWhat/]: B4POTIONTRANSFORM21 CHECK tier1_be ok=true
+[021月2027 23:12:20.137] [Server thread/INFO] [InfinityWhat/]: B4POTIONTRANSFORM21 CHECK tier1_rejected_no_change ok=true
+[021月2027 23:12:20.137] [Server thread/INFO] [InfinityWhat/]: B4POTIONTRANSFORM21 RESULT finalPass=true checks=13 failed=0
+[021月2027 23:12:20.138] [Server thread/INFO] [InfinityWhat/]: B4POTIONTRANSFORM21 DONE checks=13 failed=0 stopping dedicated server
