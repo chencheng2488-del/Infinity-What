@@ -105,10 +105,17 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
         if (points <= 0) {
             return 0;
         }
-        storedExperience -= points;
-        player.giveExperiencePoints(points);
+        // Vanilla adds to totalExperience as an int before clamping; cap the grant so a
+        // player near Integer.MAX_VALUE is not wrapped back to zero. Keep the rest stored.
+        int capacity = Math.max(0, Integer.MAX_VALUE - Math.max(0, player.totalExperience));
+        int grant = Math.min(points, capacity);
+        if (grant <= 0) {
+            return 0;
+        }
+        storedExperience -= grant;
+        player.giveExperiencePoints(grant);
         setChanged();
-        return points;
+        return grant;
     }
 
     /** Moves one, one normal stack, or every stored output item at a time to the player. */
