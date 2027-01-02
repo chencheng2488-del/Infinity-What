@@ -1,0 +1,32 @@
+﻿[031月2027 00:49:13.793] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (4.743s)! For help, type "help"
+[031月2027 00:49:18.125] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 CHECK config_pulse_7 ok=true
+[031月2027 00:49:18.126] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 CHECK config_auto_charge_true ok=true
+[031月2027 00:49:18.128] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 CHECK config_default_side_rate_1234 ok=true
+[031月2027 00:49:18.128] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 CHECK config_dedicated_infinite_true ok=true
+[031月2027 00:49:18.131] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 CHECK new_budget_generator_defaults ok=true
+[031月2027 00:49:18.134] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 CHECK budget_rates_sum_210 ok=true
+[031月2027 00:49:18.135] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 CHECK initial_budget_receivers_zero ok=true
+[031月2027 00:49:18.135] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 CHECK new_pulse_generator_defaults ok=true
+[031月2027 00:49:18.137] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 SETUP gameTime=80 budgetPos=BlockPos{x=2, y=200, z=2} pulsePos=BlockPos{x=8, y=200, z=8} rates=[60, 50, 30, 40, 20, 10] defaultPulse=7 defaultRate=1234 autoChargeDefault=true dedicatedInfinite=true
+[031月2027 00:49:18.177] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 CHECK budget_tick1_receivers_exact ok=true
+[031月2027 00:49:18.177] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 CHECK budget_tick1_total_210 ok=true
+[031月2027 00:49:18.178] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 CHECK budget_tick1_exhausted_external_zero ok=true
+[031月2027 00:49:18.178] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 CHECK east_prefill_to_cap_minus_3 ok=true
+[031月2027 00:49:18.178] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 PREFILL budgetTotal=210 eastCapacity=10000 eastBefore=10 added=9987 eastAfter=9997
+[031月2027 00:49:18.226] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 CHECK budget_tick2_partial_east_accepts_3 ok=true
+[031月2027 00:49:18.227] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 CHECK budget_tick2_other_faces_full ok=true
+[031月2027 00:49:18.227] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 CHECK budget_tick2_before_extract_413 ok=true
+[031月2027 00:49:18.229] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 CHECK east_residual_sim_7_total_unchanged ok=true
+[031月2027 00:49:18.229] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 CHECK east_residual_real_7_then_zero ok=true
+[031月2027 00:49:18.230] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 CHECK other_faces_residual_zero ok=true
+[031月2027 00:49:18.230] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 CHECK budget_total_after_extract_420 ok=true
+[031月2027 00:49:18.230] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 BUDGET tick82 totalBefore=413 eastSim=7 eastReal=7 eastAgain=0 totalAfter=420
+[031月2027 00:49:19.125] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 CHECK pulse_default_7_7_observed_20 ok=true
+[031月2027 00:49:19.126] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 CHECK pulse_each_tick_matches_gate ok=true
+[031月2027 00:49:19.126] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 CHECK pulse_has_on_and_off ok=true
+[031月2027 00:49:19.126] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 CHECK pulse_total_matches_receiver ok=true
+[031月2027 00:49:19.127] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 CHECK budget_frozen_without_receivers ok=true
+[031月2027 00:49:19.223] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 CHECK stage1_saved ok=true
+[031月2027 00:49:19.224] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 STAGE1 gameTime=100 pulseObserved=20 on=12 off=8 mismatches=0 firstMismatch=none pulseTotal=120 pulseEnergy=120 budgetTotal=420 saved=true
+[031月2027 00:49:19.224] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 RESULT finalPass=true checks=25 failed=0 stage=first
+[031月2027 00:49:19.224] [Server thread/INFO] [InfinityWhat/]: B1BUDGET21 STAGE1_DONE stopping dedicated server

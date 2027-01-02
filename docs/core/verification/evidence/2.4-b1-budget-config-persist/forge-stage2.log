@@ -1,0 +1,15 @@
+﻿[031��2027 00:50:53.337] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (3.773s)! For help, type "help"
+[031��2027 00:50:53.363] [Server thread/INFO] [InfinityWhat/]: B1BUDGET20 CHECK stage2_be_present ok=true
+[031��2027 00:50:53.364] [Server thread/INFO] [InfinityWhat/]: B1BUDGET20 CHECK stage2_config_still_nondefault ok=true
+[031��2027 00:50:53.365] [Server thread/INFO] [InfinityWhat/]: B1BUDGET20 CHECK stage2_budget_fields_persisted ok=true
+[031��2027 00:50:53.365] [Server thread/INFO] [InfinityWhat/]: B1BUDGET20 CHECK stage2_pulse_fields_persisted ok=true
+[031��2027 00:50:53.365] [Server thread/INFO] [InfinityWhat/]: B1BUDGET20 CHECK stage2_budget_total_420 ok=true
+[031��2027 00:50:53.365] [Server thread/INFO] [InfinityWhat/]: B1BUDGET20 CHECK stage2_pulse_energy_matches_total ok=true
+[031��2027 00:50:53.366] [Server thread/INFO] [InfinityWhat/]: B1BUDGET20 STAGE2_LOADED gameTime=100 budgetTotal=420 pulseTotal=120 pulseEnergy=120 budgetPulse=7/7 pulseGenPulse=7/7 autoCharge=true
+[031��2027 00:50:54.246] [Server thread/INFO] [InfinityWhat/]: B1BUDGET20 CHECK stage2_pulse_observed_14 ok=true
+[031��2027 00:50:54.247] [Server thread/INFO] [InfinityWhat/]: B1BUDGET20 CHECK stage2_pulse_mismatch_zero ok=true
+[031��2027 00:50:54.247] [Server thread/INFO] [InfinityWhat/]: B1BUDGET20 CHECK stage2_pulse_on7_off7 ok=true
+[031��2027 00:50:54.247] [Server thread/INFO] [InfinityWhat/]: B1BUDGET20 CHECK stage2_pulse_total_advanced ok=true
+[031��2027 00:50:54.248] [Server thread/INFO] [InfinityWhat/]: B1BUDGET20 STAGE2_PULSE gameTime=118 observed=14 on=7 off=7 mismatches=0 firstMismatch=none startTotal=130 endTotal=200 receiverEnergy=200
+[031��2027 00:50:54.248] [Server thread/INFO] [InfinityWhat/]: B1BUDGET20 RESULT finalPass=true checks=10 failed=0 stage=second
+[031��2027 00:50:54.249] [Server thread/INFO] [InfinityWhat/]: B1BUDGET20 STAGE2_DONE stopping dedicated server
