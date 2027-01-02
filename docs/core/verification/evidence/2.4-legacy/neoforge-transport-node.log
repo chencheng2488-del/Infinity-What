@@ -1,0 +1,11 @@
+﻿[021月2027 20:12:31.699] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (5.376s)! For help, type "help"
+[021月2027 20:12:37.719] [Server thread/INFO] [InfinityWhat/]: TRANSPORTPROBE21 SETUP filled=1000 sourceItems=16 sourceWater=1000 sourceEnergy=0 sinkItems=0 sinkWater=0 sinkEnergy=0 itemRate=4 fluidRate=100 energyRate=100 energyGenOut=true energyRateSet=true energyGenRate=1000 energyGenTotal=6000 energyGenInfinite=true infiniteAllowed=true
+[021月2027 20:12:37.721] [Server thread/INFO] [InfinityWhat/]: TRANSPORTPROBE21 LINK itemLink=true fluidLink=true itemMutual=true fluidMutual=true itemStates=1/1 fluidStates=1/1 energyStates=2/1 itemDir=INPUT/OUTPUT fluidDir=INPUT/OUTPUT energyDir=INPUT/OUTPUT stateShape=true setupOk=true
+[021月2027 20:12:38.214] [Server thread/INFO] [InfinityWhat/]: TRANSPORTPROBE21 FIRST_TRANSFER waitTicks=10 itemSink=4 itemSrc=12 waterSink=100 waterSrc=900 energySink=100 pass=true
+[021月2027 20:12:38.711] [Server thread/INFO] [InfinityWhat/]: TRANSPORTPROBE21 SECOND_TRANSFER gapTicks=10 itemSink=8 itemSrc=8 waterSink=200 waterSrc=800 energySink=200 pass=true
+[021月2027 20:12:42.711] [Server thread/INFO] [InfinityWhat/]: TRANSPORTPROBE21 FINAL itemSink=16 itemSrc=0 waterSink=1000 waterSrc=0 energySink=1000 pass=true
+[021月2027 20:12:44.461] [Server thread/INFO] [InfinityWhat/]: TRANSPORTPROBE21 STOP_ENERGY holdTicks=35 energyBefore=1000 energyAfter=1000 itemSink=16 waterSink=1000 pass=true
+[021月2027 20:12:44.711] [Server thread/INFO] [InfinityWhat/]: TRANSPORTPROBE21 RESUME gapTicks=5 energyBefore=1000 energyAfter=1100 delta=100 pass=true
+[021月2027 20:12:44.712] [Server thread/INFO] [InfinityWhat/]: TRANSPORTPROBE21 CHECKS setupOk=true firstOk=true secondOk=true finalOk=true stopOk=true resumeOk=true
+[021月2027 20:12:44.713] [Server thread/INFO] [InfinityWhat/]: TRANSPORTPROBE21 RESULT finalPass=true restored=true
+[021月2027 20:12:44.713] [Server thread/INFO] [InfinityWhat/]: TRANSPORTPROBE21 DONE stopping dedicated server
