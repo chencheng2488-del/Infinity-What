@@ -1,0 +1,6 @@
+﻿[021月2027 22:31:36.920] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (4.420s)! For help, type "help"
+[021月2027 22:31:40.948] [Server thread/INFO] [InfinityWhat/]: B4TNTFAILMATRIX21 ONE_TYPE present=gunpowderx2 missing=essence,breath target=infwhat:inf_super_brewing_stand_ii targetRemoved=false gunpowderAfter=1 gunpowderRemoved=false ok=true
+[021月2027 22:31:40.953] [Server thread/INFO] [InfinityWhat/]: B4TNTFAILMATRIX21 TWO_TYPES present=essencex2,breathx2 missing=gunpowder target=infwhat:inf_super_brewing_stand_ii targetRemoved=false essenceAfter=1 essenceRemoved=false breathAfter=1 breathRemoved=false ok=true
+[021月2027 22:31:40.956] [Server thread/INFO] [InfinityWhat/]: B4TNTFAILMATRIX21 SINGLE_COUNT_ONE present=essencex1 missing=gunpowder,breath target=infwhat:inf_super_brewing_stand_ii targetRemoved=false essenceStackAfter=0 essenceRemoved=true ok=true
+[021月2027 22:31:40.956] [Server thread/INFO] [InfinityWhat/]: B4TNTFAILMATRIX21 RESULT finalPass=true oneTypeOk=true twoTypesOk=true emptiesOk=true explosionStrength=0.1 directSource=PrimedTnt
+[021月2027 22:31:40.957] [Server thread/INFO] [InfinityWhat/]: B4TNTFAILMATRIX21 DONE stopping dedicated server
