@@ -1,0 +1,11 @@
+﻿[031��2027 00:25:20.757] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK20 CHECK stage2_be_present ok=true
+[031��2027 00:25:20.758] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK20 CHECK stage2_ingredient64 ok=true
+[031��2027 00:25:20.759] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK20 CHECK stage2_transform128 ok=true
+[031��2027 00:25:20.759] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK20 CHECK stage2_essence64 ok=true
+[031��2027 00:25:20.759] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK20 CHECK stage2_mixA100 ok=true
+[031��2027 00:25:20.759] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK20 CHECK stage2_mixB128 ok=true
+[031��2027 00:25:20.760] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK20 CHECK stage2_mixOutput128 ok=true
+[031��2027 00:25:20.760] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK20 CHECK stage2_bottles_restored ok=true
+[031��2027 00:25:20.761] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK20 STAGE2 ingredient=nether_wartx64 transform=splash_potionx128:BigTransform essence=form_essencex64 mixA=potionx100:BigInputA mixB=lingering_potionx128:BigInputB output=potionx128:BigOutput bottlesOk=true
+[031��2027 00:25:20.761] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK20 RESULT finalPass=true checks=8 failed=0
+[031��2027 00:25:20.761] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK20 DONE stopping dedicated server

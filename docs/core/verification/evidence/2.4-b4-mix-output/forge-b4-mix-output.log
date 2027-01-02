@@ -1,0 +1,14 @@
+﻿[031��2027 00:18:19.850] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (12.480s)! For help, type "help"
+[031��2027 00:18:20.399] [Server thread/INFO] [InfinityWhat/]: B4MIXOUTPUT20 CHECK tier3_and_tier2_be ok=true
+[031��2027 00:18:20.400] [Server thread/INFO] [InfinityWhat/]: B4MIXOUTPUT20 CHECK tier_values ok=true
+[031��2027 00:18:20.403] [Server thread/INFO] [InfinityWhat/]: B4MIXOUTPUT20 CHECK expected_result_created ok=true
+[031��2027 00:18:20.407] [Server thread/INFO] [InfinityWhat/]: B4MIXOUTPUT20 CHECK same_output_127_to_128_shrinks_inputs ok=true
+[031��2027 00:18:20.408] [Server thread/INFO] [InfinityWhat/]: B4MIXOUTPUT20 FIRST first=true outCount=128 sameTags=true inputA=1 inputB=1 ok=true
+[031��2027 00:18:20.408] [Server thread/INFO] [InfinityWhat/]: B4MIXOUTPUT20 CHECK full_output_128_rejected_no_shrink ok=true
+[031��2027 00:18:20.409] [Server thread/INFO] [InfinityWhat/]: B4MIXOUTPUT20 CHECK same_item_different_tags_rejected_no_shrink ok=true
+[031��2027 00:18:20.409] [Server thread/INFO] [InfinityWhat/]: B4MIXOUTPUT20 REJECT full=true differentTags=true inputA=1 inputB=1 outputName=DifferentOutput ok=true
+[031��2027 00:18:20.409] [Server thread/INFO] [InfinityWhat/]: B4MIXOUTPUT20 CHECK last_input_each_shrinks_to_empty ok=true
+[031��2027 00:18:20.410] [Server thread/INFO] [InfinityWhat/]: B4MIXOUTPUT20 CHECK tier2_mix_rejected_no_change ok=true
+[031��2027 00:18:20.410] [Server thread/INFO] [InfinityWhat/]: B4MIXOUTPUT20 LAST lastMix=true outCount=128 inputAEmpty=true inputBEmpty=true tier2Rejected=true ok=true
+[031��2027 00:18:20.410] [Server thread/INFO] [InfinityWhat/]: B4MIXOUTPUT20 RESULT finalPass=true checks=8 failed=0
+[031��2027 00:18:20.410] [Server thread/INFO] [InfinityWhat/]: B4MIXOUTPUT20 DONE stopping dedicated server

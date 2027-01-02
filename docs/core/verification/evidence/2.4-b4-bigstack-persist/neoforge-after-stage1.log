@@ -1,0 +1,5 @@
+﻿[031月2027 00:23:55.150] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK21 CHECK stage1_be_created ok=true
+[031月2027 00:23:55.150] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK21 CHECK stage1_big_slots_set ok=true
+[031月2027 00:23:55.384] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK21 STAGE1 saved=true transform=128 inputA=100 inputB=128 output=128 essence=64 ingredient=64
+[031月2027 00:23:55.384] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK21 RESULT finalPass=true checks=2 failed=0
+[031月2027 00:23:55.385] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK21 DONE stopping dedicated server

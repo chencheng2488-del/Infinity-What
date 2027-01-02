@@ -1,0 +1,5 @@
+﻿[031��2027 00:22:09.847] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK20 CHECK stage1_be_created ok=true
+[031��2027 00:22:09.849] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK20 CHECK stage1_big_slots_set ok=true
+[031��2027 00:22:11.000] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK20 STAGE1 saved=true transform=128 inputA=100 inputB=128 output=128 essence=64 ingredient=64
+[031��2027 00:22:11.001] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK20 RESULT finalPass=true checks=2 failed=0
+[031��2027 00:22:11.001] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK20 DONE stopping dedicated server

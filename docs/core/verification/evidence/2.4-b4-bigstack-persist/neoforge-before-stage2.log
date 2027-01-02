@@ -1,0 +1,11 @@
+﻿[031月2027 00:21:35.511] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK21 CHECK stage2_be_present ok=true
+[031月2027 00:21:35.513] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK21 CHECK stage2_ingredient64 ok=false
+[031月2027 00:21:35.513] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK21 CHECK stage2_transform128 ok=false
+[031月2027 00:21:35.514] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK21 CHECK stage2_essence64 ok=false
+[031月2027 00:21:35.514] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK21 CHECK stage2_mixA100 ok=false
+[031月2027 00:21:35.514] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK21 CHECK stage2_mixB128 ok=false
+[031月2027 00:21:35.515] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK21 CHECK stage2_mixOutput128 ok=false
+[031月2027 00:21:35.515] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK21 CHECK stage2_bottles_restored ok=true
+[031月2027 00:21:35.516] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK21 STAGE2 ingredient=minecraft:airx0 transform=minecraft:airx0:Air essence=minecraft:airx0 mixA=minecraft:airx0:Air mixB=minecraft:airx0:Air output=minecraft:airx0:Air bottlesOk=true
+[031月2027 00:21:35.516] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK21 RESULT finalPass=false checks=8 failed=6
+[031月2027 00:21:35.517] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK21 DONE stopping dedicated server

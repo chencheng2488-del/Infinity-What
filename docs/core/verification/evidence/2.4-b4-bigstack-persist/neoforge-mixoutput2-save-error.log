@@ -1,0 +1,3 @@
+﻿[031月2027 00:18:59.405] [Server thread/INFO] [InfinityWhat/]: B4MIXOUTPUT21 RESULT finalPass=true checks=8 failed=0
+[031月2027 00:18:59.517] [Server thread/ERROR] [net.minecraft.Util/]: Error saving [128 minecraft:splash_potion]. Original cause: java.lang.IllegalStateException: Value must be within range [1;99]: 128
+[031月2027 00:18:59.517] [Server thread/ERROR] [net.minecraft.world.level.chunk.LevelChunk/]: A BlockEntity type com.bandybus.infwhat.block.entity.InfSuperBrewingStandBlockEntity has thrown an exception trying to write state. It will not persist, Report this to the mod author

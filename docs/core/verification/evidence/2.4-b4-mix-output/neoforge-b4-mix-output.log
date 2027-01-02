@@ -1,0 +1,14 @@
+﻿[031月2027 00:17:47.732] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (5.144s)! For help, type "help"
+[031月2027 00:17:47.809] [Server thread/INFO] [InfinityWhat/]: B4MIXOUTPUT21 CHECK tier3_and_tier2_be ok=true
+[031月2027 00:17:47.810] [Server thread/INFO] [InfinityWhat/]: B4MIXOUTPUT21 CHECK tier_values ok=true
+[031月2027 00:17:47.816] [Server thread/INFO] [InfinityWhat/]: B4MIXOUTPUT21 CHECK expected_result_created ok=true
+[031月2027 00:17:47.817] [Server thread/INFO] [InfinityWhat/]: B4MIXOUTPUT21 CHECK same_output_127_to_128_shrinks_inputs ok=true
+[031月2027 00:17:47.817] [Server thread/INFO] [InfinityWhat/]: B4MIXOUTPUT21 FIRST first=true outCount=128 sameComponents=true inputA=1 inputB=1 ok=true
+[031月2027 00:17:47.817] [Server thread/INFO] [InfinityWhat/]: B4MIXOUTPUT21 CHECK full_output_128_rejected_no_shrink ok=true
+[031月2027 00:17:47.819] [Server thread/INFO] [InfinityWhat/]: B4MIXOUTPUT21 CHECK same_item_different_components_rejected_no_shrink ok=true
+[031月2027 00:17:47.819] [Server thread/INFO] [InfinityWhat/]: B4MIXOUTPUT21 REJECT full=true differentComponents=true inputA=1 inputB=1 outputName=DifferentOutput ok=true
+[031月2027 00:17:47.820] [Server thread/INFO] [InfinityWhat/]: B4MIXOUTPUT21 CHECK last_input_each_shrinks_to_empty ok=true
+[031月2027 00:17:47.820] [Server thread/INFO] [InfinityWhat/]: B4MIXOUTPUT21 CHECK tier2_mix_rejected_no_change ok=true
+[031月2027 00:17:47.821] [Server thread/INFO] [InfinityWhat/]: B4MIXOUTPUT21 LAST lastMix=true outCount=128 inputAEmpty=true inputBEmpty=true tier2Rejected=true ok=true
+[031月2027 00:17:47.821] [Server thread/INFO] [InfinityWhat/]: B4MIXOUTPUT21 RESULT finalPass=true checks=8 failed=0
+[031月2027 00:17:47.821] [Server thread/INFO] [InfinityWhat/]: B4MIXOUTPUT21 DONE stopping dedicated server

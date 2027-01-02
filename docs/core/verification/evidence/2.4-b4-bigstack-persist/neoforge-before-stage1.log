@@ -1,0 +1,7 @@
+﻿[031月2027 00:21:15.192] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK21 CHECK stage1_be_created ok=true
+[031月2027 00:21:15.194] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK21 CHECK stage1_big_slots_set ok=true
+[031月2027 00:21:15.227] [Server thread/ERROR] [net.minecraft.Util/]: Error saving [128 minecraft:splash_potion]. Original cause: java.lang.IllegalStateException: Value must be within range [1;99]: 128
+[031月2027 00:21:15.228] [Server thread/ERROR] [net.minecraft.world.level.chunk.LevelChunk/]: A BlockEntity type com.bandybus.infwhat.block.entity.InfSuperBrewingStandBlockEntity has thrown an exception trying to write state. It will not persist, Report this to the mod author
+[031月2027 00:21:15.458] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK21 STAGE1 saved=true transform=128 inputA=100 inputB=128 output=128 essence=64 ingredient=64
+[031月2027 00:21:15.458] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK21 RESULT finalPass=true checks=2 failed=0
+[031月2027 00:21:15.458] [Server thread/INFO] [InfinityWhat/]: B4BIGSTACK21 DONE stopping dedicated server
