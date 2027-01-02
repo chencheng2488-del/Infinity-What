@@ -1,0 +1,67 @@
+[021月2027 19:40:26.416] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserver, --fml.neoForgeVersion, 21.1.262, --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoFormVersion, 20240808.144430, nogui]
+[021月2027 19:40:26.422] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: JVM identified as Oracle Corporation Java HotSpot(TM) 64-Bit Server VM 21.0.9+7-LTS-338
+[021月2027 19:40:26.426] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.9 by Oracle Corporation; OS Windows 11 arch amd64 version 10.0
+[021月2027 19:40:26.570] [main/INFO] [net.neoforged.fml.loading.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserver
+[021月2027 19:40:26.653] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/D:/JavaYY/InfWh%20Transplant/drafts/temp/neoforge-p8-combos/libraries/net/fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/sponge-mixin-0.16.4+mixin.0.8.7.jar%2373!/ Service=ModLauncher Env=SERVER
+[021月2027 19:40:27.020] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "server-1.21.1-20240808.144430-srg.jar" [locator: production server provider +net.neoforged:neoforge:21.1.262:server]
+[021月2027 19:40:27.046] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "neoforge-21.1.262-universal.jar" [locator: PathBasedLocator[name=neoforge, paths=[libraries\net\neoforged\neoforge\21.1.262\neoforge-21.1.262-universal.jar]], reader: mod manifest]
+[021月2027 19:40:27.056] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "architectury-neoforge-13.0.12+1.21.1.jar" [locator: {mods folder locator at D:\JavaYY\InfWh Transplant\drafts\temp\neoforge-p8-combos\mods}, reader: mod manifest]
+[021月2027 19:40:27.059] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "curios-neoforge-9.4.2+1.21.1.jar" [locator: {mods folder locator at D:\JavaYY\InfWh Transplant\drafts\temp\neoforge-p8-combos\mods}, reader: mod manifest]
+[021月2027 19:40:27.068] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "infwhat-1.21.1-neoforge-2.3.5.jar" [locator: {mods folder locator at D:\JavaYY\InfWh Transplant\drafts\temp\neoforge-p8-combos\mods}, reader: mod manifest]
+[021月2027 19:40:27.071] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "octolib-neoforge-0.6.3.3+1.21.jar" [locator: {mods folder locator at D:\JavaYY\InfWh Transplant\drafts\temp\neoforge-p8-combos\mods}, reader: mod manifest]
+[021月2027 19:40:27.076] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "relics-neoforge-0.12.13+1.21.1.jar" [locator: {mods folder locator at D:\JavaYY\InfWh Transplant\drafts\temp\neoforge-p8-combos\mods}, reader: mod manifest]
+[021月2027 19:40:27.209] [main/INFO] [net.neoforged.fml.loading.moddiscovery.locators.JarInJarDependencyLocator/]: Found 3 dependencies adding them to mods collection
+[021月2027 19:40:27.210] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found gamelibrary file "mixinextras-neoforge-0.5.5.jar" [parent: neoforge-21.1.262-universal.jar, locator: jarinjar, reader: mod manifest]
+[021月2027 19:40:27.210] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found library file "net.neoforged.neoforge-coremods-21.1.262.jar" [parent: neoforge-21.1.262-universal.jar, locator: jarinjar, reader: mod manifest]
+[021月2027 19:40:27.210] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found library file "snakeyaml-2.2.jar" [parent: octolib-neoforge-0.6.3.3+1.21.jar, locator: jarinjar]
+[021月2027 19:40:27.213] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Architectury 13.0.12 (architectury)
+		Curios API 9.4.2+1.21.1 (curios)
+		Infinity What 2.3.5 (infwhat)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.262 (neoforge)
+		OctoLib 0.6.3.3 (octolib)
+		Relics 0.12.13 (relics)
+[021月2027 19:40:28.031] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[021月2027 19:40:28.052] [main/INFO] [cpw.mods.modlauncher.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserver' with arguments [nogui]
+[021月2027 19:40:28.189] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.neoforge.mixins.json could not be read. If this is a development environment you can ignore this message
+[021月2027 19:40:28.190] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.mixins.json could not be read. If this is a development environment you can ignore this message
+[021月2027 19:40:28.191] [main/WARN] [mixin/]: Reference map 'relics.refmap.json' for relics.mixins.json could not be read. If this is a development environment you can ignore this message
+[021月2027 19:40:28.686] [main/ERROR] [net.neoforged.fml.common.asm.RuntimeDistCleaner/DISTXFORM]: Attempted to load class net/minecraft/client/gui/screens/Screen for invalid dist DEDICATED_SERVER
+[021月2027 19:40:28.723] [main/WARN] [mixin/]: Error loading class: net/minecraft/client/gui/screens/Screen (java.lang.RuntimeException: Attempted to load class net/minecraft/client/gui/screens/Screen for invalid dist DEDICATED_SERVER)
+[021月2027 19:40:28.726] [main/WARN] [mixin/]: @Mixin target net.minecraft.client.gui.screens.Screen was not found relics.mixins.json:ScreenMixin from mod relics
+[021月2027 19:40:28.728] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/lithium/common/entity/movement/ChunkAwareBlockCollisionSweeper (java.lang.ClassNotFoundException: net.caffeinemc.mods.lithium.common.entity.movement.ChunkAwareBlockCollisionSweeper)
+[021月2027 19:40:28.730] [main/WARN] [mixin/]: @Mixin target net.caffeinemc.mods.lithium.common.entity.movement.ChunkAwareBlockCollisionSweeper was not found relics.mixins.json:compat.lithium.ChunkAwareBlockCollisionSweeperMixin from mod relics
+[021月2027 19:40:28.733] [main/WARN] [mixin/]: Error loading class: net/p3pp3rf1y/sophisticatedbackpacks/backpack/BackpackItem (java.lang.ClassNotFoundException: net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackItem)
+[021月2027 19:40:28.733] [main/WARN] [mixin/]: @Mixin target net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackItem was not found relics.mixins.json:compat.sophisticatedbackpacks.BackpackItemMixin from mod relics
+[021月2027 19:40:28.735] [main/WARN] [mixin/]: Error loading class: net/p3pp3rf1y/sophisticatedcore/common/gui/StorageContainerMenuBase (java.lang.ClassNotFoundException: net.p3pp3rf1y.sophisticatedcore.common.gui.StorageContainerMenuBase)
+[021月2027 19:40:28.736] [main/WARN] [mixin/]: @Mixin target net.p3pp3rf1y.sophisticatedcore.common.gui.StorageContainerMenuBase was not found relics.mixins.json:compat.sophisticatedcore.StorageContainerMenuBaseMixin from mod relics
+[021月2027 19:40:30.027] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[021月2027 19:40:35.987] [modloading-worker-0/INFO] [net.neoforged.neoforge.common.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.262, for MC 1.21.1
+[021月2027 19:40:36.784] [modloading-sync-worker/INFO] [InfinityWhat/]: Infinity What: no optional fluid/pipe mods detected. The Infinity Fluid Generator still works through the generic Forge fluid capability.
+[021月2027 19:40:36.973] [main/INFO] [com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService/]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[021月2027 19:40:37.010] [main/WARN] [net.minecraft.server.packs.VanillaPackResourcesBuilder/]: Assets URL 'union:/D:/JavaYY/InfWh%20Transplant/drafts/temp/neoforge-p8-combos/libraries/net/minecraft/server/1.21.1-20240808.144430/server-1.21.1-20240808.144430-srg.jar%23122!/assets/.mcassetsroot' uses unexpected schema
+[021月2027 19:40:37.012] [main/WARN] [net.minecraft.server.packs.VanillaPackResourcesBuilder/]: Assets URL 'union:/D:/JavaYY/InfWh%20Transplant/drafts/temp/neoforge-p8-combos/libraries/net/minecraft/server/1.21.1-20240808.144430/server-1.21.1-20240808.144430-srg.jar%23122!/data/.mcassetsroot' uses unexpected schema
+[021月2027 19:40:37.705] [main/INFO] [net.minecraft.server.Main/]: No existing world data, creating new world
+[021月2027 19:40:38.596] [main/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Loaded 1319 recipes
+[021月2027 19:40:38.842] [main/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 1406 advancements
+[021月2027 19:40:38.849] [main/INFO] [Curios API/]: Loaded 11 curio slots
+[021月2027 19:40:38.852] [main/INFO] [Curios API/]: Loaded 1 curio entities
+[021月2027 19:40:39.231] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Starting minecraft server version 1.21.1
+[021月2027 19:40:39.233] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Loading properties
+[021月2027 19:40:39.233] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Default game type: SURVIVAL
+[021月2027 19:40:39.233] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Generating keypair
+[021月2027 19:40:39.294] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Starting Minecraft server on *:25565
+[021月2027 19:40:39.392] [Server thread/INFO] [net.minecraft.server.network.ServerConnectionListener/]: Using default channel type
+[021月2027 19:40:39.482] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Preparing level "world"
+[021月2027 19:40:41.587] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Preparing start region for dimension minecraft:overworld
+[021月2027 19:40:41.619] [Worker-Main-11/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 2%
+[021月2027 19:40:42.090] [Worker-Main-20/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 2%
+[021月2027 19:40:42.592] [Worker-Main-7/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 18%
+[021月2027 19:40:43.091] [Worker-Main-8/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 51%
+[021月2027 19:40:43.443] [Server thread/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Time elapsed: 1855 ms
+[021月2027 19:40:43.445] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (4.008s)! For help, type "help"
+[021月2027 19:40:43.481] [Server thread/INFO] [net.neoforged.neoforge.server.permission.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
