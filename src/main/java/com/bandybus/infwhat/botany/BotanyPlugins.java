@@ -52,7 +52,10 @@ public final class BotanyPlugins {
         for (BotanyPlugin plugin : PLUGINS) {
             if (plugin.accepts(stack)) {
                 matched = true;
-                multiplier *= plugin.growthMultiplier(stack);
+                double factor = plugin.growthMultiplier(stack);
+                if (Double.isFinite(factor) && factor > 0.0D) {
+                    multiplier *= factor;
+                }
             }
         }
         return matched ? multiplier : 1.0D;
