@@ -1,0 +1,11 @@
+﻿[021��2027 21:28:46.814] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (14.384s)! For help, type "help"
+[021��2027 21:28:49.837] [Server thread/INFO] [InfinityWhat/]: A2BOUNDARYPROBE20 SETUP relicItem=relics:reflection_necklace relicIsRelic=true canA=true canB=true xp=10 mainDiamonds=3 offhandDiamonds=3 totems=4 cooldownConfig=40 material=minecraft:diamondx1 testCooldown=40
+[021��2027 21:28:49.840] [Server thread/INFO] [InfinityWhat/]: A2BOUNDARYPROBE20 FIRST_SUCCESS ok=true xp=9 mainDiamonds=2 offhandDiamonds=3 relicAImprove=false relicBImprove=true totemA=0 totemB=1 gameTime=60
+[021��2027 21:28:49.842] [Server thread/INFO] [InfinityWhat/]: A2BOUNDARYPROBE20 COOLDOWN_BLOCK ok=true xp=9 mainDiamonds=2 offhandDiamonds=3 relicBImprove=true totemB=1 gameTime=60
+[021��2027 21:28:51.948] [Server thread/INFO] [InfinityWhat/]: A2BOUNDARYPROBE20 SECOND_AFTER_COOLDOWN ok=true delayTicks=43 xp=8 mainDiamonds=1 offhandDiamonds=3 relicBImprove=false relicCImprove=true totemB=0 gameTime=103
+[021��2027 21:28:51.950] [Server thread/INFO] [InfinityWhat/]: A2BOUNDARYPROBE20 DUPLICATE_BLOCK ok=true xp=8 mainDiamonds=1 offhandDiamonds=3 relicCImprove=true totemC=1 cooldown=0 materialCount=2
+[021��2027 21:28:51.952] [Server thread/INFO] [InfinityWhat/]: A2BOUNDARYPROBE20 FRESH_SEQUENCE ok=true xp=7 mainDiamonds=0 offhandDiamonds=2 relicCImprove=false totemC=0
+[021��2027 21:28:51.952] [Server thread/INFO] [InfinityWhat/]: A2BOUNDARYPROBE20 OFFHAND_SPLIT ok=true xp=6 mainDiamonds=0 offhandDiamonds=0 relicDImprove=false totemD=0
+[021��2027 21:28:51.953] [Server thread/INFO] [InfinityWhat/]: A2BOUNDARYPROBE20 LOGOUT_CLEAR eventPosted=true sameSequenceAfterLogoutAccepted=true repeatedAgainSuppressed=true ok=true
+[021��2027 21:28:51.955] [Server thread/INFO] [InfinityWhat/]: A2BOUNDARYPROBE20 RESULT finalPass=true firstOk=true cooldownBlockedOk=true secondOk=true duplicateBlockedOk=true freshSequenceOk=true offhandSplitOk=true logoutClearedOk=true restored=true
+[021��2027 21:28:51.956] [Server thread/INFO] [InfinityWhat/]: A2BOUNDARYPROBE20 DONE stopping dedicated server
