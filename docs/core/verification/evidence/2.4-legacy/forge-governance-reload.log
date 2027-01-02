@@ -1,0 +1,10 @@
+﻿[021��2027 19:58:41.093] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (12.480s)! For help, type "help"
+[021��2027 19:58:47.097] [Server thread/INFO] [InfinityWhat/]: GOVRELOADPROBE20 SETUP itemInfinite=true fluidInfinite=true fluidFilled=1000 dedicatedConfig=false override=true
+[021��2027 19:58:47.103] [Server thread/INFO] [InfinityWhat/]: GOVRELOADPROBE20 INIT bootstrapReload=true resetReload=true dedicatedConfig=false override=false
+[021��2027 19:58:49.073] [Server thread/INFO] [InfinityWhat/]: GOVRELOADPROBE20 BEFORE_ENABLE itemDiamonds=0 itemSilent=true fluidWaterMb=0 fluidSilent=true reload=true override=true
+[021��2027 19:58:51.072] [Server thread/INFO] [InfinityWhat/]: GOVRELOADPROBE20 ENABLED itemDiamonds=80 fluidWaterMb=40 itemProduced=true fluidProduced=true reload=true override=false
+[021��2027 19:58:53.073] [Server thread/INFO] [InfinityWhat/]: GOVRELOADPROBE20 DISABLED itemDiamonds=80 itemStopped=true fluidWaterMb=40 fluidStopped=true reload=true override=true
+[021��2027 19:58:55.080] [Server thread/WARN] [InfinityWhat/]: Infinity What: governance reload rejected for .\config\infwhat.toml (invalid or missing keys)
+[021��2027 19:58:55.082] [Server thread/INFO] [InfinityWhat/]: GOVRELOADPROBE20 REENABLED itemDiamonds=160 itemResumed=true fluidWaterMb=80 fluidResumed=true invalidReloadRejected=true overrideStill=true
+[021��2027 19:58:57.072] [Server thread/INFO] [InfinityWhat/]: GOVRELOADPROBE20 RESULT itemDiamonds=240 itemStillRunning=true fluidWaterMb=120 fluidStillRunning=true invalidKeptActive=true restoredReload=true finalOverride=false pass=true
+[021��2027 19:58:57.073] [Server thread/INFO] [InfinityWhat/]: GOVRELOADPROBE20 DONE stopping dedicated server
