@@ -1,0 +1,9 @@
+﻿[021月2027 21:51:55.095] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (4.456s)! For help, type "help"
+[021月2027 21:51:55.158] [Server thread/INFO] [InfinityWhat/]: Infinity What: governance removed 27 recipes
+[021月2027 21:51:58.522] [Server thread/INFO] [InfinityWhat/]: C1CRAFT21 MODE ae2Loaded=true disableRecipes=true totalRecipes=1781
+[021月2027 21:51:58.573] [Server thread/INFO] [InfinityWhat/]: C1CRAFT21 START_DISABLED total=1781 infwhat=0 ae2=491 other=1290 c1Gone=true ae2Original=ok calculation=[ae2:inscriber/calculation_processor(ae2:inscriber)];engineering=[ae2:inscriber/engineering_processor(ae2:inscriber)];logic=[ae2:inscriber/logic_processor(ae2:inscriber)] pass=true
+[021月2027 21:51:58.578] [Server thread/INFO] [InfinityWhat/]: Infinity What: governance config reloaded from config\infwhat.toml
+[021月2027 21:51:58.579] [Server thread/INFO] [InfinityWhat/]: Infinity What: governance restored 27 recipes
+[021月2027 21:51:58.581] [Server thread/INFO] [InfinityWhat/]: C1CRAFT21 START_DISABLED_REENABLE true reload=true total=1808 infwhat=27 c1Present=true totalMatches=true ae2OriginalKept=true restored=true
+[021月2027 21:51:58.581] [Server thread/INFO] [InfinityWhat/]: C1CRAFT21 RESULT finalPass=true mode=startupDisabled baseline=notApplicable crafts=notApplicable governance=true liveReenableRestored=true
+[021月2027 21:51:58.581] [Server thread/INFO] [InfinityWhat/]: C1CRAFT21 DONE stopping dedicated server

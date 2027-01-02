@@ -1,0 +1,15 @@
+﻿[021��2027 21:51:19.466] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (12.946s)! For help, type "help"
+[021��2027 21:51:22.441] [Server thread/INFO] [InfinityWhat/]: C1CRAFT20 MODE ae2Loaded=true disableRecipes=false totalRecipes=1621
+[021��2027 21:51:22.473] [Server thread/INFO] [InfinityWhat/]: C1CRAFT20 BASE total=1621 infwhat=25 ae2=422 other=1174 c1Present=true ae2Original=ok calculation=[ae2:inscriber/calculation_processor(ae2:inscriber)];engineering=[ae2:inscriber/engineering_processor(ae2:inscriber)];logic=[ae2:inscriber/logic_processor(ae2:inscriber)] baselineOk=true
+[021��2027 21:51:22.489] [Server thread/INFO] [InfinityWhat/]: C1CRAFT20 CRAFT name=calculation recipe=infwhat:ae2_calculation_processor_simple expected=infwhat:ae2_calculation_processor_simple result=ae2:calculation_processor count=1 gridEmpty=true added=true inventoryCount=1 ok=true
+[021��2027 21:51:22.491] [Server thread/INFO] [InfinityWhat/]: C1CRAFT20 CRAFT name=engineering recipe=infwhat:ae2_engineering_processor_simple expected=infwhat:ae2_engineering_processor_simple result=ae2:engineering_processor count=1 gridEmpty=true added=true inventoryCount=1 ok=true
+[021��2027 21:51:22.494] [Server thread/INFO] [InfinityWhat/]: C1CRAFT20 CRAFT name=logic recipe=infwhat:ae2_logic_processor_simple expected=infwhat:ae2_logic_processor_simple result=ae2:logic_processor count=1 gridEmpty=true added=true inventoryCount=1 ok=true
+[021��2027 21:51:22.499] [Server thread/INFO] [InfinityWhat/]: Infinity What: governance config reloaded from .\config\infwhat.toml
+[021��2027 21:51:22.502] [Server thread/INFO] [InfinityWhat/]: Infinity What: governance removed 25 recipes
+[021��2027 21:51:22.507] [Server thread/INFO] [InfinityWhat/]: C1CRAFT20 GOVERNANCE written=true reload=true before=total1621:infwhat25:ae2422:other1174 after=total1596:infwhat0:ae2422:other1174 c1Gone=true ae2OriginalsKept=true othersKept=true matchesAfter=calculation=none,engineering=none,logic=none, ok=true
+[021��2027 21:51:22.510] [Server thread/INFO] [InfinityWhat/]: C1CRAFT20 GOVERNANCE_IDEMPOTENT secondApply total=1596 infwhat=0 c1Gone=true ok=true
+[021��2027 21:51:22.513] [Server thread/INFO] [InfinityWhat/]: Infinity What: governance config reloaded from .\config\infwhat.toml
+[021��2027 21:51:22.514] [Server thread/INFO] [InfinityWhat/]: Infinity What: governance restored 25 recipes
+[021��2027 21:51:22.515] [Server thread/INFO] [InfinityWhat/]: C1CRAFT20 REENABLE written=true reload=true total=1621 infwhat=25 c1Present=true restored=true
+[021��2027 21:51:22.515] [Server thread/INFO] [InfinityWhat/]: C1CRAFT20 RESULT finalPass=true baseline=true crafts=true governance=true idempotent=true liveReenableRestored=true
+[021��2027 21:51:22.515] [Server thread/INFO] [InfinityWhat/]: C1CRAFT20 DONE stopping dedicated server

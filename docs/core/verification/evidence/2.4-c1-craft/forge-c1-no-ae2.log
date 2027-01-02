@@ -1,0 +1,5 @@
+﻿[021��2027 21:53:55.004] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (13.977s)! For help, type "help"
+[021��2027 21:53:57.989] [Server thread/INFO] [InfinityWhat/]: C1CRAFT20 MODE ae2Loaded=false disableRecipes=false totalRecipes=1196
+[021��2027 21:53:57.992] [Server thread/INFO] [InfinityWhat/]: C1CRAFT20 NO_AE2 total=1196 infwhat=22 ae2=0 other=1174 c1Absent=true pass=true
+[021��2027 21:53:57.992] [Server thread/INFO] [InfinityWhat/]: C1CRAFT20 RESULT finalPass=true mode=noAe2 baseline=notApplicable crafts=notApplicable governance=notApplicable liveReenableRestored=notTested
+[021��2027 21:53:57.992] [Server thread/INFO] [InfinityWhat/]: C1CRAFT20 DONE stopping dedicated server
