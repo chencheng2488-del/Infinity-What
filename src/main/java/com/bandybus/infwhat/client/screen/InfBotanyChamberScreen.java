@@ -1,5 +1,6 @@
 package com.bandybus.infwhat.client.screen;
 
+import com.bandybus.infwhat.InfinityWhat;
 import com.bandybus.infwhat.menu.InfBotanyChamberMenu;
 import com.bandybus.infwhat.network.ModNetworking;
 import com.bandybus.infwhat.botany.SeedAdapterRegistry;
@@ -7,11 +8,15 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /** B3 screen with visible-page progress and seed/output page controls. */
 public class InfBotanyChamberScreen extends AbstractContainerScreen<InfBotanyChamberMenu> {
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
+            InfinityWhat.MOD_ID, "textures/gui/container/inf_botany_chamber.png");
     private Button inputPrev;
     private Button inputNext;
     private Button outputPrev;
@@ -40,51 +45,51 @@ public class InfBotanyChamberScreen extends AbstractContainerScreen<InfBotanyCha
                 .bounds(leftPos + 156, topPos + 74, 16, 12).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.infwhat.fast_furnace.take_one"),
                 button -> ModNetworking.sendBotanyTakeOutputs(0))
-                .bounds(leftPos + 208, topPos + 18, 66, 18).build());
+                .bounds(leftPos + 190, topPos + 105, 80, 18).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.infwhat.fast_furnace.take_stack"),
                 button -> ModNetworking.sendBotanyTakeOutputs(1))
-                .bounds(leftPos + 208, topPos + 40, 66, 18).build());
+                .bounds(leftPos + 190, topPos + 127, 80, 18).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.infwhat.fast_furnace.take_all"),
                 button -> ModNetworking.sendBotanyTakeOutputs(2))
-                .bounds(leftPos + 208, topPos + 62, 66, 18).build());
+                .bounds(leftPos + 190, topPos + 149, 80, 18).build());
     }
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xFF1A2620);
-        drawBorder(graphics, 0xFF435A4B);
-        drawSlotGrid(graphics, 8, 18, 3, 3);
-        drawSlotGrid(graphics, 62, 18, 3, 3);
-        drawSlotGrid(graphics, 8, 76, 1, 1);
-        drawSlotGrid(graphics, 8, 102, 9, 3);
-        drawSlotGrid(graphics, 8, 160, 9, 1);
+        graphics.blit(TEXTURE, leftPos, topPos, 0.0F, 0.0F,
+                imageWidth, imageHeight, imageWidth, imageHeight);
     }
 
-    private void drawBorder(GuiGraphics graphics, int color) {
-        graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + 1, color);
-        graphics.fill(leftPos, topPos + imageHeight - 1, leftPos + imageWidth,
-                topPos + imageHeight, color);
-        graphics.fill(leftPos, topPos, leftPos + 1, topPos + imageHeight, color);
-        graphics.fill(leftPos + imageWidth - 1, topPos, leftPos + imageWidth,
-                topPos + imageHeight, color);
-    }
-
-    private void drawSlotGrid(GuiGraphics graphics, int x, int y, int columns, int rows) {
-        for (int row = 0; row < rows; row++) {
-            for (int col = 0; col < columns; col++) {
-                int slotX = leftPos + x + col * 18;
-                int slotY = topPos + y + row * 18;
-                graphics.fill(slotX - 1, slotY - 1, slotX + 17, slotY + 17, 0xFF0B0F14);
-                graphics.fill(slotX, slotY, slotX + 16, slotY + 16, 0xFF353D4B);
-            }
+    @Override
+    protected void renderSlot(GuiGraphics graphics, Slot slot) {
+        ItemStack stack = slot.getItem();
+        if (stack.getCount() < 100) {
+            super.renderSlot(graphics, slot);
+            return;
         }
+        int x = slot.x;
+        int y = slot.y;
+        graphics.pose().pushPose();
+        graphics.pose().translate(0.0F, 0.0F, 100.0F);
+        graphics.renderItem(stack, x, y, slot.x + slot.y * this.imageWidth);
+        graphics.renderItemDecorations(this.font, stack, x, y, " ");
+        graphics.flush();
+        graphics.pose().popPose();
+        String label = Integer.toString(stack.getCount());
+        float scale = Math.min(0.72F, 14.0F / Math.max(1, this.font.width(label)));
+        graphics.pose().pushPose();
+        graphics.pose().translate(x + 16.0F - this.font.width(label) * scale,
+                y + 16.0F - 8.0F * scale, 300.0F);
+        graphics.pose().scale(scale, scale, 1.0F);
+        graphics.drawString(this.font, label, 0, 0, 0xFFFFFFFF, true);
+        graphics.pose().popPose();
     }
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(this.font, this.title, 8, 6, 0xFFF2F7F2, false);
+        graphics.drawString(this.font, this.title, 26, 6, 0xFFE9FFE6, false);
         graphics.drawString(this.font, Component.translatable("container.inventory"),
-                174, 88, 0xFFBED2C5, false);
+                30, 90, 0xFFC4E3D2, false);
     }
 
     @Override
@@ -94,33 +99,49 @@ public class InfBotanyChamberScreen extends AbstractContainerScreen<InfBotanyCha
         outputPrev.active = menu.getOutputPage() > 0;
         outputNext.active = menu.getOutputPage() + 1 < menu.getOutputPageCount();
         super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawString(this.font, Component.literal(menu.getEnergyStored() + " FE"),
-                leftPos + 124, topPos + 18, 0xFFFFD36A);
-        graphics.drawString(this.font, Component.literal(menu.getWaterAmount() + " mB"),
-                leftPos + 124, topPos + 34, 0xFF86D9FF);
+        drawFitted(graphics, menu.getEnergyStored() + " FE",
+                leftPos + 134, topPos + 20, 66, 0xFFFFD36A);
+        drawFitted(graphics, menu.getWaterAmount() + " mB",
+                leftPos + 134, topPos + 36, 66, 0xFF7BD9FF);
         int row = 0;
         if (this.hoveredSlot != null
                 && this.hoveredSlot.index >= InfBotanyChamberMenu.SEED_SLOT
                 && this.hoveredSlot.index < InfBotanyChamberMenu.SEED_SLOT + InfBotanyChamberMenu.SEED_COUNT) {
             row = this.hoveredSlot.index - InfBotanyChamberMenu.SEED_SLOT;
         }
-        graphics.drawString(this.font, Component.literal("R" + (menu.getInputPage() * 9 + row + 1) + " "
-                        + menu.getProgressTicks(row) + "/" + menu.getRequiredTicks(row)),
-                leftPos + 124, topPos + 50, 0xFFE4F0E8);
+        ItemStack carried = menu.getCarried();
+        boolean invalidSeed = !carried.isEmpty() && this.hoveredSlot != null
+                && this.hoveredSlot.index >= InfBotanyChamberMenu.SEED_SLOT
+                && this.hoveredSlot.index < InfBotanyChamberMenu.SEED_SLOT + InfBotanyChamberMenu.SEED_COUNT
+                && SeedAdapterRegistry.find(carried).isEmpty();
+        if (invalidSeed) {
+            drawFitted(graphics,
+                    Component.translatable("gui.infwhat.botany_chamber.invalid_seed").getString(),
+                    leftPos + 134, topPos + 52, 66, 0xFFFF8A80);
+        } else {
+            drawFitted(graphics, "R" + (menu.getInputPage() * 9 + row + 1) + " "
+                            + menu.getProgressTicks(row) + "/" + menu.getRequiredTicks(row),
+                    leftPos + 134, topPos + 52, 66, 0xFFD9F5E5);
+        }
         graphics.drawString(this.font,
                 Component.literal((menu.getInputPage() + 1) + "/" + menu.getInputPageCount()),
                 leftPos + 52, topPos + 76, 0xFFFFFFFF);
         graphics.drawString(this.font,
                 Component.literal((menu.getOutputPage() + 1) + "/" + menu.getOutputPageCount()),
                 leftPos + 138, topPos + 76, 0xFFFFFFFF);
-        ItemStack carried = menu.getCarried();
-        if (!carried.isEmpty() && this.hoveredSlot != null
-                && this.hoveredSlot.index >= InfBotanyChamberMenu.SEED_SLOT
-                && this.hoveredSlot.index < InfBotanyChamberMenu.SEED_SLOT + InfBotanyChamberMenu.SEED_COUNT
-                && SeedAdapterRegistry.find(carried).isEmpty()) {
-            graphics.drawString(this.font,
-                    Component.translatable("gui.infwhat.botany_chamber.invalid_seed"),
-                    leftPos + 174, topPos + 104, 0xFFFF6060);
+    }
+
+    private void drawFitted(GuiGraphics graphics, String text, int x, int y, int maxWidth, int color) {
+        int width = this.font.width(text);
+        if (width <= maxWidth) {
+            graphics.drawString(this.font, text, x, y, color, true);
+            return;
         }
+        float scale = maxWidth / (float) Math.max(1, width);
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y, 0.0F);
+        graphics.pose().scale(scale, scale, 1.0F);
+        graphics.drawString(this.font, text, 0, 0, color, true);
+        graphics.pose().popPose();
     }
 }
