@@ -1,11 +1,13 @@
-﻿{
+{
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_amethyst_block": {
       "conditions": {
         "items": [
           {
-            "items": ["minecraft:amethyst_block"]
+            "items": [
+              "minecraft:amethyst_block"
+            ]
           }
         ]
       },
@@ -18,9 +20,16 @@
       "trigger": "minecraft:recipe_unlocked"
     }
   },
-  "requirements": [["has_the_recipe", "has_amethyst_block"]],
+  "requirements": [
+    [
+      "has_amethyst_block",
+      "has_the_recipe"
+    ]
+  ],
   "rewards": {
-    "recipes": ["infwhat:inf_botany_chamber"]
+    "recipes": [
+      "infwhat:inf_botany_chamber"
+    ]
   },
   "sends_telemetry_event": false
 }

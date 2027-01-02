@@ -1,28 +1,27 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "pattern": [
-    "DRD",
-    "ENE",
-    "DRD"
-  ],
   "key": {
     "D": {
       "item": "minecraft:diamond"
-    },
-    "R": {
-      "item": "minecraft:redstone"
     },
     "E": {
       "item": "minecraft:ender_pearl"
     },
     "N": {
       "item": "minecraft:nether_star"
+    },
+    "R": {
+      "item": "minecraft:redstone"
     }
   },
+  "pattern": [
+    "DRD",
+    "ENE",
+    "DRD"
+  ],
   "result": {
-    "item": "infwhat:mob_loot_editor",
-    "count": 1
+    "item": "infwhat:mob_loot_editor"
   },
   "show_notification": true
 }

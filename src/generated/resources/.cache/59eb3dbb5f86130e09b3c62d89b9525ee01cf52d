@@ -1,5 +1,11 @@
-// 1.20.1	2026-12-13T17:21:00.9224275	Loot Tables
+// 1.20.1	2027-01-03T00:09:52.4299655	Loot Tables
+5b6cce3965f59eefa283dac75091c5492574508c data/infwhat/loot_tables/blocks/inf_botany_chamber.json
+c7de63a53120d43f28ffa1e50991dfc8c768be78 data/infwhat/loot_tables/blocks/inf_energy_generator.json
+6e1ea7c572bfa35d11fd6aee6fe14f7715d68bce data/infwhat/loot_tables/blocks/inf_fast_furnace.json
 500be6057df1ee67eff55e9661c31bd372bd3269 data/infwhat/loot_tables/blocks/inf_fluid_generator.json
 eb12e0757808a0c48d60a19512bfe9e38b6f25c6 data/infwhat/loot_tables/blocks/inf_item_generator.json
+f8a1a3a7a44fc13b37db434ca04b45d45350dcfd data/infwhat/loot_tables/blocks/inf_super_brewing_stand.json
+b2fba6ce37f381a34316f68119d3f90b03eebd40 data/infwhat/loot_tables/blocks/inf_super_brewing_stand_ii.json
+feb402e67141c08608749ea977046cfd3d9bbe01 data/infwhat/loot_tables/blocks/inf_super_brewing_stand_iii.json
 1b7c610660486ed2e693d73b134d6898692e357a data/infwhat/loot_tables/blocks/storage_controller.json
 c2e64c04bbaec7831f1ba6daf278e191b69848c9 data/infwhat/loot_tables/blocks/transport_node.json

@@ -1,26 +1,35 @@
-﻿{
+{
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_totem_3": {
-      "conditions": {
-        "items": [
-          {
-            "items": ["infwhat:relic_upgrade_totem_3"]
-          }
-        ]
-      },
-      "trigger": "minecraft:inventory_changed"
-    },
     "has_the_recipe": {
       "conditions": {
         "recipe": "infwhat:relic_upgrade_totem_4"
       },
       "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_totem_3": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "infwhat:relic_upgrade_totem_3"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
     }
   },
-  "requirements": [["has_the_recipe", "has_totem_3"]],
+  "requirements": [
+    [
+      "has_totem_3",
+      "has_the_recipe"
+    ]
+  ],
   "rewards": {
-    "recipes": ["infwhat:relic_upgrade_totem_4"]
+    "recipes": [
+      "infwhat:relic_upgrade_totem_4"
+    ]
   },
   "sends_telemetry_event": false
 }

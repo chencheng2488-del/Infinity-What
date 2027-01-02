@@ -1,11 +1,13 @@
-﻿{
+{
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_amethyst_shard": {
       "conditions": {
         "items": [
           {
-            "items": ["minecraft:amethyst_shard"]
+            "items": [
+              "minecraft:amethyst_shard"
+            ]
           }
         ]
       },
@@ -18,9 +20,16 @@
       "trigger": "minecraft:recipe_unlocked"
     }
   },
-  "requirements": [["has_the_recipe", "has_amethyst_shard"]],
+  "requirements": [
+    [
+      "has_amethyst_shard",
+      "has_the_recipe"
+    ]
+  ],
   "rewards": {
-    "recipes": ["infwhat:relic_upgrade_totem_1"]
+    "recipes": [
+      "infwhat:relic_upgrade_totem_1"
+    ]
   },
   "sends_telemetry_event": false
 }

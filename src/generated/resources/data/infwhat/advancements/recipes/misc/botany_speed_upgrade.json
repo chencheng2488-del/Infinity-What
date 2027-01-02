@@ -1,11 +1,13 @@
-﻿{
+{
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_emerald": {
       "conditions": {
         "items": [
           {
-            "items": ["minecraft:emerald"]
+            "items": [
+              "minecraft:emerald"
+            ]
           }
         ]
       },
@@ -18,9 +20,16 @@
       "trigger": "minecraft:recipe_unlocked"
     }
   },
-  "requirements": [["has_the_recipe", "has_emerald"]],
+  "requirements": [
+    [
+      "has_emerald",
+      "has_the_recipe"
+    ]
+  ],
   "rewards": {
-    "recipes": ["infwhat:botany_speed_upgrade"]
+    "recipes": [
+      "infwhat:botany_speed_upgrade"
+    ]
   },
   "sends_telemetry_event": false
 }

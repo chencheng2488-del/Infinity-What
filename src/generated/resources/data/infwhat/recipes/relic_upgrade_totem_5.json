@@ -1,8 +1,24 @@
-﻿{
+{
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "key": {"G":{"item":"minecraft:gold_block"},"N":{"item":"minecraft:nether_star"},"T":{"item":"infwhat:relic_upgrade_totem_4"}},
-  "pattern": ["GNG","NTN","GNG"],
-  "result": {"item":"infwhat:relic_upgrade_totem_5"},
+  "key": {
+    "G": {
+      "item": "minecraft:gold_block"
+    },
+    "N": {
+      "item": "minecraft:nether_star"
+    },
+    "T": {
+      "item": "infwhat:relic_upgrade_totem_4"
+    }
+  },
+  "pattern": [
+    "GNG",
+    "NTN",
+    "GNG"
+  ],
+  "result": {
+    "item": "infwhat:relic_upgrade_totem_5"
+  },
   "show_notification": true
 }
