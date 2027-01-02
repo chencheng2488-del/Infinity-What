@@ -1,0 +1,10 @@
+﻿[031��2027 00:56:47.011] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (3.092s)! For help, type "help"
+[031��2027 00:56:50.989] [Server thread/INFO] [InfinityWhat/]: B4UPGRADEBIG20 CHECK stage2_tier3_loaded ok=true
+[031��2027 00:56:50.990] [Server thread/INFO] [InfinityWhat/]: B4UPGRADEBIG20 CHECK stage2_lightning_slots_persisted ok=true
+[031��2027 00:56:50.991] [Server thread/INFO] [InfinityWhat/]: B4UPGRADEBIG20 CHECK stage2_tier2_loaded ok=true
+[031��2027 00:56:50.991] [Server thread/INFO] [InfinityWhat/]: B4UPGRADEBIG20 CHECK stage2_anvil_slots_persisted ok=true
+[031��2027 00:56:50.991] [Server thread/INFO] [InfinityWhat/]: B4UPGRADEBIG20 CHECK stage2_landing_anvil_removed ok=true
+[031��2027 00:56:50.996] [Server thread/INFO] [InfinityWhat/]: B4UPGRADEBIG20 STAGE2_LIGHTNING gameTime=240 block=Block{infwhat:inf_super_brewing_stand_iii} tier=3 [ing=minecraft:stickx64@Stick transform=minecraft:splash_potionx128@UpLightningTransform essence=infwhat:form_essencex64@Form Essence mixA=minecraft:potionx100@UpLightningMixA mixB=minecraft:lingering_potionx128@UpLightningMixB mixOut=minecraft:potionx128@UpLightningMixOut bottles=[minecraft:potionx128@UpLightningBottle0,minecraft:splash_potionx100@UpLightningBottle1,minecraft:lingering_potionx64@UpLightningBottle2]]
+[031��2027 00:56:50.997] [Server thread/INFO] [InfinityWhat/]: B4UPGRADEBIG20 STAGE2_ANVIL gameTime=240 block=Block{infwhat:inf_super_brewing_stand_ii} tier=2 [ing=minecraft:stickx64@Stick transform=minecraft:splash_potionx128@UpAnvilTransform essence=infwhat:form_essencex64@Form Essence mixA=minecraft:potionx100@UpAnvilMixA mixB=minecraft:lingering_potionx128@UpAnvilMixB mixOut=minecraft:potionx128@UpAnvilMixOut bottles=[minecraft:potionx128@UpAnvilBottle0,minecraft:splash_potionx100@UpAnvilBottle1,minecraft:lingering_potionx64@UpAnvilBottle2]] landing=Block{minecraft:air}
+[031��2027 00:56:50.997] [Server thread/INFO] [InfinityWhat/]: B4UPGRADEBIG20 RESULT finalPass=true checks=5 failed=0 stage=second
+[031��2027 00:56:50.997] [Server thread/INFO] [InfinityWhat/]: B4UPGRADEBIG20 STAGE2_DONE stopping dedicated server
