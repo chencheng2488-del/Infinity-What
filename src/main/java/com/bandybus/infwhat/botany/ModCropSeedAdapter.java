@@ -7,8 +7,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -51,7 +53,8 @@ public final class ModCropSeedAdapter implements SeedAdapter {
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(seed.getItem());
         return SUPPORTED_NAMESPACES.contains(id.getNamespace())
                 && seed.getItem() instanceof BlockItem blockItem
-                && matureState(blockItem.getBlock()) != null;
+                && (matureState(blockItem.getBlock()) != null
+                || blockItem.getBlock() instanceof SaplingBlock);
     }
 
     @Override
@@ -65,6 +68,23 @@ public final class ModCropSeedAdapter implements SeedAdapter {
             return List.of();
         }
         Block block = blockItem.getBlock();
+        if (block instanceof SaplingBlock) {
+            List<ItemStack> drops = dropsAt(level, block, block.defaultBlockState());
+            List<ItemStack> result = new java.util.ArrayList<>(drops);
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(seed.getItem());
+            String fruitPath = arsFruitPath(id);
+            if (fruitPath != null) {
+                net.minecraft.world.item.Item fruit = BuiltInRegistries.ITEM.get(
+                        ResourceLocation.fromNamespaceAndPath("ars_nouveau", fruitPath));
+                if (fruit != Items.AIR) {
+                    result.add(new ItemStack(fruit, 3));
+                }
+            }
+            if (result.isEmpty()) {
+                result.add(new ItemStack(block.asItem()));
+            }
+            return result;
+        }
         if (BuiltInRegistries.ITEM.getKey(seed.getItem()).getNamespace().equals("cobblemon")) {
             List<ItemStack> berries = cobblemonBaseYield(level, block);
             if (!berries.isEmpty()) {
@@ -139,5 +159,18 @@ public final class ModCropSeedAdapter implements SeedAdapter {
             }
         }
         return null;
+    }
+
+    private static String arsFruitPath(ResourceLocation id) {
+        if (!id.getNamespace().equals("ars_nouveau")) {
+            return null;
+        }
+        return switch (id.getPath()) {
+            case "red_archwood_sapling" -> "bombegranate_pod";
+            case "blue_archwood_sapling" -> "frostaya_pod";
+            case "green_archwood_sapling" -> "mendosteen_pod";
+            case "purple_archwood_sapling" -> "bastion_pod";
+            default -> null;
+        };
     }
 }
