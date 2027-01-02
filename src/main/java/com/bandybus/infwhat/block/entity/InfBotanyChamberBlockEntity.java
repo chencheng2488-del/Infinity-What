@@ -343,17 +343,7 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
     }
 
     private boolean canAccept(List<ItemStack> drops) {
-        DynamicItemList temporary = new DynamicItemList();
-        temporary.replaceAll(outputs.snapshot());
-        for (ItemStack source : drops) {
-            if (source.isEmpty()) {
-                continue;
-            }
-            if (!temporary.insert(source.copy(), false).isEmpty()) {
-                return false;
-            }
-        }
-        return true;
+        return outputs.canAcceptAll(drops);
     }
 
     private void accept(List<ItemStack> drops) {

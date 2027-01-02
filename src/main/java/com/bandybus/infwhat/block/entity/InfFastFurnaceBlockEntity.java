@@ -255,7 +255,7 @@ public class InfFastFurnaceBlockEntity extends BlockEntity implements MenuProvid
         int low = 0;
         int high = limit;
         while (low < high) {
-            int mid = low + (high - low + 1) / 2;
+            int mid = (int) (((long) low + (long) high + 1L) / 2L);
             if (canAddBatch(match, mid, null)) {
                 low = mid;
             } else {
