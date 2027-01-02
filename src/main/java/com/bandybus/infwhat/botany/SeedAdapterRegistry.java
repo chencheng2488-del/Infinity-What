@@ -13,6 +13,7 @@ public final class SeedAdapterRegistry {
     static {
         register(new VanillaSeedAdapter());
         register(new ModCropSeedAdapter());
+        register(new IndustrialForegoingProcessorAdapter());
     }
 
     private SeedAdapterRegistry() {
