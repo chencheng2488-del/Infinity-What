@@ -66,13 +66,13 @@ public class InfFastFurnaceMenu extends AbstractContainerMenu {
         }
         for (int i = 0; i < 9; i++) {
             addSlot(new DynamicListSlot(this.blockEntity.getInputs(), this::getInputPage, i,
-                    8 + (i % 3) * 18, 18 + (i / 3) * 18, true,
+                    14 + (i % 3) * 18, 18 + (i / 3) * 18, true,
                     this.blockEntity::isValidInput, this.blockEntity::setChanged,
                     this.level.isClientSide));
         }
         for (int i = 0; i < 9; i++) {
             addSlot(new DynamicListSlot(this.blockEntity.getOutputs(), this::getOutputPage, i,
-                    92 + (i % 3) * 18, 18 + (i / 3) * 18, false,
+                    132 + (i % 3) * 18, 18 + (i / 3) * 18, false,
                     stack -> false, this.blockEntity::setChanged, this.level.isClientSide));
         }
     }
