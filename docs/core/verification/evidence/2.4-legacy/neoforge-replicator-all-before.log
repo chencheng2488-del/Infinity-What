@@ -1,0 +1,20 @@
+﻿[021月2027 20:18:56.646] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (5.100s)! For help, type "help"
+[021月2027 20:19:02.688] [Server thread/INFO] [InfinityWhat/]: REPLICATORPROBE21 SETUP sourceItemSet=true targetBase=true templateCoal=true sourceFluidSet=true targetFluidBase=true player=74c2c87f-856f-3865-b66b-77e508194dd1 aim=MISS
+[021月2027 20:19:02.690] [Server thread/INFO] [InfinityWhat/]: REPLICATORPROBE21 COPY_ITEM ok=true type=item mode=ALL rates=[11,22,33,44,55,66] mask=42 infinite=true redstone=PULSE pulse=7/13 batch=9 messages=1 last='Generator configuration copied'
+[021月2027 20:19:02.691] [Server thread/INFO] [InfinityWhat/]: REPLICATORPROBE21 PASTE_ALL_ITEM ok=false targetSource=false infinite=true redstone=ALWAYS pulse=20/20 batch=9 rates=[11, 22, 33, 44, 55, 66] mask=42 templateCoal=true last='Pasted in All mode'
+[021月2027 20:19:02.692] [Server thread/INFO] [InfinityWhat/]: REPLICATORPROBE21 PASTE_OUTPUT reset=true cycle=true mode=OUTPUT ok=true enabled=true mask=42 ratesKept=true infiniteKept=false redstoneKept=ALWAYS batchKept=1 last='Pasted in Output mode'
+[021月2027 20:19:02.692] [Server thread/INFO] [InfinityWhat/]: REPLICATORPROBE21 PASTE_RATE reset=true cycle=true mode=RATE ok=true enabled=false mask=63 ratesSource=true infiniteKept=false redstoneKept=ALWAYS batchKept=1 last='Pasted in Rate mode'
+[021月2027 20:19:02.693] [Server thread/INFO] [InfinityWhat/]: REPLICATORPROBE21 PASTE_REDSTONE reset=true cycle=true mode=REDSTONE ok=true redstone=PULSE pulse=7/13 ratesKept=true outputKept=false batchKept=1 last='Pasted in Redstone mode'
+[021月2027 20:19:02.693] [Server thread/INFO] [InfinityWhat/]: REPLICATORPROBE21 PASTE_BATCH reset=true cycle=true mode=BATCH ok=true batch=9 ratesKept=true outputKept=false redstoneKept=ALWAYS last='Pasted in Batch mode'
+[021月2027 20:19:02.695] [Server thread/INFO] [InfinityWhat/]: REPLICATORPROBE21 CYCLE_ALL cycle=true mode=ALL ok=true totalMessages=11
+[021月2027 20:19:02.695] [Server thread/INFO] [InfinityWhat/]: REPLICATORPROBE21 CLEAR reset=true cleared=true emptyPasteConsumedButUnchanged=true typeAfter=null targetKept=true last='No configuration saved on this replicator'
+[021月2027 20:19:02.695] [Server thread/INFO] [InfinityWhat/]: REPLICATORPROBE21 MISMATCH_ITEM_ON_FLUID recopy=true type=item targetUnchanged=true ok=true last='Target device type mismatch!cannot paste configuration!'
+[021月2027 20:19:02.696] [Server thread/INFO] [InfinityWhat/]: REPLICATORPROBE21 COPY_FLUID ok=true type=fluid rates=[101,202,303,404,505,606] mask=21 redstone=PULSE pulse=9/15 batch=11 last='Generator configuration copied'
+[021月2027 20:19:02.696] [Server thread/INFO] [InfinityWhat/]: REPLICATORPROBE21 MISMATCH_FLUID_ON_ITEM type=fluid targetUnchanged=true ok=true last='Target device type mismatch!cannot paste configuration!'
+[021月2027 20:19:02.697] [Server thread/INFO] [InfinityWhat/]: REPLICATORPROBE21 PASTE_ALL_FLUID ok=false enabled=true mask=21 ratesSource=true redstone=ALWAYS pulse=20/20 batch=11 last='Pasted in All mode'
+[021月2027 20:19:02.697] [Server thread/INFO] [InfinityWhat/]: REPLICATORPROBE21 NODE_OWNER_DENIED result=CONSUME cardTypeKept=fluid messagesBefore=18 messagesAfter=19 hasOp=false ok=true last='You do not have permission to configure this block'
+[021月2027 20:19:02.698] [Server thread/INFO] [InfinityWhat/]: REPLICATORPROBE21 COPY_NODE ok=true type=node radius=6 visual=false filters=[minecraft:diamond, minecraft:emerald] last='Generator configuration copied'
+[021月2027 20:19:02.702] [Server thread/INFO] [InfinityWhat/]: REPLICATORPROBE21 PASTE_NODE result=true radius=6 visual=false filters=[minecraft:diamond, minecraft:emerald] ok=true last='Pasted in Radius mode'
+[021月2027 20:19:02.702] [Server thread/INFO] [InfinityWhat/]: REPLICATORPROBE21 MISMATCH_NODE_ON_ITEM type=node targetUnchanged=true ok=true last='Target device type mismatch!cannot paste configuration!'
+[021月2027 20:19:02.702] [Server thread/INFO] [InfinityWhat/]: REPLICATORPROBE21 RESULT finalPass=false totalMessages=22 aim=MISS
+[021月2027 20:19:02.703] [Server thread/INFO] [InfinityWhat/]: REPLICATORPROBE21 DONE stopping dedicated server
