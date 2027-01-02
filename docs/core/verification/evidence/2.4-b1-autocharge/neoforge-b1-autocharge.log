@@ -1,0 +1,13 @@
+﻿[021月2027 22:25:21.064] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (5.327s)! For help, type "help"
+[021月2027 22:25:25.134] [Server thread/INFO] [InfinityWhat/]: AUTOCHARGE21 SETUP placed=true configAutoChargeDefault=false generatorAutoCharge=false outputEnabled=true redstone=ALWAYS infiniteConfig=true/true ownerFound=true netherOwnerDim=minecraft:the_nether capacity=1000
+[021月2027 22:25:25.141] [Server thread/INFO] [InfinityWhat/]: AUTOCHARGE21 DEFAULT_OFF autoCharge=false ownerMain=0 ownerArmor=0 ownerOff=0 strangerMain=0 chargeSlotEmpty=true ok=true
+[021月2027 22:25:25.166] [Server thread/INFO] [InfinityWhat/]: AUTOCHARGE21 ONLINE_OWNER autoCharge=true ownerMain=1000 ownerArmor=1000 ownerOff=1000 strangerMain=0 chargeSlotEmpty=true ok=true
+[021月2027 22:25:25.212] [Server thread/INFO] [InfinityWhat/]: AUTOCHARGE21 OFFLINE_OWNER ownerFound=false ownerMain=0 ownerArmor=0 ownerOff=0 strangerMain=0 chargeSlotEmpty=true ok=true
+[021月2027 22:25:25.214] [Server thread/INFO] [InfinityWhat/]: AUTOCHARGE21 CHARGE_SLOT_SETUP validStick=true validStoneBlockItem=false validatorsOk=true insertRemainderEmpty=true immediateEnergy=1000
+[021月2027 22:25:25.264] [Server thread/INFO] [InfinityWhat/]: AUTOCHARGE21 CHARGE_SLOT charged=1000 immediateEnergy=1000 ownerOfflineSticks=0 strangerMain=0 autoCharge=true ok=true
+[021月2027 22:25:25.313] [Server thread/INFO] [InfinityWhat/]: AUTOCHARGE21 CROSS_DIM generatorDim=minecraft:overworld ownerDim=minecraft:the_nether ownerFound=true netherOwnerStick=1000 strangerMain=0 offlineOwnerStick=0 ok=true
+[021月2027 22:25:25.367] [Server thread/INFO] [InfinityWhat/]: AUTOCHARGE21 GOVERNANCE_OFF infiniteConfig=false effectivelyInfinite=false autoCharge=true ownerOnline=true netherOwnerStick=0 ok=true
+[021月2027 22:25:25.413] [Server thread/INFO] [InfinityWhat/]: AUTOCHARGE21 OUTPUT_OFF infiniteConfig=true outputEnabled=false effectivelyInfinite=false autoCharge=true netherOwnerStick=0 ok=true
+[021月2027 22:25:25.464] [Server thread/INFO] [InfinityWhat/]: AUTOCHARGE21 RESUME outputEnabled=true effectivelyInfinite=true autoCharge=true ownerDim=minecraft:the_nether netherOwnerStick=1000 ok=true
+[021月2027 22:25:25.465] [Server thread/INFO] [InfinityWhat/]: AUTOCHARGE21 RESULT finalPass=true defaultOff=true onlineOwner=true offline=true chargeSlot=true crossDim=true governanceOff=true outputOff=true resumed=true configRestored=true
+[021月2027 22:25:25.466] [Server thread/INFO] [InfinityWhat/]: AUTOCHARGE21 DONE stopping dedicated server
