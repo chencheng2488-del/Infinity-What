@@ -119,6 +119,16 @@ public final class B4RitualEvents {
             }
         }
         if (essence < 1 || gunpowder < 1 || breath < 1) {
+            List<ItemEntity> consumedOnFailure = new ArrayList<>();
+            if (essence > 0) {
+                consumeOne(ritualItems, ModItems.FORM_ESSENCE.get(), consumedOnFailure);
+            }
+            if (gunpowder > 0) {
+                consumeOne(ritualItems, Items.GUNPOWDER, consumedOnFailure);
+            }
+            if (breath > 0) {
+                consumeOne(ritualItems, Items.DRAGON_BREATH, consumedOnFailure);
+            }
             return;
         }
         consumeOne(ritualItems, ModItems.FORM_ESSENCE.get(), protectedItems);
