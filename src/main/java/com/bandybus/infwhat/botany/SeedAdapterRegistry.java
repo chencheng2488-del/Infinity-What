@@ -19,7 +19,9 @@ public final class SeedAdapterRegistry {
     }
 
     public static void register(SeedAdapter adapter) {
-        ADAPTERS.add(adapter);
+        if (adapter != null && !ADAPTERS.contains(adapter)) {
+            ADAPTERS.add(adapter);
+        }
     }
 
     public static Optional<SeedAdapter> find(ItemStack seed) {
