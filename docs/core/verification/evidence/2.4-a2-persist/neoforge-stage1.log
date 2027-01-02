@@ -1,0 +1,9 @@
+﻿[021月2027 23:41:11.055] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (4.607s)! For help, type "help"
+[021月2027 23:41:11.224] [Server thread/INFO] [InfinityWhat/]: A2PERSIST21 CHECK relic_registered ok=true
+[021月2027 23:41:11.235] [Server thread/INFO] [InfinityWhat/]: A2PERSIST21 CHECK stage1_chest_created ok=true
+[021月2027 23:41:11.348] [Server thread/INFO] [InfinityWhat/]: A2PERSIST21 CHECK stage1_fresh_relic_maxed ok=true
+[021月2027 23:41:11.350] [Server thread/INFO] [InfinityWhat/]: A2PERSIST21 CHECK stage1_chest_contains_maxed_relic ok=true
+[021月2027 23:41:11.650] [Server thread/INFO] [InfinityWhat/]: A2PERSIST21 CHECK stage1_saveEverything_true ok=true
+[021月2027 23:41:11.650] [Server thread/INFO] [InfinityWhat/]: A2PERSIST21 STAGE1 applied=true level=70 rank=5 allResearched=true maxQuality=true canImprove=false storedLevel=70 storedRank=5 saved=true ok=true
+[021月2027 23:41:11.650] [Server thread/INFO] [InfinityWhat/]: A2PERSIST21 RESULT finalPass=true checks=5 failed=0
+[021月2027 23:41:11.650] [Server thread/INFO] [InfinityWhat/]: A2PERSIST21 DONE stopping dedicated server

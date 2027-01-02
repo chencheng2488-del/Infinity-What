@@ -1,0 +1,8 @@
+﻿[021��2027 23:36:57.383] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (3.626s)! For help, type "help"
+[021��2027 23:36:57.465] [Server thread/INFO] [InfinityWhat/]: A2PERSIST20 CHECK relic_registered ok=true
+[021��2027 23:36:57.466] [Server thread/INFO] [InfinityWhat/]: A2PERSIST20 CHECK stage2_chest_relic_present ok=true
+[021��2027 23:36:57.468] [Server thread/INFO] [InfinityWhat/]: A2PERSIST20 CHECK stage2_max_state_persisted ok=true
+[021��2027 23:36:57.468] [Server thread/INFO] [InfinityWhat/]: A2PERSIST20 CHECK stage2_repeat_apply_false_unchanged ok=true
+[021��2027 23:36:57.469] [Server thread/INFO] [InfinityWhat/]: A2PERSIST20 STAGE2 level=10 paralysis=10 shock=10 maxQuality=true canImprove=false repeatChanged=false unchanged=true ok=true
+[021��2027 23:36:57.469] [Server thread/INFO] [InfinityWhat/]: A2PERSIST20 RESULT finalPass=true checks=4 failed=0
+[021��2027 23:36:57.469] [Server thread/INFO] [InfinityWhat/]: A2PERSIST20 DONE stopping dedicated server

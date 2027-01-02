@@ -1,0 +1,13 @@
+﻿[021月2027 23:41:30.678] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (1.187s)! For help, type "help"
+[021月2027 23:41:30.926] [Server thread/INFO] [InfinityWhat/]: A2PERSIST21 CHECK relic_registered ok=true
+[021月2027 23:41:30.929] [Server thread/INFO] [InfinityWhat/]: A2PERSIST21 CHECK stage2_chest_relic_present ok=true
+[021月2027 23:41:30.930] [Server thread/INFO] [InfinityWhat/]: A2PERSIST21 STAGE2_STATE componentAbilityKeys=[regeneration, shock] level=70 rank=5
+[021月2027 23:41:30.938] [Server thread/INFO] [InfinityWhat/]: A2PERSIST21 STAGE2_STATE ability=regeneration lockOpen=true researched=false complete=false stats=[max_health:q=10/init=10/max=10/override=none/value=1.5001;regeneration:q=10/init=10/max=10/override=none/value=1.99985;]
+[021月2027 23:41:30.942] [Server thread/INFO] [InfinityWhat/]: A2PERSIST21 STAGE2_STATE ability=shock lockOpen=true researched=false complete=false stats=[cooldown:q=10/init=10/max=10/override=none/value=9.99988;rings:q=10/init=10/max=10/override=none/value=10.0;radius:q=10/init=10/max=10/override=none/value=4.99977;knockback:q=10/init=10/max=10/override=none/value=2.50355;paralysis:q=10/init=10/max=10/override=none/value=9.9989;distance:q=10/init=10/max=10/override=none/value=19.99989;bounces:q=10/init=10/max=10/override=none/value=25.0;damage:q=10/init=10/max=10/override=none/value=19.99989;damage_modifier:q=10/init=10/max=10/override=none/value=4.99993;duration:q=10/init=10/max=10/override=none/value=30.00017;]
+[021月2027 23:41:30.944] [Server thread/INFO] [InfinityWhat/]: A2PERSIST21 CHECK stage2_item_level_rank_stats_persisted ok=true
+[021月2027 23:41:30.945] [Server thread/INFO] [InfinityWhat/]: A2PERSIST21 CHECK stage2_research_only_missing_on_new_fake_player ok=true
+[021月2027 23:41:30.969] [Server thread/INFO] [InfinityWhat/]: A2PERSIST21 CHECK stage2_tier7_restores_player_research_and_full_state ok=true
+[021月2027 23:41:30.971] [Server thread/INFO] [InfinityWhat/]: A2PERSIST21 CHECK stage2_repeat_full_totem_false_unchanged ok=true
+[021月2027 23:41:30.972] [Server thread/INFO] [InfinityWhat/]: A2PERSIST21 STAGE2 itemLevel=70 rank=5 maxLevel=70 allStatsMax=true statCount=12 overrides=0 researchOnNewPlayerBefore=false canImproveBefore=true tier7Applied=true researchedAfter=true maxQualityAfter=true noMoreAfter=true repeatChanged=false unchanged=true ok=true
+[021月2027 23:41:30.973] [Server thread/INFO] [InfinityWhat/]: A2PERSIST21 RESULT finalPass=true checks=6 failed=0
+[021月2027 23:41:30.974] [Server thread/INFO] [InfinityWhat/]: A2PERSIST21 DONE stopping dedicated server
