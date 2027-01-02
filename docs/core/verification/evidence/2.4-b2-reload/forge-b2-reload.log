@@ -1,0 +1,11 @@
+﻿[021��2027 22:04:46.114] [main/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Loaded 7 recipes
+[021��2027 22:05:00.659] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (13.637s)! For help, type "help"
+[021��2027 22:05:04.646] [Server thread/INFO] [InfinityWhat/]: B2RELOAD20 BASELINE oldOps=2147483647 testOps=64 datapackResult=minecraft:cooked_porkchop resolvedId=c2probe:beef_blasting_test resolvedResult=minecraft:cooked_porkchop cookingTime=20 priority=0 cacheSize=1 baselineOk=true
+[021��2027 22:05:04.654] [Server thread/INFO] [InfinityWhat/]: B2RELOAD20 MACHINE_START placed=true bePresent=true insertedRemainder=0 inputCount=100000 inputObject=1065050107
+[021��2027 22:05:04.872] [Server thread/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Loaded 7 recipes
+[021��2027 22:05:05.171] [Server thread/INFO] [InfinityWhat/]: B2RELOAD20 SYNC_EVENT count=1 player=null relevantPlayers=0
+[021��2027 22:05:05.180] [Server thread/INFO] [InfinityWhat/]: B2RELOAD20 RELOAD_TRIGGERED tick=81 commandResult=issued porkBefore=64 remainingBefore=99936 cacheBefore=2 syncEvents=1 datapackUpdated=true
+[021��2027 22:05:05.188] [Server thread/INFO] [InfinityWhat/]: B2RELOAD20 RECIPE_UPDATED triggerToUpdateTicks=1 result=minecraft:cooked_chicken pork=64 chicken=64 remaining=99872 cacheSize=1 syncEvents=1
+[021��2027 22:05:06.739] [Server thread/INFO] [InfinityWhat/]: B2RELOAD20 FINAL recipeResult=minecraft:cooked_chicken sameInputResolved=c2probe:beef_blasting_test resolvedResult=minecraft:cooked_chicken porkFinal=64 chickenFinal=2624 remainingFinal=97312 syncEvents=1 recipeUpdated=true resolvedAfterChicken=true machineChickenProduced=true machineConsumedMore=true pass=true
+[021��2027 22:05:06.743] [Server thread/INFO] [InfinityWhat/]: B2RELOAD20 RESULT finalPass=true baseline=seeBaseline reloadTriggered=true recipeUpdated=true sameObjectResolvedAfter=true machineChickenProduced=true syncEvents=1 oldOpsRestored=true
+[021��2027 22:05:06.743] [Server thread/INFO] [InfinityWhat/]: B2RELOAD20 DONE stopping dedicated server

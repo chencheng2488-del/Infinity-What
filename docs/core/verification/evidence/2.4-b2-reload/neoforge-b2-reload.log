@@ -1,0 +1,11 @@
+﻿[021月2027 22:03:36.247] [main/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Loaded 1315 recipes
+[021月2027 22:03:42.447] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (5.483s)! For help, type "help"
+[021月2027 22:03:46.446] [Server thread/INFO] [InfinityWhat/]: B2RELOAD21 BASELINE oldOps=2147483647 testOps=64 datapackResult=minecraft:cooked_porkchop resolvedId=c2probe:beef_blasting_test resolvedResult=minecraft:cooked_porkchop cookingTime=20 priority=0 cacheSize=1 baselineOk=true
+[021月2027 22:03:46.450] [Server thread/INFO] [InfinityWhat/]: B2RELOAD21 MACHINE_START placed=true bePresent=true insertedRemainder=0 inputCount=100000 inputObject=2068130249
+[021月2027 22:03:46.694] [Server thread/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Loaded 1315 recipes
+[021月2027 22:03:47.011] [Server thread/INFO] [InfinityWhat/]: B2RELOAD21 SYNC_EVENT count=1 player=null relevantPlayers=0
+[021月2027 22:03:47.019] [Server thread/INFO] [InfinityWhat/]: B2RELOAD21 RELOAD_TRIGGERED tick=81 commandResult=issued porkBefore=64 remainingBefore=99936 cacheBefore=2 syncEvents=1 datapackUpdated=true
+[021月2027 22:03:47.027] [Server thread/INFO] [InfinityWhat/]: B2RELOAD21 RECIPE_UPDATED triggerToUpdateTicks=1 result=minecraft:cooked_chicken pork=64 chicken=64 remaining=99872 cacheSize=1 syncEvents=1
+[021月2027 22:03:48.545] [Server thread/INFO] [InfinityWhat/]: B2RELOAD21 FINAL recipeResult=minecraft:cooked_chicken sameInputResolved=c2probe:beef_blasting_test resolvedResult=minecraft:cooked_chicken porkFinal=64 chickenFinal=2624 remainingFinal=97312 syncEvents=1 recipeUpdated=true resolvedAfterChicken=true machineChickenProduced=true machineConsumedMore=true pass=true
+[021月2027 22:03:48.547] [Server thread/INFO] [InfinityWhat/]: B2RELOAD21 RESULT finalPass=true baseline=seeBaseline reloadTriggered=true recipeUpdated=true sameObjectResolvedAfter=true machineChickenProduced=true syncEvents=1 oldOpsRestored=true
+[021月2027 22:03:48.547] [Server thread/INFO] [InfinityWhat/]: B2RELOAD21 DONE stopping dedicated server
