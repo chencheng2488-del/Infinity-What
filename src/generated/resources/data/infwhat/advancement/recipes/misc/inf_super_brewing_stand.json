@@ -1,15 +1,32 @@
-﻿{
+{
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_nether_star": {
-      "conditions": {"items": [{"items": "minecraft:nether_star"}]},
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:nether_star"
+          }
+        ]
+      },
       "trigger": "minecraft:inventory_changed"
     },
     "has_the_recipe": {
-      "conditions": {"recipe": "infwhat:inf_super_brewing_stand"},
+      "conditions": {
+        "recipe": "infwhat:inf_super_brewing_stand"
+      },
       "trigger": "minecraft:recipe_unlocked"
     }
   },
-  "requirements": [["has_the_recipe", "has_nether_star"]],
-  "rewards": {"recipes": ["infwhat:inf_super_brewing_stand"]}
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_nether_star"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "infwhat:inf_super_brewing_stand"
+    ]
+  }
 }

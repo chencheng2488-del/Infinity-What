@@ -1,15 +1,32 @@
-﻿{
+{
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_fermented_spider_eye": {
-      "conditions": {"items": [{"items": "minecraft:fermented_spider_eye"}]},
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:fermented_spider_eye"
+          }
+        ]
+      },
       "trigger": "minecraft:inventory_changed"
     },
     "has_the_recipe": {
-      "conditions": {"recipe": "infwhat:form_essence"},
+      "conditions": {
+        "recipe": "infwhat:form_essence"
+      },
       "trigger": "minecraft:recipe_unlocked"
     }
   },
-  "requirements": [["has_the_recipe", "has_fermented_spider_eye"]],
-  "rewards": {"recipes": ["infwhat:form_essence"]}
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_fermented_spider_eye"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "infwhat:form_essence"
+    ]
+  }
 }
