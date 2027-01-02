@@ -1,0 +1,9 @@
+﻿[19:29:53] [Server thread/INFO] [minecraft/DedicatedServer]: Done (12.382s)! For help, type "help"
+[19:30:05] [Server thread/INFO] [InfinityWhat/]: PERFPROBE20 PHASE idle_baseline samples=120 meanMs=3.258 p50Ms=2.653 p95Ms=6.836 p99Ms=8.954 maxMs=10.265 minMs=1.354 gcCountDelta=1 gcTimeMsDelta=7 heapUsedMb=658
+[19:30:05] [Server thread/INFO] [InfinityWhat/]: PERFPROBE20 SETUP_B2 inputTypes=13 inputStackCount=2147483647 opsPerTick=2147483647 outputs=0
+[19:30:11] [Server thread/INFO] [InfinityWhat/]: PERFPROBE20 PHASE b2_intmax_13types samples=120 meanMs=2.587 p50Ms=2.313 p95Ms=4.417 p99Ms=9.336 maxMs=10.938 minMs=0.965 gcCountDelta=0 gcTimeMsDelta=0 heapUsedMb=761
+[19:30:11] [Server thread/INFO] [InfinityWhat/]: PERFPROBE20 AFTER_B2 inputTypes=0 outputTypes=13 outputTotal=27917287411 firstOutputCount=2147483647 xpPoints=2147483647
+[19:30:11] [Server thread/INFO] [InfinityWhat/]: PERFPROBE20 SETUP_B3 seedRows=11 seedStackCount=2147483647 outputTypes=1276 outputTotal=40832 energyAdded=2147483647 energyStored=2147483647 waterAdded=1000000 waterStored=1000000 growthMultiplier=100.0
+[19:30:17] [Server thread/INFO] [InfinityWhat/]: PERFPROBE20 PHASE b3_allvalidrows_alloutputtypes samples=120 meanMs=2.805 p50Ms=2.432 p95Ms=4.994 p99Ms=7.137 maxMs=9.544 minMs=0.797 gcCountDelta=0 gcTimeMsDelta=0 heapUsedMb=868
+[19:30:17] [Server thread/INFO] [InfinityWhat/]: PERFPROBE20 AFTER_B3 seedRows=11 progressSum=11 outputTypes=1276 outputTotal=41150 firstOutputCount=32 energyStored=2147362647 waterAmount=998790
+[19:30:17] [Server thread/INFO] [InfinityWhat/]: PERFPROBE20 DONE stopping dedicated server
