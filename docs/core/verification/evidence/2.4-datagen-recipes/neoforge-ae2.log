@@ -1,0 +1,14 @@
+﻿[031月2027 00:13:15.102] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (4.946s)! For help, type "help"
+[031月2027 00:13:15.157] [Server thread/INFO] [InfinityWhat/]: DATAGEN21 CHECK recipe_count ok=true
+[031月2027 00:13:15.157] [Server thread/INFO] [InfinityWhat/]: DATAGEN21 CHECK all_recipes_have_advancement ok=true
+[031月2027 00:13:15.157] [Server thread/INFO] [InfinityWhat/]: DATAGEN21 CHECK all_rewards_match ok=true
+[031月2027 00:13:15.158] [Server thread/INFO] [InfinityWhat/]: DATAGEN21 CHECK all_criteria_two ok=true
+[031月2027 00:13:15.158] [Server thread/INFO] [InfinityWhat/]: DATAGEN21 CHECK form_essence_advancement ok=true
+[031月2027 00:13:15.158] [Server thread/INFO] [InfinityWhat/]: DATAGEN21 CHECK relic_totem_max_advancement ok=true
+[031月2027 00:13:15.158] [Server thread/INFO] [InfinityWhat/]: DATAGEN21 CHECK ae2_present_ae2_calculation_processor_simple ok=true
+[031月2027 00:13:15.159] [Server thread/INFO] [InfinityWhat/]: DATAGEN21 CHECK ae2_present_ae2_engineering_processor_simple ok=true
+[031月2027 00:13:15.159] [Server thread/INFO] [InfinityWhat/]: DATAGEN21 CHECK ae2_present_ae2_logic_processor_simple ok=true
+[031月2027 00:13:15.159] [Server thread/INFO] [InfinityWhat/]: DATAGEN21 CHECK ae2_recipe_count ok=true
+[031月2027 00:13:15.159] [Server thread/INFO] [InfinityWhat/]: DATAGEN21 SUMMARY ae2=true infwhatRecipes=25 expected=25 missing=[] badRewards=[] badCriteria=[]
+[031月2027 00:13:15.159] [Server thread/INFO] [InfinityWhat/]: DATAGEN21 RESULT finalPass=true checks=10 failed=0
+[031月2027 00:13:15.159] [Server thread/INFO] [InfinityWhat/]: DATAGEN21 DONE stopping dedicated server
