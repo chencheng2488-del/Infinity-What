@@ -1,0 +1,6 @@
+﻿[19:36:17] [Server thread/INFO] [minecraft/DedicatedServer]: Done (12.996s)! For help, type "help"
+[19:36:29] [Server thread/INFO] [InfinityWhat/]: B1PERFPROBE20 PHASE idle_baseline samples=120 meanMs=3.805 p50Ms=3.322 p95Ms=7.405 p99Ms=11.574 maxMs=11.990 minMs=1.631 gcCountDelta=0 gcTimeMsDelta=0 heapUsedMb=810
+[19:36:29] [Server thread/INFO] [InfinityWhat/]: B1PERFPROBE20 SETUP outputEnabled=true infinite=true governance=true mask=0x3f redstone=ALWAYS uniformRate=2147483647 totalEffectiveRate=12884901882 transferredAtSetup=0 receivers=6
+[19:36:35] [Server thread/INFO] [InfinityWhat/]: B1PERFPROBE20 PHASE b1_six_faces_intmax samples=120 meanMs=3.790 p50Ms=3.211 p95Ms=8.523 p99Ms=11.161 maxMs=13.062 minMs=1.949 gcCountDelta=1 gcTimeMsDelta=4 heapUsedMb=720
+[19:36:35] [Server thread/INFO] [InfinityWhat/]: B1PERFPROBE20 RESULT totalEffectiveRate=12884901882 totalTransferred=1559073127722 transferredDelta=1546188225840 expectedDelta=1546188225840 perTickAverage=12884901882.0 receiverStoredMin=2147483647 receiverStoredMax=2147483647 pass=true
+[19:36:35] [Server thread/INFO] [InfinityWhat/]: B1PERFPROBE20 DONE stopping dedicated server
