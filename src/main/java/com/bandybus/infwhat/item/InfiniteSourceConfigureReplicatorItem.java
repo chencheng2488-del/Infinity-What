@@ -143,6 +143,9 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
             applied = switch (pasteMode) {
                 case ALL -> generator.applyFullConfiguration(outputEnabled, sideMask,
                         readItemRates(config), config.getBoolean(KEY_INFINITE_MODE))
+                        && generator.applyRedstoneConfiguration(
+                        RedstoneMode.byId(config.getInt(KEY_REDSTONE_MODE)),
+                        readPulse(config, KEY_PULSE_ON), readPulse(config, KEY_PULSE_OFF))
                         && generator.setBatchSize(readBatch(config));
                 case OUTPUT -> generator.applyOutputState(outputEnabled, sideMask);
                 case RATE -> generator.applyRates(readItemRates(config));
@@ -156,6 +159,9 @@ public class InfiniteSourceConfigureReplicatorItem extends Item {
             applied = switch (pasteMode) {
                 case ALL -> generator.applyFullConfiguration(outputEnabled, sideMask,
                         readFluidRates(config))
+                        && generator.applyRedstoneConfiguration(
+                        RedstoneMode.byId(config.getInt(KEY_REDSTONE_MODE)),
+                        readPulse(config, KEY_PULSE_ON), readPulse(config, KEY_PULSE_OFF))
                         && generator.setBatchSize(readBatch(config));
                 case OUTPUT -> generator.applyOutputState(outputEnabled, sideMask);
                 case RATE -> generator.applyRates(readFluidRates(config));
