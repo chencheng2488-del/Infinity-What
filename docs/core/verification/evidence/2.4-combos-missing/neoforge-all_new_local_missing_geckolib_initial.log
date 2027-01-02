@@ -1,0 +1,101 @@
+[021月2027 21:02:29.996] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserver, --fml.neoForgeVersion, 21.1.262, --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoFormVersion, 20240808.144430, nogui]
+[021月2027 21:02:30.002] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: JVM identified as Oracle Corporation Java HotSpot(TM) 64-Bit Server VM 21.0.9+7-LTS-338
+[021月2027 21:02:30.005] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.9 by Oracle Corporation; OS Windows 11 arch amd64 version 10.0
+[021月2027 21:02:30.351] [main/INFO] [net.neoforged.fml.loading.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserver
+[021月2027 21:02:30.426] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/D:/JavaYY/InfWh%20Transplant/drafts/temp/neoforge-p8-optional2/libraries/net/fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/sponge-mixin-0.16.4+mixin.0.8.7.jar%2373!/ Service=ModLauncher Env=SERVER
+[021月2027 21:02:30.813] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "server-1.21.1-20240808.144430-srg.jar" [locator: production server provider +net.neoforged:neoforge:21.1.262:server]
+[021月2027 21:02:30.841] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "neoforge-21.1.262-universal.jar" [locator: PathBasedLocator[name=neoforge, paths=[libraries\net\neoforged\neoforge\21.1.262\neoforge-21.1.262-universal.jar]], reader: mod manifest]
+[021月2027 21:02:30.855] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "ae2-neoforge-19.2.20+1.21.1.jar" [locator: {mods folder locator at D:\JavaYY\InfWh Transplant\drafts\temp\neoforge-p8-optional2\mods}, reader: mod manifest]
+[021月2027 21:02:30.861] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "architectury-neoforge-13.0.12+1.21.1.jar" [locator: {mods folder locator at D:\JavaYY\InfWh Transplant\drafts\temp\neoforge-p8-optional2\mods}, reader: mod manifest]
+[021月2027 21:02:30.882] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "ars_nouveau-1.21.1-5.14.0.jar" [locator: {mods folder locator at D:\JavaYY\InfWh Transplant\drafts\temp\neoforge-p8-optional2\mods}, reader: mod manifest]
+[021月2027 21:02:30.905] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "Cobblemon-neoforge-1.8.4+1.21.1.jar" [locator: {mods folder locator at D:\JavaYY\InfWh Transplant\drafts\temp\neoforge-p8-optional2\mods}, reader: mod manifest]
+[021月2027 21:02:30.911] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "Cucumber-1.21.1-8.0.16.jar" [locator: {mods folder locator at D:\JavaYY\InfWh Transplant\drafts\temp\neoforge-p8-optional2\mods}, reader: mod manifest]
+[021月2027 21:02:30.915] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "curios-neoforge-9.4.2+1.21.1.jar" [locator: {mods folder locator at D:\JavaYY\InfWh Transplant\drafts\temp\neoforge-p8-optional2\mods}, reader: mod manifest]
+[021月2027 21:02:30.922] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "guideme-neoforge-21.1.22.jar" [locator: {mods folder locator at D:\JavaYY\InfWh Transplant\drafts\temp\neoforge-p8-optional2\mods}, reader: mod manifest]
+[021月2027 21:02:30.927] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "industrialforegoing-1.21-3.6.40.jar" [locator: {mods folder locator at D:\JavaYY\InfWh Transplant\drafts\temp\neoforge-p8-optional2\mods}, reader: mod manifest]
+[021月2027 21:02:30.930] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "infwhat-neoforge-2.3.5.jar" [locator: {mods folder locator at D:\JavaYY\InfWh Transplant\drafts\temp\neoforge-p8-optional2\mods}, reader: mod manifest]
+[021月2027 21:02:30.933] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found library file "kotlinforforge-5.14.0-all.jar" [locator: {mods folder locator at D:\JavaYY\InfWh Transplant\drafts\temp\neoforge-p8-optional2\mods}, reader: mod manifest]
+[021月2027 21:02:30.937] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "MysticalAgriculture-1.21.1-8.0.30.jar" [locator: {mods folder locator at D:\JavaYY\InfWh Transplant\drafts\temp\neoforge-p8-optional2\mods}, reader: mod manifest]
+[021月2027 21:02:30.940] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "octolib-neoforge-0.6.3.3+1.21.jar" [locator: {mods folder locator at D:\JavaYY\InfWh Transplant\drafts\temp\neoforge-p8-optional2\mods}, reader: mod manifest]
+[021月2027 21:02:30.942] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "relics-neoforge-0.12.13+1.21.1.jar" [locator: {mods folder locator at D:\JavaYY\InfWh Transplant\drafts\temp\neoforge-p8-optional2\mods}, reader: mod manifest]
+[021月2027 21:02:30.944] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "titanium-1.21-4.0.58.jar" [locator: {mods folder locator at D:\JavaYY\InfWh Transplant\drafts\temp\neoforge-p8-optional2\mods}, reader: mod manifest]
+[021月2027 21:02:31.299] [main/INFO] [net.neoforged.fml.loading.moddiscovery.locators.JarInJarDependencyLocator/]: Found 22 dependencies adding them to mods collection
+[021月2027 21:02:31.301] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found gamelibrary file "mixinextras-neoforge-0.5.5.jar" [parent: neoforge-21.1.262-universal.jar, locator: jarinjar, reader: mod manifest]
+[021月2027 21:02:31.302] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found library file "yumi-commons-core-1.0.0-beta.4.jar" [parent: lambdynamiclights-api-4.5.1+1.21.1-mojmap.jar, locator: jarinjar, reader: mod manifest]
+[021月2027 21:02:31.302] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found library file "kotlinx-coroutines-jdk8-1.11.0.jar" [parent: kotlinforforge-5.14.0-all.jar, locator: jarinjar]
+[021月2027 21:02:31.302] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "lambdynamiclights-api-4.5.1+1.21.1-mojmap.jar" [parent: ars_nouveau-1.21.1-5.14.0.jar, locator: jarinjar, reader: mod manifest]
+[021月2027 21:02:31.302] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found library file "yumi-commons-event-1.0.0-beta.4.jar" [parent: lambdynamiclights-api-4.5.1+1.21.1-mojmap.jar, locator: jarinjar, reader: mod manifest]
+[021月2027 21:02:31.303] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found library file "mongodb-driver-sync-4.10.2.jar" [parent: Cobblemon-neoforge-1.8.4+1.21.1.jar, locator: jarinjar]
+[021月2027 21:02:31.303] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found library file "net.neoforged.neoforge-coremods-21.1.262.jar" [parent: neoforge-21.1.262-universal.jar, locator: jarinjar, reader: mod manifest]
+[021月2027 21:02:31.303] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "nuggets-neoforge-1.21.1-1.1.0.48.jar" [parent: ars_nouveau-1.21.1-5.14.0.jar, locator: jarinjar, reader: mod manifest]
+[021月2027 21:02:31.303] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found library file "kotlin-stdlib-jdk7-2.5.0.jar" [parent: kotlinforforge-5.14.0-all.jar, locator: jarinjar]
+[021月2027 21:02:31.305] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found library file "kotlin-stdlib-jdk8-2.5.0.jar" [parent: kotlinforforge-5.14.0-all.jar, locator: jarinjar]
+[021月2027 21:02:31.305] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found library file "thedarkcolour.kfflang-5.14.0.jar" [parent: kotlinforforge-5.14.0-all.jar, locator: jarinjar, reader: mod manifest]
+[021月2027 21:02:31.306] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found gamelibrary file "thedarkcolour.kfflib-5.14.0.jar" [parent: kotlinforforge-5.14.0-all.jar, locator: jarinjar, reader: mod manifest]
+[021月2027 21:02:31.306] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found library file "kotlinx-serialization-core-jvm-1.13.0.jar" [parent: kotlinforforge-5.14.0-all.jar, locator: jarinjar]
+[021月2027 21:02:31.306] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "thedarkcolour.kffmod-5.14.0.jar" [parent: kotlinforforge-5.14.0-all.jar, locator: jarinjar, reader: mod manifest]
+[021月2027 21:02:31.307] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "infiniverse-568341-5486311.jar" [parent: ars_nouveau-1.21.1-5.14.0.jar, locator: jarinjar, reader: mod manifest]
+[021月2027 21:02:31.307] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found library file "yumi-commons-collections-1.0.0-beta.4.jar" [parent: lambdynamiclights-api-4.5.1+1.21.1-mojmap.jar, locator: jarinjar, reader: mod manifest]
+[021月2027 21:02:31.307] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found library file "kotlin-stdlib-2.5.0.jar" [parent: kotlinforforge-5.14.0-all.jar, locator: jarinjar]
+[021月2027 21:02:31.307] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found library file "kotlin-reflect-2.5.0.jar" [parent: kotlinforforge-5.14.0-all.jar, locator: jarinjar]
+[021月2027 21:02:31.308] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found library file "kotlinx-serialization-json-jvm-1.13.0.jar" [parent: kotlinforforge-5.14.0-all.jar, locator: jarinjar]
+[021月2027 21:02:31.308] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found library file "kotlinx-coroutines-core-jvm-1.11.0.jar" [parent: kotlinforforge-5.14.0-all.jar, locator: jarinjar]
+[021月2027 21:02:31.308] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found library file "mongodb-driver-core-4.10.2.jar" [parent: Cobblemon-neoforge-1.8.4+1.21.1.jar, locator: jarinjar]
+[021月2027 21:02:31.309] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found library file "snakeyaml-2.2.jar" [parent: octolib-neoforge-0.6.3.3+1.21.jar, locator: jarinjar]
+[021月2027 21:02:31.312] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Applied Energistics 2 19.2.20 (ae2)
+		Architectury 13.0.12 (architectury)
+		Ars Nouveau 5.14.0 (ars_nouveau)
+		Cobblemon 1.8.4+1.21.1 (cobblemon)
+		Cucumber Library 8.0.16 (cucumber)
+		Curios API 9.4.2+1.21.1 (curios)
+		GuideME 21.1.22 (guideme)
+		Industrial Foregoing 1.21-3.6.40 (industrialforegoing)
+		Infinity What 2.3.5 (infwhat)
+		Infiniverse 2.0.1.0 (infiniverse)
+		Kotlin For Forge 5.14.0 (kotlinforforge)
+		LambDynamicLights (API) 4.5.1+1.21.1 (lambdynlights_api)
+		Minecraft 1.21.1 (minecraft)
+		Mystical Agriculture 8.0.30 (mysticalagriculture)
+		NeoForge 21.1.262 (neoforge)
+		Nuggets 1.1.0.48 (nuggets)
+		OctoLib 0.6.3.3 (octolib)
+		Relics 0.12.13 (relics)
+		Titanium 4.0.58 (titanium)
+[021月2027 21:02:31.401] [main/ERROR] [net.neoforged.fml.loading.ModSorter/LOADING]: Missing or unsupported mandatory dependencies:
+	Mod ID: 'geckolib', Requested by: 'ars_nouveau', Expected range: '[4.2.1,)', Actual version: '[MISSING]'
+[021月2027 21:02:31.858] [main/INFO] [cpw.mods.modlauncher.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserver' with arguments [nogui]
+[021月2027 21:02:33.822] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[021月2027 21:02:39.576] [main/FATAL] [net.neoforged.fml.ModLoader/CORE]: Error during pre-loading phase: Mod ars_nouveau requires geckolib 4.2.1 or above
+Currently, geckolib is not installed
+
+[021月2027 21:02:39.686] [main/ERROR] [net.minecraft.CrashReport/]: Negative index in crash report handler (0/18)
+[021月2027 21:02:39.697] [main/FATAL] [net.neoforged.neoforge.server.loading.ServerModLoader/]: Crash report saved to .\crash-reports\crash-2027-01-02_21.02.39-fml.txt
+[021月2027 21:02:39.698] [main/ERROR] [net.minecraft.server.Main/FATAL]: Failed to start the minecraft server
+net.neoforged.fml.ModLoadingException: Loading errors encountered:
+	- Mod ars_nouveau requires geckolib 4.2.1 or above
+	  Currently, geckolib is not installed
+	  
+
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.ModLoader.gatherAndInitializeMods(ModLoader.java:110) ~[loader-4.0.45.jar%2359!/:4.0]
+	at TRANSFORMER/neoforge@21.1.262/net.neoforged.neoforge.internal.CommonModLoader.begin(CommonModLoader.java:49) ~[neoforge-21.1.262-universal.jar%23132!/:?]
+	at TRANSFORMER/neoforge@21.1.262/net.neoforged.neoforge.server.loading.ServerModLoader.load(ServerModLoader.java:34) ~[neoforge-21.1.262-universal.jar%23132!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.Main.main(Main.java:124) ~[server-1.21.1-20240808.144430-srg.jar%23131!/:?]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%2359!/:4.0]
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.serverService(CommonLaunchHandler.java:128) ~[loader-4.0.45.jar%2359!/:4.0]
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonServerLaunchHandler.runService(CommonServerLaunchHandler.java:32) ~[loader-4.0.45.jar%2359!/:4.0]
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%2359!/:4.0]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%2364!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%2364!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%2364!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%2364!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%2364!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%2364!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%2364!/:?]
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?]
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?]

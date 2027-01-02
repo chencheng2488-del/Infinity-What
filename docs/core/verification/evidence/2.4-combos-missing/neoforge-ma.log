@@ -1,0 +1,62 @@
+[021月2027 21:00:28.200] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserver, --fml.neoForgeVersion, 21.1.262, --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoFormVersion, 20240808.144430, nogui]
+[021月2027 21:00:28.207] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: JVM identified as Oracle Corporation Java HotSpot(TM) 64-Bit Server VM 21.0.9+7-LTS-338
+[021月2027 21:00:28.210] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.9 by Oracle Corporation; OS Windows 11 arch amd64 version 10.0
+[021月2027 21:00:28.438] [main/INFO] [net.neoforged.fml.loading.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserver
+[021月2027 21:00:28.580] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/D:/JavaYY/InfWh%20Transplant/drafts/temp/neoforge-p8-optional2/libraries/net/fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/sponge-mixin-0.16.4+mixin.0.8.7.jar%2373!/ Service=ModLauncher Env=SERVER
+[021月2027 21:00:28.969] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "server-1.21.1-20240808.144430-srg.jar" [locator: production server provider +net.neoforged:neoforge:21.1.262:server]
+[021月2027 21:00:29.008] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "neoforge-21.1.262-universal.jar" [locator: PathBasedLocator[name=neoforge, paths=[libraries\net\neoforged\neoforge\21.1.262\neoforge-21.1.262-universal.jar]], reader: mod manifest]
+[021月2027 21:00:29.016] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "Cucumber-1.21.1-8.0.16.jar" [locator: {mods folder locator at D:\JavaYY\InfWh Transplant\drafts\temp\neoforge-p8-optional2\mods}, reader: mod manifest]
+[021月2027 21:00:29.022] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "infwhat-neoforge-2.3.5.jar" [locator: {mods folder locator at D:\JavaYY\InfWh Transplant\drafts\temp\neoforge-p8-optional2\mods}, reader: mod manifest]
+[021月2027 21:00:29.026] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "MysticalAgriculture-1.21.1-8.0.30.jar" [locator: {mods folder locator at D:\JavaYY\InfWh Transplant\drafts\temp\neoforge-p8-optional2\mods}, reader: mod manifest]
+[021月2027 21:00:29.144] [main/INFO] [net.neoforged.fml.loading.moddiscovery.locators.JarInJarDependencyLocator/]: Found 2 dependencies adding them to mods collection
+[021月2027 21:00:29.144] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found gamelibrary file "mixinextras-neoforge-0.5.5.jar" [parent: neoforge-21.1.262-universal.jar, locator: jarinjar, reader: mod manifest]
+[021月2027 21:00:29.144] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found library file "net.neoforged.neoforge-coremods-21.1.262.jar" [parent: neoforge-21.1.262-universal.jar, locator: jarinjar, reader: mod manifest]
+[021月2027 21:00:29.146] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Cucumber Library 8.0.16 (cucumber)
+		Infinity What 2.3.5 (infwhat)
+		Minecraft 1.21.1 (minecraft)
+		Mystical Agriculture 8.0.30 (mysticalagriculture)
+		NeoForge 21.1.262 (neoforge)
+[021月2027 21:00:29.736] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[021月2027 21:00:29.747] [main/INFO] [cpw.mods.modlauncher.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserver' with arguments [nogui]
+[021月2027 21:00:29.915] [main/WARN] [mixin/]: Reference map 'cucumber.refmap.json' for cucumber.mixins.json could not be read. If this is a development environment you can ignore this message
+[021月2027 21:00:32.307] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[021月2027 21:00:37.873] [modloading-worker-0/INFO] [net.neoforged.neoforge.common.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.262, for MC 1.21.1
+[021月2027 21:00:38.076] [modloading-worker-0/INFO] [Mystical Agriculture/]: Registered plugin: com.blakebr0.mysticalagriculture.lib.ModCorePlugin
+[021月2027 21:00:38.081] [modloading-worker-0/INFO] [Mystical Agriculture/]: Loaded 1 plugins
+[021月2027 21:00:38.466] [modloading-worker-0/INFO] [Mystical Agriculture/]: Loaded 136 crops
+[021月2027 21:00:38.466] [modloading-worker-0/INFO] [Mystical Agriculture/]: Loaded 6 crop tiers
+[021月2027 21:00:38.468] [modloading-worker-0/INFO] [Mystical Agriculture/]: Loaded 2 crop types
+[021月2027 21:00:38.468] [modloading-worker-0/INFO] [Mystical Agriculture/]: Loaded 55 augments
+[021月2027 21:00:38.468] [modloading-worker-0/INFO] [Mystical Agriculture/]: Loaded 23 mob soul types
+[021月2027 21:00:38.472] [modloading-sync-worker/INFO] [InfinityWhat/]: Infinity What: no optional fluid/pipe mods detected. The Infinity Fluid Generator still works through the generic Forge fluid capability.
+[021月2027 21:00:38.642] [main/INFO] [com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService/]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[021月2027 21:00:38.708] [NeoForge Version Check/INFO] [net.neoforged.fml.VersionChecker/]: [cucumber] Starting version check at https://api.blakesmods.com/v2/mods/cucumber/1.21/updates
+[021月2027 21:00:38.725] [main/WARN] [net.minecraft.server.packs.VanillaPackResourcesBuilder/]: Assets URL 'union:/D:/JavaYY/InfWh%20Transplant/drafts/temp/neoforge-p8-optional2/libraries/net/minecraft/server/1.21.1-20240808.144430/server-1.21.1-20240808.144430-srg.jar%23120!/assets/.mcassetsroot' uses unexpected schema
+[021月2027 21:00:38.727] [main/WARN] [net.minecraft.server.packs.VanillaPackResourcesBuilder/]: Assets URL 'union:/D:/JavaYY/InfWh%20Transplant/drafts/temp/neoforge-p8-optional2/libraries/net/minecraft/server/1.21.1-20240808.144430/server-1.21.1-20240808.144430-srg.jar%23120!/data/.mcassetsroot' uses unexpected schema
+[021月2027 21:00:39.478] [main/INFO] [net.minecraft.server.Main/]: No existing world data, creating new world
+[021月2027 21:00:40.020] [Worker-Main-7/INFO] [Mystical Agriculture/]: Loaded 4 essence vessel colors in 3 ms
+[021月2027 21:00:40.140] [main/INFO] [Cucumber Library/]: Registered 0 recipes in 0 ms
+[021月2027 21:00:40.264] [main/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Loaded 2123 recipes
+[021月2027 21:00:40.526] [main/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 1406 advancements
+[021月2027 21:00:40.846] [main/INFO] [Cucumber Library/]: Loaded cucumber-tags.json in 1 ms
+[021月2027 21:00:40.852] [main/INFO] [Mystical Agriculture/]: Recipe ingredient caching done in 4 ms
+[021月2027 21:00:40.903] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Starting minecraft server version 1.21.1
+[021月2027 21:00:40.903] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Loading properties
+[021月2027 21:00:40.904] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Default game type: SURVIVAL
+[021月2027 21:00:40.904] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Generating keypair
+[021月2027 21:00:40.982] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Starting Minecraft server on *:25565
+[021月2027 21:00:41.093] [Server thread/INFO] [net.minecraft.server.network.ServerConnectionListener/]: Using default channel type
+[021月2027 21:00:41.215] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Preparing level "world"
+[021月2027 21:00:43.571] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Preparing start region for dimension minecraft:overworld
+[021月2027 21:00:43.613] [Worker-Main-24/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 2%
+[021月2027 21:00:44.075] [Worker-Main-20/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 2%
+[021月2027 21:00:44.581] [Worker-Main-27/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 2%
+[021月2027 21:00:45.076] [Worker-Main-17/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 18%
+[021月2027 21:00:45.573] [Worker-Main-31/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 51%
+[021月2027 21:00:45.829] [Server thread/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Time elapsed: 2257 ms
+[021月2027 21:00:45.830] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (4.671s)! For help, type "help"
+[021月2027 21:00:45.880] [Server thread/INFO] [net.neoforged.neoforge.server.permission.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler

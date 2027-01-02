@@ -1,0 +1,159 @@
+[021月2027 21:02:43.159] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserver, --fml.forgeVersion, 47.4.10, --fml.mcVersion, 1.20.1, --fml.forgeGroup, net.minecraftforge, --fml.mcpVersion, 20230612.114412, nogui]
+[021月2027 21:02:43.166] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: ModLauncher 10.0.9+10.0.9+main.dcd20f30 starting: java version 17.0.12 by Oracle Corporation; OS Windows 11 arch amd64 version 10.0
+[021月2027 21:02:43.293] [main/WARN] [net.minecraftforge.fml.loading.FMLConfig/CORE]: Configuration file D:\JavaYY\InfWh Transplant\drafts\temp\forge-p8-optional2\config\fml.toml is not correct. Correcting
+[021月2027 21:02:43.295] [main/INFO] [net.minecraftforge.fml.loading.FMLConfig/CORE]: Incorrect key [earlyWindowSkipGLVersions] was corrected from null to []
+[021月2027 21:02:43.298] [main/INFO] [net.minecraftforge.fml.loading.FMLConfig/CORE]: Incorrect key [earlyWindowLogHelpMessage] was corrected from null to true
+[021月2027 21:02:43.298] [main/INFO] [net.minecraftforge.fml.loading.FMLConfig/CORE]: Incorrect key [earlyWindowSquir] was corrected from null to false
+[021月2027 21:02:43.299] [main/INFO] [net.minecraftforge.fml.loading.FMLConfig/CORE]: Incorrect key [earlyWindowShowCPU] was corrected from null to false
+[021月2027 21:02:43.381] [main/INFO] [net.minecraftforge.fml.loading.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserver
+[021月2027 21:02:43.452] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.5 Source=union:/D:/JavaYY/InfWh%20Transplant/drafts/temp/forge-p8-optional2/libraries/org/spongepowered/mixin/0.8.5/mixin-0.8.5.jar%2365!/ Service=ModLauncher Env=SERVER
+[021月2027 21:02:43.735] [main/WARN] [net.minecraftforge.fml.loading.moddiscovery.ModFileParser/LOADING]: Mod file D:\JavaYY\InfWh Transplant\drafts\temp\forge-p8-optional2\libraries\net\minecraftforge\fmlcore\1.20.1-47.4.10\fmlcore-1.20.1-47.4.10.jar is missing mods.toml file
+[021月2027 21:02:43.809] [main/WARN] [net.minecraftforge.fml.loading.moddiscovery.ModFileParser/LOADING]: Mod file D:\JavaYY\InfWh Transplant\drafts\temp\forge-p8-optional2\libraries\net\minecraftforge\javafmllanguage\1.20.1-47.4.10\javafmllanguage-1.20.1-47.4.10.jar is missing mods.toml file
+[021月2027 21:02:43.815] [main/WARN] [net.minecraftforge.fml.loading.moddiscovery.ModFileParser/LOADING]: Mod file D:\JavaYY\InfWh Transplant\drafts\temp\forge-p8-optional2\libraries\net\minecraftforge\lowcodelanguage\1.20.1-47.4.10\lowcodelanguage-1.20.1-47.4.10.jar is missing mods.toml file
+[021月2027 21:02:43.819] [main/WARN] [net.minecraftforge.fml.loading.moddiscovery.ModFileParser/LOADING]: Mod file D:\JavaYY\InfWh Transplant\drafts\temp\forge-p8-optional2\libraries\net\minecraftforge\mclanguage\1.20.1-47.4.10\mclanguage-1.20.1-47.4.10.jar is missing mods.toml file
+[021月2027 21:02:43.912] [main/INFO] [net.minecraftforge.fml.loading.moddiscovery.JarInJarDependencyLocator/]: No dependencies to load found. Skipping!
+[021月2027 21:02:45.593] [main/INFO] [mixin/]: Compatibility level set to JAVA_17
+[021月2027 21:02:45.596] [main/INFO] [cpw.mods.modlauncher.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserver' with arguments [nogui]
+[021月2027 21:02:52.456] [modloading-worker-0/INFO] [net.minecraftforge.common.ForgeMod/FORGEMOD]: Forge mod loading, version 47.4.10, for MC 1.20.1 with MCP 20230612.114412
+[021月2027 21:02:52.465] [modloading-worker-0/INFO] [net.minecraftforge.common.MinecraftForge/FORGE]: MinecraftForge v47.4.10 Initialized
+[021月2027 21:02:52.692] [modloading-worker-0/INFO] [Mystical Agriculture/]: Registered plugin: com.blakebr0.mysticalagriculture.lib.ModCorePlugin
+[021月2027 21:02:52.700] [modloading-worker-0/INFO] [Mystical Agriculture/]: Loaded 1 plugins
+[021月2027 21:02:52.706] [modloading-worker-0/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Configuration file D:\JavaYY\InfWh Transplant\drafts\temp\forge-p8-optional2\config\mysticalagriculture-common.toml is not correct. Correcting
+[021月2027 21:02:52.707] [modloading-worker-0/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key General was corrected from null to its default, SimpleCommentedConfig:{}. 
+[021月2027 21:02:52.708] [modloading-worker-0/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key General.inferiumDropChance was corrected from null to its default, 0.2. 
+[021月2027 21:02:52.709] [modloading-worker-0/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key General.infusionCrystalUses was corrected from null to its default, 1000. 
+[021月2027 21:02:52.709] [modloading-worker-0/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key General.growthAcceleratorCooldown was corrected from null to its default, 10. 
+[021月2027 21:02:52.710] [modloading-worker-0/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key General.fertilizedEssenceChance was corrected from null to its default, 0.1. 
+[021月2027 21:02:52.712] [modloading-worker-0/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key General.secondarySeedDrops was corrected from null to its default, true. 
+[021月2027 21:02:52.712] [modloading-worker-0/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key General.witherDropsEssence was corrected from null to its default, true. 
+[021月2027 21:02:52.713] [modloading-worker-0/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key General.witherDropsCognizant was corrected from null to its default, true. 
+[021月2027 21:02:52.714] [modloading-worker-0/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key General.dragonDropsEssence was corrected from null to its default, true. 
+[021月2027 21:02:52.714] [modloading-worker-0/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key General.dragonDropsCognizant was corrected from null to its default, true. 
+[021月2027 21:02:52.714] [modloading-worker-0/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key General.essenceFarmlandConversion was corrected from null to its default, true. 
+[021月2027 21:02:52.715] [modloading-worker-0/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key General.seedCraftingRecipes was corrected from null to its default, false. 
+[021月2027 21:02:52.715] [modloading-worker-0/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key General.enchantableSupremiumTools was corrected from null to its default, true. 
+[021月2027 21:02:52.715] [modloading-worker-0/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key General.fakePlayerWatering was corrected from null to its default, true. 
+[021月2027 21:02:52.715] [modloading-worker-0/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key General.awakenedSupremiumSetBonus was corrected from null to its default, true. 
+[021月2027 21:02:52.716] [modloading-worker-0/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key World was corrected from null to its default, SimpleCommentedConfig:{}. 
+[021月2027 21:02:52.718] [modloading-worker-0/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key World.generateProsperityOre was corrected from null to its default, true. 
+[021月2027 21:02:52.718] [modloading-worker-0/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key World.generateInferiumOre was corrected from null to its default, true. 
+[021月2027 21:02:52.718] [modloading-worker-0/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key World.generateSoulstone was corrected from null to its default, true. 
+[021月2027 21:02:52.718] [modloading-worker-0/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key World.souliumOreChance was corrected from null to its default, 0.05. 
+[021月2027 21:02:53.148] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Configuration file D:\JavaYY\InfWh Transplant\drafts\temp\forge-p8-optional2\config\cucumber-common.toml is not correct. Correcting
+[021月2027 21:02:53.149] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key General was corrected from null to its default, SimpleCommentedConfig:{}. 
+[021月2027 21:02:53.149] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key General.modTagPriorities was corrected from null to its default, [thermal, mekanism, tconstruct, immersiveengineering, appliedenergistics2]. 
+[021月2027 21:02:53.149] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key General.autoRefreshTagOptions was corrected from null to its default, true. 
+[021月2027 21:02:53.152] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Configuration file D:\JavaYY\InfWh Transplant\drafts\temp\forge-p8-optional2\config\infwhat.toml is not correct. Correcting
+[021月2027 21:02:53.154] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key balance was corrected from null to its default, SimpleCommentedConfig:{}. 
+[021月2027 21:02:53.154] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key balance.enableInfiniteSource was corrected from null to its default, true. 
+[021月2027 21:02:53.154] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key balance.energyGeneratorDefaultSideRate was corrected from null to its default, 100000. 
+[021月2027 21:02:53.154] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key balance.energyGeneratorDefaultPulseTicks was corrected from null to its default, 20. 
+[021月2027 21:02:53.154] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key balance.energyGeneratorAutoChargeDefault was corrected from null to its default, false. 
+[021月2027 21:02:53.155] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key balance.finiteTankCapacity was corrected from null to its default, 16000. 
+[021月2027 21:02:53.155] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key limits was corrected from null to its default, SimpleCommentedConfig:{}. 
+[021月2027 21:02:53.155] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key limits.maxItemRatePerSide was corrected from null to its default, 2147483647. 
+[021月2027 21:02:53.157] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key limits.maxItemTotalRate was corrected from null to its default, 12884901882. 
+[021月2027 21:02:53.157] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key limits.maxFluidRatePerSideMb was corrected from null to its default, 2147483647000. 
+[021月2027 21:02:53.157] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key limits.maxFluidTotalRateMb was corrected from null to its default, 12884901882000. 
+[021月2027 21:02:53.158] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key transport_rates was corrected from null to its default, SimpleCommentedConfig:{}. 
+[021月2027 21:02:53.158] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key transport_rates.maxItemRate was corrected from null to its default, 64. 
+[021月2027 21:02:53.158] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key transport_rates.maxFluidRate was corrected from null to its default, 100000. 
+[021月2027 21:02:53.159] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key transport_rates.maxEnergyRate was corrected from null to its default, 100000. 
+[021月2027 21:02:53.160] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key item_filter was corrected from null to its default, SimpleCommentedConfig:{}. 
+[021月2027 21:02:53.160] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key item_filter.mode was corrected from null to its default, BLACKLIST. 
+[021月2027 21:02:53.160] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key item_filter.list was corrected from null to its default, []. 
+[021月2027 21:02:53.162] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key fluid_filter was corrected from null to its default, SimpleCommentedConfig:{}. 
+[021月2027 21:02:53.162] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key fluid_filter.mode was corrected from null to its default, BLACKLIST. 
+[021月2027 21:02:53.162] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key fluid_filter.list was corrected from null to its default, []. 
+[021月2027 21:02:53.164] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key governance was corrected from null to its default, SimpleCommentedConfig:{}. 
+[021月2027 21:02:53.164] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key governance.requireOp was corrected from null to its default, false. 
+[021月2027 21:02:53.165] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key governance.dedicatedServerInfinite was corrected from null to its default, false. 
+[021月2027 21:02:53.165] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key governance.dimensionBlacklist was corrected from null to its default, []. 
+[021月2027 21:02:53.165] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key governance.dimensionWhitelist was corrected from null to its default, []. 
+[021月2027 21:02:53.165] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key governance.auditEnabled was corrected from null to its default, true. 
+[021月2027 21:02:53.165] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key governance.disableRecipes was corrected from null to its default, false. 
+[021月2027 21:02:53.167] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key relic_upgrade was corrected from null to its default, SimpleCommentedConfig:{}. 
+[021月2027 21:02:53.167] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key relic_upgrade.cooldownTicks was corrected from null to its default, 40. 
+[021月2027 21:02:53.168] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key relic_upgrade.material was corrected from null to its default, minecraft:diamond. 
+[021月2027 21:02:53.168] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key relic_upgrade.materialCount was corrected from null to its default, 1. 
+[021月2027 21:02:53.169] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key fast_furnace was corrected from null to its default, SimpleCommentedConfig:{}. 
+[021月2027 21:02:53.169] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key fast_furnace.opsPerTick was corrected from null to its default, 2147483647. 
+[021月2027 21:02:53.170] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key botany_chamber was corrected from null to its default, SimpleCommentedConfig:{}. 
+[021月2027 21:02:53.170] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key botany_chamber.growthMultiplier was corrected from null to its default, 2.0. 
+[021月2027 21:02:53.170] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key botany_chamber.speedUpgradeBonus was corrected from null to its default, 0.5. 
+[021月2027 21:02:53.171] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key botany_chamber.baseGrowthTicks was corrected from null to its default, 1200. 
+[021月2027 21:02:53.171] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key botany_chamber.energyCapacity was corrected from null to its default, 10000. 
+[021月2027 21:02:53.171] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key botany_chamber.energyPerTick was corrected from null to its default, 0. 
+[021月2027 21:02:53.173] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key botany_chamber.waterCapacity was corrected from null to its default, 1000. 
+[021月2027 21:02:53.173] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key botany_chamber.waterPerTick was corrected from null to its default, 0. 
+[021月2027 21:02:53.173] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key botany_chamber.operationTicks was corrected from null to its default, 100. 
+[021月2027 21:02:53.173] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key botany_chamber.energyPerOperation was corrected from null to its default, 1000. 
+[021月2027 21:02:53.173] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key botany_chamber.waterPerOperation was corrected from null to its default, 10. 
+[021月2027 21:02:53.275] [modloading-worker-0/INFO] [Mystical Agriculture/]: Loaded 136 crops
+[021月2027 21:02:53.277] [modloading-worker-0/INFO] [Mystical Agriculture/]: Loaded 6 crop tiers
+[021月2027 21:02:53.277] [modloading-worker-0/INFO] [Mystical Agriculture/]: Loaded 2 crop types
+[021月2027 21:02:53.278] [modloading-worker-0/INFO] [Mystical Agriculture/]: Loaded 55 augments
+[021月2027 21:02:53.278] [modloading-worker-0/INFO] [Mystical Agriculture/]: Loaded 20 mob soul types
+[021月2027 21:02:53.292] [main/INFO] [InfinityWhat/]: Infinity What: raised potion stack size for 3 items (potion max now 128)
+[021月2027 21:02:53.292] [main/INFO] [InfinityWhat/]: Infinity What: no optional fluid/pipe mods detected. The Infinity Fluid Generator still works through the generic Forge fluid capability.
+[021月2027 21:02:53.638] [Forge Version Check/INFO] [net.minecraftforge.fml.VersionChecker/]: [forge] Starting version check at https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json
+[021月2027 21:02:54.547] [main/INFO] [com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService/]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[021月2027 21:02:54.596] [main/WARN] [net.minecraft.server.packs.VanillaPackResourcesBuilder/]: Assets URL 'union:/D:/JavaYY/InfWh%20Transplant/drafts/temp/forge-p8-optional2/libraries/net/minecraft/server/1.20.1-20230612.114412/server-1.20.1-20230612.114412-srg.jar%23107!/assets/.mcassetsroot' uses unexpected schema
+[021月2027 21:02:54.597] [main/WARN] [net.minecraft.server.packs.VanillaPackResourcesBuilder/]: Assets URL 'union:/D:/JavaYY/InfWh%20Transplant/drafts/temp/forge-p8-optional2/libraries/net/minecraft/server/1.20.1-20230612.114412/server-1.20.1-20230612.114412-srg.jar%23107!/data/.mcassetsroot' uses unexpected schema
+[021月2027 21:02:56.362] [main/INFO] [Cucumber Library/]: Registered 0 recipes in 0 ms
+[021月2027 21:02:56.444] [main/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Skipping loading recipe infwhat:ae2_logic_processor_simple as it's serializer returned null
+[021月2027 21:02:56.450] [main/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Skipping loading recipe infwhat:ae2_calculation_processor_simple as it's serializer returned null
+[021月2027 21:02:56.455] [main/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Skipping loading recipe infwhat:ae2_engineering_processor_simple as it's serializer returned null
+[021月2027 21:02:56.464] [main/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Loaded 13 recipes
+[021月2027 21:02:56.577] [main/INFO] [net.minecraft.advancements.AdvancementList/]: Loaded 1278 advancements
+[021月2027 21:02:56.910] [main/INFO] [Mystical Agriculture/]: Recipe ingredient caching done in 1 ms
+[021月2027 21:02:56.912] [main/INFO] [Cucumber Library/]: Loaded cucumber-tags.json in 0 ms
+[021月2027 21:02:56.994] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Starting minecraft server version 1.20.1
+[021月2027 21:02:56.995] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Loading properties
+[021月2027 21:02:56.995] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Default game type: SURVIVAL
+[021月2027 21:02:56.995] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Generating keypair
+[021月2027 21:02:57.032] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Starting Minecraft server on *:25565
+[021月2027 21:02:57.053] [Server thread/INFO] [net.minecraft.server.network.ServerConnectionListener/]: Using default channel type
+[021月2027 21:02:57.275] [Server thread/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Configuration file .\world\serverconfig\forge-server.toml is not correct. Correcting
+[021月2027 21:02:57.277] [Server thread/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key server was corrected from null to its default, SimpleCommentedConfig:{}. 
+[021月2027 21:02:57.278] [Server thread/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringBlockEntities was corrected from null to its default, false. 
+[021月2027 21:02:57.278] [Server thread/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringEntities was corrected from null to its default, false. 
+[021月2027 21:02:57.278] [Server thread/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key server.fullBoundingBoxLadders was corrected from null to its default, false. 
+[021月2027 21:02:57.278] [Server thread/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key server.zombieBaseSummonChance was corrected from null to its default, 0.1. 
+[021月2027 21:02:57.278] [Server thread/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key server.zombieBabyChance was corrected from null to its default, 0.05. 
+[021月2027 21:02:57.278] [Server thread/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key server.permissionHandler was corrected from null to its default, forge:default_handler. 
+[021月2027 21:02:57.280] [Server thread/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key server.advertiseDedicatedServerToLan was corrected from null to its default, true. 
+[021月2027 21:02:57.280] [Server thread/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Incorrect key server.useItemWithDurationZero was corrected from null to its default, false. 
+[021月2027 21:02:57.300] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Preparing level "world"
+[021月2027 21:03:00.253] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Preparing start region for dimension minecraft:overworld
+[021月2027 21:03:00.426] [Forge Version Check/INFO] [net.minecraftforge.fml.VersionChecker/]: [forge] Found status: OUTDATED Current: 47.4.10 Target: 47.4.32
+[021月2027 21:03:00.427] [Forge Version Check/INFO] [net.minecraftforge.fml.VersionChecker/]: [cucumber] Starting version check at https://api.blakesmods.com/v2/mods/cucumber/1.20/updates
+[021月2027 21:03:00.837] [Worker-Main-15/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 0%
+[021月2027 21:03:00.838] [Worker-Main-6/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 0%
+[021月2027 21:03:01.297] [Worker-Main-20/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 0%
+[021月2027 21:03:01.770] [Worker-Main-28/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 0%
+[021月2027 21:03:02.255] [Worker-Main-7/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 2%
+[021月2027 21:03:02.762] [Worker-Main-25/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 4%
+[021月2027 21:03:03.255] [Worker-Main-29/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 8%
+[021月2027 21:03:03.759] [Worker-Main-10/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 10%
+[021月2027 21:03:04.258] [Worker-Main-21/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 15%
+[021月2027 21:03:04.757] [Worker-Main-4/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 19%
+[021月2027 21:03:05.551] [Worker-Main-26/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 22%
+[021月2027 21:03:05.757] [Worker-Main-15/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 24%
+[021月2027 21:03:06.254] [Worker-Main-26/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 27%
+[021月2027 21:03:06.758] [Worker-Main-18/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 33%
+[021月2027 21:03:07.258] [Worker-Main-19/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 38%
+[021月2027 21:03:07.759] [Worker-Main-23/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 43%
+[021月2027 21:03:08.255] [Worker-Main-23/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 50%
+[021月2027 21:03:08.756] [Worker-Main-21/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 59%
+[021月2027 21:03:09.782] [Worker-Main-17/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 63%
+[021月2027 21:03:09.783] [Worker-Main-17/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 63%
+[021月2027 21:03:10.260] [Worker-Main-24/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 69%
+[021月2027 21:03:10.757] [Worker-Main-31/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 72%
+[021月2027 21:03:11.258] [Worker-Main-19/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 78%
+[021月2027 21:03:11.757] [Worker-Main-14/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 85%
+[021月2027 21:03:12.255] [Worker-Main-28/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 92%
+[021月2027 21:03:12.756] [Worker-Main-16/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 99%
+[021月2027 21:03:12.841] [Server thread/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Time elapsed: 12587 ms
+[021月2027 21:03:12.842] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (15.569s)! For help, type "help"
+[021月2027 21:03:12.870] [Server thread/INFO] [net.minecraftforge.server.permission.PermissionAPI/]: Successfully initialized permission handler forge:default_handler

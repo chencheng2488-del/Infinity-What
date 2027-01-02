@@ -1,0 +1,51 @@
+[021月2027 21:00:48.643] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserver, --fml.neoForgeVersion, 21.1.262, --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoFormVersion, 20240808.144430, nogui]
+[021月2027 21:00:48.648] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: JVM identified as Oracle Corporation Java HotSpot(TM) 64-Bit Server VM 21.0.9+7-LTS-338
+[021月2027 21:00:48.653] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.9 by Oracle Corporation; OS Windows 11 arch amd64 version 10.0
+[021月2027 21:00:48.858] [main/INFO] [net.neoforged.fml.loading.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserver
+[021月2027 21:00:48.975] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/D:/JavaYY/InfWh%20Transplant/drafts/temp/neoforge-p8-optional2/libraries/net/fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/sponge-mixin-0.16.4+mixin.0.8.7.jar%2373!/ Service=ModLauncher Env=SERVER
+[021月2027 21:00:49.303] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "server-1.21.1-20240808.144430-srg.jar" [locator: production server provider +net.neoforged:neoforge:21.1.262:server]
+[021月2027 21:00:49.332] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "neoforge-21.1.262-universal.jar" [locator: PathBasedLocator[name=neoforge, paths=[libraries\net\neoforged\neoforge\21.1.262\neoforge-21.1.262-universal.jar]], reader: mod manifest]
+[021月2027 21:00:49.355] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "industrialforegoing-1.21-3.6.40.jar" [locator: {mods folder locator at D:\JavaYY\InfWh Transplant\drafts\temp\neoforge-p8-optional2\mods}, reader: mod manifest]
+[021月2027 21:00:49.360] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "infwhat-neoforge-2.3.5.jar" [locator: {mods folder locator at D:\JavaYY\InfWh Transplant\drafts\temp\neoforge-p8-optional2\mods}, reader: mod manifest]
+[021月2027 21:00:49.373] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "titanium-1.21-4.0.58.jar" [locator: {mods folder locator at D:\JavaYY\InfWh Transplant\drafts\temp\neoforge-p8-optional2\mods}, reader: mod manifest]
+[021月2027 21:00:49.480] [main/INFO] [net.neoforged.fml.loading.moddiscovery.locators.JarInJarDependencyLocator/]: Found 2 dependencies adding them to mods collection
+[021月2027 21:00:49.482] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found gamelibrary file "mixinextras-neoforge-0.5.5.jar" [parent: neoforge-21.1.262-universal.jar, locator: jarinjar, reader: mod manifest]
+[021月2027 21:00:49.484] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/SCAN]: Found library file "net.neoforged.neoforge-coremods-21.1.262.jar" [parent: neoforge-21.1.262-universal.jar, locator: jarinjar, reader: mod manifest]
+[021月2027 21:00:49.486] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Industrial Foregoing 1.21-3.6.40 (industrialforegoing)
+		Infinity What 2.3.5 (infwhat)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.262 (neoforge)
+		Titanium 4.0.58 (titanium)
+[021月2027 21:00:50.160] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[021月2027 21:00:50.175] [main/INFO] [cpw.mods.modlauncher.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserver' with arguments [nogui]
+[021月2027 21:00:52.311] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[021月2027 21:00:58.293] [modloading-worker-0/INFO] [PluginManager/]: Scanning classes for titanium
+[021月2027 21:00:58.293] [modloading-worker-0/INFO] [PluginManager/]: Scanning classes for industrialforegoing
+[021月2027 21:00:58.300] [modloading-worker-0/INFO] [net.neoforged.neoforge.common.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.262, for MC 1.21.1
+[021月2027 21:00:59.384] [modloading-sync-worker/INFO] [InfinityWhat/]: Infinity What: no optional fluid/pipe mods detected. The Infinity Fluid Generator still works through the generic Forge fluid capability.
+[021月2027 21:00:59.559] [main/INFO] [com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService/]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[021月2027 21:00:59.606] [main/WARN] [net.minecraft.server.packs.VanillaPackResourcesBuilder/]: Assets URL 'union:/D:/JavaYY/InfWh%20Transplant/drafts/temp/neoforge-p8-optional2/libraries/net/minecraft/server/1.21.1-20240808.144430/server-1.21.1-20240808.144430-srg.jar%23120!/assets/.mcassetsroot' uses unexpected schema
+[021月2027 21:00:59.608] [main/WARN] [net.minecraft.server.packs.VanillaPackResourcesBuilder/]: Assets URL 'union:/D:/JavaYY/InfWh%20Transplant/drafts/temp/neoforge-p8-optional2/libraries/net/minecraft/server/1.21.1-20240808.144430/server-1.21.1-20240808.144430-srg.jar%23120!/data/.mcassetsroot' uses unexpected schema
+[021月2027 21:01:00.289] [main/INFO] [net.minecraft.server.Main/]: No existing world data, creating new world
+[021月2027 21:01:01.043] [main/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Loaded 1493 recipes
+[021月2027 21:01:01.262] [main/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 1585 advancements
+[021月2027 21:01:01.642] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Starting minecraft server version 1.21.1
+[021月2027 21:01:01.644] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Loading properties
+[021月2027 21:01:01.644] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Default game type: SURVIVAL
+[021月2027 21:01:01.645] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Generating keypair
+[021月2027 21:01:01.708] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Starting Minecraft server on *:25565
+[021月2027 21:01:01.843] [Server thread/INFO] [net.minecraft.server.network.ServerConnectionListener/]: Using default channel type
+[021月2027 21:01:01.935] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Preparing level "world"
+[021月2027 21:01:04.339] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Preparing start region for dimension minecraft:overworld
+[021月2027 21:01:04.366] [Worker-Main-29/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 2%
+[021月2027 21:01:04.875] [Worker-Main-27/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 2%
+[021月2027 21:01:05.372] [Worker-Main-17/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 2%
+[021月2027 21:01:05.842] [Worker-Main-22/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 18%
+[021月2027 21:01:06.342] [Worker-Main-14/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 51%
+[021月2027 21:01:06.861] [Server thread/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Time elapsed: 2522 ms
+[021月2027 21:01:06.864] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (4.968s)! For help, type "help"
+[021月2027 21:01:06.895] [Server thread/INFO] [net.neoforged.neoforge.server.permission.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
