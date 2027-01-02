@@ -1,0 +1,9 @@
+﻿[021��2027 23:04:57.334] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (12.156s)! For help, type "help"
+[021��2027 23:05:01.582] [Server thread/INFO] [InfinityWhat/]: B4POTIONOVERFLOW20 NBT_MIXED mixed=true tier=3 outputItem=lingering_potion outputCount=1 effectsCount=2 inputARemaining=1 inputBEmpty=true basicOk=true color=4478310 expectedColor=445566 colorOk=true
+[021��2027 23:05:01.582] [Server thread/INFO] [InfinityWhat/]: B4POTIONOVERFLOW20 NBT_OUTER duration=2147483647 expectedDuration=2147483647 amplifier=101 expectedAmplifier=101 outerOk=true
+[021��2027 23:05:01.582] [Server thread/INFO] [InfinityWhat/]: B4POTIONOVERFLOW20 NBT_INSTANT duration=1 expectedDuration=1 amplifier=13 expectedAmplifier=13 instantOk=true
+[021��2027 23:05:01.582] [Server thread/INFO] [InfinityWhat/]: B4POTIONOVERFLOW20 NBT_HIDDEN h1Effect=net.minecraft.world.effect.AttackDamageMobEffect@2db461b5 h1Duration=2147483647 h1Amp=8 h2Effect=net.minecraft.world.effect.AttackDamageMobEffect@2db461b5 h2Duration=120 h2Amp=2 hiddenOk=true
+[021��2027 23:05:01.582] [Server thread/INFO] [InfinityWhat/]: B4POTIONOVERFLOW20 PURE_MERGE size=2 outerDuration=2147483647 outerAmp=2147483647 expectedOuterAmp=2147483647 healDuration=1 healAmp=13 pureOuter=true
+[021��2027 23:05:01.582] [Server thread/INFO] [InfinityWhat/]: B4POTIONOVERFLOW20 PURE_HIDDEN speedEffect=net.minecraft.world.effect.MobEffect@70592729 speedDuration=2147483647 speedAmp=8 regenEffect=net.minecraft.world.effect.MobEffect@7853363c regenDuration=120 regenAmp=2 pureHidden=true
+[021��2027 23:05:01.584] [Server thread/INFO] [InfinityWhat/]: B4POTIONOVERFLOW20 RESULT finalPass=true nbtBasic=true nbtOuterDurationCappedAmpIncrement=true instant=true nbtHiddenChainMerged=true color=true pureOuterAmplifierSaturatedIntMax=true pureHiddenDiffTypesMerged=true
+[021��2027 23:05:01.584] [Server thread/INFO] [InfinityWhat/]: B4POTIONOVERFLOW20 DONE stopping dedicated server
