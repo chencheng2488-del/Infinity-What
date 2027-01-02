@@ -1,0 +1,67 @@
+﻿[021月2027 23:24:38.398] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (5.229s)! For help, type "help"
+[021月2027 23:24:38.573] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK jellyfish_necklace:registered ok=true
+[021月2027 23:24:38.592] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK jellyfish_necklace:isRelic ok=true
+[021月2027 23:24:38.594] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK jellyfish_necklace:dataPresent ok=true
+[021月2027 23:24:38.609] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK jellyfish_necklace:tier1_level ok=true
+[021月2027 23:24:38.615] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK jellyfish_necklace:tier2_level ok=true
+[021月2027 23:24:38.622] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK jellyfish_necklace:tier3_level ok=true
+[021月2027 23:24:38.628] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK jellyfish_necklace:tier4_level ok=true
+[021月2027 23:24:38.632] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK jellyfish_necklace:tier5_rank_and_max_level ok=true
+[021月2027 23:24:38.632] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 TIER5 jellyfish_necklace rankBefore=0 rankAfter=5 maxRank=5 levelBefore=20 maxBeforeRankup=20 maxAfterRankup=70 maxCurrent=70 levelAfter=70 rankModsBefore=0/3 rankModsAfter=3/3 expectsWork=true eligible=true changed=true ok=true
+[021月2027 23:24:38.636] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK jellyfish_necklace:tier6_unlock_locks ok=true
+[021月2027 23:24:38.637] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 TIER6 jellyfish_necklace openBefore=2 openAfter=2 totalAbilities=2 unlockableIds=[] allOpenAfter=true noOpUnchanged=true expectsWork=false eligibleBefore=false changed=false noMore=true ok=true
+[021月2027 23:24:38.673] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK jellyfish_necklace:tier7_complete_research ok=true
+[021月2027 23:24:38.675] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 TIER7 jellyfish_necklace researchableIds=[regeneration, shock] allResearchedAfter=true allCompleteAfter=true eligibleBefore=true changed=true noMore=true ok=true
+[021月2027 23:24:38.685] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK jellyfish_necklace:tier8_max_quality ok=true
+[021月2027 23:24:38.687] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 TIER8 jellyfish_necklace totalStats=12 needBefore=10 notMaxAfter=0 overridesLeft=0 dataMaxQuality=true eligibleBefore=true changed=true noMore=true ok=true
+[021月2027 23:24:38.690] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK jellyfish_necklace:max_idempotent ok=true
+[021月2027 23:24:38.692] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK jellyfish_necklace:tier8_contains_all_lower_steps ok=true
+[021月2027 23:24:38.694] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 FULL_TOTEM jellyfish_necklace eligible=true changed=true noMore=true equalsSequential=true ok=true
+[021月2027 23:24:38.695] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK midnight_mantle:registered ok=true
+[021月2027 23:24:38.695] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK midnight_mantle:isRelic ok=true
+[021月2027 23:24:38.696] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK midnight_mantle:dataPresent ok=true
+[021月2027 23:24:38.699] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK midnight_mantle:tier1_level ok=true
+[021月2027 23:24:38.706] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK midnight_mantle:tier2_level ok=true
+[021月2027 23:24:38.713] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK midnight_mantle:tier3_level ok=true
+[021月2027 23:24:38.719] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK midnight_mantle:tier4_level ok=true
+[021月2027 23:24:38.724] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK midnight_mantle:tier5_rank_and_max_level ok=true
+[021月2027 23:24:38.724] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 TIER5 midnight_mantle rankBefore=0 rankAfter=7 maxRank=7 levelBefore=40 maxBeforeRankup=40 maxAfterRankup=220 maxCurrent=220 levelAfter=220 rankModsBefore=0/4 rankModsAfter=4/4 expectsWork=true eligible=true changed=true ok=true
+[021月2027 23:24:38.730] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK midnight_mantle:tier6_unlock_locks ok=true
+[021月2027 23:24:38.730] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 TIER6 midnight_mantle openBefore=1 openAfter=4 totalAbilities=4 unlockableIds=[invisibility, constellation, starfall] allOpenAfter=true noOpUnchanged=true expectsWork=true eligibleBefore=true changed=true noMore=true ok=true
+[021月2027 23:24:38.731] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK midnight_mantle:tier7_complete_research ok=true
+[021月2027 23:24:38.731] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 TIER7 midnight_mantle researchableIds=[phase, invisibility, constellation, starfall] allResearchedAfter=true allCompleteAfter=true eligibleBefore=true changed=true noMore=true ok=true
+[021月2027 23:24:38.733] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK midnight_mantle:tier8_max_quality ok=true
+[021月2027 23:24:38.733] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 TIER8 midnight_mantle totalStats=21 needBefore=18 notMaxAfter=0 overridesLeft=0 dataMaxQuality=true eligibleBefore=true changed=true noMore=true ok=true
+[021月2027 23:24:38.737] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK midnight_mantle:max_idempotent ok=true
+[021月2027 23:24:38.740] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK midnight_mantle:tier8_contains_all_lower_steps ok=true
+[021月2027 23:24:38.741] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 FULL_TOTEM midnight_mantle eligible=true changed=true noMore=true equalsSequential=true ok=true
+[021月2027 23:24:38.741] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK ring_of_the_seven_deadly_sins:registered ok=true
+[021月2027 23:24:38.741] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK ring_of_the_seven_deadly_sins:isRelic ok=true
+[021月2027 23:24:38.742] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK ring_of_the_seven_deadly_sins:dataPresent ok=true
+[021月2027 23:24:38.743] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK ring_of_the_seven_deadly_sins:tier1_level ok=true
+[021月2027 23:24:38.749] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK ring_of_the_seven_deadly_sins:tier2_level ok=true
+[021月2027 23:24:38.754] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK ring_of_the_seven_deadly_sins:tier3_level ok=true
+[021月2027 23:24:38.761] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK ring_of_the_seven_deadly_sins:tier4_level ok=true
+[021月2027 23:24:38.764] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK ring_of_the_seven_deadly_sins:tier5_rank_and_max_level ok=true
+[021月2027 23:24:38.764] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 TIER5 ring_of_the_seven_deadly_sins rankBefore=0 rankAfter=0 maxRank=0 levelBefore=70 maxBeforeRankup=70 maxAfterRankup=70 maxCurrent=70 levelAfter=70 rankModsBefore=0/0 rankModsAfter=0/0 expectsWork=false eligible=false changed=false ok=true
+[021月2027 23:24:38.768] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK ring_of_the_seven_deadly_sins:tier6_unlock_locks ok=true
+[021月2027 23:24:38.768] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 TIER6 ring_of_the_seven_deadly_sins openBefore=7 openAfter=7 totalAbilities=7 unlockableIds=[] allOpenAfter=true noOpUnchanged=true expectsWork=false eligibleBefore=false changed=false noMore=true ok=true
+[021月2027 23:24:38.770] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK ring_of_the_seven_deadly_sins:tier7_complete_research ok=true
+[021月2027 23:24:38.770] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 TIER7 ring_of_the_seven_deadly_sins researchableIds=[pride, envy, wrath, sloth, greed, gluttony, lust] allResearchedAfter=true allCompleteAfter=true eligibleBefore=true changed=true noMore=true ok=true
+[021月2027 23:24:38.772] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK ring_of_the_seven_deadly_sins:tier8_max_quality ok=true
+[021月2027 23:24:38.772] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 TIER8 ring_of_the_seven_deadly_sins totalStats=15 needBefore=15 notMaxAfter=0 overridesLeft=0 dataMaxQuality=true eligibleBefore=true changed=true noMore=true ok=true
+[021月2027 23:24:38.775] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK ring_of_the_seven_deadly_sins:max_idempotent ok=true
+[021月2027 23:24:38.777] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK ring_of_the_seven_deadly_sins:tier8_contains_all_lower_steps ok=true
+[021月2027 23:24:38.777] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 FULL_TOTEM ring_of_the_seven_deadly_sins eligible=true changed=true noMore=true equalsSequential=true ok=true
+[021月2027 23:24:38.777] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK select_setup ok=true
+[021月2027 23:24:38.781] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK select_tier8_xp_cost_100 ok=true
+[021月2027 23:24:38.788] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK select_tier8_insufficient_xp_rejected_no_consumption ok=true
+[021月2027 23:24:38.789] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 SELECT insufficient_xp levelBefore=105 xpAfter=99 totem=totem8x1 diamond=diamondx1 ok=true
+[021月2027 23:24:38.790] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK select_tier8_wrong_tier_totem_rejected_no_consumption ok=true
+[021月2027 23:24:38.790] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 SELECT wrong_tier_totem xpAfter=105 totem=totem1x1 diamond=diamondx1 ok=true
+[021月2027 23:24:38.791] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK select_tier8_missing_material_rejected_no_consumption ok=true
+[021月2027 23:24:38.791] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 SELECT missing_material xpAfter=105 totem=totem8x1 diamondEmpty=true ok=true
+[021月2027 23:24:38.797] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 CHECK select_tier8_success_consumes_xp_totem_material_and_matches_full ok=true
+[021月2027 23:24:38.797] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 SELECT success xpBefore=105 xpAfter=5 expectedXpAfter=5 totemRemaining=0 diamondRemaining=0 relicLevel=70 rank=5 equalsDirectFull=true ok=true
+[021月2027 23:24:38.798] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 RESULT finalPass=true checks=45 failed=0
+[021月2027 23:24:38.798] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER21 DONE stopping dedicated server

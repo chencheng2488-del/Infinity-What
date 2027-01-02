@@ -1,0 +1,34 @@
+﻿[021��2027 23:25:20.089] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (13.739s)! For help, type "help"
+[021��2027 23:25:20.159] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 CHECK jellyfish_necklace:registered ok=true
+[021��2027 23:25:20.159] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 CHECK jellyfish_necklace:isRelicItem ok=true
+[021��2027 23:25:20.160] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 CHECK jellyfish_necklace:isRelic ok=true
+[021��2027 23:25:20.163] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 CHECK jellyfish_necklace:maxLevelPositive ok=true
+[021��2027 23:25:20.163] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 CHECK jellyfish_necklace:twoActiveAbilities ok=true
+[021��2027 23:25:20.164] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 ABILITIES jellyfish_necklace total=3 activeWithStats=2 ids=[unsinkable, shock, paralysis]
+[021��2027 23:25:20.164] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 CHECK jellyfish_necklace:tier1_level ok=true
+[021��2027 23:25:20.164] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 TIER jellyfish_necklace tier=1 maxLevel=10 levelBefore=0 expectedLevel=3 levelAfter=3 pointsBefore=0 pointsAfter=3 eligibleBefore=true changed=true canImproveAfter=false ok=true
+[021��2027 23:25:20.164] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 CHECK jellyfish_necklace:tier2_level ok=true
+[021��2027 23:25:20.165] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 TIER jellyfish_necklace tier=2 maxLevel=10 levelBefore=3 expectedLevel=5 levelAfter=5 pointsBefore=3 pointsAfter=5 eligibleBefore=true changed=true canImproveAfter=false ok=true
+[021��2027 23:25:20.165] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 CHECK jellyfish_necklace:tier3_level ok=true
+[021��2027 23:25:20.165] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 TIER jellyfish_necklace tier=3 maxLevel=10 levelBefore=5 expectedLevel=8 levelAfter=8 pointsBefore=5 pointsAfter=8 eligibleBefore=true changed=true canImproveAfter=false ok=true
+[021��2027 23:25:20.165] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 CHECK jellyfish_necklace:tier4_level ok=true
+[021��2027 23:25:20.165] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 TIER jellyfish_necklace tier=4 maxLevel=10 levelBefore=8 expectedLevel=10 levelAfter=10 pointsBefore=8 pointsAfter=10 eligibleBefore=true changed=true canImproveAfter=false ok=true
+[021��2027 23:25:20.166] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 CHECK jellyfish_necklace:tier5_two_abilities_max_shared_untouched ok=true
+[021��2027 23:25:20.166] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 TIER5 jellyfish_necklace abilitiesWithStats=2 abilitiesMax=2 pointsBefore=10 pointsAfter=10 abilityPointsBefore={unsinkable=0, shock=0, paralysis=0} abilityPointsAfter={shock=10, paralysis=10} allAbilityPointsMax=true allIsAbilityMaxLevel=true levelBefore=10 levelAfter=10 eligible=true changed=true ok=true
+[021��2027 23:25:20.166] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 CHECK jellyfish_necklace:tier6_max_quality_and_preserve_progress ok=true
+[021��2027 23:25:20.166] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 TIER6 jellyfish_necklace totalStats=2 maxQualityStats=2 rawInitialAtMaxStats=2 abilitiesAtMaxQuality=2 eligible=true changed=true noMore=true levelUnchanged=true sharedPointsUnchanged=true abilityPointsUnchanged=true ok=true
+[021��2027 23:25:20.166] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 CHECK jellyfish_necklace:max_idempotent ok=true
+[021��2027 23:25:20.166] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 CHECK jellyfish_necklace:tier6_contains_all_lower_steps ok=true
+[021��2027 23:25:20.167] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 FULL_TOTEM jellyfish_necklace eligible=true changed=true noMore=true equalsSequential=true ok=true
+[021��2027 23:25:20.167] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 CHECK select_setup ok=true
+[021��2027 23:25:20.169] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 CHECK select_tier6_xp_cost_32 ok=true
+[021��2027 23:25:20.170] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 CHECK select_tier6_insufficient_xp_rejected_no_consumption ok=true
+[021��2027 23:25:20.171] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 SELECT insufficient_xp levelBefore=37 xpAfter=31 totem=totem6x1 diamond=diamondx1 ok=true
+[021��2027 23:25:20.171] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 CHECK select_tier6_wrong_tier_totem_rejected_no_consumption ok=true
+[021��2027 23:25:20.171] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 SELECT wrong_tier_totem xpAfter=37 totem=totem1x1 diamond=diamondx1 ok=true
+[021��2027 23:25:20.171] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 CHECK select_tier6_missing_material_rejected_no_consumption ok=true
+[021��2027 23:25:20.171] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 SELECT missing_material xpAfter=37 totem=totem6x1 diamondEmpty=true ok=true
+[021��2027 23:25:20.172] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 CHECK select_tier6_success_consumes_xp_totem_material_and_matches_full ok=true
+[021��2027 23:25:20.173] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 SELECT success xpBefore=37 xpAfter=5 expectedXpAfter=5 totemRemaining=0 diamondRemaining=0 relicLevel=10 paralysisPoints=10 shockPoints=10 allMaxQuality=true equalsDirectFull=true ok=true
+[021��2027 23:25:20.173] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 RESULT finalPass=true checks=19 failed=0
+[021��2027 23:25:20.173] [Server thread/INFO] [InfinityWhat/]: A2HIGHTIER20 DONE stopping dedicated server
