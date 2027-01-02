@@ -10,10 +10,11 @@ import java.util.function.Predicate;
 
 /** Maps one visible menu slot to a page of a dynamic server-side item list. */
 public final class DynamicListSlot extends Slot {
-    private static final int PAGE_SIZE = 9;
+    private static final int DEFAULT_PAGE_SIZE = 9;
     private final DynamicItemList list;
     private final IntSupplier page;
     private final int visibleSlot;
+    private final int pageSize;
     private final boolean inputSlot;
     private final Predicate<ItemStack> insertRule;
     private final Runnable changed;
@@ -24,10 +25,22 @@ public final class DynamicListSlot extends Slot {
                            int x, int y, boolean inputSlot,
                            Predicate<ItemStack> insertRule, Runnable changed,
                            boolean clientSide) {
+        this(list, page, visibleSlot, x, y, inputSlot, insertRule, changed, clientSide,
+                DEFAULT_PAGE_SIZE);
+    }
+
+    public DynamicListSlot(DynamicItemList list, IntSupplier page, int visibleSlot,
+                           int x, int y, boolean inputSlot,
+                           Predicate<ItemStack> insertRule, Runnable changed,
+                           boolean clientSide, int pageSize) {
         super(new SimpleContainer(0), visibleSlot, x, y);
         this.list = Objects.requireNonNull(list);
         this.page = Objects.requireNonNull(page);
         this.visibleSlot = visibleSlot;
+        if (pageSize <= 0) {
+            throw new IllegalArgumentException("pageSize must be positive");
+        }
+        this.pageSize = pageSize;
         this.inputSlot = inputSlot;
         this.insertRule = Objects.requireNonNull(insertRule);
         this.changed = changed == null ? () -> { } : changed;
@@ -35,7 +48,7 @@ public final class DynamicListSlot extends Slot {
     }
 
     private int listIndex() {
-        return Math.max(0, page.getAsInt()) * PAGE_SIZE + visibleSlot;
+        return Math.max(0, page.getAsInt()) * pageSize + visibleSlot;
     }
 
     @Override

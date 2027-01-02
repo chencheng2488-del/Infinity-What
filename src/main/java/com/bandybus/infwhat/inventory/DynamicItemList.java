@@ -137,7 +137,7 @@ public final class DynamicItemList {
         ListTag list = new ListTag();
         for (ItemStack stack : stacks) {
             if (!stack.isEmpty()) {
-                list.add(stack.save(registries, new CompoundTag()));
+                list.add(LargeStackNbt.save(stack, registries));
             }
         }
         root.put("Items", list);
@@ -148,7 +148,7 @@ public final class DynamicItemList {
         stacks.clear();
         ListTag list = root.getList("Items", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
-            ItemStack parsed = ItemStack.parse(registries, list.getCompound(i)).orElse(ItemStack.EMPTY);
+            ItemStack parsed = LargeStackNbt.load(registries, list.getCompound(i));
             if (!parsed.isEmpty()) {
                 insert(parsed, false);
             }

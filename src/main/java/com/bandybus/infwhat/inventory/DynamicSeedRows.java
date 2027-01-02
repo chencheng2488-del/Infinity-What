@@ -139,7 +139,7 @@ public final class DynamicSeedRows {
         ListTag list = new ListTag();
         for (Row row : rows) {
             CompoundTag entry = new CompoundTag();
-            entry.put("Seed", row.seed.save(registries));
+            entry.put("Seed", LargeStackNbt.save(row.seed, registries));
             entry.putInt("Progress", row.progress);
             list.add(entry);
         }
@@ -152,7 +152,7 @@ public final class DynamicSeedRows {
         ListTag list = root.getList("Rows", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
             CompoundTag entry = list.getCompound(i);
-            ItemStack seed = ItemStack.parse(registries, entry.getCompound("Seed")).orElse(ItemStack.EMPTY);
+            ItemStack seed = LargeStackNbt.load(registries, entry.getCompound("Seed"));
             if (!seed.isEmpty()) {
                 insert(seed, false);
                 int index = seedIndex(seed);

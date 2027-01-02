@@ -15,10 +15,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-/** Nine visible input/output slots per page plus the player inventory. */
+/** Twelve visible input/output slots (4x3) per page plus the player inventory. */
 public class InfFastFurnaceMenu extends AbstractContainerMenu {
     public static final int INPUT_SLOT = 36;
-    public static final int OUTPUT_SLOT = 45;
+    public static final int INPUT_COUNT = 12;
+    public static final int SLOTS_PER_PAGE = 12;
+    public static final int OUTPUT_SLOT = INPUT_SLOT + INPUT_COUNT;
     private final InfFastFurnaceBlockEntity blockEntity;
     private final Level level;
     private final ContainerData data;
@@ -64,16 +66,17 @@ public class InfFastFurnaceMenu extends AbstractContainerMenu {
         for (int col = 0; col < 9; col++) {
             addSlot(new Slot(inventory, col, 8 + col * 18, 158));
         }
-        for (int i = 0; i < 9; i++) {
+        for (int i = 0; i < INPUT_COUNT; i++) {
             addSlot(new DynamicListSlot(this.blockEntity.getInputs(), this::getInputPage, i,
-                    14 + (i % 3) * 18, 18 + (i / 3) * 18, true,
+                    13 + (i % 4) * 18, 18 + (i / 4) * 18, true,
                     this.blockEntity::isValidInput, this.blockEntity::setChanged,
-                    this.level.isClientSide));
+                    this.level.isClientSide, SLOTS_PER_PAGE));
         }
-        for (int i = 0; i < 9; i++) {
+        for (int i = 0; i < INPUT_COUNT; i++) {
             addSlot(new DynamicListSlot(this.blockEntity.getOutputs(), this::getOutputPage, i,
-                    132 + (i % 3) * 18, 18 + (i / 3) * 18, false,
-                    stack -> false, this.blockEntity::setChanged, this.level.isClientSide));
+                    117 + (i % 4) * 18, 18 + (i / 4) * 18, false,
+                    stack -> false, this.blockEntity::setChanged, this.level.isClientSide,
+                    SLOTS_PER_PAGE));
         }
     }
 
@@ -124,7 +127,7 @@ public class InfFastFurnaceMenu extends AbstractContainerMenu {
     }
 
     private static int pageCount(int entries) {
-        return Math.max(1, (entries + 8) / 9);
+        return Math.max(1, (entries + SLOTS_PER_PAGE - 1) / SLOTS_PER_PAGE);
     }
 
     @Override
@@ -157,7 +160,7 @@ public class InfFastFurnaceMenu extends AbstractContainerMenu {
             slot.setChanged();
             blockEntity.setChanged();
             return copy;
-        } else if (!moveItemStackTo(stack, INPUT_SLOT, INPUT_SLOT + 9, false)) {
+        } else if (!moveItemStackTo(stack, INPUT_SLOT, INPUT_SLOT + INPUT_COUNT, false)) {
             return ItemStack.EMPTY;
         }
         if (stack.isEmpty()) {

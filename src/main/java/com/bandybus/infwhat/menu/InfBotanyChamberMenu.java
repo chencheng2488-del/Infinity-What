@@ -19,12 +19,16 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
-/** B3 menu: nine visible seed/output slots mapped to dynamic lists by page. */
+/** B3 menu: twelve visible seed/output slots (4x3) mapped to dynamic lists by page. */
 public class InfBotanyChamberMenu extends AbstractContainerMenu {
     public static final int SEED_SLOT = 36;
-    public static final int SEED_COUNT = 9;
-    public static final int OUTPUT_START = 45;
-    public static final int UPGRADE_SLOT = 54;
+    public static final int SLOTS_PER_PAGE = 12;
+    public static final int SEED_COUNT = SLOTS_PER_PAGE;
+    public static final int OUTPUT_COUNT = SLOTS_PER_PAGE;
+    public static final int OUTPUT_START = SEED_SLOT + SEED_COUNT;
+    public static final int UPGRADE_SLOT = OUTPUT_START + OUTPUT_COUNT;
+    private static final int PAGE_DATA_INDEX = 4 + 2 * SEED_COUNT;
+    private static final int DATA_COUNT = PAGE_DATA_INDEX + 4;
     private final InfBotanyChamberBlockEntity blockEntity;
     private final Level level;
     private final ContainerData data;
@@ -39,7 +43,7 @@ public class InfBotanyChamberMenu extends AbstractContainerMenu {
         super(ModMenuTypes.INF_BOTANY_CHAMBER.get(), containerId);
         this.blockEntity = (InfBotanyChamberBlockEntity) blockEntity;
         this.level = inventory.player.level();
-        this.data = this.level.isClientSide ? new SimpleContainerData(26) : new ContainerData() {
+        this.data = this.level.isClientSide ? new SimpleContainerData(DATA_COUNT) : new ContainerData() {
             @Override
             public int get(int index) {
                 if (index >= 4 && index < 4 + SEED_COUNT) {
@@ -50,15 +54,20 @@ public class InfBotanyChamberMenu extends AbstractContainerMenu {
                     return InfBotanyChamberMenu.this.blockEntity.getRequiredTicks(
                             getInputPage() * SEED_COUNT + index - 4 - SEED_COUNT);
                 }
+                if (index >= PAGE_DATA_INDEX && index < DATA_COUNT) {
+                    return switch (index - PAGE_DATA_INDEX) {
+                        case 0 -> getInputPage();
+                        case 1 -> getOutputPage();
+                        case 2 -> pageCount(InfBotanyChamberMenu.this.blockEntity.getSeeds().size());
+                        case 3 -> pageCount(InfBotanyChamberMenu.this.blockEntity.getOutputs().size());
+                        default -> 0;
+                    };
+                }
                 return switch (index) {
                     case 0 -> InfBotanyChamberMenu.this.blockEntity.getEnergyStored();
                     case 1 -> InfinityWhatConfig.botanyEnergyCapacity();
                     case 2 -> InfBotanyChamberMenu.this.blockEntity.getWaterAmount();
                     case 3 -> InfinityWhatConfig.botanyWaterCapacity();
-                    case 22 -> getInputPage();
-                    case 23 -> getOutputPage();
-                    case 24 -> pageCount(InfBotanyChamberMenu.this.blockEntity.getSeeds().size());
-                    case 25 -> pageCount(InfBotanyChamberMenu.this.blockEntity.getOutputs().size());
                     default -> 0;
                 };
             }
@@ -69,7 +78,7 @@ public class InfBotanyChamberMenu extends AbstractContainerMenu {
 
             @Override
             public int getCount() {
-                return 26;
+                return DATA_COUNT;
             }
         };
         this.addDataSlots(this.data);
@@ -83,13 +92,14 @@ public class InfBotanyChamberMenu extends AbstractContainerMenu {
         }
         for (int i = 0; i < SEED_COUNT; i++) {
             addSlot(new DynamicSeedSlot(this.blockEntity.getSeeds(), this::getInputPage, i,
-                    8 + (i % 3) * 18, 18 + (i / 3) * 18, this.blockEntity::setChanged,
-                    this.level.isClientSide));
+                    13 + (i % 4) * 18, 18 + (i / 4) * 18, this.blockEntity::setChanged,
+                    this.level.isClientSide, SLOTS_PER_PAGE));
         }
-        for (int i = 0; i < 9; i++) {
+        for (int i = 0; i < OUTPUT_COUNT; i++) {
             addSlot(new DynamicListSlot(this.blockEntity.getOutputs(), this::getOutputPage, i,
-                    62 + (i % 3) * 18, 18 + (i / 3) * 18, false,
-                    stack -> false, this.blockEntity::setChanged, this.level.isClientSide));
+                    103 + (i % 4) * 18, 18 + (i / 4) * 18, false,
+                    stack -> false, this.blockEntity::setChanged, this.level.isClientSide,
+                    SLOTS_PER_PAGE));
         }
         addSlot(new SlotItemHandler(this.blockEntity.getUpgrade(), 0, 8, 76));
     }
@@ -132,7 +142,7 @@ public class InfBotanyChamberMenu extends AbstractContainerMenu {
 
     public int getInputPage() {
         if (level.isClientSide) {
-            return data.get(22);
+            return data.get(PAGE_DATA_INDEX);
         }
         inputPage = Math.min(inputPage, pageCount(blockEntity.getSeeds().size()) - 1);
         return inputPage;
@@ -140,18 +150,18 @@ public class InfBotanyChamberMenu extends AbstractContainerMenu {
 
     public int getOutputPage() {
         if (level.isClientSide) {
-            return data.get(23);
+            return data.get(PAGE_DATA_INDEX + 1);
         }
         outputPage = Math.min(outputPage, pageCount(blockEntity.getOutputs().size()) - 1);
         return outputPage;
     }
 
     public int getInputPageCount() {
-        return level.isClientSide ? data.get(24) : pageCount(blockEntity.getSeeds().size());
+        return level.isClientSide ? data.get(PAGE_DATA_INDEX + 2) : pageCount(blockEntity.getSeeds().size());
     }
 
     public int getOutputPageCount() {
-        return level.isClientSide ? data.get(25) : pageCount(blockEntity.getOutputs().size());
+        return level.isClientSide ? data.get(PAGE_DATA_INDEX + 3) : pageCount(blockEntity.getOutputs().size());
     }
 
     public void setPage(boolean inputSide, int requestedPage) {
@@ -169,7 +179,7 @@ public class InfBotanyChamberMenu extends AbstractContainerMenu {
     }
 
     private static int pageCount(int entries) {
-        return Math.max(1, (entries + 8) / 9);
+        return Math.max(1, (entries + SLOTS_PER_PAGE - 1) / SLOTS_PER_PAGE);
     }
 
     @Override
