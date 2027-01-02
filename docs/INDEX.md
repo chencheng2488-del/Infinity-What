@@ -50,6 +50,7 @@ docs/
 - [2.4 P0 基线构建记录](core/verification/2.4-P0-基线构建.md)：两目标版本基线构建、无 AE2 的专用服务器启动、C1 配方 Jar 核对和实际执行的限制。
 - [2.4 P8 clean build 中间快照](core/verification/2.4-P8-clean-build-中间快照.md)：round 251 最新候选两版 `clean build --offline` 成功记录与新 jar SHA-256（1.21.1 `02DF1D96…371B8`、1.20.1 `74A1987…34A`）；只是构建检查，不是 P8 或整体验收通过。
 - [2.4 最终候选生产启动验证](core/verification/2.4-生产启动-最终候选-round252.md)：round 252 最新 jar 在两套临时生产目录（AE2/GuideME/Curios/Relics/OctoLib/Architectury）启动到 `Done`；旧测试世界有历史缺模组/registry/Curios 日志，未作为整体验收。
+- [2.4 P8 独立加载与新世界](core/verification/2.4-P8-独立加载-新世界.md)：最新候选 jar 各自在只放 InfinityWhat 的新目录、全新世界启动到 `Done`（1.21.1 5.581s、1.20.1 11.240s），日志 ERROR 计数 0；只是服务端独立加载证据，不含可选模组组合、客户端、旧存档或旧功能回归。
 - [2.4 C1 中间记录](core/verification/2.4-C1-中间记录.md)：两条 AE2 简化处理器配方与 1.20.1 Forge 生产服务器（AE2 15.4.12 + GuideME 20.1.15）启动验证；未进行实际 AE2 合成。
 - [2.4 A1 中间验收记录](core/verification/2.4-A1-验收记录.md)：不朽图腾两版实现、构建/加载结果、Curios 反射适配、获取配方和尚未完成的行为级验收。
 - [2.4 A2 中间记录](core/verification/2.4-A2-中间记录.md)：Relics 升级数据层、可选编译依赖、八级/六级物品、获取配方、库存/Curios 选择界面（含当前等级 XP/材料费用显示）、网络入口、冷却与可配置材料费；1.21.1/1.20.1 生产 Relics 服务端探针都已过材料不足/成功扣费，实际玩家界面操作仍未完成。
