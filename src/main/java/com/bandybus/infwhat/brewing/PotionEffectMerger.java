@@ -52,7 +52,8 @@ public final class PotionEffectMerger {
     private static void add(Map<Holder<MobEffect>, MobEffectInstance> merged, MobEffectInstance incoming) {
         MobEffectInstance existing = merged.get(incoming.getEffect());
         if (existing == null) {
-            merged.put(incoming.getEffect(), new MobEffectInstance(incoming));
+            // MobEffectInstance's copy constructor drops hiddenEffect; clone the whole chain.
+            merged.put(incoming.getEffect(), copyPreservingHidden(incoming));
             return;
         }
         int amplifier = increment(existing.getAmplifier(), incoming.getAmplifier());
@@ -76,5 +77,12 @@ public final class PotionEffectMerger {
     private static int increment(int first, int second) {
         int higher = Math.max(first, second);
         return higher == Integer.MAX_VALUE ? Integer.MAX_VALUE : higher + 1;
+    }
+
+    private static MobEffectInstance copyPreservingHidden(MobEffectInstance source) {
+        MobEffectInstance hidden = hiddenEffect(source);
+        return new MobEffectInstance(source.getEffect(), source.getDuration(), source.getAmplifier(),
+                source.isAmbient(), source.isVisible(), source.showIcon(),
+                hidden == null ? null : copyPreservingHidden(hidden));
     }
 }
