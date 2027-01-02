@@ -1,0 +1,12 @@
+﻿[021月2027 21:36:56.428] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (4.279s)! For help, type "help"
+[021月2027 21:36:59.482] [Server thread/INFO] [InfinityWhat/]: A1DAMAGEPROBE21 INITIAL flight=2147483647 immortality=-1 health=20.0 totem=1 potionDuration=200 ok=true
+[021月2027 21:36:59.497] [Server thread/INFO] [InfinityWhat/]: A1DAMAGEPROBE21 NORMAL_DAMAGE applied=true health=6.0 alive=true totem=1 potionDuration=200 amplifier=1 flight=2147483647 ok=true
+[021月2027 21:36:59.499] [Server thread/INFO] [InfinityWhat/]: A1DAMAGEPROBE21 GENERIC_KILL applied=true health=6.0 alive=true totem=1 potionDuration=200 ok=true
+[021月2027 21:36:59.499] [Server thread/INFO] [InfinityWhat/]: A1DAMAGEPROBE21 PLAYER_KILL_METHOD health=6.0 alive=true totem=1 potionDuration=200 ok=true
+[021月2027 21:36:59.499] [Server thread/INFO] [InfinityWhat/]: A1DAMAGEPROBE21 VOID_DAMAGE applied=true health=6.0 alive=true totem=1 potionDuration=200 ok=true
+[021月2027 21:36:59.501] [Server thread/INFO] [InfinityWhat/]: A1DAMAGEPROBE21 REMOVED_TO_GRACE totem=0 flight=1200 immortality=100 potionDuration=200
+[021月2027 21:36:59.502] [Server thread/INFO] [InfinityWhat/]: A1DAMAGEPROBE21 GRACE_SILENT_DAMAGE applied=true health=6.0 alive=true totem=0 immortality=100 flight=1200 potionDuration=200 ok=true
+[021月2027 21:36:59.502] [Server thread/INFO] [InfinityWhat/]: A1DAMAGEPROBE21 OFFHAND_TOTEM resumed=true flight=2147483647 immortality=-1 applied=true health=6.0 totem=1 ok=true
+[021月2027 21:36:59.503] [Server thread/INFO] [InfinityWhat/]: A1DAMAGEPROBE21 ARMOR_TOTEM resumed=true flight=2147483647 immortality=-1 applied=true health=6.0 totem=1 ok=true
+[021月2027 21:36:59.504] [Server thread/INFO] [InfinityWhat/]: A1DAMAGEPROBE21 RESULT finalPass=true initial=true normal=true genericKill=true playerKillMethod=true void=true graceSilent=true offhand=true armor=true
+[021月2027 21:36:59.504] [Server thread/INFO] [InfinityWhat/]: A1DAMAGEPROBE21 DONE stopping dedicated server
