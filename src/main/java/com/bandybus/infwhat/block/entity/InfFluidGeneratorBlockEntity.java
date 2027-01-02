@@ -699,7 +699,8 @@ public class InfFluidGeneratorBlockEntity extends BlockEntity implements MenuPro
         }
         blockEntity.outputStatus.tick();
         boolean active = blockEntity.outputEnabled && !blockEntity.tank.isEmpty()
-                && blockEntity.isRedstoneAllowed();
+                && blockEntity.isRedstoneAllowed()
+                && (!blockEntity.infinite || blockEntity.effectivelyInfinite());
         if (!active) {
             blockEntity.wasOutputActive = false;
             return;
