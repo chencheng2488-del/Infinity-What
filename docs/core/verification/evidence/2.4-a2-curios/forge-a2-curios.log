@@ -1,0 +1,16 @@
+﻿[021��2027 23:30:55.025] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (13.643s)! For help, type "help"
+[021��2027 23:30:55.089] [Server thread/INFO] [InfinityWhat/]: A2CURIOS20 CHECK relic_registered ok=true
+[021��2027 23:30:55.095] [Server thread/INFO] [InfinityWhat/]: A2CURIOS20 CHECK curios_setup_necklace ok=true
+[021��2027 23:30:55.096] [Server thread/INFO] [InfinityWhat/]: A2CURIOS20 CHECK curios_setup_charm_nonrelic ok=true
+[021��2027 23:30:55.096] [Server thread/INFO] [InfinityWhat/]: A2CURIOS20 CHECK curios_equipped_relic_found ok=true
+[021��2027 23:30:55.097] [Server thread/INFO] [InfinityWhat/]: A2CURIOS20 CHECK curios_bridge_isEquipped_relic ok=true
+[021��2027 23:30:55.100] [Server thread/INFO] [InfinityWhat/]: A2CURIOS20 CHECK candidates_scan_hotbar_backpack_offhand_curios ok=true
+[021��2027 23:30:55.100] [Server thread/INFO] [InfinityWhat/]: A2CURIOS20 CANDIDATES_BEFORE count=4 keys=[curios:2, inv:items:20, inv:items:5, inv:offhand:0] expected=[curios:2, inv:items:20, inv:items:5, inv:offhand:0] itemIdsOk=true eligible={curios:2=true, inv:items:20=true, inv:items:5=true, inv:offhand:0=true} ok=true
+[021��2027 23:30:55.102] [Server thread/INFO] [InfinityWhat/]: A2CURIOS20 CHECK invalid_and_nonrelic_keys_rejected_no_consumption ok=true
+[021��2027 23:30:55.102] [Server thread/INFO] [InfinityWhat/]: A2CURIOS20 INVALID_KEYS xp=37 totem=totemx1 diamond=diamondx1 levels=0/0/0/0 ok=true
+[021��2027 23:30:55.104] [Server thread/INFO] [InfinityWhat/]: A2CURIOS20 CHECK select_curio_key_upgrades_only_curios_relic_and_consumes ok=true
+[021��2027 23:30:55.105] [Server thread/INFO] [InfinityWhat/]: A2CURIOS20 SELECT_CURIO key=curios:2 xpBefore=37 xpAfter=5 expectedXpAfter=5 totemRemaining=0 diamondRemaining=0 curioLevel=10 curioAbilityPoints=true curioMaxQuality=true otherLevels=0/0/0 othersFresh=true curioSameIndex=true ok=true
+[021��2027 23:30:55.105] [Server thread/INFO] [InfinityWhat/]: A2CURIOS20 CHECK candidates_after_show_only_curios_ineligible ok=true
+[021��2027 23:30:55.105] [Server thread/INFO] [InfinityWhat/]: A2CURIOS20 CANDIDATES_AFTER count=4 keys=[curios:2, inv:items:20, inv:items:5, inv:offhand:0] eligible={curios:2=false, inv:items:20=true, inv:items:5=true, inv:offhand:0=true} ok=true
+[021��2027 23:30:55.106] [Server thread/INFO] [InfinityWhat/]: A2CURIOS20 RESULT finalPass=true checks=9 failed=0
+[021��2027 23:30:55.106] [Server thread/INFO] [InfinityWhat/]: A2CURIOS20 DONE stopping dedicated server

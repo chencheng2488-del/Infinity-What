@@ -1,0 +1,16 @@
+﻿[021月2027 23:30:14.305] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (4.439s)! For help, type "help"
+[021月2027 23:30:14.534] [Server thread/INFO] [InfinityWhat/]: A2CURIOS21 CHECK relic_registered ok=true
+[021月2027 23:30:14.570] [Server thread/INFO] [InfinityWhat/]: A2CURIOS21 CHECK curios_setup_necklace ok=true
+[021月2027 23:30:14.572] [Server thread/INFO] [InfinityWhat/]: A2CURIOS21 CHECK curios_setup_charm_nonrelic ok=true
+[021月2027 23:30:14.574] [Server thread/INFO] [InfinityWhat/]: A2CURIOS21 CHECK curios_equipped_relic_found ok=true
+[021月2027 23:30:14.584] [Server thread/INFO] [InfinityWhat/]: A2CURIOS21 CHECK curios_bridge_isEquipped_relic ok=true
+[021月2027 23:30:14.590] [Server thread/INFO] [InfinityWhat/]: A2CURIOS21 CHECK candidates_scan_hotbar_backpack_offhand_curios ok=true
+[021月2027 23:30:14.592] [Server thread/INFO] [InfinityWhat/]: A2CURIOS21 CANDIDATES_BEFORE count=4 keys=[curios:2, inv:items:20, inv:items:5, inv:offhand:0] expected=[curios:2, inv:items:20, inv:items:5, inv:offhand:0] itemIdsOk=true eligible={curios:2=true, inv:items:20=true, inv:items:5=true, inv:offhand:0=true} ok=true
+[021月2027 23:30:14.600] [Server thread/INFO] [InfinityWhat/]: A2CURIOS21 CHECK invalid_and_nonrelic_keys_rejected_no_consumption ok=true
+[021月2027 23:30:14.601] [Server thread/INFO] [InfinityWhat/]: A2CURIOS21 INVALID_KEYS xp=105 totem=totemx1 diamond=diamondx1 levels=0/0/0/0 ok=true
+[021月2027 23:30:14.669] [Server thread/INFO] [InfinityWhat/]: A2CURIOS21 CHECK select_curio_key_upgrades_only_curios_relic_and_consumes ok=true
+[021月2027 23:30:14.670] [Server thread/INFO] [InfinityWhat/]: A2CURIOS21 SELECT_CURIO key=curios:2 xpBefore=105 xpAfter=5 expectedXpAfter=5 totemRemaining=0 diamondRemaining=0 curioLevel=70 curioRank=5 curioMaxQuality=true otherLevels=0/0/0 othersFresh=true curioSameIndex=true ok=true
+[021月2027 23:30:14.671] [Server thread/INFO] [InfinityWhat/]: A2CURIOS21 CHECK candidates_after_show_only_curios_ineligible ok=true
+[021月2027 23:30:14.671] [Server thread/INFO] [InfinityWhat/]: A2CURIOS21 CANDIDATES_AFTER count=4 keys=[curios:2, inv:items:20, inv:items:5, inv:offhand:0] eligible={curios:2=false, inv:items:20=true, inv:items:5=true, inv:offhand:0=true} ok=true
+[021月2027 23:30:14.673] [Server thread/INFO] [InfinityWhat/]: A2CURIOS21 RESULT finalPass=true checks=9 failed=0
+[021月2027 23:30:14.673] [Server thread/INFO] [InfinityWhat/]: A2CURIOS21 DONE stopping dedicated server
