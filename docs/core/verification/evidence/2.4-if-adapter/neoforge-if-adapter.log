@@ -1,0 +1,5 @@
+﻿[021月2027 21:22:11.740] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (4.467s)! For help, type "help"
+[021月2027 21:22:14.819] [Server thread/INFO] [InfinityWhat/]: IFPROBE21 DIRECT processorItem=industrialforegoing:hydroponic_simulation_processor adapterFound=true adapterId=infwhat:industrial_foregoing_processor plainFound=false zeroExecFound=false seeds=10 diamonds=2 other=0 directDrops=true invalidRejected=true directOk=true
+[021月2027 21:22:14.822] [Server thread/INFO] [InfinityWhat/]: IFPROBE21 SETUP seedRows=1 seedRemainderEmpty=true adapterInMachine=true energyFilled=2147483647 energy=2147483647 waterFilled=1000000 water=1000000 outputsBefore=0 growth=100.0
+[021月2027 21:22:17.214] [Server thread/INFO] [InfinityWhat/]: IFPROBE21 RESULT finalPass=true directOk=true machineOk=true ticks=48 seeds=40 diamonds=8 other=0 energyStart=2147483647 energyEnd=2147479647 waterStart=1000000 waterEnd=999960 seedRows=1 seedAdapterPresent=true restored=true
+[021月2027 21:22:17.215] [Server thread/INFO] [InfinityWhat/]: IFPROBE21 DONE stopping dedicated server

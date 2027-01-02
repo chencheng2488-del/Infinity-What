@@ -1,0 +1,7 @@
+﻿[021��2027 21:23:16.226] [main/ERROR] [net.minecraft.world.item.crafting.RecipeManager/]: Parsing error loading recipe industrialforegoing:manual
+[021��2027 21:23:16.391] [main/ERROR] [net.minecraft.server.ServerAdvancementManager/]: Parsing error loading custom advancement industrialforegoing:recipes/misc/simulated_hydroponic_bed: Unknown item id 'forge:plastic'
+[021��2027 21:23:32.457] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (15.242s)! For help, type "help"
+[021��2027 21:23:35.453] [Server thread/INFO] [InfinityWhat/]: IFPROBE20 DIRECT processorItem=industrialforegoing:hydroponic_simulation_processor adapterFound=true adapterId=infwhat:industrial_foregoing_processor plainFound=false zeroExecFound=false seeds=10 diamonds=2 other=0 directDrops=true invalidRejected=true directOk=true
+[021��2027 21:23:35.458] [Server thread/INFO] [InfinityWhat/]: IFPROBE20 SETUP seedRows=1 seedRemainderEmpty=true adapterInMachine=true energyFilled=2147483647 energy=2147483647 waterFilled=1000000 water=1000000 outputsBefore=0 growth=100.0
+[021��2027 21:23:37.838] [Server thread/INFO] [InfinityWhat/]: IFPROBE20 RESULT finalPass=true directOk=true machineOk=true ticks=48 seeds=40 diamonds=8 other=0 energyStart=2147483647 energyEnd=2147479647 waterStart=1000000 waterEnd=999960 seedRows=1 seedAdapterPresent=true restored=true
+[021��2027 21:23:37.839] [Server thread/INFO] [InfinityWhat/]: IFPROBE20 DONE stopping dedicated server
