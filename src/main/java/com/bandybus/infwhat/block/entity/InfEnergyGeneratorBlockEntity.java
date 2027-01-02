@@ -70,6 +70,7 @@ public class InfEnergyGeneratorBlockEntity extends BlockEntity implements MenuPr
     private final int[] sideRates = new int[SIDE_COUNT];
     private final int[] lastNonZeroRates = new int[SIDE_COUNT];
     private final int[] extractedThisTick = new int[SIDE_COUNT];
+    private final int[] receiverBackoff = new int[SIDE_COUNT];
     private long extractedTick = Long.MIN_VALUE;
     private long totalTransferred;
     private UUID owner;
@@ -197,6 +198,7 @@ public class InfEnergyGeneratorBlockEntity extends BlockEntity implements MenuPr
             return false;
         }
         sideRates[side.get3DDataValue()] = amount;
+        receiverBackoff[side.get3DDataValue()] = 0;
         if (amount > 0) {
             lastNonZeroRates[side.get3DDataValue()] = amount;
         }
@@ -209,6 +211,7 @@ public class InfEnergyGeneratorBlockEntity extends BlockEntity implements MenuPr
             return false;
         }
         Arrays.fill(sideRates, amount);
+        Arrays.fill(receiverBackoff, 0);
         if (amount > 0) {
             Arrays.fill(lastNonZeroRates, amount);
         }
@@ -236,6 +239,7 @@ public class InfEnergyGeneratorBlockEntity extends BlockEntity implements MenuPr
 
     public void setRedstoneMode(RedstoneMode mode) {
         redstoneMode = mode;
+        Arrays.fill(receiverBackoff, 0);
         markUpdated();
     }
 
@@ -342,6 +346,11 @@ public class InfEnergyGeneratorBlockEntity extends BlockEntity implements MenuPr
             return;
         }
         for (Direction direction : Direction.values()) {
+            int sideIndex = direction.get3DDataValue();
+            if (receiverBackoff[sideIndex] > 0) {
+                receiverBackoff[sideIndex]--;
+                continue;
+            }
             int remaining = remainingBudget(direction);
             if (remaining <= 0 || !isOutputSideEnabled(direction) || sideRates[direction.get3DDataValue()] <= 0) {
                 continue;
@@ -357,8 +366,11 @@ public class InfEnergyGeneratorBlockEntity extends BlockEntity implements MenuPr
             }
             int accepted = target.receiveEnergy(remaining, false);
             if (accepted > 0) {
-                extractedThisTick[direction.get3DDataValue()] += accepted;
+                extractedThisTick[sideIndex] += accepted;
                 totalTransferred += accepted;
+                receiverBackoff[sideIndex] = 0;
+            } else if (remaining > 0) {
+                receiverBackoff[sideIndex] = 20;
             }
         }
     }
