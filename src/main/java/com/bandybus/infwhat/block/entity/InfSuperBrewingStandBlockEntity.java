@@ -5,6 +5,7 @@ import com.bandybus.infwhat.brewing.PotionFormRules;
 import com.bandybus.infwhat.brewing.PotionMixer;
 import com.bandybus.infwhat.block.InfSuperBrewingStandBlock;
 import com.bandybus.infwhat.block.ModBlocks;
+import com.bandybus.infwhat.inventory.LargeStackNbt;
 import com.bandybus.infwhat.item.ModItems;
 import com.bandybus.infwhat.menu.InfSuperBrewingStandMenu;
 import net.minecraft.core.BlockPos;
@@ -316,12 +317,12 @@ public class InfSuperBrewingStandBlockEntity extends BlockEntity implements Menu
         super.saveAdditional(tag, registries);
         for (int i = 0; i < bottles.length; i++) {
             if (!bottles[i].isEmpty()) {
-                tag.put("Bottle" + i, bottles[i].save(registries));
+                tag.put("Bottle" + i, LargeStackNbt.save(bottles[i], registries));
             }
         }
         ItemStack stack = ingredient.getStackInSlot(0);
         if (!stack.isEmpty()) {
-            tag.put("Ingredient", stack.save(registries));
+            tag.put("Ingredient", LargeStackNbt.save(stack, registries));
         }
         saveOptional(tag, "TransformInput", transformInput.getStackInSlot(0), registries);
         saveOptional(tag, "FormEssence", formEssence.getStackInSlot(0), registries);
@@ -334,33 +335,34 @@ public class InfSuperBrewingStandBlockEntity extends BlockEntity implements Menu
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         for (int i = 0; i < bottles.length; i++) {
-            bottles[i] = tag.contains("Bottle" + i)
-                    ? ItemStack.parse(registries, tag.getCompound("Bottle" + i)).orElse(waterBottle())
-                    : waterBottle();
+            ItemStack bottle = tag.contains("Bottle" + i)
+                    ? LargeStackNbt.load(registries, tag.getCompound("Bottle" + i))
+                    : ItemStack.EMPTY;
+            bottles[i] = bottle.isEmpty() ? waterBottle() : bottle;
         }
         ingredient.setStackInSlot(0, tag.contains("Ingredient")
-                ? ItemStack.parse(registries, tag.getCompound("Ingredient")).orElse(ItemStack.EMPTY)
+                ? LargeStackNbt.load(registries, tag.getCompound("Ingredient"))
                 : ItemStack.EMPTY);
         transformInput.setStackInSlot(0, tag.contains("TransformInput")
-                ? ItemStack.parse(registries, tag.getCompound("TransformInput")).orElse(ItemStack.EMPTY)
+                ? LargeStackNbt.load(registries, tag.getCompound("TransformInput"))
                 : ItemStack.EMPTY);
         formEssence.setStackInSlot(0, tag.contains("FormEssence")
-                ? ItemStack.parse(registries, tag.getCompound("FormEssence")).orElse(ItemStack.EMPTY)
+                ? LargeStackNbt.load(registries, tag.getCompound("FormEssence"))
                 : ItemStack.EMPTY);
         mixInputA.setStackInSlot(0, tag.contains("MixInputA")
-                ? ItemStack.parse(registries, tag.getCompound("MixInputA")).orElse(ItemStack.EMPTY)
+                ? LargeStackNbt.load(registries, tag.getCompound("MixInputA"))
                 : ItemStack.EMPTY);
         mixInputB.setStackInSlot(0, tag.contains("MixInputB")
-                ? ItemStack.parse(registries, tag.getCompound("MixInputB")).orElse(ItemStack.EMPTY)
+                ? LargeStackNbt.load(registries, tag.getCompound("MixInputB"))
                 : ItemStack.EMPTY);
         mixOutput.setStackInSlot(0, tag.contains("MixOutput")
-                ? ItemStack.parse(registries, tag.getCompound("MixOutput")).orElse(ItemStack.EMPTY)
+                ? LargeStackNbt.load(registries, tag.getCompound("MixOutput"))
                 : ItemStack.EMPTY);
     }
 
     private static void saveOptional(CompoundTag tag, String key, ItemStack stack, HolderLookup.Provider registries) {
         if (!stack.isEmpty()) {
-            tag.put(key, stack.save(registries));
+            tag.put(key, LargeStackNbt.save(stack, registries));
         }
     }
 
