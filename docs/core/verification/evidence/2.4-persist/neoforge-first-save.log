@@ -1,0 +1,10 @@
+﻿[021月2027 21:15:34.132] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (4.749s)! For help, type "help"
+[021月2027 21:15:37.437] [Server thread/INFO] [InfinityWhat/]: PERSISTPROBE21 SETUP ratesSet=true maskedRates=true b1Output=true b1Mask=63 b1Redstone=ALWAYS b1Pulse=7/13 owner=true autoCharge=true b1Total=0 b3Energy=0 b4Tier=3 initialBottlesWater=true ingredientNetherWart=true
+[021月2027 21:15:38.934] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[021月2027 21:15:39.058] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[021月2027 21:15:39.064] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[021月2027 21:15:39.074] [Server thread/INFO] [InfinityWhat/]: PERSISTPROBE21 FIRST_RUN b1Total=1980 b3Energy=1980 b1State=true b3State=true bottlesBrewed=true b4State=true firstOk=true restored=true saved=true
+[021月2027 21:15:39.075] [Server thread/INFO] [InfinityWhat/]: PERSISTPROBE21 FIRST_DONE stopping dedicated server after first save
+[021月2027 21:15:39.437] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[021月2027 21:15:40.036] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[021月2027 21:15:40.041] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether

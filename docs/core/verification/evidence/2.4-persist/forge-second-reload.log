@@ -1,0 +1,8 @@
+﻿[021��2027 21:17:13.312] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (3.832s)! For help, type "help"
+[021��2027 21:17:13.410] [Server thread/INFO] [InfinityWhat/]: PERSISTPROBE20 SECOND_LOAD b1Loaded=true b1Total=1980 b1Output=true b1Mask=63 b1RatesMatch=true b1Redstone=ALWAYS b1Pulse=7/13 b1Owner=true autoCharge=true infiniteBeforeGovernance=false redstoneAllowed=true b3Loaded=true b3Energy=1980 b3Water=0 b4Loaded=true b4Tier=3 bottlesAwkward=true ingredient=glowstone_dustx5 transform=splash_potionx2 essence=form_essencex5 mixA=potionx3 mixB=splash_potionx4 mixOut=lingering_potionx2 secondLoadedOk=true
+[021��2027 21:17:16.341] [Server thread/INFO] [InfinityWhat/]: PERSISTPROBE20 SECOND_WARMED warmupTicks=60 totalBefore=1980 energyBefore=1980 infiniteBeforeGovernance=false
+[021��2027 21:17:17.842] [Server thread/INFO] [InfinityWhat/]: PERSISTPROBE20 SECOND_RESULT loadedOk=true totalBefore=1980 totalAfter=3960 energyBefore=1980 energyAfter=3960 b1Continued=true b3Continued=true b4Stable=true restored=true finalPass=true
+[021��2027 21:17:17.843] [Server thread/INFO] [InfinityWhat/]: PERSISTPROBE20 SECOND_DONE stopping dedicated server after reload verification
+[021��2027 21:17:18.565] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[021��2027 21:17:19.088] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[021��2027 21:17:19.089] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether

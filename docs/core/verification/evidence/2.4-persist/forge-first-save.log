@@ -1,0 +1,10 @@
+﻿[021��2027 21:16:43.033] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (13.945s)! For help, type "help"
+[021��2027 21:16:46.030] [Server thread/INFO] [InfinityWhat/]: PERSISTPROBE20 SETUP ratesSet=true maskedRates=true b1Output=true b1Mask=63 b1Redstone=ALWAYS b1Pulse=7/13 owner=true autoCharge=true b1Total=0 b3Energy=0 b4Tier=3 initialBottlesWater=true ingredientNetherWart=true
+[021��2027 21:16:47.513] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[021��2027 21:16:47.866] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[021��2027 21:16:47.867] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[021��2027 21:16:47.899] [Server thread/INFO] [InfinityWhat/]: PERSISTPROBE20 FIRST_RUN b1Total=1980 b3Energy=1980 b1State=true b3State=true bottlesBrewed=true b4State=true firstOk=true restored=true saved=true
+[021��2027 21:16:47.899] [Server thread/INFO] [InfinityWhat/]: PERSISTPROBE20 FIRST_DONE stopping dedicated server after first save
+[021��2027 21:16:48.429] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[021��2027 21:16:48.999] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[021��2027 21:16:49.000] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether

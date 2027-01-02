@@ -1,0 +1,8 @@
+﻿[021月2027 21:16:00.564] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (1.118s)! For help, type "help"
+[021月2027 21:16:00.766] [Server thread/INFO] [InfinityWhat/]: PERSISTPROBE21 SECOND_LOAD b1Loaded=true b1Total=1980 b1Output=true b1Mask=63 b1RatesMatch=true b1Redstone=ALWAYS b1Pulse=7/13 b1Owner=true autoCharge=true infiniteBeforeGovernance=false redstoneAllowed=true b3Loaded=true b3Energy=1980 b3Water=0 b4Loaded=true b4Tier=3 bottlesAwkward=true ingredient=minecraft:glowstone_dustx5 transform=minecraft:splash_potionx2 essence=infwhat:form_essencex5 mixA=minecraft:potionx3 mixB=minecraft:splash_potionx4 mixOut=minecraft:lingering_potionx2 secondLoadedOk=true
+[021月2027 21:16:03.622] [Server thread/INFO] [InfinityWhat/]: PERSISTPROBE21 SECOND_WARMED warmupTicks=60 totalBefore=1980 energyBefore=1980 infiniteBeforeGovernance=false
+[021月2027 21:16:05.123] [Server thread/INFO] [InfinityWhat/]: PERSISTPROBE21 SECOND_RESULT loadedOk=true totalBefore=1980 totalAfter=3960 energyBefore=1980 energyAfter=3960 b1Continued=true b3Continued=true b4Stable=true restored=true finalPass=true
+[021月2027 21:16:05.124] [Server thread/INFO] [InfinityWhat/]: PERSISTPROBE21 SECOND_DONE stopping dedicated server after reload verification
+[021月2027 21:16:05.272] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[021月2027 21:16:05.338] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[021月2027 21:16:05.342] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
