@@ -1,0 +1,16 @@
+﻿[031��2027 00:02:30.269] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (13.559s)! For help, type "help"
+[031��2027 00:02:30.290] [Server thread/INFO] [InfinityWhat/]: RECIPEADV20 CHECK infwhat_recipe_count ok=true
+[031��2027 00:02:30.291] [Server thread/INFO] [InfinityWhat/]: RECIPEADV20 CHECK all_infwhat_recipes_have_advancement ok=true
+[031��2027 00:02:30.291] [Server thread/INFO] [InfinityWhat/]: RECIPEADV20 CHECK all_advancement_rewards_match_recipe ok=true
+[031��2027 00:02:30.292] [Server thread/INFO] [InfinityWhat/]: RECIPEADV20 CHECK all_advancements_have_two_criteria ok=true
+[031��2027 00:02:30.292] [Server thread/INFO] [InfinityWhat/]: RECIPEADV20 CHECK core_form_essence_advancement_loaded ok=true
+[031��2027 00:02:30.292] [Server thread/INFO] [InfinityWhat/]: RECIPEADV20 CHECK core_relic_totem_6_advancement_loaded ok=true
+[031��2027 00:02:30.293] [Server thread/INFO] [InfinityWhat/]: RECIPEADV20 CHECK no_ae2_recipe_absent_ae2_calculation_processor_simple ok=true
+[031��2027 00:02:30.294] [Server thread/INFO] [InfinityWhat/]: RECIPEADV20 AE2 path=ae2_calculation_processor_simple recipePresent=false advancementPresent=true rewardMatches=true
+[031��2027 00:02:30.294] [Server thread/INFO] [InfinityWhat/]: RECIPEADV20 CHECK no_ae2_recipe_absent_ae2_engineering_processor_simple ok=true
+[031��2027 00:02:30.294] [Server thread/INFO] [InfinityWhat/]: RECIPEADV20 AE2 path=ae2_engineering_processor_simple recipePresent=false advancementPresent=true rewardMatches=true
+[031��2027 00:02:30.294] [Server thread/INFO] [InfinityWhat/]: RECIPEADV20 CHECK no_ae2_recipe_absent_ae2_logic_processor_simple ok=true
+[031��2027 00:02:30.295] [Server thread/INFO] [InfinityWhat/]: RECIPEADV20 AE2 path=ae2_logic_processor_simple recipePresent=false advancementPresent=true rewardMatches=true
+[031��2027 00:02:30.295] [Server thread/INFO] [InfinityWhat/]: RECIPEADV20 SUMMARY ae2Loaded=false infwhatRecipes=20 expected=20 missing=[] badRewards=[] badCriteria=[]
+[031��2027 00:02:30.295] [Server thread/INFO] [InfinityWhat/]: RECIPEADV20 RESULT finalPass=true checks=9 failed=0
+[031��2027 00:02:30.295] [Server thread/INFO] [InfinityWhat/]: RECIPEADV20 DONE stopping dedicated server

@@ -1,0 +1,16 @@
+﻿[031月2027 00:01:57.350] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (4.782s)! For help, type "help"
+[031月2027 00:01:57.402] [Server thread/INFO] [InfinityWhat/]: RECIPEADV21 CHECK infwhat_recipe_count ok=true
+[031月2027 00:01:57.402] [Server thread/INFO] [InfinityWhat/]: RECIPEADV21 CHECK all_infwhat_recipes_have_advancement ok=true
+[031月2027 00:01:57.403] [Server thread/INFO] [InfinityWhat/]: RECIPEADV21 CHECK all_advancement_rewards_match_recipe ok=true
+[031月2027 00:01:57.403] [Server thread/INFO] [InfinityWhat/]: RECIPEADV21 CHECK all_advancements_have_two_criteria ok=true
+[031月2027 00:01:57.403] [Server thread/INFO] [InfinityWhat/]: RECIPEADV21 CHECK core_form_essence_advancement_loaded ok=true
+[031月2027 00:01:57.404] [Server thread/INFO] [InfinityWhat/]: RECIPEADV21 CHECK core_relic_totem_8_advancement_loaded ok=true
+[031月2027 00:01:57.404] [Server thread/INFO] [InfinityWhat/]: RECIPEADV21 CHECK no_ae2_recipe_absent_ae2_calculation_processor_simple ok=true
+[031月2027 00:01:57.404] [Server thread/INFO] [InfinityWhat/]: RECIPEADV21 AE2 path=ae2_calculation_processor_simple recipePresent=false advancementPresent=true rewardMatches=true
+[031月2027 00:01:57.405] [Server thread/INFO] [InfinityWhat/]: RECIPEADV21 CHECK no_ae2_recipe_absent_ae2_engineering_processor_simple ok=true
+[031月2027 00:01:57.405] [Server thread/INFO] [InfinityWhat/]: RECIPEADV21 AE2 path=ae2_engineering_processor_simple recipePresent=false advancementPresent=true rewardMatches=true
+[031月2027 00:01:57.405] [Server thread/INFO] [InfinityWhat/]: RECIPEADV21 CHECK no_ae2_recipe_absent_ae2_logic_processor_simple ok=true
+[031月2027 00:01:57.405] [Server thread/INFO] [InfinityWhat/]: RECIPEADV21 AE2 path=ae2_logic_processor_simple recipePresent=false advancementPresent=true rewardMatches=true
+[031月2027 00:01:57.405] [Server thread/INFO] [InfinityWhat/]: RECIPEADV21 SUMMARY ae2Loaded=false infwhatRecipes=22 expected=22 missing=[] badRewards=[] badCriteria=[]
+[031月2027 00:01:57.407] [Server thread/INFO] [InfinityWhat/]: RECIPEADV21 RESULT finalPass=true checks=9 failed=0
+[031月2027 00:01:57.407] [Server thread/INFO] [InfinityWhat/]: RECIPEADV21 DONE stopping dedicated server
