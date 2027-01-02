@@ -1,0 +1,10 @@
+﻿[021月2027 20:06:19.080] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (5.037s)! For help, type "help"
+[021月2027 20:06:25.074] [Server thread/INFO] [InfinityWhat/]: STORAGEPROBE21 SETUP itemSeeds=true/true/true fluidFilled=1000/1000/1000 chestApples=5 infiniteAllowed=true governanceOverride=false enableConfig=true dedicatedConfig=true
+[021月2027 20:06:27.318] [Server thread/INFO] [InfinityWhat/]: STORAGEPROBE21 SCAN itemSources=3 mergedItems=2 fluidSources=3 mergedFluids=2 scanVersion=3 scanOk=true slots=2 diaSlot=0 emSlot=1 appleSlot=-1 diaCount=2147483647 emCount=2147483647
+[021月2027 20:06:27.319] [Server thread/INFO] [InfinityWhat/]: STORAGEPROBE21 ITEMS insertRejected=true isValidFalse=true simDia=minecraft:diamondx64 gotDia=minecraft:diamondx64 gotLarge=minecraft:diamondx64 afterCount=2147483647 diaSourcesIntact=true pass=true
+[021月2027 20:06:27.320] [Server thread/INFO] [InfinityWhat/]: STORAGEPROBE21 FINITE emSlot=1 emCount=1 visibleFinite=true extracted=minecraft:emeraldx1 sourceEmpty=true rescanSlots=1 emeraldGone=true pass=true
+[021月2027 20:06:27.320] [Server thread/INFO] [InfinityWhat/]: STORAGEPROBE21 FLUIDS tanks=2 waterTank=0 lavaTank=1 waterAmt=2147483647 lavaAmt=2147483647 fillReturn=0 simWater=1000 executeWater=1000 executeLava=500 simMaxWater=2147483647 templatesIntact=true pass=true
+[021月2027 20:06:27.321] [Server thread/INFO] [InfinityWhat/]: STORAGEPROBE21 INITIAL_RESULT pass=true scanOk=true shapeOk=true itemInfiniteOk=true finiteItemOk=true fluidsOk=true
+[021月2027 20:06:27.321] [Server thread/INFO] [InfinityWhat/]: STORAGEPROBE21 BREAK_LAVA removed=true blockEntityGone=true
+[021月2027 20:06:29.568] [Server thread/INFO] [InfinityWhat/]: STORAGEPROBE21 AFTER_BREAK itemSources=2 mergedItems=1 fluidSources=2 mergedFluids=1 tanks=1 waterTank=0 lavaTank=-1 waterAmt=2147483647 itemSlots=1 diaSlot=0 autoUpdate=true restored=true finalPass=true
+[021月2027 20:06:29.569] [Server thread/INFO] [InfinityWhat/]: STORAGEPROBE21 DONE stopping dedicated server

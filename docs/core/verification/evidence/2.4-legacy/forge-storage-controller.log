@@ -1,0 +1,10 @@
+﻿[021��2027 20:06:59.494] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (11.571s)! For help, type "help"
+[021��2027 20:07:05.475] [Server thread/INFO] [InfinityWhat/]: STORAGEPROBE20 SETUP itemSeeds=true/true/true fluidFilled=1000/1000/1000 chestApples=5 infiniteAllowed=true governanceOverride=false enableConfig=true dedicatedConfig=true
+[021��2027 20:07:07.718] [Server thread/INFO] [InfinityWhat/]: STORAGEPROBE20 SCAN itemSources=3 mergedItems=2 fluidSources=3 mergedFluids=2 scanVersion=3 scanOk=true slots=2 diaSlot=0 emSlot=1 appleSlot=-1 diaCount=2147483647 emCount=2147483647
+[021��2027 20:07:07.720] [Server thread/INFO] [InfinityWhat/]: STORAGEPROBE20 ITEMS insertRejected=true isValidFalse=true simDia=diamondx64 gotDia=diamondx64 gotLarge=diamondx64 afterCount=2147483647 diaSourcesIntact=true pass=true
+[021��2027 20:07:07.720] [Server thread/INFO] [InfinityWhat/]: STORAGEPROBE20 FINITE emSlot=1 emCount=1 visibleFinite=true extracted=emeraldx1 sourceEmpty=true rescanSlots=1 emeraldGone=true pass=true
+[021��2027 20:07:07.721] [Server thread/INFO] [InfinityWhat/]: STORAGEPROBE20 FLUIDS tanks=2 waterTank=0 lavaTank=1 waterAmt=2147483647 lavaAmt=2147483647 fillReturn=0 simWater=1000 executeWater=1000 executeLava=500 simMaxWater=2147483647 templatesIntact=true pass=true
+[021��2027 20:07:07.721] [Server thread/INFO] [InfinityWhat/]: STORAGEPROBE20 INITIAL_RESULT pass=true scanOk=true shapeOk=true itemInfiniteOk=true finiteItemOk=true fluidsOk=true
+[021��2027 20:07:07.722] [Server thread/INFO] [InfinityWhat/]: STORAGEPROBE20 BREAK_LAVA removed=true blockEntityGone=true
+[021��2027 20:07:09.969] [Server thread/INFO] [InfinityWhat/]: STORAGEPROBE20 AFTER_BREAK itemSources=2 mergedItems=1 fluidSources=2 mergedFluids=1 tanks=1 waterTank=0 lavaTank=-1 waterAmt=2147483647 itemSlots=1 diaSlot=0 autoUpdate=true restored=true finalPass=true
+[021��2027 20:07:09.971] [Server thread/INFO] [InfinityWhat/]: STORAGEPROBE20 DONE stopping dedicated server
