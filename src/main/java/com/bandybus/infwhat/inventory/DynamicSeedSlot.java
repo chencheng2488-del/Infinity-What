@@ -15,14 +15,17 @@ public final class DynamicSeedSlot extends Slot {
     private final IntSupplier page;
     private final int visibleSlot;
     private final Runnable changed;
+    private final boolean clientSide;
+    private ItemStack clientStack = ItemStack.EMPTY;
 
     public DynamicSeedSlot(DynamicSeedRows rows, IntSupplier page, int visibleSlot,
-                           int x, int y, Runnable changed) {
+                           int x, int y, Runnable changed, boolean clientSide) {
         super(new SimpleContainer(0), visibleSlot, x, y);
         this.rows = Objects.requireNonNull(rows);
         this.page = Objects.requireNonNull(page);
         this.visibleSlot = visibleSlot;
         this.changed = changed == null ? () -> { } : changed;
+        this.clientSide = clientSide;
     }
 
     private int listIndex() {
@@ -31,11 +34,17 @@ public final class DynamicSeedSlot extends Slot {
 
     @Override
     public ItemStack getItem() {
+        if (clientSide) {
+            return clientStack.copy();
+        }
         return rows.getSeed(listIndex());
     }
 
     @Override
     public boolean hasItem() {
+        if (clientSide) {
+            return !clientStack.isEmpty();
+        }
         return !rows.getSeed(listIndex()).isEmpty();
     }
 
@@ -56,6 +65,10 @@ public final class DynamicSeedSlot extends Slot {
 
     @Override
     public void set(ItemStack stack) {
+        if (clientSide) {
+            clientStack = stack == null ? ItemStack.EMPTY : stack.copy();
+            return;
+        }
         int index = listIndex();
         if (index <= rows.size() && rows.replaceSlot(index, stack)) {
             changed.run();
@@ -64,11 +77,24 @@ public final class DynamicSeedSlot extends Slot {
 
     @Override
     public void setChanged() {
-        changed.run();
+        if (!clientSide) {
+            changed.run();
+        }
     }
 
     @Override
     public ItemStack remove(int amount) {
+        if (clientSide) {
+            if (clientStack.isEmpty() || amount <= 0) {
+                return ItemStack.EMPTY;
+            }
+            int taken = Math.min(amount, clientStack.getCount());
+            ItemStack removed = clientStack.split(taken);
+            if (clientStack.isEmpty()) {
+                clientStack = ItemStack.EMPTY;
+            }
+            return removed;
+        }
         int index = listIndex();
         if (index >= rows.size()) {
             return ItemStack.EMPTY;

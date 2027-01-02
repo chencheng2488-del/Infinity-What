@@ -18,7 +18,7 @@ public class InfFastFurnaceScreen extends AbstractContainerScreen<InfFastFurnace
     public InfFastFurnaceScreen(InfFastFurnaceMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         this.imageWidth = 280;
-        this.imageHeight = 166;
+        this.imageHeight = 180;
     }
 
     @Override
@@ -38,22 +38,62 @@ public class InfFastFurnaceScreen extends AbstractContainerScreen<InfFastFurnace
                 .bounds(leftPos + 208, topPos + 62, 66, 18).build());
         inputPrev = addRenderableWidget(Button.builder(Component.literal("<"),
                 button -> ModNetworking.sendFastFurnacePage(true, menu.getInputPage() - 1))
-                .bounds(leftPos + 8, topPos + 70, 18, 12).build());
+                .bounds(leftPos + 8, topPos + 74, 18, 12).build());
         inputNext = addRenderableWidget(Button.builder(Component.literal(">"),
                 button -> ModNetworking.sendFastFurnacePage(true, menu.getInputPage() + 1))
-                .bounds(leftPos + 54, topPos + 70, 18, 12).build());
+                .bounds(leftPos + 54, topPos + 74, 18, 12).build());
         outputPrev = addRenderableWidget(Button.builder(Component.literal("<"),
                 button -> ModNetworking.sendFastFurnacePage(false, menu.getOutputPage() - 1))
-                .bounds(leftPos + 92, topPos + 70, 18, 12).build());
+                .bounds(leftPos + 92, topPos + 74, 18, 12).build());
         outputNext = addRenderableWidget(Button.builder(Component.literal(">"),
                 button -> ModNetworking.sendFastFurnacePage(false, menu.getOutputPage() + 1))
-                .bounds(leftPos + 136, topPos + 70, 18, 12).build());
+                .bounds(leftPos + 136, topPos + 74, 18, 12).build());
     }
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xFF24272E);
-        graphics.fill(leftPos + 6, topPos + 82, leftPos + 170, topPos + 160, 0xFF313640);
+        graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xFF20252E);
+        drawBorder(graphics, 0xFF4E5A6E);
+        drawSlotGrid(graphics, 8, 18, 3, 3);
+        drawSlotGrid(graphics, 92, 18, 3, 3);
+        drawSlotGrid(graphics, 8, 102, 9, 3);
+        drawSlotGrid(graphics, 8, 158, 9, 1);
+    }
+
+    private void drawBorder(GuiGraphics graphics, int color) {
+        graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + 1, color);
+        graphics.fill(leftPos, topPos + imageHeight - 1, leftPos + imageWidth,
+                topPos + imageHeight, color);
+        graphics.fill(leftPos, topPos, leftPos + 1, topPos + imageHeight, color);
+        graphics.fill(leftPos + imageWidth - 1, topPos, leftPos + imageWidth,
+                topPos + imageHeight, color);
+    }
+
+    private void drawSlotGrid(GuiGraphics graphics, int x, int y, int columns, int rows) {
+        for (int row = 0; row < rows; row++) {
+            for (int col = 0; col < columns; col++) {
+                int slotX = leftPos + x + col * 18;
+                int slotY = topPos + y + row * 18;
+                graphics.fill(slotX - 1, slotY - 1, slotX + 17, slotY + 17, 0xFF0B0F14);
+                graphics.fill(slotX, slotY, slotX + 16, slotY + 16, 0xFF353D4B);
+            }
+        }
+    }
+
+    @Override
+    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+        graphics.drawString(this.font, this.title, 8, 6, 0xFFF3F6FB, false);
+        graphics.drawString(this.font, Component.translatable("container.inventory"),
+                8, 90, 0xFFC4CDDB, false);
+        graphics.drawString(this.font,
+                Component.literal("XP: " + menu.getStoredExperiencePoints()),
+                148, 44, 0xFFFFD36A, false);
+        graphics.drawString(this.font,
+                Component.literal((menu.getInputPage() + 1) + "/" + menu.getInputPageCount()),
+                32, 76, 0xFFF3F6FB, false);
+        graphics.drawString(this.font,
+                Component.literal((menu.getOutputPage() + 1) + "/" + menu.getOutputPageCount()),
+                114, 76, 0xFFF3F6FB, false);
     }
 
     @Override
@@ -63,14 +103,6 @@ public class InfFastFurnaceScreen extends AbstractContainerScreen<InfFastFurnace
         outputPrev.active = menu.getOutputPage() > 0;
         outputNext.active = menu.getOutputPage() + 1 < menu.getOutputPageCount();
         super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawString(this.font, "XP: " + menu.getStoredExperiencePoints(),
-                leftPos + 146, topPos + 44, 0xFFFFFF);
-        graphics.drawString(this.font,
-                (menu.getInputPage() + 1) + "/" + menu.getInputPageCount(),
-                leftPos + 32, topPos + 71, 0xFFFFFF);
-        graphics.drawString(this.font,
-                (menu.getOutputPage() + 1) + "/" + menu.getOutputPageCount(),
-                leftPos + 114, topPos + 71, 0xFFFFFF);
     }
 
 }

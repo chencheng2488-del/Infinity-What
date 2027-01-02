@@ -83,12 +83,13 @@ public class InfBotanyChamberMenu extends AbstractContainerMenu {
         }
         for (int i = 0; i < SEED_COUNT; i++) {
             addSlot(new DynamicSeedSlot(this.blockEntity.getSeeds(), this::getInputPage, i,
-                    8 + (i % 3) * 18, 18 + (i / 3) * 18, this.blockEntity::setChanged));
+                    8 + (i % 3) * 18, 18 + (i / 3) * 18, this.blockEntity::setChanged,
+                    this.level.isClientSide));
         }
         for (int i = 0; i < 9; i++) {
             addSlot(new DynamicListSlot(this.blockEntity.getOutputs(), this::getOutputPage, i,
                     62 + (i % 3) * 18, 18 + (i / 3) * 18, false,
-                    stack -> false, this.blockEntity::setChanged));
+                    stack -> false, this.blockEntity::setChanged, this.level.isClientSide));
         }
         addSlot(new SlotItemHandler(this.blockEntity.getUpgrade(), 0, 8, 76));
     }
