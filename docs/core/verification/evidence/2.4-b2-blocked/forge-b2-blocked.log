@@ -1,0 +1,8 @@
+﻿[021��2027 22:15:30.223] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (14.121s)! For help, type "help"
+[021��2027 22:15:34.210] [Server thread/INFO] [InfinityWhat/]: B2BLOCKED20 SETUP placed=true outputBeef=2147483645 inputBeef=5 inputCod=3 outputTypes=1 inputTypes=2 storedXp=0.0 setupOk=true
+[021��2027 22:15:34.266] [Server thread/INFO] [InfinityWhat/]: B2BLOCKED20 PARTIAL outputBeef=2147483647 outputCod=3 inputBeefRemaining=3 inputCodRemaining=0 storedXp=1.7499999701976776 expectedXp=1.75 partialOk=true
+[021��2027 22:15:35.252] [Server thread/INFO] [InfinityWhat/]: B2BLOCKED20 BLOCKED_STABLE waitedTicks=20 outputBeef=2147483647 outputCod=3 inputBeefRemaining=3 storedXp=1.7499999701976776 stableOk=true
+[021��2027 22:15:35.253] [Server thread/INFO] [InfinityWhat/]: B2BLOCKED20 UNBLOCK extractedBeef=2147483647 freed=true inputBeefStill=3 storedXp=1.7499999701976776
+[021��2027 22:15:35.404] [Server thread/INFO] [InfinityWhat/]: B2BLOCKED20 RESUMED outputBeef=3 outputCod=3 inputBeefRemaining=0 inputCodRemaining=0 storedXp=2.799999952316284 expectedXp=2.8 resumedOk=true
+[021��2027 22:15:35.405] [Server thread/INFO] [InfinityWhat/]: B2BLOCKED20 RESULT finalPass=true setupOk=true partialOk=true stableOk=true resumedOk=true totalOperations=8 (2+3 before, +3 after)
+[021��2027 22:15:35.405] [Server thread/INFO] [InfinityWhat/]: B2BLOCKED20 DONE stopping dedicated server

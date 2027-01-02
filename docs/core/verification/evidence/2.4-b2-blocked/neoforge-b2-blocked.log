@@ -1,0 +1,8 @@
+﻿[021月2027 22:14:20.990] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (4.141s)! For help, type "help"
+[021月2027 22:14:24.995] [Server thread/INFO] [InfinityWhat/]: B2BLOCKED21 SETUP placed=true outputBeef=2147483645 inputBeef=5 inputCod=3 outputTypes=1 inputTypes=2 storedXp=0.0 setupOk=true
+[021月2027 22:14:25.052] [Server thread/INFO] [InfinityWhat/]: B2BLOCKED21 PARTIAL outputBeef=2147483647 outputCod=3 inputBeefRemaining=3 inputCodRemaining=0 storedXp=1.7499999701976776 expectedXp=1.75 partialOk=true
+[021月2027 22:14:26.041] [Server thread/INFO] [InfinityWhat/]: B2BLOCKED21 BLOCKED_STABLE waitedTicks=20 outputBeef=2147483647 outputCod=3 inputBeefRemaining=3 storedXp=1.7499999701976776 stableOk=true
+[021月2027 22:14:26.043] [Server thread/INFO] [InfinityWhat/]: B2BLOCKED21 UNBLOCK extractedBeef=2147483647 freed=true inputBeefStill=3 storedXp=1.7499999701976776
+[021月2027 22:14:26.194] [Server thread/INFO] [InfinityWhat/]: B2BLOCKED21 RESUMED outputBeef=3 outputCod=3 inputBeefRemaining=0 inputCodRemaining=0 storedXp=2.799999952316284 expectedXp=2.8 resumedOk=true
+[021月2027 22:14:26.194] [Server thread/INFO] [InfinityWhat/]: B2BLOCKED21 RESULT finalPass=true setupOk=true partialOk=true stableOk=true resumedOk=true totalOperations=8 (2+3 before, +3 after)
+[021月2027 22:14:26.195] [Server thread/INFO] [InfinityWhat/]: B2BLOCKED21 DONE stopping dedicated server
