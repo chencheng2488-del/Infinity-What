@@ -1,0 +1,12 @@
+﻿[021��2027 20:36:11.947] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (12.656s)! For help, type "help"
+[021��2027 20:36:15.942] [Server thread/INFO] [InfinityWhat/]: UPGRADESEED20 SETUP setupOk=true itemInsert=true itemInfinite=true itemMode=true itemRate=true itemPulse=true itemBatch=true fluidFilled=1000 fluidAmt=1 fluidInfinite=true fluidRate=true fluidPulse=true fluidBatch=true extraInfinite=true controllerSources=1 controllerItems=1 linked=true mutual=true nodeStates=1/1 nodeFilter=[minecraft:diamond] chestsEmpty=true
+[021��2027 20:36:17.425] [Server thread/INFO] [InfinityWhat/]: UPGRADESEED20 PRE_SAVE setupOk=true itemMode=true itemStored=diamond itemOutput=true itemMask=63 itemRates=[2, 2, 2, 2, 2, 2] itemRedstone=ALWAYS itemPulse=7/11 itemBatch=1 fluidStoredAmt=1 fluidOutput=true fluidMask=63 fluidRates=[1, 1, 1, 1, 1, 1] fluidRedstone=ALWAYS fluidPulse=9/13 fluidBatch=1 nodeLinked=true nodeMutual=true nodeStates=1/1 nodeDir=INPUT/OUTPUT nodeRate=4 nodeFilter=[minecraft:diamond] restored=true
+[021��2027 20:36:17.427] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[021��2027 20:36:17.865] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[021��2027 20:36:17.867] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[021��2027 20:36:17.899] [Server thread/INFO] [InfinityWhat/]: UPGRADESEED20 SAVED OVERWORLD seed=-3657595017724344353 restored=true
+[021��2027 20:36:17.900] [Server thread/INFO] [InfinityWhat/]: UPGRADESEED20 DONE stopping old 2.3.5 dedicated server
+[021��2027 20:36:17.902] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving worlds
+[021��2027 20:36:18.371] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[021��2027 20:36:19.003] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[021��2027 20:36:19.005] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether

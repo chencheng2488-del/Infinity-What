@@ -1,0 +1,12 @@
+﻿[021月2027 20:37:33.506] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (1.470s)! For help, type "help"
+[021月2027 20:37:36.525] [Server thread/INFO] [InfinityWhat/]: UPGRADEVERIFY21 LOADED itemLoaded=true itemStored=minecraft:diamond itemMode=true itemInfinite=true itemOutput=true itemMask=63 itemRates=[2,2,2,2,2,2] itemRedstone=ALWAYS itemPulse=7/11 itemBatch=1 fluidLoaded=true fluidStored=1mB fluidInfinite=true fluidStoredAmountMax=true fluidOutput=true fluidMask=63 fluidRates=[1,1,1,1,1,1] fluidRedstone=ALWAYS fluidPulse=9/13 fluidBatch=1 extraLoaded=true controllerSources=1 controllerItems=1 controllerStack=minecraft:emeraldx2147483647 nodeLoaded=true nodeLinked=true nodeMutual=true nodeStates=1/1 nodeDir=INPUT/OUTPUT nodeRate=4 nodeFilter=[minecraft:diamond] chestsEmpty=true loadedOk=true
+[021月2027 20:37:36.531] [Server thread/INFO] [InfinityWhat/]: UPGRADEVERIFY21 RECEIVERS itemChest=BlockPos{x=6, y=200, z=5} fluidChamber=BlockPos{x=6, y=200, z=10} transportSourceSet=8 transportSinkBefore=0 waterBefore=0
+[021月2027 20:37:38.524] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[021月2027 20:37:38.572] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[021月2027 20:37:38.576] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[021月2027 20:37:38.585] [Server thread/INFO] [InfinityWhat/]: UPGRADEVERIFY21 AFTER_TICKS ticks=40 itemOut=80 waterOut=40 transportIn=0 transportOut=8 outputsOk=true transportOk=true loadedOk=true
+[021月2027 20:37:38.585] [Server thread/INFO] [InfinityWhat/]: UPGRADEVERIFY21 RESULT finalPass=true restored=true saved=true
+[021月2027 20:37:38.585] [Server thread/INFO] [InfinityWhat/]: UPGRADEVERIFY21 DONE stopping upgraded 2.4 dedicated server
+[021月2027 20:37:38.689] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[021月2027 20:37:38.747] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[021月2027 20:37:38.749] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
