@@ -39,7 +39,7 @@ public class InfBotanyChamberScreen extends AbstractContainerScreen<InfBotanyCha
                 .bounds(leftPos + 74, topPos + 74, 16, 12).build());
         outputPrev = addRenderableWidget(Button.builder(Component.literal("<"),
                 button -> ModNetworking.sendBotanyPage(false, menu.getOutputPage() - 1))
-                .bounds(leftPos + 120, topPos + 74, 16, 12).build());
+                .bounds(leftPos + 102, topPos + 74, 16, 12).build());
         outputNext = addRenderableWidget(Button.builder(Component.literal(">"),
                 button -> ModNetworking.sendBotanyPage(false, menu.getOutputPage() + 1))
                 .bounds(leftPos + 156, topPos + 74, 16, 12).build());
@@ -100,9 +100,9 @@ public class InfBotanyChamberScreen extends AbstractContainerScreen<InfBotanyCha
         super.render(graphics, mouseX, mouseY, partialTick);
         refreshLargeCountSlots(graphics);
         drawFitted(graphics, menu.getEnergyStored() + " FE",
-                leftPos + 134, topPos + 20, 66, 0xFFFFD36A);
+                leftPos + 198, topPos + 20, 70, 0xFFFFD36A);
         drawFitted(graphics, menu.getWaterAmount() + " mB",
-                leftPos + 134, topPos + 36, 66, 0xFF7BD9FF);
+                leftPos + 198, topPos + 36, 70, 0xFF7BD9FF);
         int row = 0;
         if (this.hoveredSlot != null
                 && this.hoveredSlot.index >= InfBotanyChamberMenu.SEED_SLOT
@@ -117,18 +117,18 @@ public class InfBotanyChamberScreen extends AbstractContainerScreen<InfBotanyCha
         if (invalidSeed) {
             drawFitted(graphics,
                     Component.translatable("gui.infwhat.botany_chamber.invalid_seed").getString(),
-                    leftPos + 134, topPos + 52, 66, 0xFFFF8A80);
+                    leftPos + 198, topPos + 52, 70, 0xFFFF8A80);
         } else {
-            drawFitted(graphics, "R" + (menu.getInputPage() * 9 + row + 1) + " "
+            drawFitted(graphics, "R" + (menu.getInputPage() * InfBotanyChamberMenu.SEED_COUNT + row + 1) + " "
                             + menu.getProgressTicks(row) + "/" + menu.getRequiredTicks(row),
-                    leftPos + 134, topPos + 52, 66, 0xFFD9F5E5);
+                    leftPos + 198, topPos + 52, 70, 0xFFD9F5E5);
         }
         graphics.drawString(this.font,
                 Component.literal((menu.getInputPage() + 1) + "/" + menu.getInputPageCount()),
                 leftPos + 52, topPos + 76, 0xFFFFFFFF);
         graphics.drawString(this.font,
                 Component.literal((menu.getOutputPage() + 1) + "/" + menu.getOutputPageCount()),
-                leftPos + 138, topPos + 76, 0xFFFFFFFF);
+                leftPos + 128, topPos + 76, 0xFFFFFFFF);
     }
 
     private void drawFitted(GuiGraphics graphics, String text, int x, int y, int maxWidth, int color) {

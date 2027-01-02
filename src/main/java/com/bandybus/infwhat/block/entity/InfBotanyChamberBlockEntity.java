@@ -7,6 +7,7 @@ import com.bandybus.infwhat.botany.BotanyPlugins;
 import com.bandybus.infwhat.botany.LargeStackHandler;
 import com.bandybus.infwhat.config.InfinityWhatConfig;
 import com.bandybus.infwhat.inventory.DynamicItemList;
+import com.bandybus.infwhat.inventory.LargeStackNbt;
 import com.bandybus.infwhat.inventory.DynamicSeedRows;
 import com.bandybus.infwhat.item.ModItems;
 import com.bandybus.infwhat.menu.InfBotanyChamberMenu;
@@ -428,12 +429,12 @@ public class InfBotanyChamberBlockEntity extends BlockEntity implements MenuProv
             }
         }
         upgrade.setStackInSlot(0, tag.contains("Upgrade")
-                ? ItemStack.of(tag.getCompound("Upgrade")) : ItemStack.EMPTY);
+                ? LargeStackNbt.load(tag.getCompound("Upgrade")) : ItemStack.EMPTY);
     }
 
     private static void saveOptional(CompoundTag tag, String key, ItemStack stack) {
         if (!stack.isEmpty()) {
-            tag.put(key, stack.save(new CompoundTag()));
+            tag.put(key, LargeStackNbt.save(stack));
         }
     }
 

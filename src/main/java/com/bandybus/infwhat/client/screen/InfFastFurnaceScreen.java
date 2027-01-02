@@ -45,16 +45,16 @@ public class InfFastFurnaceScreen extends AbstractContainerScreen<InfFastFurnace
                 .bounds(leftPos + 211, topPos + 157, 94, 17).build());
         inputPrev = addRenderableWidget(Button.builder(Component.literal("<"),
                 button -> ModNetworking.sendFastFurnacePage(true, menu.getInputPage() - 1))
-                .bounds(leftPos + 14, topPos + 74, 18, 12).build());
+                .bounds(leftPos + 12, topPos + 74, 18, 12).build());
         inputNext = addRenderableWidget(Button.builder(Component.literal(">"),
                 button -> ModNetworking.sendFastFurnacePage(true, menu.getInputPage() + 1))
-                .bounds(leftPos + 54, topPos + 74, 18, 12).build());
+                .bounds(leftPos + 66, topPos + 74, 18, 12).build());
         outputPrev = addRenderableWidget(Button.builder(Component.literal("<"),
                 button -> ModNetworking.sendFastFurnacePage(false, menu.getOutputPage() - 1))
-                .bounds(leftPos + 132, topPos + 74, 18, 12).build());
+                .bounds(leftPos + 116, topPos + 74, 18, 12).build());
         outputNext = addRenderableWidget(Button.builder(Component.literal(">"),
                 button -> ModNetworking.sendFastFurnacePage(false, menu.getOutputPage() + 1))
-                .bounds(leftPos + 172, topPos + 74, 18, 12).build());
+                .bounds(leftPos + 170, topPos + 74, 18, 12).build());
     }
 
     @Override
@@ -119,10 +119,10 @@ public class InfFastFurnaceScreen extends AbstractContainerScreen<InfFastFurnace
         drawFitted(graphics, xpLabel, 234 + (68 - xpWidth) / 2, 40, 68, 0xFFFFD36A);
         graphics.drawString(this.font,
                 Component.literal((menu.getInputPage() + 1) + "/" + menu.getInputPageCount()),
-                34, 76, 0xFFFFF0D2, false);
+                39, 76, 0xFFFFF0D2, false);
         graphics.drawString(this.font,
                 Component.literal((menu.getOutputPage() + 1) + "/" + menu.getOutputPageCount()),
-                152, 76, 0xFFFFF0D2, false);
+                143, 76, 0xFFFFF0D2, false);
     }
 
     private void drawFitted(GuiGraphics graphics, String text, int x, int y, int maxWidth, int color) {

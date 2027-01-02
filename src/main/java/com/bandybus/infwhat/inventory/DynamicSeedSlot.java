@@ -10,26 +10,36 @@ import java.util.function.IntSupplier;
 
 /** Maps a visible B3 seed slot to a page of DynamicSeedRows. */
 public final class DynamicSeedSlot extends Slot {
-    private static final int PAGE_SIZE = 9;
+    private static final int DEFAULT_PAGE_SIZE = 9;
     private final DynamicSeedRows rows;
     private final IntSupplier page;
     private final int visibleSlot;
+    private final int pageSize;
     private final Runnable changed;
     private final boolean clientSide;
     private ItemStack clientStack = ItemStack.EMPTY;
 
     public DynamicSeedSlot(DynamicSeedRows rows, IntSupplier page, int visibleSlot,
                            int x, int y, Runnable changed, boolean clientSide) {
+        this(rows, page, visibleSlot, x, y, changed, clientSide, DEFAULT_PAGE_SIZE);
+    }
+
+    public DynamicSeedSlot(DynamicSeedRows rows, IntSupplier page, int visibleSlot,
+                           int x, int y, Runnable changed, boolean clientSide, int pageSize) {
         super(new SimpleContainer(0), visibleSlot, x, y);
         this.rows = Objects.requireNonNull(rows);
         this.page = Objects.requireNonNull(page);
         this.visibleSlot = visibleSlot;
+        if (pageSize <= 0) {
+            throw new IllegalArgumentException("pageSize must be positive");
+        }
+        this.pageSize = pageSize;
         this.changed = changed == null ? () -> { } : changed;
         this.clientSide = clientSide;
     }
 
     private int listIndex() {
-        return Math.max(0, page.getAsInt()) * PAGE_SIZE + visibleSlot;
+        return Math.max(0, page.getAsInt()) * pageSize + visibleSlot;
     }
 
     @Override
