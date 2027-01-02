@@ -1,0 +1,8 @@
+﻿[021��2027 22:36:54.441] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (15.301s)! For help, type "help"
+[021��2027 22:36:58.424] [Server thread/INFO] [InfinityWhat/]: B4ANVILBOUNDARY20 SPAWN targetPlaced=true/true case10 startBlockPos=8,191,8 entityStartY=191.0 case11 startBlockPos=12,192,12 entityStartY=192.0 targetTopY=181
+[021��2027 22:36:59.621] [Server thread/INFO] [InfinityWhat/]: B4ANVILBOUNDARY20 LEAVE uuid=06b4d47c-78b6-4012-a9bd-ae6eed4c97fc currentY=181.0 blockPos=BlockPos{x=8, y=181, z=8} block=minecraft:anvil
+[021��2027 22:36:59.672] [Server thread/INFO] [InfinityWhat/]: B4ANVILBOUNDARY20 LEAVE uuid=13c42cdf-7146-400f-9596-65820983633b currentY=181.0 blockPos=BlockPos{x=12, y=181, z=12} block=minecraft:anvil
+[021��2027 22:37:03.419] [Server thread/INFO] [InfinityWhat/]: B4ANVILBOUNDARY20 CASE_DROP_10 startY=191.0 leaveY=181.0 delta=10.0 targetTier1Kept=true landingAnvil=true fallingRemaining=0 ok=true
+[021��2027 22:37:03.419] [Server thread/INFO] [InfinityWhat/]: B4ANVILBOUNDARY20 CASE_DROP_11 startY=192.0 leaveY=181.0 delta=11.0 targetTier2Upgraded=true landingAir=true fallingRemaining=0 ok=true
+[021��2027 22:37:03.420] [Server thread/INFO] [InfinityWhat/]: B4ANVILBOUNDARY20 RESULT finalPass=true case10Ok=true case11Ok=true rule=upgradeOnlyWhenDropStrictlyGreaterThan10
+[021��2027 22:37:03.420] [Server thread/INFO] [InfinityWhat/]: B4ANVILBOUNDARY20 DONE stopping dedicated server
