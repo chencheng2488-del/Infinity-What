@@ -1,0 +1,9 @@
+﻿[021月2027 23:47:36.377] [main/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Loaded 1312 recipes
+[021月2027 23:47:42.633] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (5.500s)! For help, type "help"
+[021月2027 23:47:42.700] [Server thread/INFO] [InfinityWhat/]: B4RECIPEGATE21 CHECK tier1_recipe_present ok=true
+[021月2027 23:47:42.702] [Server thread/INFO] [InfinityWhat/]: B4RECIPEGATE21 CHECK tier2_recipe_absent ok=true
+[021月2027 23:47:42.702] [Server thread/INFO] [InfinityWhat/]: B4RECIPEGATE21 CHECK tier3_recipe_absent ok=true
+[021月2027 23:47:42.703] [Server thread/INFO] [InfinityWhat/]: B4RECIPEGATE21 CHECK form_essence_recipe_present ok=true
+[021月2027 23:47:42.703] [Server thread/INFO] [InfinityWhat/]: B4RECIPEGATE21 STATE tier1Recipe=true tier2Recipe=false tier3Recipe=false essenceRecipe=true resultTier1=1 resultTier2=0 resultTier3=0
+[021月2027 23:47:42.703] [Server thread/INFO] [InfinityWhat/]: B4RECIPEGATE21 RESULT finalPass=true checks=4 failed=0
+[021月2027 23:47:42.703] [Server thread/INFO] [InfinityWhat/]: B4RECIPEGATE21 DONE stopping dedicated server
