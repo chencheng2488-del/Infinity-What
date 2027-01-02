@@ -1,0 +1,9 @@
+﻿[021月2027 22:09:55.075] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (4.931s)! For help, type "help"
+[021月2027 22:09:59.082] [Server thread/INFO] [InfinityWhat/]: B2PRIORITY21 RESOLVE apple_all_types_and_ties input=minecraft:apple id=c2prio:blasting_a_tie result=minecraft:emerald experience=5.0 time=20 priority=0 ok=true
+[021月2027 22:09:59.084] [Server thread/INFO] [InfinityWhat/]: B2PRIORITY21 RESOLVE feather_smoking_beats_campfire_smelting input=minecraft:feather id=c2prio:smoking_slow_feather result=minecraft:leather experience=0.1 time=50 priority=1 ok=true
+[021月2027 22:09:59.085] [Server thread/INFO] [InfinityWhat/]: B2PRIORITY21 RESOLVE bone_campfire_beats_smelting input=minecraft:bone id=c2prio:campfire_slow_bone result=minecraft:bone_meal experience=0.1 time=50 priority=2 ok=true
+[021月2027 22:09:59.086] [Server thread/INFO] [InfinityWhat/]: B2PRIORITY21 RESOLVE charcoal_smelting_only input=minecraft:charcoal id=c2prio:smelting_only_charcoal result=minecraft:diamond experience=7.5 time=100 priority=3 ok=true
+[021月2027 22:09:59.089] [Server thread/INFO] [InfinityWhat/]: B2PRIORITY21 MACHINE placed=true bePresent=true inserted=true inputTypes=4 inputTotal=5
+[021月2027 22:09:59.575] [Server thread/INFO] [InfinityWhat/]: B2PRIORITY21 MACHINE_RESULT emerald=2 leather=1 boneMeal=1 diamond=1 totalOutput=5 inputRemaining=0 machineOk=true
+[021月2027 22:09:59.578] [Server thread/INFO] [InfinityWhat/]: B2PRIORITY21 RESULT finalPass=true resolverOk=true machineOk=true types=blasting>smoking>campfire>smelting time20>100 experience5>1 idA<B
+[021月2027 22:09:59.578] [Server thread/INFO] [InfinityWhat/]: B2PRIORITY21 DONE stopping dedicated server
