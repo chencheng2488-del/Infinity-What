@@ -24,14 +24,14 @@ public final class LargeStackNbt {
         if (tag == null || tag.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        int count = tag.contains(COUNT_KEY) ? tag.getInt(COUNT_KEY) : 1;
-        if (count <= 0) {
-            return ItemStack.EMPTY;
-        }
         CompoundTag itemTag = tag.copy();
         itemTag.remove(COUNT_KEY);
         ItemStack parsed = ItemStack.parse(registries, itemTag).orElse(ItemStack.EMPTY);
         if (parsed.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        int count = tag.contains(COUNT_KEY) ? tag.getInt(COUNT_KEY) : parsed.getCount();
+        if (count <= 0) {
             return ItemStack.EMPTY;
         }
         parsed.setCount(count);
