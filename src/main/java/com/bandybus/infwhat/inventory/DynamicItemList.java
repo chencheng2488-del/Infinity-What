@@ -101,6 +101,50 @@ public final class DynamicItemList {
         return true;
     }
 
+    /** Read-only capacity probe matching repeated insert semantics without copying the whole list. */
+    public boolean canAcceptAll(List<ItemStack> incoming) {
+        List<ItemStack> pending = new ArrayList<>();
+        for (ItemStack source : incoming) {
+            if (source == null || source.isEmpty()) {
+                continue;
+            }
+            long remaining = source.getCount();
+            boolean matched = false;
+            for (ItemStack existing : stacks) {
+                if (!sameItem(existing, source)) {
+                    continue;
+                }
+                matched = true;
+                remaining -= Math.min(remaining, (long) Integer.MAX_VALUE - existing.getCount());
+                if (remaining <= 0L) {
+                    break;
+                }
+            }
+            if (remaining > 0L) {
+                for (ItemStack added : pending) {
+                    if (!sameItem(added, source)) {
+                        continue;
+                    }
+                    matched = true;
+                    long room = (long) Integer.MAX_VALUE - added.getCount();
+                    long moved = Math.min(remaining, room);
+                    added.grow((int) moved);
+                    remaining -= moved;
+                    if (remaining <= 0L) {
+                        break;
+                    }
+                }
+            }
+            if (remaining > 0L) {
+                if (matched) {
+                    return false;
+                }
+                pending.add(source.copyWithCount((int) remaining));
+            }
+        }
+        return true;
+    }
+
     /** Replaces one visible entry while keeping the one-entry-per-key invariant. */
     public boolean replaceSlot(int index, ItemStack replacement) {
         if (index < 0 || index > stacks.size()) {
