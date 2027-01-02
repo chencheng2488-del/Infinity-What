@@ -1,0 +1,16 @@
+﻿[021月2027 23:55:16.640] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (4.481s)! For help, type "help"
+[021月2027 23:55:16.711] [Server thread/INFO] [InfinityWhat/]: B4LIGHTNINGCMD21 CHECK setup_be_tiers ok=true
+[021月2027 23:55:16.713] [Server thread/INFO] [InfinityWhat/]: B4LIGHTNINGCMD21 CHECK setup_cover_glass ok=true
+[021月2027 23:55:16.713] [Server thread/INFO] [InfinityWhat/]: B4LIGHTNINGCMD21 SETUP exposedTier=2 coveredTier=2 tier1Tier=1 coveredAbove=Block{minecraft:glass}
+[021月2027 23:55:17.025] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Summoned new Lightning Bolt
+[021月2027 23:55:17.027] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Summoned new Lightning Bolt
+[021月2027 23:55:17.028] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Summoned new Lightning Bolt
+[021月2027 23:55:17.031] [Server thread/INFO] [InfinityWhat/]: B4LIGHTNINGCMD21 CHECK real_lightning_entities_spawned ok=true
+[021月2027 23:55:17.032] [Server thread/INFO] [InfinityWhat/]: B4LIGHTNINGCMD21 SUMMON commands=3 bolts=1/1/1
+[021月2027 23:55:18.914] [Server thread/INFO] [InfinityWhat/]: B4LIGHTNINGCMD21 EXPOSED state=Block{infwhat:inf_super_brewing_stand_iii} tier=3 newInstance=true ingredient=minecraft:stickx3 transform=minecraft:splash_potionx5 essence=infwhat:form_essencex7 mixA=minecraft:potionx2 mixB=minecraft:lingering_potionx1 bottlesOk=true dataOk=true
+[021月2027 23:55:18.916] [Server thread/INFO] [InfinityWhat/]: B4LIGHTNINGCMD21 CHECK exposed_tier2_upgraded_with_data ok=true
+[021月2027 23:55:18.917] [Server thread/INFO] [InfinityWhat/]: B4LIGHTNINGCMD21 CHECK covered_tier2_not_upgraded ok=true
+[021月2027 23:55:18.917] [Server thread/INFO] [InfinityWhat/]: B4LIGHTNINGCMD21 CHECK tier1_not_upgraded_by_lightning ok=true
+[021月2027 23:55:18.917] [Server thread/INFO] [InfinityWhat/]: B4LIGHTNINGCMD21 STATE exposed=Block{infwhat:inf_super_brewing_stand_iii} covered=Block{infwhat:inf_super_brewing_stand_ii} coveredAbove=Block{minecraft:glass} tier1=Block{infwhat:inf_super_brewing_stand}
+[021月2027 23:55:18.918] [Server thread/INFO] [InfinityWhat/]: B4LIGHTNINGCMD21 RESULT finalPass=true checks=6 failed=0
+[021月2027 23:55:18.918] [Server thread/INFO] [InfinityWhat/]: B4LIGHTNINGCMD21 DONE stopping dedicated server

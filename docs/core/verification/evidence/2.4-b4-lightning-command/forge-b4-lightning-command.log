@@ -1,0 +1,14 @@
+﻿[021��2027 23:55:51.459] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (13.415s)! For help, type "help"
+[021��2027 23:55:51.484] [Server thread/INFO] [InfinityWhat/]: B4LIGHTNINGCMD20 CHECK setup_be_tiers ok=true
+[021��2027 23:55:51.485] [Server thread/INFO] [InfinityWhat/]: B4LIGHTNINGCMD20 CHECK setup_cover_glass ok=true
+[021��2027 23:55:51.485] [Server thread/INFO] [InfinityWhat/]: B4LIGHTNINGCMD20 SETUP exposedTier=2 coveredTier=2 tier1Tier=1 coveredAbove=Block{minecraft:glass}
+[021��2027 23:55:52.501] [Server thread/INFO] [InfinityWhat/]: B4LIGHTNINGCMD20 CHECK command_summon_success ok=true
+[021��2027 23:55:52.503] [Server thread/INFO] [InfinityWhat/]: B4LIGHTNINGCMD20 CHECK real_lightning_entities_spawned ok=true
+[021��2027 23:55:52.503] [Server thread/INFO] [InfinityWhat/]: B4LIGHTNINGCMD20 SUMMON results=1/1/1 bolts=1/1/1
+[021��2027 23:55:53.712] [Server thread/INFO] [InfinityWhat/]: B4LIGHTNINGCMD20 EXPOSED state=Block{infwhat:inf_super_brewing_stand_iii} tier=3 newInstance=true ingredient=stickx3 transform=splash_potionx5 essence=form_essencex7 mixA=potionx2 mixB=lingering_potionx1 bottlesOk=true dataOk=true
+[021��2027 23:55:53.712] [Server thread/INFO] [InfinityWhat/]: B4LIGHTNINGCMD20 CHECK exposed_tier2_upgraded_with_data ok=true
+[021��2027 23:55:53.713] [Server thread/INFO] [InfinityWhat/]: B4LIGHTNINGCMD20 CHECK covered_tier2_not_upgraded ok=true
+[021��2027 23:55:53.714] [Server thread/INFO] [InfinityWhat/]: B4LIGHTNINGCMD20 CHECK tier1_not_upgraded_by_lightning ok=true
+[021��2027 23:55:53.714] [Server thread/INFO] [InfinityWhat/]: B4LIGHTNINGCMD20 STATE exposed=Block{infwhat:inf_super_brewing_stand_iii} covered=Block{infwhat:inf_super_brewing_stand_ii} coveredAbove=Block{minecraft:glass} tier1=Block{infwhat:inf_super_brewing_stand}
+[021��2027 23:55:53.714] [Server thread/INFO] [InfinityWhat/]: B4LIGHTNINGCMD20 RESULT finalPass=true checks=7 failed=0
+[021��2027 23:55:53.715] [Server thread/INFO] [InfinityWhat/]: B4LIGHTNINGCMD20 DONE stopping dedicated server
